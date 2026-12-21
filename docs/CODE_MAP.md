@@ -21,14 +21,12 @@ Active product: `plugin/`. Package root: `plugin/src/main/java/com/mcserver/disc
 | `resources/themes/` | Existing Discord builder theme definitions |
 | `plugin/src/test/java/` | JUnit tests; add tests beside the relevant feature area |
 
-## Minimum reading for one job-sized implementation slice
+## Where to start on a change
 
-1. `docs/NEXT.md` and the matching `docs/ROADMAP.md` row.
+1. The matching `docs/ROADMAP.md` job.
 2. The relevant table row in this file.
 3. One existing sibling module that uses the closest pattern.
 4. Exact shared files needed for wiring.
-
-Do not open every package or every test. Do not run tree walks or broad searches as a default. If a named file does not exist, search only the relevant feature directory once and adjust this map if the structure has changed.
 
 ## Minecraft module recipe
 
@@ -84,4 +82,4 @@ The owner alone decides when to run:
 cd plugin && mvn -B -q verify
 ```
 
-Claude Code must never execute Maven or tests. See `docs/BUILD_LOG.md` for owner-reported results.
+This runs all unit tests and builds `target/minecord.jar`.

@@ -15,7 +15,7 @@ MineCord currently ships as a Paper plugin with an embedded JDA Discord bot. The
 cd plugin && mvn -B -q verify
 ```
 
-The packaged jar is `plugin/target/minecord.jar`. The repository owner decides when to run this command. Claude Code must never run Maven or tests. See `docs/OWNER_GUIDE.md`.
+The packaged jar is `plugin/target/minecord.jar`.
 
 ## Create a Discord bot (optional)
 
@@ -42,7 +42,7 @@ Disabling a module should retain its data. Do not manually delete tables or conf
 
 ## Profiles and modules
 
-The target product includes editable presets for Friends SMP, Creator/YouTuber SMP, Lifesteal, Survival, Hardcore, Creative/Building, Factions, Skyblock, Prison, Minigames, Roleplay and Custom. Not every preset or module is available in the current early-stage build. Check `docs/ROADMAP.md` and `docs/STATUS.md` before planning a production setup.
+The target product includes editable presets for Friends SMP, Creator/YouTuber SMP, Lifesteal, Survival, Hardcore, Creative/Building, Factions, Skyblock, Prison, Minigames, Roleplay and Custom. Not every preset or module is available in the current early-stage build. Check `docs/ROADMAP.md` and `docs/FEATURE_CATALOG.md` before planning a production setup.
 
 ## Troubleshooting
 

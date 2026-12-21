@@ -38,7 +38,7 @@ Every row below represents an independently toggleable user-facing module or a m
 | Chat bridge | Minecraft/Discord bridge with event switches | Present in source; verification unknown |
 | Storage | SQLite and forward-only migrations | Present in source; migration/live status unknown |
 
-Use `FEATURE_AUDIT.md` for inherited implementation evidence and caveats. Do not mark an item verified merely because it appears here.
+Statuses say what is in source and what was tested; nothing here is live-verified unless it says so.
 
 ## Target Minecraft modules
 

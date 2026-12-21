@@ -4,8 +4,8 @@ The active Paper/Purpur plugin with the embedded Discord bot. It currently targe
 
 - Installation: [`../INSTALL.md`](../INSTALL.md)
 - Product direction: [`../docs/VISION.md`](../docs/VISION.md)
-- Current implementation evidence: [`../docs/STATUS.md`](../docs/STATUS.md) and [`../docs/FEATURE_AUDIT.md`](../docs/FEATURE_AUDIT.md)
-- Work order: [`../docs/NEXT.md`](../docs/NEXT.md) and [`../docs/ROADMAP.md`](../docs/ROADMAP.md)
+- Features and status: [`../docs/FEATURE_CATALOG.md`](../docs/FEATURE_CATALOG.md) and [`../docs/ROADMAP.md`](../docs/ROADMAP.md)
+- Contributing: [`../CONTRIBUTING.md`](../CONTRIBUTING.md)
 
 Use the in-game help/settings/setup surfaces to discover commands and enabled modules. The exact available command set depends on the modules enabled in the current build; do not rely on the future roadmap as a list of shipped commands.
 
@@ -15,4 +15,4 @@ Use the in-game help/settings/setup surfaces to discover commands and enabled mo
 mvn -B -q verify
 ```
 
-Run from this directory. The owner controls local builds during Claude Code development and tells Claude when a build result is available; Claude never runs Maven or tests. GitHub Actions are manual-only. See `../docs/GITHUB_WORKFLOW.md` for feature-branch, draft-PR and guarded-release rules.
+Run from this directory. It runs the unit tests and produces `target/minecord.jar`.

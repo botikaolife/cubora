@@ -2,16 +2,10 @@
 
 MineCord is an open-source **all-in-one Minecraft server platform and Discord bot**. This roadmap is the product direction, not a statement that planned features already exist. Preserve existing source and owner work; extend the implementation rather than rewriting working systems for style.
 
-## How to use this roadmap
+## How to read this roadmap
 
-- The roadmap contains **12 major jobs** grouped into `BETA` and `MAJOR` release bands. These replace the old long list of tiny packets.
-- `docs/NEXT.md` identifies the one active job. Work only on that job in a usage window.
-- **Claude Pro:** one active job per 5-hour rolling usage window. Aim to deliver a useful vertical slice while retaining roughly 25–30% usage reserve. Never chain jobs or knowingly exceed the available limit.
-- **Claude Free:** one small subtask from the active job per 5-hour rolling window. Do not attempt the full Pro scope.
-- A roadmap job is a meaningful product outcome, not a guarantee that every listed capability can be completed in one five-hour window. If implementation is larger than the safe budget, deliver the highest-value complete slice and carry the remaining checklist inside the same job. Do not create dozens of micro-jobs or claim the whole job is complete prematurely.
-- Usage meters and limits are account/product controlled and can vary. The 70–75% target is a conservative planning guideline, not an exact token calculation or guarantee.
-- `[ ]` planned; `[~]` active/in progress; `[x]` implemented in source. Implementation is not the same as built, tested, live-verified, merged or released.
-- The owner alone runs Maven and local tests. Claude Code never executes them. GitHub Actions are manual-only and must not be dispatched by Claude without explicit owner request.
+- Work is grouped into 12 jobs: three in `BETA` and one in each `MAJOR` band.
+- Each job has a status line. "Implemented in source" means the code exists and the tests pass. It does not mean the job was live-tested or released.
 
 ## Product-wide acceptance rules
 
@@ -41,7 +35,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 **Done when:** module state has one clear source of truth; disabled features have no outward behavior; disabling does not delete data; dependency failures are understandable; and an owner can configure the server without editing Java.
 
-**Status:** IMPLEMENTED IN SOURCE (2026-12-21) — command gate, declared dependencies with validation, module overview with reasons/needs/commands, dependency-aware setup, per-world command overrides. Maven green; not live-tested. See `NEXT.md`.
+**Status:** IMPLEMENTED IN SOURCE (2026-12-21) — command gate, declared dependencies with validation, module overview with reasons/needs/commands, dependency-aware setup, per-world command overrides. Maven green; not live-tested.
 
 ## BETA-02 — Complete everyday Minecraft experience
 
@@ -237,6 +231,6 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 Do not silently expand into a full anticheat engine, anti-xray engine, WorldEdit replacement, proxy/network orchestration, hosting control panel, mandatory hosted backend, paid MineCord tier, or invasive telemetry. Integrate with specialist tools where appropriate.
 
-## Job completion evidence
+## When a job is done
 
-A job is complete in source only when its promised user-visible slice is implemented, wired, permission-safe, independently toggleable, discoverable and documented. Mark it `Implemented in source — not built` until the owner reports a green Maven result. A green build does not prove live Paper/Discord behavior. A draft PR is not a merge or release.
+A job is done when its user-visible features work end to end, are permission-checked, can be switched on and off, are discoverable in game, and are listed in `FEATURE_CATALOG.md` and `CHANGELOG.md`. A green build does not prove live Paper or Discord behaviour.

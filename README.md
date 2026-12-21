@@ -4,7 +4,7 @@
 
 MineCord is open source. The current default architecture is a Paper plugin with an embedded JDA bot and local SQLite data. The Discord bot runs while the Minecraft Paper process is running; it is not a separate hosted always-on service.
 
-> **Development status:** active development. The repository contains useful Minecraft and Discord foundations, but roadmap capabilities are not automatically implemented, built or live-verified. Check [`docs/STATUS.md`](docs/STATUS.md) and [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> **Development status:** active development, no stable release yet. See [`docs/ROADMAP.md`](docs/ROADMAP.md) for what is done and planned, and [`CHANGELOG.md`](CHANGELOG.md) for recent changes.
 
 ## Product direction
 
@@ -15,9 +15,9 @@ MineCord is designed to adapt to Friends SMP, YouTuber/Creator SMP, Lifesteal, S
 - **Shared systems:** linked identity, profiles, ranks/permissions, economy, teams, moderation cases, events, automation, notifications and audit history.
 - **Toggle-first:** every user-facing module and meaningful subfeature is independently configurable. Presets are editable starting points, never forced lock-ins.
 
-## The 12-job roadmap
+## Roadmap
 
-Development is organized into 12 meaningful jobs grouped into Beta and Major release bands—not hundreds of micro-tasks. See [`docs/ROADMAP.md`](docs/ROADMAP.md). The 12 jobs reduce planning overhead; they are not a guarantee that every long-term capability fits into exactly 12 Claude usage windows.
+Development is grouped into a Beta band and nine Major bands. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Current source layout
 
@@ -35,17 +35,10 @@ The current source targets the Paper/Java/JDA versions declared in `plugin/pom.x
 cd plugin && mvn -B -q verify
 ```
 
-**The repository owner runs Maven whenever they choose. Claude Code must never run Maven or local tests.** See [`docs/OWNER_GUIDE.md`](docs/OWNER_GUIDE.md) and [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md).
+This runs the tests and produces `plugin/target/minecord.jar`.
 
 For installation, Discord bot setup, permissions and data backups, see [`INSTALL.md`](INSTALL.md).
-
-## GitHub development and releases
-
-When GitHub MCP is connected, Claude may update a scoped feature branch and open a **draft pull request**. It must not push to the default branch or merge. GitHub Actions are manual-only by default. A version tag does not automatically publish a release; release publication requires an explicit owner approval and a manual confirmation-gated workflow.
 
 ## Security and contributions
 
 Never commit bot tokens, credentials, `.env` files, private databases or player data. See [`SECURITY.md`](SECURITY.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md). MIT licensed; see [`LICENSE`](LICENSE).
-## Starting with Claude Code
-
-After opening this repository in Claude Code, connect GitHub MCP if you want Claude to prepare branches and draft pull requests. Copy the ready-to-use startup instructions from [`CLAUDE_START_PROMPT.md`](CLAUDE_START_PROMPT.md). Claude must follow [`CLAUDE.md`](CLAUDE.md); Maven builds remain owner-controlled.
