@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased: MAJOR-I-01 first slice (not live-tested)
+### Added
+- Four new economy modules, each off by default and needing `economy`. The `full` setup preset turns them on.
+  - `rewards`: `/daily` pays a reward that grows with a streak of days in a row (UTC), `/daily top`, and a reminder when you join.
+  - `banknotes`: `/withdraw <amount>` turns money into a paper note. Right-click a note to cash it. Each note can be cashed only once, so copies are worthless.
+  - `shop`: `/shop` menu and `/sell hand|all`, with prices from `gameplay.shop.items` and an optional sell tax. Only plain items sell. A sell price above the buy price is refused.
+  - `bounties`: `/bounty set|list|check|cancel`. The money is held until someone kills the target, or until the player who set the bounty cancels it and gets a refund.
+- Migration v11 adds `mc_daily_claims`, `mc_banknotes` and `mc_bounties`. All money moves through the existing ledger, so it shows in `/transactions` and `/ecolog`.
+- Before release, test on a server: claim `/daily` twice, withdraw a note and cash it, then try a copy. Buy and sell with a full inventory. Place a bounty, then kill the target.
+
 ## Unreleased: BETA (not live-tested)
 ### Added
 - Module dependencies: modules declare what they need. `/settings` and `/setup` refuse or warn about unsafe switches and show why a module is not running. Commands can be turned off per world.

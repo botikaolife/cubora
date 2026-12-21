@@ -79,6 +79,26 @@ public final class ModuleCatalog {
         gameplay(r, "blocklog", "Block history", "Who broke, placed or opened what, with lookups and previewed rollbacks.", false);
         r.define(SettingDefinition.integer("blocklog.retention-days", "blocklog", 30, 1, 3650, null, "Days block history is kept."));
         r.define(SettingDefinition.bool("blocklog.containers", "blocklog", true, null, "Also records who opened containers."));
+        // MAJOR-I: economy and progression. Off by default: each one adds or removes money, so the owner opts in.
+        gameplay(r, "rewards", "Daily rewards", "A daily money reward that grows with a streak: /daily and /daily top.", false);
+        r.define(SettingDefinition.integer("rewards.daily-amount", "rewards", 50, 0, 1_000_000_000L, null, "Money paid by /daily on the first day of a streak."));
+        r.define(SettingDefinition.integer("rewards.streak-bonus", "rewards", 10, 0, 1_000_000_000L, null, "Extra money for each further day in a row."));
+        r.define(SettingDefinition.integer("rewards.streak-cap-days", "rewards", 7, 0, 365, null, "Streak days that still raise the reward (0 = no bonus)."));
+        r.define(SettingDefinition.bool("rewards.join-reminder", "rewards", true, null, "Tells players on join when their daily reward is ready."));
+        r.requires("rewards", "economy");
+        gameplay(r, "banknotes", "Banknotes", "Turn money into paper notes with /withdraw; right-click a note to cash it.", false);
+        r.define(SettingDefinition.integer("banknotes.min-amount", "banknotes", 1, 1, 1_000_000_000_000L, null, "Smallest banknote."));
+        r.define(SettingDefinition.integer("banknotes.max-amount", "banknotes", 1_000_000, 1, 1_000_000_000_000L, null, "Largest banknote."));
+        r.requires("banknotes", "economy");
+        gameplay(r, "shop", "Server shop", "Buy and sell items with /shop and /sell; prices are in gameplay.shop.items.", false);
+        r.define(SettingDefinition.bool("shop.buy", "shop", true, null, "Players may buy from the shop."));
+        r.define(SettingDefinition.bool("shop.sell", "shop", true, null, "Players may sell to the shop."));
+        r.define(SettingDefinition.integer("shop.sell-tax-percent", "shop", 0, 0, 100, null, "Percent of every sale the server keeps."));
+        r.requires("shop", "economy");
+        gameplay(r, "bounties", "Bounties", "Put money on a player's head; whoever kills them collects it.", false);
+        r.define(SettingDefinition.integer("bounties.min-amount", "bounties", 10, 1, 1_000_000_000_000L, null, "Smallest bounty."));
+        r.define(SettingDefinition.bool("bounties.announce", "bounties", true, null, "Announces new and claimed bounties in chat."));
+        r.requires("bounties", "economy");
         r.register(new ModuleDefinition("leveling", "Leveling", "Chat XP, levels, /rank and /leaderboard on Discord.",
                 ModuleSide.DISCORD, true, "features.leveling"));
         r.define(SettingDefinition.integer("leveling.xp-per-message", "leveling", 15, 1, 1000, "leveling.xp-per-message",

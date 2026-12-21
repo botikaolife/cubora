@@ -243,6 +243,29 @@ gameplay:
   blocklog:
     enabled: false             # block history and rollbacks: /blocklog
 
+  # Economy and progression (each needs the economy module). Amounts and switches are in /settings.
+  rewards:
+    enabled: false             # /daily reward with a streak bonus; days change at midnight UTC
+
+  banknotes:
+    enabled: false             # /withdraw writes a paper banknote; right-click it to cash it
+
+  shop:
+    enabled: false             # /shop and /sell. Only plain items sell (no names, enchantments or damage)
+    # One line per item: MATERIAL <buy price> <sell price>. 0 or - means "not offered". A sell price above the
+    # buy price is refused, so nobody can make money by buying and selling the same item.
+    items:
+      - "COBBLESTONE 1 0.10"
+      - "OAK_LOG 4 1"
+      - "BREAD 5 0"
+      - "COAL 0 2"
+      - "IRON_INGOT 20 8"
+      - "GOLD_INGOT 0 15"
+      - "DIAMOND 200 80"
+
+  bounties:
+    enabled: false             # /bounty: money held until someone kills the target
+
   # Per-world overrides: a module listed here keeps running, but its commands are refused to players in that world.
   # Example:
   #   world_nether:

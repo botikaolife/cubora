@@ -399,6 +399,27 @@ commands:
     description: "Show the staff audit trail"
     usage: "/audit [player]"
     permission: minecord.audit
+  daily:
+    description: "Claim your daily reward or see the longest streaks"
+    usage: "/daily [top]"
+    permission: minecord.daily
+  withdraw:
+    description: "Turn money into a banknote"
+    usage: "/withdraw <amount>"
+    aliases: [banknote]
+    permission: minecord.banknote
+  shop:
+    description: "Open the server shop"
+    usage: "/shop"
+    permission: minecord.shop
+  sell:
+    description: "Sell the item in your hand, or everything the shop buys"
+    usage: "/sell hand|all"
+    permission: minecord.shop.sell
+  bounty:
+    description: "Place, list, check or cancel bounties"
+    usage: "/bounty set <player> <amount> | list | check <player> | cancel <player>"
+    permission: minecord.bounty
 
 permissions:
   minecord.*:
@@ -515,6 +536,15 @@ permissions:
       minecord.blocklog.rollback: true
       minecord.audit: true
       minecord.teleport.bypass-worlds: true
+      minecord.daily: true
+      minecord.banknote: true
+      minecord.banknote.redeem: true
+      minecord.shop: true
+      minecord.shop.sell: true
+      minecord.bounty: true
+      minecord.bounty.set: true
+      minecord.bounty.claim: true
+      minecord.bounty.exempt: true
   minecord.help:
     description: "Use /help"
     default: true
@@ -849,3 +879,30 @@ permissions:
   minecord.teleport.bypass-worlds:
     description: "Teleport into worlds listed under gameplay.teleport.blocked-worlds"
     default: op
+  minecord.daily:
+    description: "Claim the daily reward"
+    default: true
+  minecord.banknote:
+    description: "Write banknotes with /withdraw"
+    default: true
+  minecord.banknote.redeem:
+    description: "Cash banknotes by right-clicking them"
+    default: true
+  minecord.shop:
+    description: "Open and buy from the server shop"
+    default: true
+  minecord.shop.sell:
+    description: "Sell items to the server shop"
+    default: true
+  minecord.bounty:
+    description: "List and check bounties"
+    default: true
+  minecord.bounty.set:
+    description: "Place and cancel bounties"
+    default: true
+  minecord.bounty.claim:
+    description: "Collect bounties by killing their target"
+    default: true
+  minecord.bounty.exempt:
+    description: "Nobody can place a bounty on you"
+    default: false

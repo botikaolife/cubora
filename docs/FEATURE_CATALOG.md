@@ -55,6 +55,10 @@ Statuses say what is in source and what was tested; nothing here is live-verifie
 | `warps` | Public/private/rank warps, category, cost, cooldown and permissions |
 | `teleport` | TPA, back, RTP, spawn, requests, safety checks, cooldowns and world rules |
 | `economy` | Balance, pay, baltop, ledger, admin issuance and currency types |
+| `rewards` | `/daily` reward with streak bonus and streak leaderboard |
+| `banknotes` | `/withdraw` paper notes, each cashable once |
+| `shop` | Server shop menu, `/sell`, sell tax |
+| `bounties` | Escrowed bounties paid to the killer |
 | `trade` | Player trade, escrow, confirmation, timeout, cancellation and history |
 | `shops` | Admin shops, player shops, sell, worth, taxes, restock and shop analytics |
 | `auction` | Listings, bids, buy-now, fees, expiry, search, history and notifications |

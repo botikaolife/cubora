@@ -35,7 +35,7 @@ class MinecraftSetupTest {
     }
 
     /** Minecraft modules in the catalog, and how many of them ship switched on. */
-    private static final int MC_MODULES = 24;
+    private static final int MC_MODULES = 28;
     private static final int ON_BY_DEFAULT = 19;
 
     private SettingsAdminTest.MapConfig config;
@@ -217,9 +217,10 @@ class MinecraftSetupTest {
         setup.choose(draft, "full");
         MinecraftSetup.Outcome out = setup.apply(draft, "Alex");
         assertFalse(out.completed());
-        assertEquals(1, out.failed().size());
-        assertTrue(out.failed().get(0).startsWith("Economy:"), out.failed().toString());
-        assertEquals(MC_MODULES - 3, out.changed().size(), "the other modules still switched");
+        // Economy fails, and the four economy add-ons the full preset turns on cannot start without it.
+        assertEquals(5, out.failed().size(), out.failed().toString());
+        assertTrue(out.failed().stream().anyMatch(f -> f.startsWith("Economy:")), out.failed().toString());
+        assertEquals(MC_MODULES - 7, out.changed().size(), "the other modules still switched");
         assertFalse(on("economy"), "the failed module keeps its old state");
         assertFalse(setup.status().completed());
     }
@@ -307,7 +308,8 @@ class MinecraftSetupTest {
     @Test
     void moduleIdListHasTheMinecraftModulesInOrder() {
         assertEquals(List.of("homes", "warps", "spawn", "tpa", "rtp", "economy", "trade", "kits", "stats", "moderation", "activity", "announcements", "protection",
-                "adminutils", "social", "mail", "chat", "chatfilter", "visuals", "staff", "reports", "appeals", "claims", "blocklog"), setup.moduleIdList());
+                "adminutils", "social", "mail", "chat", "chatfilter", "visuals", "staff", "reports", "appeals", "claims", "blocklog",
+                "rewards", "banknotes", "shop", "bounties"), setup.moduleIdList());
     }
 
     @Test

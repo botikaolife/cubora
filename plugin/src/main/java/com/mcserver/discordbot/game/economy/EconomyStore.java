@@ -144,34 +144,40 @@ public class EconomyStore {
     public Result deposit(UUID to, long cents, String type, String actor, String note) {
         if (cents <= 0) return INVALID;
         Result[] out = new Result[1];
-        db.transaction(() -> {
-            long before = balanceOrZero(to);
-            if (before + cents > Money.MAX_CENTS) {
-                out[0] = new Result(Status.RECEIVER_FULL, -1, before);
-                return;
-            }
-            write(to, before + cents);
-            log(type, "", to.toString(), cents, -1, before + cents, actor, note);
-            out[0] = new Result(Status.OK, -1, before + cents);
-        });
+        db.transaction(() -> out[0] = depositWithin(to, cents, type, actor, note));
         return out[0];
+    }
+
+    /**
+     * Body of {@link #deposit}, for stores that already run inside {@code db.transaction} and must move money
+     * together with their own rows (rewards, banknotes, bounties). Never opens a transaction of its own:
+     * SQLite has no nested transactions here, so an inner commit would commit the caller's work early.
+     */
+    public Result depositWithin(UUID to, long cents, String type, String actor, String note) {
+        if (cents <= 0) return INVALID;
+        long before = balanceOrZero(to);
+        if (before + cents > Money.MAX_CENTS) return new Result(Status.RECEIVER_FULL, -1, before);
+        write(to, before + cents);
+        log(type, "", to.toString(), cents, -1, before + cents, actor, note);
+        return new Result(Status.OK, -1, before + cents);
     }
 
     /** Removes money (admin, fees). */
     public Result withdraw(UUID from, long cents, String type, String actor, String note) {
         if (cents <= 0) return INVALID;
         Result[] out = new Result[1];
-        db.transaction(() -> {
-            long before = balanceOrZero(from);
-            if (before < cents) {
-                out[0] = new Result(Status.INSUFFICIENT_FUNDS, before, -1);
-                return;
-            }
-            write(from, before - cents);
-            log(type, from.toString(), "", cents, before - cents, -1, actor, note);
-            out[0] = new Result(Status.OK, before - cents, -1);
-        });
+        db.transaction(() -> out[0] = withdrawWithin(from, cents, type, actor, note));
         return out[0];
+    }
+
+    /** Body of {@link #withdraw}; same rules as {@link #depositWithin}. */
+    public Result withdrawWithin(UUID from, long cents, String type, String actor, String note) {
+        if (cents <= 0) return INVALID;
+        long before = balanceOrZero(from);
+        if (before < cents) return new Result(Status.INSUFFICIENT_FUNDS, before, -1);
+        write(from, before - cents);
+        log(type, from.toString(), "", cents, before - cents, -1, actor, note);
+        return new Result(Status.OK, before - cents, -1);
     }
 
     /** Sets an exact balance (0 allowed). The log records the difference. */

@@ -26,7 +26,11 @@ public final class HelpTopics {
                     of("rtp", "rtp"))),
             new Topic("economy", "Money and trading", "GOLD_INGOT", join(
                     of("economy", "balance", "pay", "baltop", "transactions", "eco", "ecolog"),
-                    of("trade", "trade"))),
+                    of("trade", "trade"),
+                    of("rewards", "daily"),
+                    of("banknotes", "withdraw"),
+                    of("shop", "shop", "sell"),
+                    of("bounties", "bounty"))),
             new Topic("kits", "Kits and ranks", "CHEST", join(of("kits", "kit", "kits", "kitreset"), of(null, "ranks"))),
             new Topic("players", "Profiles and stats", "PLAYER_HEAD",
                     of("stats", "profile", "stats", "playtime", "seen")),

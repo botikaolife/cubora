@@ -295,6 +295,27 @@ public final class GameplayModule {
 
         bind("audit", null, new AuditCommand(plugin, db, audit));
 
+        // ---- MAJOR-I: economy and progression. Each needs the economy module (declared in ModuleCatalog). ------
+        com.mcserver.discordbot.game.rewards.DailyCommand daily = new com.mcserver.discordbot.game.rewards.DailyCommand(
+                plugin, db, config, settings, new com.mcserver.discordbot.game.rewards.DailyStore(db, economyStore));
+        modules.bind("rewards", listenerModule(daily, () -> { }, daily::clear));
+        bind("daily", "rewards", daily);
+
+        com.mcserver.discordbot.game.banknote.BanknoteModule banknotes = new com.mcserver.discordbot.game.banknote.BanknoteModule(
+                plugin, db, config, settings, new com.mcserver.discordbot.game.banknote.BanknoteStore(db, economyStore));
+        modules.bind("banknotes", listenerModule(banknotes, () -> { }, banknotes::clear));
+        bind("withdraw", "banknotes", banknotes);
+
+        com.mcserver.discordbot.game.shop.ShopModule shop = new com.mcserver.discordbot.game.shop.ShopModule(plugin, config, settings, economy);
+        modules.bind("shop", lifecycle(shop::start, shop::clear));
+        bind("shop", "shop", shop);
+        bind("sell", "shop", shop);
+
+        com.mcserver.discordbot.game.bounty.BountyModule bounties = new com.mcserver.discordbot.game.bounty.BountyModule(
+                plugin, db, config, settings, new com.mcserver.discordbot.game.bounty.BountyStore(db, economyStore), directory);
+        modules.bind("bounties", listenerModule(bounties, () -> { }, () -> { }));
+        bind("bounty", "bounties", bounties);
+
         bind("minecord", null, new AdminCommand());
         bind("help", null, new HelpMenuCommand(plugin, settings));
         SettingsAdmin settingsAdmin = new SettingsAdmin(settings, modules, msg -> plugin.getLogger().warning(msg));

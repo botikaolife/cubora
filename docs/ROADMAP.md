@@ -84,7 +84,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 **Done when:** transfers are transactional/idempotent, duplication/exploit paths are considered, and players can see a useful history of their own economy/progression.
 
-**Status:** planned
+**Status:** IN PROGRESS (2026-12-21). The first slice is in source: `rewards` (daily and streaks), `banknotes`, `shop` (buy, sell and sell tax) and `bounties`, with transactional stores and migration v11. Maven green; not live-tested. Still to do: banks and interest, player shops and auctions, jobs, quests and achievements, seasonal tracks, crates and cosmetics.
 
 # MAJOR II — Discord community powerhouse
 

@@ -318,6 +318,38 @@ final class Migrations {
                             + " created_at INTEGER NOT NULL)",
                     "CREATE INDEX idx_audit_created ON mc_audit(created_at)",
                     "CREATE INDEX idx_audit_target ON mc_audit(target, id)"
+            ),
+            // v11: MAJOR-I economy - daily reward claims (one row per player per UTC day, so a day can never be claimed
+            // twice), banknotes (a note is redeemed at most once, whatever happens to the paper item) and bounties held in
+            // escrow until claimed or cancelled. Money itself still moves only through balances and eco_log.
+            List.of(
+                    "CREATE TABLE mc_daily_claims ("
+                            + " uuid TEXT NOT NULL,"
+                            + " day INTEGER NOT NULL,"
+                            + " streak INTEGER NOT NULL CHECK (streak >= 1),"
+                            + " amount INTEGER NOT NULL CHECK (amount >= 0),"
+                            + " claimed_at INTEGER NOT NULL,"
+                            + " PRIMARY KEY (uuid, day))",
+                    "CREATE TABLE mc_banknotes ("
+                            + " id TEXT PRIMARY KEY,"
+                            + " issuer_uuid TEXT NOT NULL,"
+                            + " amount INTEGER NOT NULL CHECK (amount > 0),"
+                            + " created_at INTEGER NOT NULL,"
+                            + " redeemed_by TEXT,"
+                            + " redeemed_at INTEGER,"
+                            + " CHECK ((redeemed_by IS NULL) = (redeemed_at IS NULL)))",
+                    "CREATE TABLE mc_bounties ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " target_uuid TEXT NOT NULL,"
+                            + " target_name TEXT NOT NULL,"
+                            + " setter_uuid TEXT NOT NULL,"
+                            + " setter_name TEXT NOT NULL,"
+                            + " amount INTEGER NOT NULL CHECK (amount > 0),"
+                            + " status TEXT NOT NULL CHECK (status IN ('OPEN','CLAIMED','CANCELLED')),"
+                            + " created_at INTEGER NOT NULL,"
+                            + " closed_by TEXT,"
+                            + " closed_at INTEGER)",
+                    "CREATE INDEX idx_bounties_target ON mc_bounties(target_uuid, status)"
             )
     );
 
