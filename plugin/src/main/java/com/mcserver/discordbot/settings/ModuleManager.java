@@ -22,6 +22,15 @@ public final class ModuleManager {
     private final Consumer<String> warn;
     private final Map<String, ModuleLifecycle> lifecycles = new LinkedHashMap<>();
     private final Map<String, State> states = new LinkedHashMap<>();
+    private final List<java.util.function.BiConsumer<String, State>> listeners = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /**
+     * Called with (module id, new state) whenever a module's state actually changes, on the thread that changed it.
+     * Used to refresh what players can see (command lists). A listener that throws is logged and ignored.
+     */
+    public void onStateChange(java.util.function.BiConsumer<String, State> listener) {
+        listeners.add(listener);
+    }
 
     public ModuleManager(ModuleRegistry registry, SettingsService settings, Consumer<String> warn) {
         this.registry = registry;
@@ -109,7 +118,7 @@ public final class ModuleManager {
             return new Result(true, module.displayName() + " is now on. Its data was kept.");
         }
         if (now == State.RUNNING) tryDisable(moduleId);
-        else states.put(moduleId, State.DISABLED);
+        else setState(moduleId, State.DISABLED);
         return new Result(true, module.displayName() + " is now off. Its data was kept.");
     }
 
@@ -130,10 +139,10 @@ public final class ModuleManager {
     private boolean tryEnable(String id) {
         try {
             lifecycles.get(id).enable();
-            states.put(id, State.RUNNING);
+            setState(id, State.RUNNING);
             return true;
         } catch (Exception | LinkageError e) {
-            states.put(id, State.FAILED);
+            setState(id, State.FAILED);
             warn.accept("Module " + id + " failed to start: " + e);
             return false;
         }
@@ -142,11 +151,23 @@ public final class ModuleManager {
     private void tryDisable(String id) {
         try {
             lifecycles.get(id).disable();
-            states.put(id, State.DISABLED);
+            setState(id, State.DISABLED);
         } catch (Exception | LinkageError e) {
             // Treated as off: the module was asked to stop, and keeping it "running" would hide the problem.
-            states.put(id, State.FAILED);
+            setState(id, State.FAILED);
             warn.accept("Module " + id + " failed to stop cleanly: " + e);
+        }
+    }
+
+    private void setState(String id, State next) {
+        State previous = states.put(id, next);
+        if (previous == next) return;
+        for (java.util.function.BiConsumer<String, State> listener : listeners) {
+            try {
+                listener.accept(id, next);
+            } catch (RuntimeException e) {
+                warn.accept("Module state listener failed for " + id + ": " + e);
+            }
         }
     }
 }

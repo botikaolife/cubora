@@ -48,6 +48,7 @@ import com.mcserver.discordbot.game.trade.TradeCommand;
 import com.mcserver.discordbot.game.trade.TradeManager;
 import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.game.util.PlayerDirectory;
+import com.mcserver.discordbot.settings.CommandOwners;
 import com.mcserver.discordbot.settings.ModuleLifecycle;
 import com.mcserver.discordbot.settings.MinecraftSetup;
 import com.mcserver.discordbot.settings.ModuleManager;
@@ -91,6 +92,7 @@ public final class GameplayModule {
     private LogRuntime activityRuntime;
     private AnnounceRuntime announceRuntime;
     private ProtectRuntime protectRuntime;
+    private CommandGate commandGate;
 
     private final boolean recordNames;
     private final SettingsService settings;
@@ -113,6 +115,8 @@ public final class GameplayModule {
         PlayerDirectory directory = new PlayerDirectory(db);
 
         plugin.getServer().getPluginManager().registerEvents(new MenuManager(), plugin);
+        commandGate = new CommandGate(plugin, new CommandOwners(settings.registry(), plugin.getName()), modules);
+        plugin.getServer().getPluginManager().registerEvents(commandGate, plugin);
         if (recordNames) plugin.getServer().getPluginManager().registerEvents(new NameRecorder(), plugin);
 
         // Ranks: limit overrides read by homes, teleports and /rtp. Not a module: no ranks loaded = no change.
@@ -131,7 +135,7 @@ public final class GameplayModule {
         EconomyService economy = new EconomyService(plugin, db, config, economyStore);
         modules.bind("economy", listenerModule(economy, () -> economy.loadOnline(Bukkit.getOnlinePlayers()), economy::unloadAll));
         EconomyCommands economyCommands = new EconomyCommands(plugin, db, config, economy, directory);
-        for (String name : List.of("balance", "pay", "baltop", "eco", "transactions", "ecolog")) bind(name, economyCommands);
+        for (String name : List.of("balance", "pay", "baltop", "eco", "transactions", "ecolog")) bind(name, "economy", economyCommands);
 
         rtp = new RtpService(plugin, config, teleports, economy, ranks); // charges only while the economy module is on
         modules.bind("rtp", lifecycle(() -> { }, () -> rtp.shutdown()));
@@ -142,8 +146,8 @@ public final class GameplayModule {
                 () -> { for (Player online : Bukkit.getOnlinePlayers()) homes.loadAsync(online.getUniqueId()); },
                 () -> { for (Player online : Bukkit.getOnlinePlayers()) homes.unload(online.getUniqueId()); }));
         HomeCommands homeCommands = new HomeCommands(config, homes, teleports, ranks);
-        for (String name : List.of("sethome", "home", "homes", "delhome", "renamehome")) bind(name, homeCommands);
-        bind("ranks", new RankCommand(config, ranks, homeCommands::limitFor));
+        for (String name : List.of("sethome", "home", "homes", "delhome", "renamehome")) bind(name, "homes", homeCommands);
+        bind("ranks", null, new RankCommand(config, ranks, homeCommands::limitFor));
 
         // Warps and spawn
         WarpStore warps = new WarpStore(db);
@@ -153,16 +157,19 @@ public final class GameplayModule {
         // Command and join/respawn handlers check the switches live, so these two need no start or stop work.
         modules.bind("warps", lifecycle(() -> { }, () -> { }));
         modules.bind("spawn", lifecycle(() -> { }, () -> { }));
-        for (String name : List.of("warp", "warps", "setwarp", "delwarp", "spawn", "setspawn")) bind(name, warpCommands);
+        for (String name : List.of("warp", "warps", "setwarp", "delwarp")) bind(name, "warps", warpCommands);
+        for (String name : List.of("spawn", "setspawn")) bind(name, "spawn", warpCommands);
 
         // Teleport requests, /back, /rtp
         TeleportCommands teleportCommands = new TeleportCommands(config, teleports, tpa, rtp);
-        for (String name : List.of("tpa", "tpahere", "tpaccept", "tpdeny", "tpcancel", "back", "rtp")) bind(name, teleportCommands);
+        for (String name : List.of("tpa", "tpahere", "tpaccept", "tpdeny", "tpcancel")) bind(name, "tpa", teleportCommands);
+        bind("back", null, teleportCommands); // /back is part of the always-on teleport core
+        bind("rtp", "rtp", teleportCommands);
 
         // Trading
         trades = new TradeManager(plugin, db, config, economy);
         modules.bind("trade", listenerModule(trades, () -> { }, () -> trades.shutdown("trading was turned off.")));
-        bind("trade", new TradeCommand(config, trades));
+        bind("trade", "trade", new TradeCommand(config, trades));
 
         // Kits
         kits = new KitManager(plugin, ranks); // ranks are already loaded above: a kit's rank: is checked against them
@@ -170,16 +177,16 @@ public final class GameplayModule {
         KitService kitService = new KitService(plugin, db, config, kits, new KitStore(db), economy, ranks);
         modules.bind("kits", listenerModule(kitService, () -> { }, () -> { }));
         KitCommands kitCommands = new KitCommands(config, kitService);
-        bind("kit", kitCommands);
-        bind("kits", kitCommands);
-        bind("kitreset", new KitResetCommand(plugin, db, config, kitService, directory));
+        bind("kit", "kits", kitCommands);
+        bind("kits", "kits", kitCommands);
+        bind("kitreset", "kits", new KitResetCommand(plugin, db, config, kitService, directory));
 
         // Statistics and profiles
         StatsStore statsStore = new StatsStore(db);
         tracker = new StatsTracker(plugin, db, statsStore);
         modules.bind("stats", listenerModule(tracker, tracker::start, tracker::shutdown));
         StatsCommands statsCommands = new StatsCommands(plugin, db, config, statsStore, tracker, directory, economyStore, homes);
-        for (String name : List.of("profile", "stats", "playtime", "seen")) bind(name, statsCommands);
+        for (String name : List.of("profile", "stats", "playtime", "seen")) bind(name, "stats", statsCommands);
 
         // Moderation: mutes, warnings and freezes. The listener is the whole module: switching
         // it off unregisters it, so nobody is muted or frozen, and the stored mutes stay for when it is switched on.
@@ -187,36 +194,36 @@ public final class GameplayModule {
         ModListener modListener = new ModListener(plugin, modService, config::mutedBlockedCommands, config::frozenAllowedCommands);
         modules.bind("moderation", listenerModule(modListener, () -> modListener.loadOnline(Bukkit.getOnlinePlayers()), modService::shutdown));
         ModCommands modCommands = new ModCommands(plugin, db, config, modService, directory);
-        for (String name : List.of("mute", "unmute", "warn", "punishments", "freeze", "unfreeze")) bind(name, modCommands);
+        for (String name : List.of("mute", "unmute", "warn", "punishments", "freeze", "unfreeze")) bind(name, "moderation", modCommands);
 
         // Activity log: join, quit, death and (only when an admin lists them) commands. Like moderation, the listener
         // is the module: switching it off unregisters it and stops the prune timer, and the stored rows stay.
         LogService logService = new LogService(new LogStore(db));
         activityRuntime = new LogRuntime(plugin, db::async, config, logService);
         modules.bind("activity", listenerModule(new LogListener(plugin, db::async, logService), activityRuntime::start, activityRuntime::stop));
-        bind("activity", new ActivityCommand(plugin, db, config, logService, directory));
+        bind("activity", "activity", new ActivityCommand(plugin, db, config, logService, directory));
 
         // Announcements: a rotating chat message on a main-thread timer. The timer is the module: switching it off
         // cancels it. Nothing is stored in the database.
         AnnounceService announceService = new AnnounceService();
         announceRuntime = new AnnounceRuntime(plugin, config, announceService);
         modules.bind("announcements", lifecycle(announceRuntime::start, announceRuntime::stop));
-        bind("announcements", new AnnounceCommand(config, announceService, announceRuntime));
+        bind("announcements", "announcements", new AnnounceCommand(config, announceService, announceRuntime));
 
         // Spawn protection: one listener that refuses break, place and interact near a world spawn. The listener is the
         // module: switching it off unregisters it. Nothing is stored in the database.
         ProtectService protectService = new ProtectService();
         protectRuntime = new ProtectRuntime(plugin, config, protectService);
         modules.bind("protection", listenerModule(new ProtectListener(protectService), protectRuntime::start, protectRuntime::stop));
-        bind("protection", new ProtectCommand(config, protectService));
+        bind("protection", "protection", new ProtectCommand(config, protectService));
 
-        bind("minecord", new AdminCommand());
-        bind("help", new HelpMenuCommand(plugin, settings));
+        bind("minecord", null, new AdminCommand());
+        bind("help", null, new HelpMenuCommand(plugin, settings));
         SettingsAdmin settingsAdmin = new SettingsAdmin(settings, modules, msg -> plugin.getLogger().warning(msg));
-        bind("settings", new SettingsCommand(settingsAdmin, new SettingsMenus(settingsAdmin)));
+        bind("settings", null, new SettingsCommand(settingsAdmin, new SettingsMenus(settingsAdmin)));
         MinecraftSetup minecraftSetup = new MinecraftSetup(settingsAdmin, new SetupStateStore(db), System::currentTimeMillis,
                 msg -> plugin.getLogger().warning(msg));
-        bind("setup", new SetupCommand(minecraftSetup, new SetupMenus(minecraftSetup, config::describe), config::describe));
+        bind("setup", null, new SetupCommand(minecraftSetup, new SetupMenus(minecraftSetup, config::describe), config::describe));
         plugin.getLogger().info("Gameplay systems ready (homes, warps, spawn, teleports, economy, trading, kits, stats, moderation, activity log, announcements, spawn protection).");
     }
 
@@ -262,14 +269,17 @@ public final class GameplayModule {
         };
     }
 
-    private void bind(String name, CommandExecutor executor) {
+    /**
+     * Attaches a command. {@code moduleId} is the module that owns it (null = always available): while that module is
+     * not running the command is refused with one consistent message and hidden from players' command lists.
+     */
+    private void bind(String name, String moduleId, CommandExecutor executor) {
         PluginCommand command = plugin.getCommand(name);
         if (command == null) {
             plugin.getLogger().warning("Command /" + name + " is missing from plugin.yml");
             return;
         }
-        command.setExecutor(executor);
-        if (executor instanceof TabCompleter completer) command.setTabCompleter(completer);
+        commandGate.attach(command, moduleId, executor);
     }
 
     /** Keeps the last-known-name table current when the Discord linking listener is not running. */

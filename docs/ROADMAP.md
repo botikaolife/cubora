@@ -41,7 +41,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 **Done when:** module state has one clear source of truth; disabled features have no outward behavior; disabling does not delete data; dependency failures are understandable; and an owner can configure the server without editing Java.
 
-**Status:** NEXT
+**Status:** IN PROGRESS — slice 1 (central command gate) in source, not built; see `NEXT.md` for the remaining checklist.
 
 ## BETA-02 — Complete everyday Minecraft experience
 

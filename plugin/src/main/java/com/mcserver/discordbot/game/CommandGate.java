@@ -1,0 +1,94 @@
+package com.mcserver.discordbot.game;
+
+import com.mcserver.discordbot.game.settings.SettingsMenus;
+import com.mcserver.discordbot.game.util.Msg;
+import com.mcserver.discordbot.settings.CommandOwners;
+import com.mcserver.discordbot.settings.ModuleManager;
+import org.bukkit.Bukkit;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.command.TabCompleter;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerCommandSendEvent;
+import org.bukkit.plugin.Plugin;
+
+import java.util.List;
+
+/**
+ * Applies {@link CommandOwners} to real commands. A command whose module is not running:
+ * <ul>
+ *   <li>never reaches the module's executor (one consistent message instead),</li>
+ *   <li>offers no tab completions, and</li>
+ *   <li>is removed from each player's client command list, so it does not show in chat suggestions.</li>
+ * </ul>
+ * When a module starts or stops, online players' command lists are refreshed on the main thread.
+ */
+public final class CommandGate implements Listener {
+
+    private final Plugin plugin;
+    private final CommandOwners owners;
+    private final ModuleManager modules;
+
+    public CommandGate(Plugin plugin, CommandOwners owners, ModuleManager modules) {
+        this.plugin = plugin;
+        this.owners = owners;
+        this.modules = modules;
+        modules.onStateChange((id, state) -> refreshPlayers());
+    }
+
+    /** Attaches {@code executor} to {@code command}; if {@code moduleId} is non-null, the module gates it. */
+    public void attach(PluginCommand command, String moduleId, CommandExecutor executor) {
+        if (moduleId == null) {
+            command.setExecutor(executor);
+            if (executor instanceof TabCompleter completer) command.setTabCompleter(completer);
+            return;
+        }
+        owners.own(command.getName(), moduleId);
+        for (String alias : command.getAliases()) owners.own(alias, moduleId);
+        Gated gated = new Gated(executor);
+        command.setExecutor(gated);
+        command.setTabCompleter(gated);
+    }
+
+    @EventHandler
+    public void onCommandSend(PlayerCommandSendEvent event) {
+        event.getCommands().removeAll(owners.hidden(event.getCommands(), modules::state));
+    }
+
+    private void refreshPlayers() {
+        if (!plugin.isEnabled()) return; // shutting down: no tasks may be scheduled, and nobody needs a refresh
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            for (Player player : Bukkit.getOnlinePlayers()) player.updateCommands();
+        });
+    }
+
+    private final class Gated implements CommandExecutor, TabCompleter {
+        private final CommandExecutor delegate;
+
+        Gated(CommandExecutor delegate) {
+            this.delegate = delegate;
+        }
+
+        @Override
+        public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+            String moduleId = owners.owner(command.getName());
+            String refusal = owners.refusal(command.getName(), modules.state(moduleId),
+                    sender.hasPermission(SettingsMenus.PERMISSION));
+            if (refusal != null) {
+                Msg.err(sender, refusal);
+                return true;
+            }
+            return delegate.onCommand(sender, command, label, args);
+        }
+
+        @Override
+        public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+            if (!owners.allowed(command.getName(), modules::state)) return List.of();
+            return delegate instanceof TabCompleter completer ? completer.onTabComplete(sender, command, alias, args) : null;
+        }
+    }
+}

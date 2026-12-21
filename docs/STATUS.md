@@ -30,7 +30,7 @@ These are source-level observations, not proof that every feature compiles or wo
 
 ## Current next job
 
-`BETA-01` — core platform, module toggles and setup foundation. Read `NEXT.md` and only the matching job in `ROADMAP.md`.
+`BETA-01` — core platform, module toggles and setup foundation (in progress). Slice 1 (2026-12-21, source only, not built): central Minecraft command gate — disabled/failed modules' commands are refused, untab-completable and hidden from clients; `ModuleManager` now notifies state changes. Remaining items are in `NEXT.md`.
 
 ## GitHub update and release policy
 
