@@ -17,12 +17,19 @@ class ModuleCatalogTest {
     void knowsEveryExistingGameplaySwitchAndTheDiscordModules() {
         ModuleRegistry r = ModuleCatalog.defaults();
         Set<String> ids = r.modules().stream().map(ModuleDefinition::id).collect(Collectors.toSet());
-        assertEquals(Set.of("homes", "warps", "spawn", "tpa", "rtp", "economy", "trade", "kits", "stats", "moderation", "activity", "announcements", "protection", "leveling", "automod", "bridge"), ids);
+        assertEquals(Set.of("homes", "warps", "spawn", "tpa", "rtp", "economy", "trade", "kits", "stats", "moderation", "activity", "announcements", "protection",
+                "adminutils", "social", "mail", "chat", "chatfilter", "visuals", "staff", "reports", "appeals", "claims", "blocklog",
+                "leveling", "automod", "bridge"), ids);
+        // Modules that change what every player sees or protect land ship switched off; the owner opts in.
+        Set<String> offByDefault = Set.of("chat", "chatfilter", "visuals", "claims", "blocklog");
         for (ModuleDefinition m : r.modules()) {
             assertTrue(m.description().length() <= 100, m.id());
             assertEquals(m.enabledKey(), r.settingsOf(m.id()).get(0).key(), m.id() + ": the switch comes first");
-            assertTrue(m.defaultEnabled(), m.id() + " matches the shipped default (on)");
+            assertEquals(!offByDefault.contains(m.id()), m.defaultEnabled(), m.id() + " matches the shipped default");
         }
+        assertEquals(List.of("moderation"), r.requirements("appeals"));
+        assertEquals(List.of("appeals"), r.dependents("moderation"));
+        assertEquals(List.of("economy"), r.suggestions("trade"));
         assertEquals(ModuleSide.DISCORD, r.module("leveling").side());
         assertEquals(ModuleSide.DISCORD, r.module("automod").side());
         assertEquals(ModuleSide.MINECRAFT, r.module("homes").side());

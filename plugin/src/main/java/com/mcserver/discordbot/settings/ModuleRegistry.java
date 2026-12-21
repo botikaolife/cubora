@@ -16,6 +16,8 @@ public final class ModuleRegistry {
 
     private final Map<String, ModuleDefinition> modules = new LinkedHashMap<>();
     private final Map<String, SettingDefinition> settings = new LinkedHashMap<>();
+    private final Map<String, List<String>> requires = new LinkedHashMap<>();
+    private final Map<String, List<String>> suggests = new LinkedHashMap<>();
 
     public synchronized ModuleRegistry register(ModuleDefinition module) {
         if (modules.containsKey(module.id())) throw new IllegalStateException("Module already registered: " + module.id());
@@ -34,6 +36,56 @@ public final class ModuleRegistry {
         if (settings.containsKey(setting.key())) throw new IllegalStateException("Setting already defined: " + setting.key());
         settings.put(setting.key(), setting);
         return this;
+    }
+
+    /**
+     * Declares that {@code moduleId} cannot run without each of {@code needed}. A needed module must already be
+     * registered, so start order (registration order) always brings it up first and a cycle cannot be declared.
+     *
+     * @throws IllegalStateException unknown module, a module requiring itself, or a needed module registered later
+     */
+    public synchronized ModuleRegistry requires(String moduleId, String... needed) {
+        checkRelation(moduleId, needed, true);
+        List<String> list = requires.computeIfAbsent(moduleId, k -> new ArrayList<>());
+        for (String n : needed) if (!list.contains(n)) list.add(n);
+        return this;
+    }
+
+    /** Declares that {@code moduleId} works on its own but does more when each of {@code others} is on. */
+    public synchronized ModuleRegistry suggests(String moduleId, String... others) {
+        checkRelation(moduleId, others, false);
+        List<String> list = suggests.computeIfAbsent(moduleId, k -> new ArrayList<>());
+        for (String n : others) if (!list.contains(n)) list.add(n);
+        return this;
+    }
+
+    private void checkRelation(String moduleId, String[] others, boolean ordered) {
+        if (!modules.containsKey(moduleId)) throw new IllegalStateException("Module not registered: " + moduleId);
+        List<String> order = new ArrayList<>(modules.keySet());
+        for (String other : others) {
+            if (!modules.containsKey(other)) throw new IllegalStateException(moduleId + ": unknown module " + other);
+            if (other.equals(moduleId)) throw new IllegalStateException(moduleId + " cannot depend on itself");
+            if (ordered && order.indexOf(other) > order.indexOf(moduleId)) {
+                throw new IllegalStateException(moduleId + " requires " + other + ", which must be registered first");
+            }
+        }
+    }
+
+    /** Modules this one cannot run without, in declaration order. */
+    public synchronized List<String> requirements(String moduleId) {
+        return List.copyOf(requires.getOrDefault(moduleId, List.of()));
+    }
+
+    /** Modules this one works better with. */
+    public synchronized List<String> suggestions(String moduleId) {
+        return List.copyOf(suggests.getOrDefault(moduleId, List.of()));
+    }
+
+    /** Modules that require {@code moduleId}, in registration order. */
+    public synchronized List<String> dependents(String moduleId) {
+        List<String> out = new ArrayList<>();
+        for (Map.Entry<String, List<String>> e : requires.entrySet()) if (e.getValue().contains(moduleId)) out.add(e.getKey());
+        return out;
     }
 
     public synchronized ModuleDefinition module(String id) {

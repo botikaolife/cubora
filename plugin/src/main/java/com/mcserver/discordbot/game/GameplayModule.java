@@ -46,6 +46,28 @@ import com.mcserver.discordbot.game.teleport.WarpSpawnCommands;
 import com.mcserver.discordbot.game.teleport.WarpStore;
 import com.mcserver.discordbot.game.trade.TradeCommand;
 import com.mcserver.discordbot.game.trade.TradeManager;
+import com.mcserver.discordbot.game.admin.AdminUtilCommands;
+import com.mcserver.discordbot.game.audit.AuditCommand;
+import com.mcserver.discordbot.game.audit.AuditLog;
+import com.mcserver.discordbot.game.blocklog.BlockLogModule;
+import com.mcserver.discordbot.game.blocklog.BlockLogStore;
+import com.mcserver.discordbot.game.chat.ChatFilterListener;
+import com.mcserver.discordbot.game.chat.ChatModule;
+import com.mcserver.discordbot.game.chat.VisualsListener;
+import com.mcserver.discordbot.game.claim.ClaimModule;
+import com.mcserver.discordbot.game.claim.ClaimStore;
+import com.mcserver.discordbot.game.mail.MailCommand;
+import com.mcserver.discordbot.game.mail.MailStore;
+import com.mcserver.discordbot.game.mod.AppealCommands;
+import com.mcserver.discordbot.game.mod.AppealStore;
+import com.mcserver.discordbot.game.mod.SanctionCommands;
+import com.mcserver.discordbot.game.mod.SanctionStore;
+import com.mcserver.discordbot.game.report.ReportCommands;
+import com.mcserver.discordbot.game.report.ReportStore;
+import com.mcserver.discordbot.game.social.SocialModule;
+import com.mcserver.discordbot.game.social.SocialStore;
+import com.mcserver.discordbot.game.staff.StaffModule;
+import com.mcserver.discordbot.game.staff.WhitelistStore;
 import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.game.util.PlayerDirectory;
 import com.mcserver.discordbot.settings.CommandOwners;
@@ -115,8 +137,11 @@ public final class GameplayModule {
         PlayerDirectory directory = new PlayerDirectory(db);
 
         plugin.getServer().getPluginManager().registerEvents(new MenuManager(), plugin);
-        commandGate = new CommandGate(plugin, new CommandOwners(settings.registry(), plugin.getName()), modules);
+        CommandOwners commandOwners = new CommandOwners(settings.registry(), plugin.getName());
+        commandGate = new CommandGate(plugin, commandOwners, modules);
+        commandGate.worldRules((world, moduleId) -> config.moduleOffInWorld(world, moduleId));
         plugin.getServer().getPluginManager().registerEvents(commandGate, plugin);
+        AuditLog audit = new AuditLog(db);
         if (recordNames) plugin.getServer().getPluginManager().registerEvents(new NameRecorder(), plugin);
 
         // Ranks: limit overrides read by homes, teleports and /rtp. Not a module: no ranks loaded = no change.
@@ -192,9 +217,14 @@ public final class GameplayModule {
         // it off unregisters it, so nobody is muted or frozen, and the stored mutes stay for when it is switched on.
         ModService modService = new ModService(new ModStore(db));
         ModListener modListener = new ModListener(plugin, modService, config::mutedBlockedCommands, config::frozenAllowedCommands);
-        modules.bind("moderation", listenerModule(modListener, () -> modListener.loadOnline(Bukkit.getOnlinePlayers()), modService::shutdown));
         ModCommands modCommands = new ModCommands(plugin, db, config, modService, directory);
+        SanctionStore sanctionStore = new SanctionStore(db);
+        SanctionCommands sanctionCommands = new SanctionCommands(plugin, db, sanctionStore, modService, directory, audit);
+        // Bans are enforced by SanctionCommands as a login listener, registered and removed together with the mute listener.
+        modules.bind("moderation", listenerModule(List.of(modListener, sanctionCommands),
+                () -> modListener.loadOnline(Bukkit.getOnlinePlayers()), modService::shutdown));
         for (String name : List.of("mute", "unmute", "warn", "punishments", "freeze", "unfreeze")) bind(name, "moderation", modCommands);
+        for (String name : List.of("kick", "ban", "tempban", "unban", "modhistory")) bind(name, "moderation", sanctionCommands);
 
         // Activity log: join, quit, death and (only when an admin lists them) commands. Like moderation, the listener
         // is the module: switching it off unregisters it and stops the prune timer, and the stored rows stay.
@@ -217,14 +247,64 @@ public final class GameplayModule {
         modules.bind("protection", listenerModule(new ProtectListener(protectService), protectRuntime::start, protectRuntime::stop));
         bind("protection", "protection", new ProtectCommand(config, protectService));
 
+        // ---- BETA-02 -----------------------------------------------------------------------------------------
+        AdminUtilCommands adminUtils = new AdminUtilCommands(settings);
+        modules.bind("adminutils", listenerModule(adminUtils, () -> { }, adminUtils::shutdown));
+        for (String name : com.mcserver.discordbot.game.admin.AdminRules.COMMANDS) bind(name, "adminutils", adminUtils);
+
+        SocialModule social = new SocialModule(plugin, db, settings, new SocialStore(db), directory);
+        modules.bind("social", listenerModule(social, social::start, social::stop));
+        for (String name : List.of("msg", "reply", "ignore", "nick", "socialspy", "msgtoggle")) bind(name, "social", social);
+
+        MailCommand mail = new MailCommand(plugin, db, settings, new MailStore(db), directory);
+        modules.bind("mail", listenerModule(mail, mail::start, () -> { }));
+        bind("mail", "mail", mail);
+
+        ChatModule chat = new ChatModule(settings, ranks);
+        modules.bind("chat", listenerModule(chat, () -> { }, chat::clear));
+        bind("channel", "chat", chat);
+
+        ChatFilterListener chatFilter = new ChatFilterListener(settings, config);
+        modules.bind("chatfilter", listenerModule(chatFilter, () -> { }, chatFilter::clear));
+
+        VisualsListener visuals = new VisualsListener(settings);
+        modules.bind("visuals", listenerModule(visuals, visuals::start, visuals::stop));
+
+        // ---- BETA-03 -----------------------------------------------------------------------------------------
+        StaffModule staff = new StaffModule(plugin, db, settings, new WhitelistStore(db), audit);
+        modules.bind("staff", listenerModule(staff, () -> { }, staff::stop));
+        for (String name : List.of("vanish", "staffchat", "maintenance", "restartwarn", "wlrequests")) bind(name, "staff", staff);
+
+        ReportCommands reports = new ReportCommands(plugin, db, settings, new ReportStore(db), directory, audit);
+        modules.bind("reports", lifecycle(() -> { }, reports::clear));
+        bind("report", "reports", reports);
+        bind("reports", "reports", reports);
+
+        AppealCommands appeals = new AppealCommands(plugin, db, new AppealStore(db), modService, sanctionStore, audit);
+        modules.bind("appeals", lifecycle(() -> { }, () -> { }));
+        bind("appeal", "appeals", appeals);
+        bind("appeals", "appeals", appeals);
+
+        ClaimModule claims = new ClaimModule(plugin, db, settings, new ClaimStore(db), directory, audit);
+        modules.bind("claims", listenerModule(claims, claims::start, claims::stop));
+        for (String name : List.of("claim", "unclaim", "trust", "untrust", "claims", "claimflag")) bind(name, "claims", claims);
+
+        BlockLogModule blockLog = new BlockLogModule(plugin, db, settings, new BlockLogStore(db), directory, audit);
+        modules.bind("blocklog", listenerModule(blockLog, blockLog::start, blockLog::stop));
+        bind("blocklog", "blocklog", blockLog);
+
+        bind("audit", null, new AuditCommand(plugin, db, audit));
+
         bind("minecord", null, new AdminCommand());
         bind("help", null, new HelpMenuCommand(plugin, settings));
         SettingsAdmin settingsAdmin = new SettingsAdmin(settings, modules, msg -> plugin.getLogger().warning(msg));
+        settingsAdmin.commandLookup(commandOwners::commandsOf);
         bind("settings", null, new SettingsCommand(settingsAdmin, new SettingsMenus(settingsAdmin)));
         MinecraftSetup minecraftSetup = new MinecraftSetup(settingsAdmin, new SetupStateStore(db), System::currentTimeMillis,
                 msg -> plugin.getLogger().warning(msg));
         bind("setup", null, new SetupCommand(minecraftSetup, new SetupMenus(minecraftSetup, config::describe), config::describe));
-        plugin.getLogger().info("Gameplay systems ready (homes, warps, spawn, teleports, economy, trading, kits, stats, moderation, activity log, announcements, spawn protection).");
+        plugin.getLogger().info("Gameplay systems ready (" + settings.registry().modules().stream()
+                .filter(m -> m.side() == com.mcserver.discordbot.settings.ModuleSide.MINECRAFT).count() + " Minecraft modules).");
     }
 
     /** Called from onDisable, before the database closes. */
@@ -251,19 +331,23 @@ public final class GameplayModule {
      * switching it off unregisters it and runs {@code onDisable}. Stored data is never touched.
      */
     private ModuleLifecycle listenerModule(Listener listener, Runnable onEnable, Runnable onDisable) {
+        return listenerModule(List.of(listener), onEnable, onDisable);
+    }
+
+    private ModuleLifecycle listenerModule(List<Listener> listeners, Runnable onEnable, Runnable onDisable) {
         return new ModuleLifecycle() {
             @Override public void enable() {
-                plugin.getServer().getPluginManager().registerEvents(listener, plugin);
+                for (Listener listener : listeners) plugin.getServer().getPluginManager().registerEvents(listener, plugin);
                 try {
                     onEnable.run();
                 } catch (RuntimeException e) {
-                    HandlerList.unregisterAll(listener);
+                    for (Listener listener : listeners) HandlerList.unregisterAll(listener);
                     throw e;
                 }
             }
 
             @Override public void disable() {
-                HandlerList.unregisterAll(listener);
+                for (Listener listener : listeners) HandlerList.unregisterAll(listener);
                 onDisable.run();
             }
         };

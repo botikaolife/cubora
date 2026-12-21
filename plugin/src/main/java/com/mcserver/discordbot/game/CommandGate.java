@@ -32,6 +32,12 @@ public final class CommandGate implements Listener {
     private final Plugin plugin;
     private final CommandOwners owners;
     private final ModuleManager modules;
+    private volatile java.util.function.BiPredicate<String, String> offInWorld = (world, module) -> false;
+
+    /** Per-world overrides: {@code (world, moduleId) -> true} refuses that module's commands to players in that world. */
+    public void worldRules(java.util.function.BiPredicate<String, String> rule) {
+        this.offInWorld = rule == null ? (w, m) -> false : rule;
+    }
 
     public CommandGate(Plugin plugin, CommandOwners owners, ModuleManager modules) {
         this.plugin = plugin;
@@ -80,6 +86,10 @@ public final class CommandGate implements Listener {
                     sender.hasPermission(SettingsMenus.PERMISSION));
             if (refusal != null) {
                 Msg.err(sender, refusal);
+                return true;
+            }
+            if (moduleId != null && sender instanceof Player player && offInWorld.test(player.getWorld().getName(), moduleId)) {
+                Msg.err(sender, "That is turned off in this world.");
                 return true;
             }
             return delegate.onCommand(sender, command, label, args);

@@ -63,6 +63,7 @@ public final class SettingsMenus {
             case DISCORD -> "Discord";
             case BOTH -> "Minecraft and Discord";
         });
+        for (String extra : admin.relations(id, row.status())) lore.add("§8" + extra.strip());
         if (row.status() == SettingsAdmin.Status.UNAVAILABLE) {
             lore.add("§8" + (row.module().side() == com.mcserver.discordbot.settings.ModuleSide.MINECRAFT
                     ? "Not available in this build."

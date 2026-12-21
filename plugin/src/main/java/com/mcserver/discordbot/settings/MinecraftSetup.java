@@ -82,6 +82,11 @@ public final class MinecraftSetup {
             if (preset.keepsCurrent()) continue;
             for (String id : preset.modules()) {
                 ModuleDefinition module = registry.module(id);
+                if (module != null) {
+                    for (String need : registry.requirements(id)) {
+                        if (!preset.modules().contains(need)) problems.add("Preset " + preset.id() + " turns on " + id + " without " + need);
+                    }
+                }
                 if (module == null) problems.add("Preset " + preset.id() + " names unknown module " + id);
                 else if (module.side() != ModuleSide.MINECRAFT) problems.add("Preset " + preset.id() + " names non-Minecraft module " + id);
             }
@@ -137,6 +142,27 @@ public final class MinecraftSetup {
     }
 
     /** Every Minecraft module with its current and wanted state, in registry order. */
+    /**
+     * Plain-text warnings for a draft: a module that would be on while a module it needs would be off. Applying
+     * anyway leaves that module off and reports why.
+     */
+    public List<String> dependencyProblems(Draft draft) {
+        List<Line> lines = preview(draft);
+        java.util.Map<String, Boolean> target = new java.util.HashMap<>();
+        for (Line l : lines) target.put(l.module().id(), l.target());
+        ModuleRegistry registry = admin.registry();
+        List<String> out = new ArrayList<>();
+        for (Line l : lines) {
+            if (!l.target()) continue;
+            for (String need : registry.requirements(l.module().id())) {
+                if (Boolean.FALSE.equals(target.get(need))) {
+                    out.add(l.module().displayName() + " needs " + registry.module(need).displayName() + ", which would be off.");
+                }
+            }
+        }
+        return out;
+    }
+
     public List<Line> preview(Draft draft) {
         SetupPresets.Preset preset = SetupPresets.find(draft.presetId);
         List<Line> lines = new ArrayList<>();
@@ -169,11 +195,13 @@ public final class MinecraftSetup {
         List<String> changed = new ArrayList<>();
         List<String> failed = new ArrayList<>();
         int unchanged = 0;
-        for (Line line : preview(draft)) {
-            if (!line.changes()) {
-                unchanged++;
-                continue;
-            }
+        // Switch-offs first, dependents before what they need; then switch-ons, needed modules first.
+        List<Line> lines = preview(draft);
+        List<Line> order = new ArrayList<>();
+        for (int i = lines.size() - 1; i >= 0; i--) if (lines.get(i).changes() && !lines.get(i).target()) order.add(lines.get(i));
+        for (Line line : lines) if (line.changes() && line.target()) order.add(line);
+        for (Line line : lines) if (!line.changes()) unchanged++;
+        for (Line line : order) {
             String name = line.module().displayName();
             ModuleManager.Result result = admin.set(line.module().enabledKey(), Boolean.toString(line.target()), actor);
             if (result.ok()) changed.add(name + " is now " + (line.target() ? "on" : "off") + ".");

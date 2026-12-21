@@ -31,7 +31,11 @@ public final class SetupMenus {
             Map.entry("homes", "RED_BED"), Map.entry("warps", "COMPASS"), Map.entry("spawn", "GRASS_BLOCK"),
             Map.entry("tpa", "ENDER_PEARL"), Map.entry("rtp", "ENDER_EYE"), Map.entry("economy", "GOLD_INGOT"),
             Map.entry("trade", "EMERALD"), Map.entry("kits", "CHEST"), Map.entry("stats", "BOOK"),
-            Map.entry("moderation", "SHIELD"), Map.entry("activity", "WRITABLE_BOOK"), Map.entry("announcements", "BELL"), Map.entry("protection", "OAK_FENCE"));
+            Map.entry("moderation", "SHIELD"), Map.entry("activity", "WRITABLE_BOOK"), Map.entry("announcements", "BELL"), Map.entry("protection", "OAK_FENCE"),
+            Map.entry("adminutils", "DIAMOND_PICKAXE"), Map.entry("social", "PLAYER_HEAD"), Map.entry("mail", "PAPER"),
+            Map.entry("chat", "OAK_SIGN"), Map.entry("chatfilter", "BARRIER"), Map.entry("visuals", "PAINTING"),
+            Map.entry("staff", "IRON_HELMET"), Map.entry("reports", "BOOK"), Map.entry("appeals", "WRITTEN_BOOK"),
+            Map.entry("claims", "GOLDEN_SHOVEL"), Map.entry("blocklog", "SPYGLASS"));
 
     private static final int WRAP = 38;
 
@@ -75,7 +79,7 @@ public final class SetupMenus {
     private MenuManager.Page presets(MinecraftSetup.Draft draft) {
         return player -> {
             MenuManager.Menu menu = new MenuManager.Menu("Setup: starting point", 3);
-            int[] slots = {10, 12, 14, 16};
+            int[] slots = {9, 11, 13, 15, 17};
             List<SetupPresets.Preset> all = setup.presets();
             for (int i = 0; i < all.size() && i < slots.length; i++) {
                 SetupPresets.Preset preset = all.get(i);
@@ -102,6 +106,7 @@ public final class SetupMenus {
             case "full" -> Material.DIAMOND;
             case "essentials" -> Material.IRON_INGOT;
             case "minimal" -> Material.COPPER_INGOT;
+            case "protected" -> Material.GOLDEN_SHOVEL;
             default -> Material.PAPER;
         };
     }
@@ -110,12 +115,12 @@ public final class SetupMenus {
 
     private MenuManager.Page review(MinecraftSetup.Draft draft) {
         return player -> {
-            MenuManager.Menu menu = new MenuManager.Menu("Setup: review", 3);
+            MenuManager.Menu menu = new MenuManager.Menu("Setup: review", 6);
             List<MinecraftSetup.Line> lines = setup.preview(draft);
             int changes = 0;
-            for (int i = 0; i < lines.size() && i < 9; i++) {
+            for (MinecraftSetup.Line line : lines) if (line.changes()) changes++;
+            for (int i = 0; i < lines.size() && i < 45; i++) {
                 MinecraftSetup.Line line = lines.get(i);
-                if (line.changes()) changes++;
                 menu.set(i, moduleItem(line), e -> {
                     if (!allowed(player)) return;
                     if (e.getClick().isRightClick()) {
@@ -130,9 +135,16 @@ public final class SetupMenus {
                     MenuManager.refresh(player);
                 });
             }
-            menu.set(13, Items.make(Material.PAPER, 1, "§6Preset: " + presetName(draft),
-                    LoreWrap.wrap("§7Left-click a module to turn it on or off before applying, right-click to see its commands, settings and data. Nothing changes until you click Apply. Turning a module off never deletes its data.", WRAP)), null);
             int bottom = menu.bottomRow();
+            menu.set(bottom + 1, Items.make(Material.PAPER, 1, "§6Preset: " + presetName(draft),
+                    LoreWrap.wrap("§7Left-click a module to turn it on or off before applying, right-click to see its commands, settings and data. Nothing changes until you click Apply. Turning a module off never deletes its data.", WRAP)), null);
+            List<String> problems = setup.dependencyProblems(draft);
+            if (!problems.isEmpty()) {
+                List<String> lore = new ArrayList<>();
+                for (String p : problems) lore.addAll(LoreWrap.wrap("§e" + p, WRAP));
+                lore.addAll(LoreWrap.wrap("§7Applying anyway leaves those modules off.", WRAP));
+                menu.set(bottom + 2, Items.make(Material.YELLOW_CONCRETE, 1, "§eCheck these first", lore), null);
+            }
             if (changes == 0) {
                 menu.set(bottom + 6, Items.make(Material.EMERALD_BLOCK, "§aFinish", "§7No module changes.", "§eClick: finish setup"),
                         e -> applyClick(player, draft));
