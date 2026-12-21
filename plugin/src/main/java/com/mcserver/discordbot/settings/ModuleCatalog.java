@@ -159,6 +159,8 @@ public final class ModuleCatalog {
         r.suggests("profiles", "leveling");
         r.suggests("applications", "tickets");
         r.suggests("cases", "logs");
+        // MAJOR-III: one identity on both sides. See CrossModules for the switches of each.
+        com.mcserver.discordbot.cross.CrossModules.register(r);
         return r;
     }
 

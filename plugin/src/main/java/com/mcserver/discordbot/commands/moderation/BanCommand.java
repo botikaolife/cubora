@@ -50,7 +50,7 @@ public class BanCommand implements BotCommand {
         ModerationUtil.resolveMember(event.getGuild(), targetId, member -> {
             if (member != null && !ModerationUtil.canModerate(event, author, member)) return;
             event.getGuild().ban(UserSnowflake.fromId(targetId), 0, TimeUnit.SECONDS).reason(finalReason).queue(unused -> {
-                moderationStore.addEntry(event.getGuild().getId(), targetId, "BAN", finalReason, author.getUser().getName());
+                moderationStore.addEntry(event.getGuild().getId(), targetId, "BAN", finalReason, author.getUser().getName(), author.getId(), null);
                 EmbedBuilder embed = EmbedUtil.base()
                         .setTitle("Member Banned")
                         .addField("User", "<@" + targetId + ">", true)

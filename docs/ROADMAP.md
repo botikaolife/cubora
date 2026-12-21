@@ -120,7 +120,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 **Done when:** every shared action resolves the linked identity, checks permissions in the target system, handles offline/unavailable states and records an audit event.
 
-**Status:** planned
+**Status:** IMPLEMENTED IN SOURCE (2026-12-21). Ten modules, each with a plugin-wide switch: `accounts`, `playercards`, `ranksync`, `modsync`, `mcappeals`, `eventsync`, `notifications`, `mcfeeds`, `discordmoney` and `remote`. All except `eventsync` can also be switched per server with `/modules`. Copying punishments, paying from Discord and staff balance changes ship off. Migration v14. Maven green (1020 tests); not live-tested. Reused from earlier work and not rebuilt: the chat, join, death and server-status bridge (`/bridge`) and the Minecraft status commands. Limits: Discord's own timeout button is not copied to Minecraft (only the bot's `/mute` is), and `/modules` is at Discord's 25-choice limit, so the next Discord module needs that option turned into an autocomplete.
 
 # MAJOR IV — Any server type, one configurable platform
 

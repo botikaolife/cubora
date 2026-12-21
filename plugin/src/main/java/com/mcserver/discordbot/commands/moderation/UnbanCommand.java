@@ -43,7 +43,7 @@ public class UnbanCommand implements BotCommand {
         if (finalReason == null) return;
 
         event.getGuild().unban(UserSnowflake.fromId(userId)).reason(finalReason).queue(unused -> {
-            moderationStore.addEntry(event.getGuild().getId(), userId, "UNBAN", finalReason, author.getUser().getName());
+            moderationStore.addEntry(event.getGuild().getId(), userId, "UNBAN", finalReason, author.getUser().getName(), author.getId(), null);
             EmbedBuilder embed = EmbedUtil.base()
                     .setTitle("Member Unbanned")
                     .addField("User ID", userId, true)

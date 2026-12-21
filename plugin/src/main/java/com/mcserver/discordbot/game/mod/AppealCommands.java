@@ -32,16 +32,14 @@ public final class AppealCommands implements CommandExecutor, TabCompleter {
     private final Plugin plugin;
     private final Database db;
     private final AppealStore store;
-    private final ModService mod;
-    private final SanctionStore sanctions;
+    private final AppealDesk desk;
     private final AuditLog audit;
 
-    public AppealCommands(Plugin plugin, Database db, AppealStore store, ModService mod, SanctionStore sanctions, AuditLog audit) {
+    public AppealCommands(Plugin plugin, Database db, AppealDesk desk, AuditLog audit) {
         this.plugin = plugin;
         this.db = db;
-        this.store = store;
-        this.mod = mod;
-        this.sanctions = sanctions;
+        this.store = desk.store();
+        this.desk = desk;
         this.audit = audit;
     }
 
@@ -65,15 +63,7 @@ public final class AppealCommands implements CommandExecutor, TabCompleter {
         }
         UUID id = player.getUniqueId();
         long now = Instant.now().getEpochSecond();
-        Tasks.db(plugin, db, () -> {
-            boolean mine = ref.sanction()
-                    ? sanctionOwnedBy(ref.id(), id)
-                    : mod.history(id).stream().anyMatch(p -> p.id() == ref.id());
-            if (!mine) return "That case is not on your record.";
-            if (store.hasOpen(id, ref.text())) return "You already appealed that case; staff will answer.";
-            store.add(id, player.getName(), ref.text(), text, now);
-            return null;
-        }, error -> {
+        Tasks.db(plugin, db, () -> desk.submit(id, player.getName(), ref, text, now), error -> {
             if (error != null) {
                 Msg.err(sender, error);
                 return;
@@ -83,11 +73,6 @@ public final class AppealCommands implements CommandExecutor, TabCompleter {
                 if (staff.hasPermission(REVIEW)) Msg.info(staff, player.getName() + " appealed case " + ref.text() + ". /appeals");
             }
         });
-    }
-
-    private boolean sanctionOwnedBy(long id, UUID player) {
-        Sanction s = sanctions.get(id);
-        return s != null && s.target().equals(player);
     }
 
     private void review(CommandSender sender, String[] args) {
@@ -121,17 +106,7 @@ public final class AppealCommands implements CommandExecutor, TabCompleter {
         String note = SocialRules.message(args, 2);
         String by = sender.getName();
         long now = Instant.now().getEpochSecond();
-        Tasks.db(plugin, db, () -> {
-            AppealStore.Appeal appeal = store.get(appealId);
-            if (appeal == null || !"OPEN".equals(appeal.status())) return null;
-            if (!store.decide(appealId, accept, by, note, now)) return null;
-            if (accept) {
-                AppealStore.CaseRef ref = AppealStore.parse(appeal.caseRef());
-                if (ref != null && ref.sanction()) sanctions.revoke(ref.id(), now, by);
-                else if (ref != null) mod.revoke(ref.id(), by);
-            }
-            return appeal;
-        }, appeal -> {
+        Tasks.db(plugin, db, () -> desk.decide(appealId, accept, by, note, now), appeal -> {
             if (appeal == null) {
                 Msg.err(sender, "Appeal #" + appealId + " is not open.");
                 return;

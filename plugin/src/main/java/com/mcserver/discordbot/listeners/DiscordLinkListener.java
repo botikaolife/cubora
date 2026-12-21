@@ -63,7 +63,17 @@ public class DiscordLinkListener extends ListenerAdapter {
             return;
         }
 
-        UUID uuid = linkStore.redeemCode(content, event.getAuthor().getId());
+        LinkStore.Redeemed result = linkStore.redeemFromDiscord(content, event.getAuthor().getId());
+        if (result.outcome() == LinkStore.Outcome.CLOSED) {
+            event.getChannel().sendMessage("Account linking is turned off right now.").queue();
+            return;
+        }
+        if (result.outcome() == LinkStore.Outcome.COOLDOWN) {
+            event.getChannel().sendMessage("One of these accounts was linked to a different account recently. Try again in "
+                    + com.mcserver.discordbot.linking.LinkRules.waitText(result.waitSeconds()) + ", or ask the server's staff.").queue();
+            return;
+        }
+        UUID uuid = result.uuid();
 
         if (uuid == null) {
             event.getChannel().sendMessage(

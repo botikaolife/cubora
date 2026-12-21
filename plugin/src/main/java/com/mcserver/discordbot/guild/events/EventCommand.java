@@ -195,6 +195,16 @@ public class EventCommand implements BotCommand, SlashCapable, Interactions.Hand
                 Button.danger(Interactions.id(KEY, "rsvp", id, "NO"), "Not going"));
     }
 
+    /** Redraws the posted card after an answer from Minecraft. Best effort. */
+    public void refresh(long eventId) {
+        JDA current = jda.get();
+        EventStore.Event e = store.find(eventId);
+        if (current == null || e == null || e.messageId() == null || !e.scheduled()) return;
+        Guild guild = current.getGuildById(e.guildId());
+        TextChannel channel = guild == null ? null : guild.getTextChannelById(e.channelId());
+        if (channel != null) channel.editMessageEmbedsById(e.messageId(), card(e).build()).queue(ok -> { }, err -> { });
+    }
+
     private EmbedBuilder card(EventStore.Event e) {
         Map<EventStore.Answer, Integer> counts = store.counts(e.id());
         return EmbedUtil.base().setTitle("📅 " + e.title())

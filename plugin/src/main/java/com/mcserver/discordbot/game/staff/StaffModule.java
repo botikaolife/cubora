@@ -184,26 +184,35 @@ public final class StaffModule implements CommandExecutor, TabCompleter, Listene
             Msg.info(sender, "Maintenance is already " + (now ? "on" : "off") + ".");
             return;
         }
+        int kicked;
         try {
-            settings.set("staff.maintenance-mode", Boolean.toString(want), actor);
+            kicked = setMaintenance(want, actor);
         } catch (RuntimeException e) {
             Msg.err(sender, "Could not save the change: " + e.getMessage());
             return;
         }
-        audit.record(actor, want ? "maintenance-on" : "maintenance-off", "", "");
         if (want) {
-            int kicked = 0;
+            Msg.ok(sender, "Maintenance is on. " + kicked + " player" + (kicked == 1 ? " was" : "s were") + " disconnected; only staff with "
+                    + MAINTENANCE_BYPASS + " can join.");
+        } else {
+            Msg.ok(sender, "Maintenance is off. Everyone can join again.");
+        }
+    }
+
+    /** Switches maintenance on or off, audits it and returns how many players were disconnected. Main thread only. */
+    public int setMaintenance(boolean want, String actor) {
+        settings.set("staff.maintenance-mode", Boolean.toString(want), actor);
+        audit.record(actor, want ? "maintenance-on" : "maintenance-off", "", "");
+        int kicked = 0;
+        if (want) {
             for (Player p : new ArrayList<>(Bukkit.getOnlinePlayers())) {
                 if (!p.hasPermission(MAINTENANCE_BYPASS)) {
                     p.kickPlayer("The server is in maintenance. Please come back later.");
                     kicked++;
                 }
             }
-            Msg.ok(sender, "Maintenance is on. " + kicked + " player" + (kicked == 1 ? " was" : "s were") + " disconnected; only staff with "
-                    + MAINTENANCE_BYPASS + " can join.");
-        } else {
-            Msg.ok(sender, "Maintenance is off. Everyone can join again.");
         }
+        return kicked;
     }
 
     @EventHandler(priority = EventPriority.HIGH)

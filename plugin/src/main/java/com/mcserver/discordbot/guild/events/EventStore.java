@@ -44,6 +44,16 @@ public class EventStore {
         return db.queryOne("SELECT " + COLUMNS + " FROM dc_events WHERE guild_id = ? AND id = ?", EventStore::map, guildId, id);
     }
 
+    public Event find(long id) {
+        return db.queryOne("SELECT " + COLUMNS + " FROM dc_events WHERE id = ?", EventStore::map, id);
+    }
+
+    /** Scheduled events of every server starting in the window. */
+    public List<Event> startingBetween(long from, long to) {
+        return db.query("SELECT " + COLUMNS + " FROM dc_events WHERE status = 'SCHEDULED' AND starts_at > ? AND starts_at <= ? ORDER BY starts_at LIMIT 50",
+                EventStore::map, from, to);
+    }
+
     public List<Event> upcoming(String guildId, long now) {
         return db.query("SELECT " + COLUMNS + " FROM dc_events WHERE guild_id = ? AND status = 'SCHEDULED' AND starts_at > ? ORDER BY starts_at LIMIT 20",
                 EventStore::map, guildId, now);

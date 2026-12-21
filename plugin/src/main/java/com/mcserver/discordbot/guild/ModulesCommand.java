@@ -127,7 +127,7 @@ public class ModulesCommand implements BotCommand, SlashCapable {
         if (has.isEmpty()) has = EnumSet.noneOf(Permission.class);
         StringBuilder sb = new StringBuilder("The bot only needs these for modules that are on. Give them on the bot's role,"
                 + " or per channel. Administrator is never needed.\n\n");
-        for (CommunityModules.Def def : CommunityModules.ALL) {
+        for (CommunityModules.Def def : com.mcserver.discordbot.cross.CrossModules.withCommunity()) {
             if (!modules.isOn(guild.getId(), def.id())) continue;
             Set<Permission> missing = CommunityModules.missing(def.botPermissions(), has);
             sb.append(missing.isEmpty() ? "✅ " : "⚠️ ").append("**").append(def.name()).append("**: ")

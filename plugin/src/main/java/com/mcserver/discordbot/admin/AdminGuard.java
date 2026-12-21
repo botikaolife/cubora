@@ -39,13 +39,17 @@ public final class AdminGuard {
     }
 
     public Tier tierOf(CommandContext event) {
-        Member member = event.getMember();
+        return tierOf(event.getMember(), event.getAuthor().getId());
+    }
+
+    /** The tier of someone who pressed a button or acted outside a command. {@code member} may be null (not in the server). */
+    public Tier tierOf(Member member, String userId) {
         List<String> roleIds = new ArrayList<>();
         if (member != null) {
             for (Role role : member.getRoles()) roleIds.add(role.getId());
         }
         boolean discordAdmin = member != null && member.hasPermission(Permission.ADMINISTRATOR);
-        return permissions.resolve(event.getAuthor().getId(), roleIds, discordAdmin);
+        return permissions.resolve(userId, roleIds, discordAdmin);
     }
 
     /** True if the invoker has at least {@code minimum}; otherwise tells them (privately where possible) and returns false. */
@@ -58,9 +62,12 @@ public final class AdminGuard {
 
     /** Plugin log + database + log channel (if one is set). Never throws. */
     public void audit(CommandContext event, Tier tier, String action, String detail) {
+        audit(event.getAuthor(), event.getGuild(), tier, action, detail);
+    }
+
+    /** {@link #audit(CommandContext, Tier, String, String)} for buttons and native slash commands. */
+    public void audit(User user, Guild guild, Tier tier, String action, String detail) {
         try {
-            User user = event.getAuthor();
-            Guild guild = event.getGuild();
             String safeDetail = clean(detail);
             String minecraftName = linkStore.getMinecraftNameByDiscordId(user.getId());
 

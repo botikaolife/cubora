@@ -47,7 +47,7 @@ public class UnmuteCommand implements BotCommand {
         }
 
         target.removeTimeout().queue(unused -> {
-            moderationStore.addEntry(event.getGuild().getId(), target.getId(), "UNMUTE", "Timeout removed", author.getUser().getName());
+            moderationStore.addEntry(event.getGuild().getId(), target.getId(), "UNMUTE", "Timeout removed", author.getUser().getName(), author.getId(), null);
             EmbedBuilder embed = EmbedUtil.base()
                     .setTitle("Member Unmuted")
                     .addField("User", target.getAsMention(), true)

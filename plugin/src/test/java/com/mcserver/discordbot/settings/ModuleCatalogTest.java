@@ -22,7 +22,8 @@ class ModuleCatalogTest {
                 "rewards", "banknotes", "shop", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks",
                 "leveling", "automod", "bridge",
                 "verify", "rolemenus", "profiles", "cases", "antiraid", "logs", "tickets", "giveaways", "suggestions",
-                "starboard", "events", "applications", "voice", "statusboard"), ids);
+                "starboard", "events", "applications", "voice", "statusboard",
+                "accounts", "playercards", "ranksync", "modsync", "mcappeals", "eventsync", "notifications", "mcfeeds", "discordmoney", "remote"), ids);
         // Modules that change what every player sees or protect land ship switched off; the owner opts in.
         Set<String> offByDefault = Set.of("chat", "chatfilter", "visuals", "claims", "blocklog",
                 "rewards", "banknotes", "shop", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks");

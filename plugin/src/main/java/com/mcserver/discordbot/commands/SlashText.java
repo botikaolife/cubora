@@ -26,7 +26,9 @@ public final class SlashText {
     public static final Set<String> NATIVE_COMMANDS = Set.of("help", "stats", "ping", "rank", "leaderboard", "ticket", "setup",
             // MAJOR-II community modules
             "modules", "verify", "rolemenu", "profile", "case", "antiraid", "logs", "tickets", "giveaway", "suggestion",
-            "starboard", "event", "application", "voice", "statusboard");
+            "starboard", "event", "application", "voice", "statusboard",
+            // MAJOR-III cross-platform modules
+            "account", "player", "ranksync", "modsync", "mcappeal", "notify", "mcfeeds", "money", "remote");
 
     private SlashText() { }
 

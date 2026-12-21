@@ -42,7 +42,7 @@ public class PlayerJoinListener implements Listener {
         linkStore.recordPlayerAsync(uuid, event.getPlayer().getName(),
                 (discordId, newName) -> NicknameSync.syncAll(jda.get(), discordId, newName));
 
-        if (!promptOnJoin) return;
+        if (!promptOnJoin || !linkStore.policy().open()) return;
         // The lookup runs on the database thread; only the message itself goes back to the main thread.
         promptStore.shouldPromptAsync(linkStore, uuid, needsPrompt -> {
             if (!needsPrompt) return;

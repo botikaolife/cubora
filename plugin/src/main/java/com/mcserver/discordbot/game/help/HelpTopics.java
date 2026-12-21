@@ -45,7 +45,7 @@ public final class HelpTopics {
             new Topic("players", "Profiles and stats", "PLAYER_HEAD",
                     of("stats", "profile", "stats", "playtime", "seen")),
             new Topic("account", "Discord and PvP", "IRON_SWORD",
-                    of(null, "link", "unlink", "pvp")),
+                    join(of(null, "link", "unlink", "pvp"), of("eventsync", "events"))),
             new Topic("social", "Messages and chat", "WRITABLE_BOOK", join(
                     of("social", "msg", "reply", "ignore", "nick", "msgtoggle", "socialspy"),
                     of("mail", "mail"),
