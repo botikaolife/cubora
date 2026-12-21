@@ -1,0 +1,242 @@
+# MineCord master roadmap — 12 meaningful jobs
+
+MineCord is an open-source **all-in-one Minecraft server platform and Discord bot**. This roadmap is the product direction, not a statement that planned features already exist. Preserve existing source and owner work; extend the implementation rather than rewriting working systems for style.
+
+## How to use this roadmap
+
+- The roadmap contains **12 major jobs** grouped into `BETA` and `MAJOR` release bands. These replace the old long list of tiny packets.
+- `docs/NEXT.md` identifies the one active job. Work only on that job in a usage window.
+- **Claude Pro:** one active job per 5-hour rolling usage window. Aim to deliver a useful vertical slice while retaining roughly 25–30% usage reserve. Never chain jobs or knowingly exceed the available limit.
+- **Claude Free:** one small subtask from the active job per 5-hour rolling window. Do not attempt the full Pro scope.
+- A roadmap job is a meaningful product outcome, not a guarantee that every listed capability can be completed in one five-hour window. If implementation is larger than the safe budget, deliver the highest-value complete slice and carry the remaining checklist inside the same job. Do not create dozens of micro-jobs or claim the whole job is complete prematurely.
+- Usage meters and limits are account/product controlled and can vary. The 70–75% target is a conservative planning guideline, not an exact token calculation or guarantee.
+- `[ ]` planned; `[~]` active/in progress; `[x]` implemented in source. Implementation is not the same as built, tested, live-verified, merged or released.
+- The owner alone runs Maven and local tests. Claude Code never executes them. GitHub Actions are manual-only and must not be dispatched by Claude without explicit owner request.
+
+## Product-wide acceptance rules
+
+1. Every user-facing module is independently toggleable. Meaningful subfeatures, commands, Discord event handlers, notification destinations, automation rules and integrations need their own switches when independent control makes sense.
+2. A disabled feature must not register commands, listeners, tasks, Discord handlers, scheduled work or outward behavior. Disabling retains all data; re-enabling restores the feature.
+3. Module dependencies must be declared and validated. A profile may enable only the required shared services; disabled features must not produce side effects.
+4. Server profiles are editable starting configurations, not separate codebases or locked modes. Any combination of features must remain possible.
+5. Minecraft and Discord share services where useful, but every cross-platform action rechecks actor permissions, validates linked identity, respects rate limits and creates an audit record.
+6. Deliver usable end-to-end slices, not dead controls, placeholder commands or broad refactors without player/owner value.
+7. Keep the default one-plugin + embedded Discord bot installation. Optional integrations must not be required for core use.
+8. Be honest about limitations: MineCord does not replace advanced anticheat, full WorldEdit/FAWE, proxy orchestration or hosting infrastructure unless explicitly implemented.
+
+---
+
+# BETA — Make the core platform dependable and useful
+
+## BETA-01 — Core platform, module toggles and setup foundation
+
+**Outcome:** Owners can install MineCord, understand what is enabled, configure a server profile, and reliably turn modules on or off without losing data.
+
+**Job scope:**
+- Consolidate the existing module registry/settings/lifecycle patterns; reuse current implementations rather than replacing them wholesale.
+- Enforce master and child toggles for commands, listeners, scheduled tasks, Discord handlers and notification/event outputs.
+- Add dependency validation, useful enable/disable errors, safe defaults and retained-data behavior.
+- Make setup/profile application previewable and reversible at the configuration level; profiles remain editable.
+- Provide a clear module overview/help surface and configuration validation.
+
+**Done when:** module state has one clear source of truth; disabled features have no outward behavior; disabling does not delete data; dependency failures are understandable; and an owner can configure the server without editing Java.
+
+**Status:** NEXT
+
+## BETA-02 — Complete everyday Minecraft experience
+
+**Outcome:** A normal SMP can handle common player and administrator needs without a pile of basic utility plugins.
+
+**Job scope:**
+- Round out player/admin utilities: fly, gamemode, heal, feed, god, speed, repair, hat, workbench/anvil/ender chest, inventory/ender-chest inspection and safe staff teleport tools.
+- Complete homes, warps, spawn, TPA, back, RTP, cooldowns, world restrictions and safety checks.
+- Complete social foundations: private messages, reply, ignore, nickname, mail, friends/privacy controls and optional social spy.
+- Improve chat channels, rank formatting, filters, tab/sidebar/MOTD and discoverable Minecraft GUIs.
+- Reuse existing kits, economy and rank foundations; avoid duplicate implementations.
+
+**Done when:** the selected everyday features work end-to-end, are permission-gated, independently toggleable and discoverable in-game.
+
+**Status:** planned
+
+## BETA-03 — Server administration, moderation and protection
+
+**Outcome:** Owners and staff can manage access, behavior, land and investigations from one coherent toolkit.
+
+**Job scope:**
+- Staff vanish/chat/alerts, maintenance, whitelist requests, scheduled restart warnings and staff bypass rules.
+- Unified moderation actions, punishment history, player reports, evidence references, appeals and staff case review.
+- Land claims, trust, flags, container/build protection, block/container history and safe rollback previews.
+- Multi-world settings, per-world overrides, retention controls and audit trails.
+- Safe backup/restore foundations only where they fit this job; destructive restore requires preview and explicit confirmation.
+
+**Done when:** sensitive actions enforce permissions and hierarchy at execution time, are audited, and cannot silently destroy player data.
+
+**Status:** planned
+
+---
+
+# MAJOR I — Economy and player progression
+
+## MAJOR-I-01 — Full transactional economy and progression
+
+**Outcome:** MineCord provides a connected economy and rewarding progression loop for different server styles.
+
+**Job scope:**
+- Economy ledger, configurable currencies, banks, optional interest, vouchers/notes and safe transfers.
+- Admin/player shops, selling tools, auction listings/bids, taxes/fees, player trades and offline delivery.
+- Jobs/professions, bounties, daily/weekly rewards, streaks, quests, achievements, leaderboards and seasonal reward tracks.
+- Optional crates, collectibles, pets/cosmetics, backpacks and graves where they fit the selected vertical slice.
+- Every reward source, currency, fee, job and progression feature is separately configurable and auditable.
+
+**Done when:** transfers are transactional/idempotent, duplication/exploit paths are considered, and players can see a useful history of their own economy/progression.
+
+**Status:** planned
+
+# MAJOR II — Discord community powerhouse
+
+## MAJOR-II-01 — Complete standalone Discord community and moderation bot
+
+**Outcome:** The embedded bot is useful even when a server owner is primarily managing a Discord community.
+
+**Job scope:**
+- Discord slash-command/help experience, permission-safe server setup wizard and previewable server templates.
+- Welcome/onboarding, verification, autoroles, role menus, community leveling and profiles.
+- Moderation, automod, anti-spam/anti-raid controls, warnings/cases, logs and staff workflows.
+- Tickets with forms, assignment, claims, transcripts, retention and ratings.
+- Giveaways, polls, suggestions, starboard, events, applications, voice rooms and status boards.
+- Per-guild settings, per-module toggles, least-privilege permission guidance and configurable channels/roles.
+
+**Done when:** Discord features can be enabled independently, are permission-safe, recover from interaction failures, and are useful without enabling Minecraft-specific commands.
+
+**Status:** planned
+
+# MAJOR III — One connected Minecraft + Discord ecosystem
+
+## MAJOR-III-01 — Unified player identity and cross-platform services
+
+**Outcome:** A linked player has one consistent identity and permitted actions can move safely between Minecraft and Discord.
+
+**Job scope:**
+- Secure link/relink/unlink, one-to-one policy, expiry, rate limits and privacy controls.
+- Shared player profile, rank/role mappings, permission mapping and loop-safe bidirectional synchronization.
+- Shared moderation cases, appeals, teams, event participation and audit history.
+- Configurable Minecraft-to-Discord chat/status/event notifications and player notification preferences.
+- Discord surfaces for player lookup, status, balance/history and carefully confirmed economy actions.
+- Safe remote controls for announcements, whitelist, maintenance and selected player actions, with explicit permission checks and audit.
+
+**Done when:** every shared action resolves the linked identity, checks permissions in the target system, handles offline/unavailable states and records an audit event.
+
+**Status:** planned
+
+# MAJOR IV — Any server type, one configurable platform
+
+## MAJOR-IV-01 — Server profiles and mode-specific feature packs
+
+**Outcome:** Owners can start from a preset and combine features for almost any community/server style without separate plugin builds.
+
+**Job scope:**
+- Versioned, editable, previewable profiles with clone/export/import/compare and safe re-application.
+- Presets: Friends SMP, YouTuber/Creator SMP, Lifesteal, Survival, Hardcore, Creative/Building, Factions, Skyblock, Prison, Minigames, Events, Roleplay and Custom.
+- Mode-specific mechanics where necessary: Lifesteal hearts/revive/season rules; Creative plots/trust/reset; Hardcore lives/death/spectator; factions/island/mine progression foundations; roleplay character/local chat; mode-specific world/PvP/economy rules.
+- Validate dependencies and conflicts before applying; never silently wipe player data or change permissions without preview.
+
+**Done when:** presets are simply editable configurations over shared systems, and owners can change or combine enabled capabilities afterwards.
+
+**Status:** planned
+
+# MAJOR V — Social systems and community identity
+
+## MAJOR-V-01 — Friends, parties, teams, clans and guilds
+
+**Outcome:** Players can form persistent communities that work across Minecraft and Discord.
+
+**Job scope:**
+- Friends, parties, invites, privacy, party chat and shared teleport flows.
+- Teams/clans/guilds with roles, membership, homes, optional bank, progression, friendly-fire rules and leaderboards.
+- Optional Discord role/private-channel lifecycle for linked groups.
+- Member management, transfer of leadership, leave/kick/disband protection, audit and data retention.
+- Independent toggles for each social layer and optional integration.
+
+**Done when:** membership and permissions remain consistent, invitations are abuse-resistant, and group data survives disabling the feature.
+
+**Status:** planned
+
+# MAJOR VI — Events, arenas and replayable gameplay
+
+## MAJOR-VI-01 — Events, minigames and seasonal experiences
+
+**Outcome:** Owners can run repeatable activities that bring Minecraft players and Discord members together.
+
+**Job scope:**
+- Event lifecycle, registration, schedules, reminders, objectives, reward delivery and result announcements.
+- Arena framework, queues, spectators, match states and complete player-state restoration.
+- Duels, Sumo, Spleef, TNT Run, Parkour, Hide-and-Seek and selected lightweight minigames.
+- Treasure hunts, community goals, tournaments, world bosses and seasonal events.
+- Optional Discord event announcements, participation and results.
+
+**Done when:** players can join/leave safely, matches recover or clean up correctly, rewards are auditable and each event/game type is independently toggleable.
+
+**Status:** planned
+
+# MAJOR VII — Automation and owner customization
+
+## MAJOR-VII-01 — Rule engine, scheduler and no-code customization
+
+**Outcome:** Owners can automate server behavior without writing Java or maintaining external bots.
+
+**Job scope:**
+- Trigger/condition/action engine with preview, dry-run, rate limits, permission context and execution history.
+- Scheduled/recurring jobs with timezone, pause/resume, retry policy and failure notifications.
+- Example automations: join rewards, milestone rewards, rank changes, reports, server-offline alerts and event announcements.
+- Custom commands, aliases, messages, menus, reward bundles and reusable templates.
+- A friendly GUI/config editor where practical; YAML remains a supported advanced option.
+
+**Done when:** automations can be independently disabled, cannot bypass permissions, avoid infinite loops and expose understandable execution history.
+
+**Status:** planned
+
+# MAJOR VIII — Operations, security and analytics
+
+## MAJOR-VIII-01 — Server health, staff accountability and security controls
+
+**Outcome:** Owners can understand server/community health and respond to problems without intrusive or unsafe automation.
+
+**Job scope:**
+- TPS/MSPT, memory, player activity, uptime and bounded trend snapshots; avoid excessive polling.
+- Configurable alerts for offline server, performance degradation, unusual moderation volume and community activity changes.
+- Backup/restore management, retention, integrity information and explicit restore confirmation.
+- Advanced anti-spam/anti-raid, reports, appeals, staff access review, moderation audit and sensitive-action review.
+- Privacy controls, data export/deletion/retention, token protection and opt-in metrics with no message-content collection by default.
+- Human-reviewed risk signals only; no silent automatic bans or destructive cleanup.
+
+**Done when:** monitoring is configurable and rate-limited, personal data is minimized, and destructive/security-sensitive actions require authorized review.
+
+**Status:** planned
+
+# MAJOR IX — Integrations, developer platform and release readiness
+
+## MAJOR-IX-01 — Compatibility, API, portability and production release
+
+**Outcome:** MineCord can coexist with popular server stacks, support extensions, and be released responsibly.
+
+**Job scope:**
+- Optional Vault, PlaceholderAPI, LuckPerms, Geyser/Floodgate, WorldEdit/FAWE and region-plugin adapters.
+- Public API/events, stable service contracts, localization and message overrides.
+- Data import/export, forward-only migrations, backup/restore guidance and upgrade compatibility.
+- Explicit supported Paper/Java/JDA compatibility matrix and packaging metadata.
+- Production setup wizard, permission review, security/privacy review, troubleshooting and support docs.
+- Release candidate evidence, manual CI, reviewed changelog and owner-approved GitHub release procedure.
+
+**Done when:** integrations are independently toggleable and optional, API compatibility is documented, migrations are safe, and the release can be reproduced and manually approved.
+
+**Status:** planned
+
+---
+
+## Explicit non-goals unless the owner adds them
+
+Do not silently expand into a full anticheat engine, anti-xray engine, WorldEdit replacement, proxy/network orchestration, hosting control panel, mandatory hosted backend, paid MineCord tier, or invasive telemetry. Integrate with specialist tools where appropriate.
+
+## Job completion evidence
+
+A job is complete in source only when its promised user-visible slice is implemented, wired, permission-safe, independently toggleable, discoverable and documented. Mark it `Implemented in source — not built` until the owner reports a green Maven result. A green build does not prove live Paper/Discord behavior. A draft PR is not a merge or release.

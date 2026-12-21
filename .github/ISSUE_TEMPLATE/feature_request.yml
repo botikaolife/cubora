@@ -1,0 +1,38 @@
+name: Feature request
+description: Suggest a MineCord module, integration or workflow
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem should MineCord solve?
+      description: Describe the server-owner, player or Discord-community problem.
+    validations:
+      required: true
+  - type: textarea
+    id: server_type
+    attributes:
+      label: Which server type or community is this for?
+      description: Friends SMP, Creator SMP, Lifesteal, Survival, Creative, Factions, Discord-only community, or Custom.
+    validations:
+      required: false
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: What should a player, admin or Discord member be able to do?
+    validations:
+      required: true
+  - type: textarea
+    id: toggles
+    attributes:
+      label: Toggle and permission expectations
+      description: Should the feature have a master switch, child switches, permission nodes, or per-world/per-channel controls?
+    validations:
+      required: false
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false

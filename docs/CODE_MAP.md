@@ -1,0 +1,87 @@
+# Code map — use this instead of exploring the repository
+
+Active product: `plugin/`. Package root: `plugin/src/main/java/com/mcserver/discordbot/`. Tests mirror the main package under `plugin/src/test/java/`.
+
+## Main locations
+
+| Path | Responsibility |
+|---|---|
+| `DiscordBotPlugin.java` | Paper plugin entry, config/database startup, bot lifecycle and gameplay startup |
+| `game/GameplayModule.java` | Minecraft module construction and lifecycle wiring |
+| `game/GameConfig.java` | Typed access to Minecraft gameplay configuration |
+| `settings/` | Module catalog/registry, module lifecycle, persisted settings, setup presets and settings UI |
+| `game/<feature>/` | Minecraft domain rules, stores, services, commands, listeners and runtime classes |
+| `game/gui/` | Shared Minecraft menu helpers and navigation |
+| `game/util/` | Shared player/message/inventory/money/task helpers |
+| `commands/` | Discord commands, shared command context and slash-command specs |
+| `modcmd/`, `admin/`, `community/`, `support/`, `automod/`, `bridge/`, `linking/`, `setup/`, `pvp/` | Discord and cross-platform feature areas |
+| `db/` | SQLite database, migrations and row mapping |
+| `resources/plugin.yml` | Bukkit/Paper commands and permissions |
+| `resources/config.yml` | Default plugin configuration |
+| `resources/themes/` | Existing Discord builder theme definitions |
+| `plugin/src/test/java/` | JUnit tests; add tests beside the relevant feature area |
+
+## Minimum reading for one job-sized implementation slice
+
+1. `docs/NEXT.md` and the matching `docs/ROADMAP.md` row.
+2. The relevant table row in this file.
+3. One existing sibling module that uses the closest pattern.
+4. Exact shared files needed for wiring.
+
+Do not open every package or every test. Do not run tree walks or broad searches as a default. If a named file does not exist, search only the relevant feature directory once and adjust this map if the structure has changed.
+
+## Minecraft module recipe
+
+Prefer one cohesive feature package, for example `game/<feature>/`, containing only the layers it actually needs:
+
+1. **Rules/model** — pure Java validation and state transitions where possible.
+2. **Store/repository** — SQLite access; append a new forward-only migration only when new persistent structure is required.
+3. **Service** — coordinates rules and persistence; does not block the Paper main thread.
+4. **Command/GUI/listener** — thin Paper adapter; check permissions at the point of action.
+5. **Runtime lifecycle** — register and unregister commands, listeners and tasks through the module manager.
+6. **Settings catalog** — stable module ID, master toggle, meaningful child toggles, config definitions and dependencies.
+7. **Discoverability** — command help, tab completion and settings/setup description.
+8. **Focused tests** — pure rules and important store/state transitions. Write tests; do not execute them unless the owner explicitly asks.
+
+Existing code has used `GameplayModule`, `ModuleCatalog`, `ModuleManager`, `GameConfig`, `HelpTopics` and `plugin.yml` for wiring. Inspect the exact current APIs before modifying them; do not blindly copy older signatures from archived notes.
+
+### Toggle contract
+
+When the module is disabled:
+
+- Do not register its commands, listeners, scheduled tasks or externally visible behavior.
+- Cancel owned tasks and release listeners/handlers when the lifecycle supports runtime disable.
+- Keep existing data intact.
+- Keep shared dependencies alive only if another enabled module needs them.
+- Show a clear reason if the feature cannot enable due to a missing dependency or configuration error.
+
+### Data rules
+
+- Never edit a migration that may have shipped; append a migration.
+- Use transactions for balances, trade escrow, shop/auction transfers, inventory snapshots and other coupled state changes.
+- Do not perform blocking SQLite or network operations on the Paper main thread.
+- Make retries safe where an external action can be repeated.
+
+## Discord module recipe
+
+- Use the existing `BotCommand` / `CommandContext` pattern where applicable; keep slash and prefix behavior aligned only where both are intentionally supported.
+- Define slash options in the current slash-spec mechanism if the command requires it.
+- Gate all commands and event listeners through the owning module's settings.
+- Enforce Discord permission and role hierarchy at execution time, not only when displaying a command.
+- Use ephemeral responses for private failures, moderation details and account data; public messages are opt-in/configured.
+- Defer slow interactions and handle timeouts/failures explicitly.
+- Key guild-specific configuration and data by guild ID.
+
+## Shared Minecraft + Discord features
+
+Resolve linked identities through the existing linking service. Never accept an unverified player name or Discord ID as proof of identity. Cross-platform writes must check the actor's permission in the target system and create an audit record. Use Paper's scheduler before touching Bukkit objects from JDA callbacks.
+
+## Build and tests
+
+The owner alone decides when to run:
+
+```bash
+cd plugin && mvn -B -q verify
+```
+
+Claude Code must never execute Maven or tests. See `docs/BUILD_LOG.md` for owner-reported results.

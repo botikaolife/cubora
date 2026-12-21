@@ -1,0 +1,426 @@
+name: Minecord
+version: 1.0.0-SNAPSHOT
+main: com.mcserver.discordbot.DiscordBotPlugin
+api-version: '1.20'
+authors: [Minecord contributors]
+description: A Discord bot that runs inside your Minecraft server - moderation, chat bridge, account linking, leveling and more
+commands:
+  help:
+    description: "Minecord command help"
+    usage: "/help [topic|chat]"
+    aliases: [mhelp]
+    permission: minecord.help
+  link:
+    description: "Link your Minecraft account to Discord (no code = get one, a code from /link in Discord, or skip = stop asking)"
+    usage: /link [code|skip]
+    permission: minecord.link
+  unlink:
+    description: "Remove the link between your Minecraft account and Discord"
+    usage: /unlink
+    permission: minecord.unlink
+  pvp:
+    description: "Turn your PvP on or off (ops can also set it for another player)"
+    usage: /pvp [on|off] [player]
+    permission: minecord.pvp
+
+  sethome:
+    description: "Set a home at your location"
+    usage: "/sethome [name]"
+    permission: minecord.homes
+  home:
+    description: "Teleport to one of your homes"
+    usage: "/home [name]"
+    permission: minecord.homes
+  homes:
+    description: "List or open your homes"
+    usage: "/homes"
+    permission: minecord.homes
+  delhome:
+    description: "Delete one of your homes"
+    usage: "/delhome <name>"
+    permission: minecord.homes
+  renamehome:
+    description: "Rename one of your homes"
+    usage: "/renamehome <old> <new>"
+    permission: minecord.homes
+  warp:
+    description: "Teleport to a warp or open the warp menu"
+    usage: "/warp [name]"
+    permission: minecord.warp
+  warps:
+    description: "Open the warp menu"
+    usage: "/warps"
+    permission: minecord.warp
+  setwarp:
+    description: "Create or move a warp"
+    usage: "/setwarp <name> [icon]"
+    permission: minecord.warp.set
+  delwarp:
+    description: "Delete a warp"
+    usage: "/delwarp <name>"
+    permission: minecord.warp.set
+  spawn:
+    description: "Teleport to the server spawn"
+    usage: "/spawn"
+    permission: minecord.spawn
+  setspawn:
+    description: "Set the server spawn to your location"
+    usage: "/setspawn"
+    permission: minecord.setspawn
+  tpa:
+    description: "Ask to teleport to a player"
+    usage: "/tpa <player>"
+    permission: minecord.tpa
+  tpahere:
+    description: "Ask a player to teleport to you"
+    usage: "/tpahere <player>"
+    permission: minecord.tpa
+  tpaccept:
+    description: "Accept a teleport request"
+    usage: "/tpaccept [player]"
+    permission: minecord.tpa
+  tpdeny:
+    description: "Deny a teleport request"
+    usage: "/tpdeny [player]"
+    permission: minecord.tpa
+  tpcancel:
+    description: "Cancel your teleport request or pending teleport"
+    usage: "/tpcancel"
+    permission: minecord.tpa
+  back:
+    description: "Return to your previous location"
+    usage: "/back"
+    permission: minecord.back
+  rtp:
+    description: "Teleport to a random safe location"
+    usage: "/rtp"
+    aliases: [wild]
+    permission: minecord.rtp
+  balance:
+    description: "Show your or another player's balance"
+    usage: "/balance [player]"
+    aliases: [bal, money]
+    permission: minecord.balance
+  pay:
+    description: "Pay another player"
+    usage: "/pay <player> <amount>"
+    permission: minecord.pay
+  baltop:
+    description: "Richest players"
+    usage: "/baltop [page]"
+    aliases: [balancetop]
+    permission: minecord.balance
+  eco:
+    description: "Admin: give, take, set or reset a balance"
+    usage: "/eco <give|take|set|reset> <player> [amount]"
+    permission: minecord.eco
+  transactions:
+    description: "Your recent money transactions"
+    usage: "/transactions [page]"
+    aliases: [history]
+    permission: minecord.balance
+  ecolog:
+    description: "Admin: a player's money history"
+    usage: "/ecolog <player> [page]"
+    permission: minecord.eco.log
+  trade:
+    description: "Trade items and money safely with another player"
+    usage: "/trade <player|accept|deny|cancel|money>"
+    permission: minecord.trade
+  kit:
+    description: "Claim a kit"
+    usage: "/kit [name]"
+    permission: minecord.kit
+  kits:
+    description: "Browse kits"
+    usage: "/kits"
+    permission: minecord.kit
+  ranks:
+    description: "Show your rank and the limits it gives you"
+    usage: "/ranks"
+    permission: minecord.ranks
+  profile:
+    description: "Show a player's profile"
+    usage: "/profile [player]"
+    permission: minecord.profile
+  stats:
+    description: "Show a player's statistics"
+    usage: "/stats [player]"
+    permission: minecord.profile
+  playtime:
+    description: "Show playtime, or /playtime top"
+    usage: "/playtime [player|top]"
+    aliases: [pt]
+    permission: minecord.profile
+  seen:
+    description: "When a player was last online"
+    usage: "/seen <player>"
+    permission: minecord.profile
+  minecord:
+    description: "Minecord administration"
+    usage: "/minecord reload"
+    permission: minecord.admin
+  settings:
+    description: "Turn Minecord features on or off and change their numbers"
+    usage: "/settings [list [module]|set <key> <value>|reset <key>]"
+    permission: minecord.settings
+  setup:
+    description: "Guided setup: choose which Minecraft features this server uses"
+    usage: "/setup [status|presets|apply <preset>|module <module>|reset]"
+    permission: minecord.setup
+  mute:
+    description: "Mute a player in Minecraft chat (length like 30m, 12h, 7d or perm)"
+    usage: "/mute <player> [length] [reason...]"
+    permission: minecord.mute
+  unmute:
+    description: "Lift every mute a player has"
+    usage: "/unmute <player>"
+    permission: minecord.unmute
+  warn:
+    description: "Warn a player; the warning stays on their record until it is revoked"
+    usage: "/warn <player> [reason...]"
+    permission: minecord.warn
+  punishments:
+    description: "Show a player's mutes and warnings, or revoke one by its number"
+    usage: "/punishments <player> | /punishments revoke <id>"
+    permission: minecord.punishments
+  freeze:
+    description: "Freeze a player who is online: they cannot move away, use commands, build or fight until unfrozen"
+    usage: "/freeze <player>"
+    permission: minecord.freeze
+  unfreeze:
+    description: "End a freeze"
+    usage: "/unfreeze <player>"
+    permission: minecord.unfreeze
+  kitreset:
+    description: "Let a player claim a kit again (a kit name, or all)"
+    usage: "/kitreset <player> <kit|all>"
+    permission: minecord.kitreset
+  activity:
+    description: "Show a player's recent joins, quits, deaths and logged commands"
+    usage: "/activity <player>"
+    permission: minecord.activity
+  announcements:
+    description: "Show the automatic announcements, or send the next one now"
+    usage: "/announcements [status|list|now]"
+    permission: minecord.announcements
+  protection:
+    description: "Show what spawn protection stops"
+    usage: "/protection [status]"
+    permission: minecord.protection
+
+permissions:
+  minecord.*:
+    description: "Everything Minecord offers"
+    default: op
+    children:
+      minecord.help: true
+      minecord.link: true
+      minecord.unlink: true
+      minecord.pvp: true
+      minecord.pvp.others: true
+      minecord.pvp.bypass-cooldown: true
+      minecord.homes: true
+      minecord.homes.unlimited: true
+      minecord.homes.bypass-worlds: true
+      minecord.warp: true
+      minecord.warp.set: true
+      minecord.spawn: true
+      minecord.setspawn: true
+      minecord.tpa: true
+      minecord.back: true
+      minecord.back.death: true
+      minecord.rtp: true
+      minecord.rtp.free: true
+      minecord.teleport.bypass-warmup: true
+      minecord.teleport.bypass-cooldown: true
+      minecord.teleport.unsafe: true
+      minecord.balance: true
+      minecord.balance.others: true
+      minecord.pay: true
+      minecord.eco: true
+      minecord.eco.log: true
+      minecord.trade: true
+      minecord.trade.bypass-distance: true
+      minecord.kit: true
+      minecord.kit.*: true
+      minecord.kit.free: true
+      minecord.kit.bypass-cooldown: true
+      minecord.kit.bypass-rank: true
+      minecord.ranks: true
+      minecord.profile: true
+      minecord.profile.others: true
+      minecord.admin: true
+      minecord.settings: true
+      minecord.setup: true
+      minecord.mute: true
+      minecord.unmute: true
+      minecord.warn: true
+      minecord.punishments: true
+      minecord.punishments.revoke: true
+      minecord.mod.exempt: true
+      minecord.freeze: true
+      minecord.unfreeze: true
+      minecord.kitreset: true
+      minecord.activity: true
+      minecord.announcements: true
+      minecord.protection: true
+      minecord.protection.bypass: true
+  minecord.help:
+    description: "Use /help"
+    default: true
+  minecord.link:
+    description: "Use /link to link your Discord account"
+    default: true
+  minecord.unlink:
+    description: "Use /unlink to remove your Discord link"
+    default: true
+  minecord.pvp:
+    description: "Use /pvp to turn your own PvP on or off"
+    default: true
+  minecord.pvp.others:
+    description: "Set another player's PvP with /pvp <on|off> <player>, ignoring cooldowns"
+    default: op
+  minecord.pvp.bypass-cooldown:
+    description: "Skip the /pvp toggle cooldown"
+    default: op
+
+  # --- gameplay
+  minecord.homes:
+    description: "Use /sethome /home /homes /delhome /renamehome"
+    default: true
+  minecord.homes.unlimited:
+    description: "No home limit"
+    default: op
+  minecord.homes.bypass-worlds:
+    description: "Set homes in worlds listed under gameplay.homes.blocked-worlds"
+    default: op
+  minecord.warp:
+    description: "Use /warp and /warps"
+    default: true
+  minecord.warp.set:
+    description: "Create, move and delete warps"
+    default: op
+  minecord.spawn:
+    description: "Use /spawn"
+    default: true
+  minecord.setspawn:
+    description: "Use /setspawn"
+    default: op
+  minecord.tpa:
+    description: "Send and answer teleport requests"
+    default: true
+  minecord.back:
+    description: "Use /back"
+    default: true
+  minecord.back.death:
+    description: "/back also returns to the place you died"
+    default: true
+  minecord.rtp:
+    description: "Use /rtp"
+    default: true
+  minecord.rtp.free:
+    description: "Random teleport costs nothing"
+    default: op
+  minecord.teleport.bypass-warmup:
+    description: "Teleport without the warm-up"
+    default: op
+  minecord.teleport.bypass-cooldown:
+    description: "Ignore teleport cooldowns"
+    default: op
+  minecord.teleport.unsafe:
+    description: "Skip the safe-destination check"
+    default: op
+  minecord.balance:
+    description: "Check your balance and history, see /baltop"
+    default: true
+  minecord.balance.others:
+    description: "Check other players' balances"
+    default: true
+  minecord.pay:
+    description: "Use /pay"
+    default: true
+  minecord.eco:
+    description: "Use /eco"
+    default: op
+  minecord.eco.log:
+    description: "Use /ecolog"
+    default: op
+  minecord.trade:
+    description: "Use /trade"
+    default: true
+  minecord.trade.bypass-distance:
+    description: "Trade from any distance"
+    default: op
+  minecord.kit:
+    description: "Use /kit and /kits"
+    default: true
+  minecord.kit.*:
+    description: "Every kit"
+    default: op
+  minecord.kit.free:
+    description: "Kits cost nothing"
+    default: op
+  minecord.kit.bypass-cooldown:
+    description: "Ignore kit cooldowns and one-time limits"
+    default: op
+  minecord.kit.bypass-rank:
+    description: "Claim kits whatever rank they ask for"
+    default: op
+  minecord.ranks:
+    description: "Use /ranks"
+    default: true
+  minecord.profile:
+    description: "Use /profile /stats /playtime /seen"
+    default: true
+  minecord.profile.others:
+    description: "Look at other players' profile and stats"
+    default: true
+  minecord.admin:
+    description: "/minecord reload"
+    default: op
+  minecord.settings:
+    description: "Use /settings: switch modules on or off and change their numbers"
+    default: op
+  minecord.setup:
+    description: "Use /setup: run the Minecraft setup wizard and apply presets"
+    default: op
+  minecord.mute:
+    description: "Use /mute"
+    default: op
+  minecord.unmute:
+    description: "Use /unmute"
+    default: op
+  minecord.warn:
+    description: "Use /warn, and see every warning staff issue"
+    default: op
+  minecord.punishments:
+    description: "Use /punishments to read a player's record"
+    default: op
+  minecord.punishments.revoke:
+    description: "Use /punishments revoke to lift a mute or warning by its number"
+    default: op
+  minecord.mod.exempt:
+    description: "Cannot be muted, warned or frozen by staff"
+    default: op
+  minecord.freeze:
+    description: "Use /freeze, and see every freeze staff start or end"
+    default: op
+  minecord.unfreeze:
+    description: "Use /unfreeze"
+    default: op
+  minecord.kitreset:
+    description: "Use /kitreset to let a player claim a kit again"
+    default: op
+  minecord.activity:
+    description: "Use /activity to read a player's activity log"
+    default: op
+  minecord.announcements:
+    description: "Use /announcements to see the automatic announcements or send the next one now"
+    default: op
+  minecord.protection:
+    description: "Use /protection to see what spawn protection stops"
+    default: op
+  minecord.protection.bypass:
+    description: "Build, break and use blocks inside the spawn protection zone"
+    default: op

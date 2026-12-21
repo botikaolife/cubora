@@ -1,0 +1,217 @@
+package com.mcserver.discordbot.db;
+
+import java.util.List;
+
+/**
+ * Forward-only schema migrations, tracked with SQLite's {@code PRAGMA user_version}.
+ *
+ * Rules: never edit a step that has shipped - append a new one. Each step is a
+ * list of statements run in a single transaction together with the version bump.
+ */
+final class Migrations {
+
+    private Migrations() { }
+
+    static final List<List<String>> STEPS = List.of(
+            // v1: players, links, levels, moderation history, per-guild settings
+            List.of(
+                    "CREATE TABLE players ("
+                            + " uuid TEXT PRIMARY KEY,"
+                            + " name TEXT NOT NULL,"
+                            + " updated_at INTEGER NOT NULL)",
+                    "CREATE INDEX idx_players_name ON players(name COLLATE NOCASE)",
+
+                    "CREATE TABLE links ("
+                            + " uuid TEXT PRIMARY KEY,"
+                            + " discord_id TEXT NOT NULL UNIQUE,"
+                            + " linked_at INTEGER NOT NULL)",
+
+                    "CREATE TABLE levels ("
+                            + " guild_id TEXT NOT NULL,"
+                            + " user_id TEXT NOT NULL,"
+                            + " xp INTEGER NOT NULL DEFAULT 0,"
+                            + " PRIMARY KEY (guild_id, user_id))",
+                    "CREATE INDEX idx_levels_rank ON levels(guild_id, xp DESC)",
+
+                    "CREATE TABLE mod_actions ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " guild_id TEXT NOT NULL,"
+                            + " user_id TEXT NOT NULL,"
+                            + " type TEXT NOT NULL,"
+                            + " reason TEXT NOT NULL,"
+                            + " moderator TEXT NOT NULL,"
+                            + " created_at TEXT NOT NULL,"
+                            + " revoked INTEGER NOT NULL DEFAULT 0)",
+                    "CREATE INDEX idx_mod_actions_user ON mod_actions(guild_id, user_id)",
+
+                    "CREATE TABLE settings ("
+                            + " guild_id TEXT NOT NULL,"
+                            + " key TEXT NOT NULL,"
+                            + " value TEXT NOT NULL,"
+                            + " PRIMARY KEY (guild_id, key))"
+            ),
+            // v2: per-player PvP toggle (no row = enabled)
+            List.of(
+                    "CREATE TABLE pvp ("
+                            + " uuid TEXT PRIMARY KEY,"
+                            + " enabled INTEGER NOT NULL DEFAULT 1)"
+            ),
+            // v3: players who chose "Skip" on the join link prompt (never asked again)
+            List.of(
+                    "CREATE TABLE link_prompt ("
+                            + " uuid TEXT PRIMARY KEY,"
+                            + " skipped_at INTEGER NOT NULL)"
+            ),
+            // v4: audit trail for tier 2/3 server actions taken from Discord (append only)
+            List.of(
+                    "CREATE TABLE admin_audit ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " guild_id TEXT NOT NULL,"
+                            + " actor_discord_id TEXT NOT NULL,"
+                            + " actor_discord_name TEXT NOT NULL,"
+                            + " actor_minecraft_name TEXT NOT NULL DEFAULT '',"
+                            + " tier TEXT NOT NULL,"
+                            + " action TEXT NOT NULL,"
+                            + " detail TEXT NOT NULL DEFAULT '',"
+                            + " created_at INTEGER NOT NULL)",
+                    "CREATE INDEX idx_admin_audit_time ON admin_audit(created_at)"
+            ),
+            // v5: gameplay - homes, warps, spawn, economy (+ ledger), trade log + escrow, kit claims, player statistics
+            List.of(
+                    "CREATE TABLE homes ("
+                            + " uuid TEXT NOT NULL,"
+                            + " name TEXT NOT NULL COLLATE NOCASE,"
+                            + " world TEXT NOT NULL,"
+                            + " x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL,"
+                            + " yaw REAL NOT NULL DEFAULT 0, pitch REAL NOT NULL DEFAULT 0,"
+                            + " created_at INTEGER NOT NULL,"
+                            + " PRIMARY KEY (uuid, name))",
+
+                    "CREATE TABLE warps ("
+                            + " name TEXT PRIMARY KEY COLLATE NOCASE,"
+                            + " world TEXT NOT NULL,"
+                            + " x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL,"
+                            + " yaw REAL NOT NULL DEFAULT 0, pitch REAL NOT NULL DEFAULT 0,"
+                            + " icon TEXT NOT NULL DEFAULT '',"
+                            + " created_by TEXT NOT NULL DEFAULT '',"
+                            + " created_at INTEGER NOT NULL)",
+
+                    "CREATE TABLE server_locations ("
+                            + " key TEXT PRIMARY KEY,"
+                            + " world TEXT NOT NULL,"
+                            + " x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL,"
+                            + " yaw REAL NOT NULL DEFAULT 0, pitch REAL NOT NULL DEFAULT 0)",
+
+                    // Balances are whole minor units (cents): no floating point anywhere near money.
+                    "CREATE TABLE balances ("
+                            + " uuid TEXT PRIMARY KEY,"
+                            + " balance INTEGER NOT NULL CHECK (balance >= 0),"
+                            + " updated_at INTEGER NOT NULL)",
+                    "CREATE INDEX idx_balances_top ON balances(balance DESC)",
+
+                    "CREATE TABLE eco_log ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " created_at INTEGER NOT NULL,"
+                            + " type TEXT NOT NULL,"
+                            + " from_uuid TEXT NOT NULL DEFAULT '',"
+                            + " to_uuid TEXT NOT NULL DEFAULT '',"
+                            + " amount INTEGER NOT NULL,"
+                            + " from_after INTEGER,"
+                            + " to_after INTEGER,"
+                            + " actor TEXT NOT NULL DEFAULT '',"
+                            + " note TEXT NOT NULL DEFAULT '')",
+                    "CREATE INDEX idx_eco_log_from ON eco_log(from_uuid, id DESC)",
+                    "CREATE INDEX idx_eco_log_to ON eco_log(to_uuid, id DESC)",
+
+                    "CREATE TABLE trade_log ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " created_at INTEGER NOT NULL,"
+                            + " a_uuid TEXT NOT NULL, b_uuid TEXT NOT NULL,"
+                            + " a_items TEXT NOT NULL, b_items TEXT NOT NULL,"
+                            + " a_money INTEGER NOT NULL DEFAULT 0, b_money INTEGER NOT NULL DEFAULT 0)",
+
+                    // Items a player has put into an open trade window. Rows only survive a crash; they are handed back on next join.
+                    "CREATE TABLE trade_escrow ("
+                            + " uuid TEXT PRIMARY KEY,"
+                            + " items TEXT NOT NULL,"
+                            + " created_at INTEGER NOT NULL)",
+
+                    "CREATE TABLE kit_claims ("
+                            + " uuid TEXT NOT NULL,"
+                            + " kit TEXT NOT NULL COLLATE NOCASE,"
+                            + " claimed_at INTEGER NOT NULL,"
+                            + " PRIMARY KEY (uuid, kit))",
+
+                    "CREATE TABLE player_stats ("
+                            + " uuid TEXT PRIMARY KEY,"
+                            + " first_join INTEGER NOT NULL,"
+                            + " last_seen INTEGER NOT NULL,"
+                            + " joins INTEGER NOT NULL DEFAULT 0,"
+                            + " playtime_seconds INTEGER NOT NULL DEFAULT 0,"
+                            + " deaths INTEGER NOT NULL DEFAULT 0,"
+                            + " kills INTEGER NOT NULL DEFAULT 0,"
+                            + " mob_kills INTEGER NOT NULL DEFAULT 0,"
+                            + " blocks_broken INTEGER NOT NULL DEFAULT 0,"
+                            + " blocks_placed INTEGER NOT NULL DEFAULT 0)",
+                    "CREATE INDEX idx_stats_playtime ON player_stats(playtime_seconds DESC)"
+            ),
+            // v6: shared module/settings model. Only explicit overrides are stored; config.yml and defaults fill the rest.
+            List.of(
+                    "CREATE TABLE module_settings ("
+                            + " key TEXT PRIMARY KEY,"
+                            + " value TEXT NOT NULL,"
+                            + " updated_at INTEGER NOT NULL,"
+                            + " updated_by TEXT NOT NULL DEFAULT '')"
+            ),
+            // v7: progress of the Minecraft /setup wizard (completed marker, chosen preset). Never read by gameplay code.
+            List.of(
+                    "CREATE TABLE setup_state ("
+                            + " key TEXT PRIMARY KEY,"
+                            + " value TEXT NOT NULL,"
+                            + " updated_at INTEGER NOT NULL,"
+                            + " updated_by TEXT NOT NULL DEFAULT '')"
+            ),
+            // v8: staff punishments (mutes and warnings). Never deleted, only revoked. The CHECKs repeat the rules of
+            // game/mod/Punishment so a row that the model would refuse to read cannot be stored.
+            List.of(
+                    "CREATE TABLE mc_punishments ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " target_uuid TEXT NOT NULL,"
+                            + " target_name TEXT NOT NULL CHECK (length(target_name) > 0),"
+                            + " actor_uuid TEXT,"
+                            + " actor_name TEXT NOT NULL CHECK (length(actor_name) > 0),"
+                            + " kind TEXT NOT NULL CHECK (kind IN ('MUTE','WARN')),"
+                            + " reason TEXT NOT NULL CHECK (length(reason) > 0),"
+                            + " created_at INTEGER NOT NULL,"
+                            + " expires_at INTEGER,"
+                            + " revoked_at INTEGER,"
+                            + " revoked_by TEXT,"
+                            + " CHECK (kind = 'MUTE' OR expires_at IS NULL),"
+                            + " CHECK (expires_at IS NULL OR expires_at > created_at),"
+                            + " CHECK ((revoked_at IS NULL) = (revoked_by IS NULL)))",
+                    "CREATE INDEX idx_punish_target ON mc_punishments(target_uuid, id)"
+            ),
+            // v9: Minecraft activity log (join, quit, death, optional commands). Rows are only removed by age. The CHECKs
+            // repeat game/log/LogEntry and LogRules.MAX_DETAIL. A row with no place has no world and no coordinates.
+            List.of(
+                    "CREATE TABLE mc_activity ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " player_uuid TEXT NOT NULL,"
+                            + " player_name TEXT NOT NULL CHECK (length(player_name) > 0),"
+                            + " kind TEXT NOT NULL CHECK (kind IN ('JOIN','QUIT','DEATH','COMMAND')),"
+                            + " detail TEXT NOT NULL CHECK (length(detail) <= 200),"
+                            + " world TEXT CHECK (world IS NULL OR length(trim(world)) > 0),"
+                            + " x INTEGER, y INTEGER, z INTEGER,"
+                            + " created_at INTEGER NOT NULL CHECK (created_at >= 0),"
+                            + " CHECK ((world IS NULL) = (x IS NULL)),"
+                            + " CHECK ((world IS NULL) = (y IS NULL)),"
+                            + " CHECK ((world IS NULL) = (z IS NULL)))",
+                    "CREATE INDEX idx_activity_player ON mc_activity(player_uuid, created_at, id)",
+                    "CREATE INDEX idx_activity_created ON mc_activity(created_at)"
+            )
+    );
+
+    static int latestVersion() {
+        return STEPS.size();
+    }
+}

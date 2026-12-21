@@ -1,0 +1,56 @@
+# Minecord kits. Edit, then run /minecord reload.
+#
+# cooldown:             "once" (one claim ever), "none", or a time: 30m, 24h, 7d
+# permission-required:  true = players need minecord.kit.<name> (default); false = everyone may claim it
+# give-on-first-join:   true = handed to brand-new players when they first join (no cooldown, no price)
+# price:                money charged when claimed (minecord.kit.free skips it)
+# items:                "MATERIAL amount", or a map with material, amount, name, lore, enchants, unbreakable
+# commands:             run by the console after the items, %player% = the claimer
+# rank:                 lowest rank that may claim it, a rank name from ranks.yml (this rank or any with a higher
+#                       weight). Needs that rank to exist: a kit naming an unknown rank is skipped and the console
+#                       says why. It adds to permission-required, it does not replace it. A new player is only
+#                       given a give-on-first-join kit if their rank allows it. minecord.kit.bypass-rank skips it.
+# Colour codes in names and lore use &.
+#
+# A kit with anything unreadable in it (bad cooldown, a price that is not a number, an unknown item or
+# enchantment, an amount of 0) is skipped as a whole and the console says why: it is never loaded half.
+# One entry is one stack: "STONE 128" gives 64. List an item twice for more.
+# If kits.yml cannot be read at all (a YAML typo), /minecord reload keeps the kits that were loaded before.
+# A kit with a price cannot be claimed while the economy module is off.
+kits:
+  starter:
+    display-name: "&aStarter Kit"
+    icon: CHEST
+    cooldown: once
+    permission-required: false
+    give-on-first-join: true
+    items:
+      - "STONE_SWORD 1"
+      - "STONE_PICKAXE 1"
+      - "STONE_AXE 1"
+      - "COOKED_BEEF 16"
+      - "TORCH 16"
+
+  daily:
+    display-name: "&6Daily Reward"
+    icon: GOLD_INGOT
+    cooldown: 24h
+    permission-required: false
+    items:
+      - "BREAD 8"
+      - "COAL 8"
+      - material: IRON_INGOT
+        amount: 4
+
+  vip:
+    display-name: "&dVIP Kit"
+    icon: DIAMOND
+    cooldown: 7d
+    permission-required: true      # grant minecord.kit.vip to whoever should have it
+    items:
+      - material: DIAMOND_PICKAXE
+        name: "&bVIP Pickaxe"
+        enchants:
+          efficiency: 3
+          unbreaking: 2
+      - "GOLDEN_CARROT 16"

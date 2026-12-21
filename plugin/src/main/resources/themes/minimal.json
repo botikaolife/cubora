@@ -1,0 +1,111 @@
+{
+  "id": "minimal",
+  "name": "Minimal",
+  "description": "Just the essentials: welcome, rules, chat, bridge and one staff channel.",
+  "roles": [
+    {
+      "key": "admin",
+      "name": "Admin",
+      "color": "#e67e22",
+      "staff": true,
+      "hoist": true,
+      "permissions": [
+        "MESSAGE_MANAGE",
+        "KICK_MEMBERS",
+        "BAN_MEMBERS",
+        "MODERATE_MEMBERS",
+        "VIEW_AUDIT_LOGS"
+      ]
+    },
+    {
+      "key": "moderator",
+      "name": "Moderator",
+      "color": "#3498db",
+      "staff": true,
+      "hoist": true,
+      "permissions": [
+        "MESSAGE_MANAGE",
+        "KICK_MEMBERS",
+        "MODERATE_MEMBERS"
+      ]
+    },
+    {
+      "key": "member",
+      "name": "Member",
+      "color": "#95a5a6",
+      "staff": false,
+      "hoist": false,
+      "permissions": []
+    },
+    {
+      "key": "linked",
+      "name": "Linked",
+      "color": "#2ecc71",
+      "staff": false,
+      "hoist": false,
+      "permissions": []
+    },
+    {
+      "key": "bot",
+      "name": "Bot",
+      "color": "#9b59b6",
+      "staff": false,
+      "hoist": false,
+      "permissions": []
+    }
+  ],
+  "categories": [
+    {
+      "key": "main",
+      "name": "SERVER",
+      "access": "public",
+      "channels": [
+        {
+          "key": "welcome",
+          "name": "welcome",
+          "topic": "Welcome!",
+          "access": "read-only"
+        },
+        {
+          "key": "rules",
+          "name": "rules",
+          "topic": "Server rules.",
+          "access": "read-only"
+        },
+        {
+          "key": "general",
+          "name": "general",
+          "topic": "General chat."
+        },
+        {
+          "key": "minecraft-chat",
+          "name": "minecraft-chat",
+          "topic": "Live chat with the Minecraft server.",
+          "feature": "bridge"
+        }
+      ]
+    },
+    {
+      "key": "staff",
+      "name": "STAFF",
+      "access": "staff",
+      "channels": [
+        {
+          "key": "mod-logs",
+          "name": "mod-logs",
+          "topic": "Moderation log."
+        }
+      ]
+    }
+  ],
+  "bindings": {
+    "welcome-channel": "welcome",
+    "goodbye-channel": "welcome",
+    "rules-channel": "rules",
+    "log-channel": "mod-logs",
+    "member-role": "member",
+    "linked-role": "linked",
+    "bot-role": "bot",
+    "bridge-channel": "minecraft-chat"
+  }
+}

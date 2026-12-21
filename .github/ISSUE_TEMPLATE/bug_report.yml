@@ -1,0 +1,38 @@
+name: Bug report
+description: Something is broken or behaves unexpectedly
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Never paste bot tokens or plugin keys.** Redact them first.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options: [Plugin / bot, Documentation, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Minecraft server software and version, Java version, plugin version
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log output
+      render: text

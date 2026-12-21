@@ -1,0 +1,57 @@
+# Minecord ranks. Edit, then run /minecord reload.
+#
+# A rank changes a player's limits. It does NOT hand out anything and Minecord stores no rank: a player is in a
+# rank when they hold the permission  minecord.rank.<name>  (lower case). Give it with your permissions plugin, for
+# example a group, or:  /lp user Steve permission set minecord.rank.vip
+# Operators are not ranked automatically: give them the permission too.
+#   - A player holding several rank permissions gets the rank with the highest weight.
+#   - A player holding none gets the rank marked  default: true  (if there is one).
+#   - With no rank at all, every limit comes from config.yml.
+#
+# What a rank can set (anything it leaves out stays as in config.yml):
+#   weight:     whole number 0-1000000, higher wins. Two ranks cannot share a weight.
+#   display:    name shown to players (1-32 characters). Default: the rank name.
+#   default:    true on at most one rank.
+#   homes:      number of homes, or  unlimited.  (minecord.homes.<n> and minecord.homes.unlimited still apply
+#               when they give more.)
+#   warmup:     teleport warm-up. Seconds or 30s / 5m / 1h. 0 or none = instant.
+#   rtp-cost:   money charged for /rtp. 0 = free. (minecord.rtp.free still skips it.)
+#   cooldowns:  per teleport kind: home, warp, spawn, tpa, back, rtp. Same time format as warmup.
+#
+# Permissions that skip things (minecord.teleport.bypass-warmup, minecord.teleport.bypass-cooldown) still win.
+#
+# Kits can ask for a rank too: put  rank: vip  on a kit in kits.yml and only players in the vip rank or a higher
+# weight can claim it. Ranks are read before kits on start and on /minecord reload. Players see their own rank and
+# limits with /ranks.
+#
+# A rank with anything unreadable in it (unknown key, bad value, a name or weight used twice, a second default)
+# is skipped on its own and the console says why; the other ranks still load.
+# If this file cannot be read at all (a YAML typo), /minecord reload keeps the ranks that were loaded before.
+# Rank names may use letters, numbers, - and _ (up to 24 characters).
+#
+# With no ranks below, nothing changes. To try the examples, remove the leading "# " from the block that starts
+# under "ranks:" and delete the "{}".
+#
+ranks: {}
+#   member:
+#     weight: 0
+#     default: true
+#     display: "Member"
+#   vip:
+#     weight: 10
+#     display: "VIP"
+#     homes: 6
+#     warmup: 1
+#     rtp-cost: 0
+#     cooldowns:
+#       rtp: 2m
+#       home: none
+#   mvp:
+#     weight: 20
+#     display: "MVP"
+#     homes: unlimited
+#     warmup: none
+#     cooldowns:
+#       tpa: 30s
+#       back: 1m
+#       rtp: 30s

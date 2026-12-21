@@ -1,0 +1,125 @@
+# Feature catalog
+
+> This is a capability inventory, not a list of roadmap micro-tasks. The implementation sequence is the 12-job plan in `ROADMAP.md`. Keep the catalog concise and update it only when actual source behavior changes.
+
+
+This catalog describes MineCord's target module inventory and the current foundations visible in the supplied repository. It is not a guarantee that every listed system is implemented, compiled or live-tested.
+
+**Evidence labels:**
+- `Present in source` — implementation appears in the current repository; build/live status may still be unknown.
+- `Partial` — a useful subset exists, with material work remaining.
+- `Planned` — roadmap target, not shipped behavior.
+- `Optional integration` — separate adapter, disabled by default.
+
+Every row below represents an independently toggleable user-facing module or a module family whose subfeatures must be independently configurable. Parent/category toggles may act as a master switch, but must not remove child-level control.
+
+## Current foundations (verify status before changing)
+
+| Area | Module(s) / behavior | Evidence |
+|---|---|---|
+| Minecraft basics | Homes, warps, spawn, TPA, back, RTP | Present in source; verification unknown |
+| Economy | Balance, pay, baltop, ledger, admin economy tools | Present in source; verification unknown |
+| Trading | Two-player trade with escrow-oriented flow | Present in source; verification unknown |
+| Kits and ranks | Kits/cooldowns and rank-limit settings | Present in source; verification unknown |
+| Moderation | Existing Minecraft mute/warn/freeze foundation | Partial; see feature audit |
+| Profiles and logs | Player profile/stats/playtime/seen and activity log | Present in source; verification unknown |
+| Announcements/protection | Rotating announcements and spawn protection | Present in source; verification unknown |
+| Settings/setup | Module registry/settings, setup presets and GUIs | Present in source; verification unknown |
+| Discord bot | Moderation, utility, leveling, community, tickets, automod and setup commands | Present in source; verification unknown |
+| Account linking | Minecraft/Discord link and unlink flow | Present in source; verification unknown |
+| Chat bridge | Minecraft/Discord bridge with event switches | Present in source; verification unknown |
+| Storage | SQLite and forward-only migrations | Present in source; migration/live status unknown |
+
+Use `FEATURE_AUDIT.md` for inherited implementation evidence and caveats. Do not mark an item verified merely because it appears here.
+
+## Target Minecraft modules
+
+| Module family | Independently toggleable capabilities |
+|---|---|
+| `adminutils` | Fly, gamemode, heal, feed, god, speed, repair, hat, workbench, anvil, ender chest, inventory inspection, nearby players, teleport staff tools |
+| `social` | Private messages, reply, ignore, nickname, social spy, privacy controls |
+| `mail` | Offline mail, inbox, unread state, expiry, notifications |
+| `staff` | Vanish, staff chat, staff alerts, maintenance mode, whitelist queue, restart announcements |
+| `groups` | Permission groups, inheritance, weights, prefixes/suffixes, world scopes, timed ranks, rank history |
+| `chat` | Global/local/staff channels, format, colors, mentions, item display, per-world routing |
+| `chatfilter` | Word filter, links, caps, spam/repeat, flood thresholds, bypass roles |
+| `homes` | Multiple homes, limits, rename, delete, visit rules, per-world support |
+| `warps` | Public/private/rank warps, category, cost, cooldown and permissions |
+| `teleport` | TPA, back, RTP, spawn, requests, safety checks, cooldowns and world rules |
+| `economy` | Balance, pay, baltop, ledger, admin issuance and currency types |
+| `trade` | Player trade, escrow, confirmation, timeout, cancellation and history |
+| `shops` | Admin shops, player shops, sell, worth, taxes, restock and shop analytics |
+| `auction` | Listings, bids, buy-now, fees, expiry, search, history and notifications |
+| `bank` | Accounts, deposits, withdrawals, optional interest and notes |
+| `jobs` | Professions, tasks, reward rates, progression and anti-farm controls |
+| `bounties` | Bounties, claim/cancel/expiry and leaderboards |
+| `ranks` | Rank limits, timed ranks, promotions, perks and rank ladders |
+| `claims` | Land claims, trust, flags, claim blocks, visual map and container protection |
+| `blocklog` | Block/container history, rollback, restore and retention |
+| `worlds` | World-specific settings, spawn, borders, rules and lifecycle helpers |
+| `moderation` | Warn, mute, kick, ban, tempban, notes, freeze, appeal and case history |
+| `reports` | Player reports, evidence references, staff assignment and resolution |
+| `kits` | Kits, cooldowns, first join, rank gates and kit previews |
+| `daily` | Daily/weekly rewards and streaks |
+| `quests` | Objectives, progress, repeatability, rewards and menus |
+| `achievements` | Milestones, unlocks, statistics and leaderboards |
+| `crates` | Keys, configurable pools, previews, rolls and audit history |
+| `graves` | Death storage, recovery, ownership, expiry and protection |
+| `teams` | Parties, teams, clans, roles, bank, home and chat |
+| `minigames` | Arenas, queues, spectators, player state snapshots and restore |
+| `visuals` | Tab, sidebar, nametags, MOTD, titles, boss bars, hologram integrations |
+| `notifications` | In-game message/title/action bar and opt-in event notifications |
+| `profiles` | Friends, Creator, Lifesteal, Survival, Hardcore, Creative, Factions, Skyblock, Prison, Minigames, Roleplay and Custom presets |
+
+## Target Discord modules
+
+| Module family | Independently toggleable capabilities |
+|---|---|
+| `bridge` | Chat, join/quit, death, advancement, server status and moderation bridge events |
+| `builder` | Server setup, channel/role templates, themes, preview and safe re-apply |
+| `welcome` | Welcome, goodbye, onboarding, autorole and linked-role behavior |
+| `verify` | Button/modal verification, linked-account checks and safety gates |
+| `moderation` | Ban, kick, timeout, warnings, purge, lock, slowmode and case history |
+| `automod` | Spam, raid, mention flood, invite/link/word filters and escalations |
+| `tickets` | Panels, forms, categories, claims, assignment, transcript, rating and retention |
+| `logs` | Message, member, role, channel, voice, moderation and bot-action logs |
+| `roles` | Button/select roles, reaction-role compatibility and role menus |
+| `giveaways` | Entry rules, linked-player requirements, rerolls and winner audit |
+| `polls` | Poll types, duration, anonymous/public mode and results |
+| `suggestions` | Suggestions, voting, status and staff decisions |
+| `starboard` | Reaction thresholds, exclusions and archived message controls |
+| `leveling` | XP, anti-spam, roles, rewards and leaderboards |
+| `applications` | Staff applications, forms, review and interview workflow |
+| `events` | Scheduled events, reminders and participation tracking |
+| `statusboard` | Server/player status, statistics channels and configurable refresh |
+| `voice` | Temporary rooms, room owner controls and auto cleanup |
+| `remote` | Minecraft server info, whitelist, announcements and permitted admin actions |
+| `utility` | Reminders, embeds, forms, polls, role/channel tools and message templates |
+| `notifications` | Cross-platform notification routing, opt-outs and quiet hours |
+
+## Shared platform services
+
+Identity/linking, permissions, ranks, economy, profiles, teams, moderation cases, event bus, notification router, audit trail, profile/preset engine, scheduler and data retention are shared capabilities. Shared services are not a reason to enable unrelated modules; only enabled modules should register externally visible behavior.
+
+## Optional integrations
+
+Vault, PlaceholderAPI, LuckPerms import/sync, Geyser/Floodgate, WorldEdit/FAWE, region protection and optional metrics. Each integration is independently toggleable and disabled by default. Core features must continue to work if an integration is absent.
+
+## Roadmap mapping
+
+| Roadmap job | Catalog areas covered |
+|---|---|
+| BETA-01 | Settings, module lifecycle, profiles, dependencies, configuration and setup |
+| BETA-02 | Minecraft admin utilities, social, chat, homes, warps, teleport, kits and presentation |
+| BETA-03 | Staff, moderation, reports, claims, protection, logs, rollback, whitelist and operations |
+| MAJOR-I-01 | Economy, trades, shops, auctions, bank, jobs, rewards, quests, achievements and crates |
+| MAJOR-II-01 | Discord builder, onboarding, verification, moderation, automod, tickets, roles and community |
+| MAJOR-III-01 | Account linking, shared profiles, rank/role sync, moderation, economy and notifications |
+| MAJOR-IV-01 | Editable presets and mode-specific feature packs |
+| MAJOR-V-01 | Friends, parties, teams, clans and guilds |
+| MAJOR-VI-01 | Events, arenas, minigames, tournaments and seasonal activities |
+| MAJOR-VII-01 | Automation, scheduler, custom commands, menus and owner templates |
+| MAJOR-VIII-01 | Monitoring, security, backups, audit, retention and analytics |
+| MAJOR-IX-01 | Optional integrations, API, localization, portability and release readiness |
+
+All catalog items remain targets unless their evidence label says they are present or partial in source. Being listed here does not mean implemented, built or live-verified.

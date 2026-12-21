@@ -1,0 +1,26 @@
+# build output
+target/
+node_modules/
+dist/
+
+# secrets and local config
+.env
+.env.*
+!.env.example
+config.local.yml
+
+# editors / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+*.log
+
+# local plugin data
+*.db
+*.db-wal
+*.db-shm
+
+# build junk
+javac.*.args
+dependency-reduced-pom.xml

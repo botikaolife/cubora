@@ -1,0 +1,70 @@
+package com.mcserver.discordbot.game.help;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Predicate;
+
+/**
+ * Which topic each Minecraft command is listed under, and which module switches it. Pure, so it is unit tested
+ * without a server. Usage, description and permission are read from plugin.yml at runtime, not repeated here.
+ */
+public final class HelpTopics {
+
+    /** {@code module} is null for commands no module switch turns off. */
+    public record Entry(String command, String module) { }
+
+    public record Topic(String id, String title, String icon, List<Entry> entries) { }
+
+    private static final List<Topic> ALL = List.of(
+            new Topic("homes", "Homes", "RED_BED",
+                    of("homes", "sethome", "home", "homes", "delhome", "renamehome")),
+            new Topic("teleport", "Teleport", "ENDER_PEARL", join(
+                    of("warps", "warp", "warps", "setwarp", "delwarp"),
+                    of("spawn", "spawn", "setspawn"),
+                    of("tpa", "tpa", "tpahere", "tpaccept", "tpdeny", "tpcancel"),
+                    of(null, "back"),
+                    of("rtp", "rtp"))),
+            new Topic("economy", "Money and trading", "GOLD_INGOT", join(
+                    of("economy", "balance", "pay", "baltop", "transactions", "eco", "ecolog"),
+                    of("trade", "trade"))),
+            new Topic("kits", "Kits and ranks", "CHEST", join(of("kits", "kit", "kits", "kitreset"), of(null, "ranks"))),
+            new Topic("players", "Profiles and stats", "PLAYER_HEAD",
+                    of("stats", "profile", "stats", "playtime", "seen")),
+            new Topic("account", "Discord and PvP", "IRON_SWORD",
+                    of(null, "link", "unlink", "pvp")),
+            new Topic("admin", "Administration", "COMMAND_BLOCK", join(
+                    of(null, "minecord", "settings", "setup"),
+                    of("moderation", "mute", "unmute", "warn", "punishments", "freeze", "unfreeze"),
+                    of("activity", "activity"),
+                    of("announcements", "announcements"),
+                    of("protection", "protection"))));
+
+    private HelpTopics() { }
+
+    public static List<Topic> all() {
+        return ALL;
+    }
+
+    /** The topic with this id (any case), or null. */
+    public static Topic find(String id) {
+        String wanted = id.toLowerCase(Locale.ROOT);
+        return ALL.stream().filter(t -> t.id().equals(wanted)).findFirst().orElse(null);
+    }
+
+    /** Topics reduced to the entries {@code visible} accepts; topics left empty are dropped. */
+    public static List<Topic> visible(Predicate<Entry> visible) {
+        return ALL.stream()
+                .map(t -> new Topic(t.id(), t.title(), t.icon(), t.entries().stream().filter(visible).toList()))
+                .filter(t -> !t.entries().isEmpty())
+                .toList();
+    }
+
+    private static List<Entry> of(String module, String... commands) {
+        return java.util.Arrays.stream(commands).map(c -> new Entry(c, module)).toList();
+    }
+
+    @SafeVarargs
+    private static List<Entry> join(List<Entry>... lists) {
+        return java.util.Arrays.stream(lists).flatMap(List::stream).toList();
+    }
+}

@@ -1,0 +1,65 @@
+package com.mcserver.discordbot.game.protect;
+
+import com.mcserver.discordbot.game.util.Msg;
+import org.bukkit.Location;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Player;
+import org.bukkit.event.Cancellable;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+
+/**
+ * Applies {@link ProtectService} to what players do near a world's spawn: breaking, placing and using blocks. The
+ * spawn block is read from the world on every event, so {@code /setworldspawn} takes effect at once. Only players
+ * are checked: explosions, pistons, fluids and mobs are not covered by design.
+ */
+public final class ProtectListener implements Listener {
+
+    public static final String BYPASS_PERMISSION = "minecord.protection.bypass";
+
+    private final ProtectService service;
+
+    public ProtectListener(ProtectService service) {
+        this.service = service;
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onBreak(BlockBreakEvent event) {
+        check(event, event.getPlayer(), event.getBlock(), ProtectAction.BREAK);
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onPlace(BlockPlaceEvent event) {
+        check(event, event.getPlayer(), event.getBlock(), ProtectAction.PLACE);
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onInteract(PlayerInteractEvent event) {
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        Block clicked = event.getClickedBlock();
+        if (clicked == null) return;
+        check(event, event.getPlayer(), clicked, ProtectAction.INTERACT);
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        service.forget(event.getPlayer().getUniqueId());
+    }
+
+    private void check(Cancellable event, Player player, Block block, ProtectAction action) {
+        Location spawn = block.getWorld().getSpawnLocation();
+        boolean refused = service.refuses(action, block.getWorld().getName(), spawn.getBlockX(), spawn.getBlockZ(),
+                block.getX(), block.getZ(), player.hasPermission(BYPASS_PERMISSION));
+        if (!refused) return;
+        event.setCancelled(true);
+        if (service.shouldNotify(player.getUniqueId(), System.currentTimeMillis())) {
+            Msg.err(player, ProtectView.refusal(action));
+        }
+    }
+}

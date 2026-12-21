@@ -1,0 +1,18 @@
+# Security policy
+
+Report vulnerabilities privately through the repository's GitHub security advisory mechanism or the maintainers' published private contact route. Do not post exploitable details in public issues.
+
+## Operator guidance
+
+- Treat `plugins/Minecord/config.yml` as sensitive: it contains the Discord bot token and possibly role/channel/user IDs. Never commit or share it.
+- Regenerate a Discord token immediately if it is exposed.
+- Keep database backups private; they may contain player identifiers, links, economy and moderation records.
+- Use least-privilege Discord permissions and keep the bot role below only the roles it must manage.
+- Give staff commands only to trusted roles and review cross-platform action logs.
+- Configure retention for tickets, logs, moderation cases and transcripts. Do not collect player message content unless the relevant feature is enabled and disclosed.
+- Protect linking flows with short expiry, one-time codes and rate limits. Never log link codes or secrets.
+- Use HTTPS for any optional external integration and do not add a required hosted service without explicit review.
+
+## Development guidance
+
+Never commit tokens, credentials, personal database files, `.env` files or private test data. Validate all command arguments and component interactions. Re-check permissions at execution time, enforce target hierarchy, rate-limit expensive/public actions and audit sensitive changes without logging secrets.

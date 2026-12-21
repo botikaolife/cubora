@@ -1,0 +1,81 @@
+package com.mcserver.discordbot.settings;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.mcserver.discordbot.db.Database;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.Test;
+
+class ModuleCatalogTest {
+
+    @Test
+    void knowsEveryExistingGameplaySwitchAndTheDiscordModules() {
+        ModuleRegistry r = ModuleCatalog.defaults();
+        Set<String> ids = r.modules().stream().map(ModuleDefinition::id).collect(Collectors.toSet());
+        assertEquals(Set.of("homes", "warps", "spawn", "tpa", "rtp", "economy", "trade", "kits", "stats", "moderation", "activity", "announcements", "protection", "leveling", "automod", "bridge"), ids);
+        for (ModuleDefinition m : r.modules()) {
+            assertTrue(m.description().length() <= 100, m.id());
+            assertEquals(m.enabledKey(), r.settingsOf(m.id()).get(0).key(), m.id() + ": the switch comes first");
+            assertTrue(m.defaultEnabled(), m.id() + " matches the shipped default (on)");
+        }
+        assertEquals(ModuleSide.DISCORD, r.module("leveling").side());
+        assertEquals(ModuleSide.DISCORD, r.module("automod").side());
+        assertEquals(ModuleSide.MINECRAFT, r.module("homes").side());
+        assertEquals(List.of("leveling.enabled", "leveling.xp-per-message", "leveling.cooldown-seconds"),
+                r.settingsOf("leveling").stream().map(SettingDefinition::key).toList());
+    }
+
+    @Test
+    void levelingValuesFollowConfigThenStoredOverrideAndAreValidated() {
+        SettingsServiceTest.MapConfig config = new SettingsServiceTest.MapConfig();
+        try (Database db = Database.openInMemory()) {
+            SettingsService s = new SettingsService(ModuleCatalog.defaults(), new ModuleSettingsStore(db), config, m -> { }, () -> 1L);
+            s.load();
+            assertEquals(15L, s.getInt("leveling.xp-per-message"));
+            assertEquals(60L, s.getInt("leveling.cooldown-seconds"));
+
+            config.values.put("leveling.xp-per-message", "25");
+            assertEquals(25L, s.getInt("leveling.xp-per-message"));
+
+            s.set("leveling.xp-per-message", "30", "test");
+            assertEquals(30L, s.getInt("leveling.xp-per-message"));
+            s.set("leveling.cooldown-seconds", "0", "test");
+            assertEquals(0L, s.getInt("leveling.cooldown-seconds"));
+
+            assertThrows(SettingException.class, () -> s.set("leveling.xp-per-message", "0", "test"));
+            assertThrows(SettingException.class, () -> s.set("leveling.cooldown-seconds", "-1", "test"));
+            assertEquals(30L, s.getInt("leveling.xp-per-message"));
+        }
+    }
+
+    @Test
+    void automodIsOnByDefaultAndHasNoLegacySwitch() {
+        try (Database db = Database.openInMemory()) {
+            SettingsService s = new SettingsService(ModuleCatalog.defaults(), new ModuleSettingsStore(db),
+                    new SettingsServiceTest.MapConfig(), m -> { }, () -> 1L);
+            s.load();
+            assertTrue(s.isModuleEnabled("automod"));
+            s.set("automod.enabled", "off", "test");
+            assertFalse(s.isModuleEnabled("automod"));
+        }
+    }
+
+    @Test
+    void legacyConfigPathsAreHonoured() {
+        SettingsServiceTest.MapConfig config = new SettingsServiceTest.MapConfig();
+        config.values.put("gameplay.economy.enabled", "false");
+        config.values.put("features.leveling", "false");
+        try (Database db = Database.openInMemory()) {
+            SettingsService s = new SettingsService(ModuleCatalog.defaults(), new ModuleSettingsStore(db), config, m -> { }, () -> 1L);
+            s.load();
+            assertFalse(s.isModuleEnabled("economy"));
+            assertFalse(s.isModuleEnabled("leveling"));
+            assertTrue(s.isModuleEnabled("homes"));
+        }
+    }
+}

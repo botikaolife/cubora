@@ -1,0 +1,205 @@
+# Minecord - config.yml
+# Paste your Discord bot token below. Keep this file private: never share it or commit it.
+token: "YOUR_BOT_TOKEN_HERE"
+
+# Command prefix for "!help"-style commands (1-5 characters, no spaces).
+# Every command also works as a /slash command regardless of this.
+prefix: "!"
+
+features:
+  # false = only /slash commands work; "!" messages are treated as normal chat.
+  prefix-commands: true
+  # false = no chat XP, no level-up messages, and /rank + /leaderboard are removed (also from Discord's command list).
+  # Applies on /minecord reload, no restart needed.
+  leveling: true
+
+# Commands to switch off completely (neither "!name" nor "/name" exists).
+# Example: disabled-commands: [massban, lockdown, meme]
+disabled-commands: []
+
+bridge:
+  # The whole bridge is the "bridge" module, and each switch below can also be changed with /settings in game
+  # or /bridge in Discord. A value changed there wins over this file.
+  # Discord text channel ID that Minecraft chat is mirrored to/from.
+  # Leave blank to disable the whole bridge.
+  channel-id: ""
+  discord-to-minecraft: true
+  minecraft-to-discord:
+    chat: true
+    join-quit: true
+    deaths: true
+    advancements: true
+    # A notice in the channel when the server starts and when it stops.
+    server: true
+
+linking:
+  # Show players who have not linked Discord a clickable [Link Discord] / [Skip] message when they join.
+  # Players who click Skip are never asked again. Nobody is ever blocked for not linking.
+  prompt-on-join: true
+
+# The "Linked" Discord role: given when a player links their account, removed when they unlink.
+# /setup creates it for you; /linkedrole can change it later (that choice wins over this file).
+linked:
+  # Role ID. Blank = no Linked role. The bot's own role must sit ABOVE this role.
+  role-id: ""
+  # Show a render of the player's skin in the "linked" message the bot sends.
+  skin-render: true
+
+pvp:
+  # What PvP is set to for a player who has never used /pvp.
+  default-enabled: true
+  # Seconds a player must wait between /pvp toggles (0 = no cooldown). Ops with minecord.pvp.bypass-cooldown skip it.
+  toggle-cooldown-seconds: 30
+  # Tell the attacker on the action bar (true) or in chat (false) when a hit is blocked.
+  action-bar: true
+
+setup:
+  # DM the server owner once, when the bot joins a server that has not been set up, to point them at /setup.
+  first-run-dm: true
+
+leveling:
+  # XP per message (1-1000), and the per-user cooldown (seconds, 0-86400) between messages that award XP.
+  # Applies on /minecord reload.
+  xp-per-message: 15
+  cooldown-seconds: 60
+
+# Channel ID that !report messages are sent to. Blank = post the report where the command was used.
+report-channel-id: ""
+
+# Category ID new tickets are created under. Blank = top level of the server.
+ticket-category-id: ""
+
+# Role ID that can see and manage every ticket (Administrators always can). Blank = opener + Administrators only.
+ticket-staff-role-id: ""
+
+# Server administration from Discord (/server, /whitelist, /players, /playerinfo, /say).
+# Default deny: Discord Administrators count as "admin"; everyone else needs a role listed here.
+# Use quoted IDs. Never give the bot itself the Administrator permission.
+server-admin:
+  # Tier 1, helper: read-only and low-risk (status, players, playerinfo, whitelist list, say).
+  helper-role-ids: []
+  # Tier 2, admin: save, stop, restart, broadcast, whitelist changes. Every use is audited.
+  admin-role-ids: []
+  # Tier 3, owner: Discord user IDs (not roles). Reserved for dangerous commands that are off by default.
+  owner-user-ids: []
+  # Reserved for the future /console command. Does nothing yet.
+  allow-console: false
+  # Channel that gets an embed for every tier 2/3 action. Blank = only the server log and database.
+  log-channel-id: ""
+
+# ---------------------------------------------------------------------------------------------
+# Gameplay: homes, warps, spawn, teleports, economy, trading, kits and player statistics.
+# None of this needs a Discord token. Limits, cooldowns and messages apply after /minecord reload;
+# switching a whole feature on or off needs a server restart.
+# ---------------------------------------------------------------------------------------------
+gameplay:
+  teleport:
+    warmup-seconds: 3          # wait before a teleport happens (0 = instant). minecord.teleport.bypass-warmup skips it
+    cancel-on-move: true       # moving to another block cancels a waiting teleport
+    cancel-on-damage: true
+    safe-check: true           # refuse (or nudge) destinations with lava, no floor, or blocks in the way
+    cooldowns:                 # seconds between uses, per kind
+      home: 5
+      warp: 5
+      spawn: 5
+      tpa: 10
+      back: 10
+      rtp: 300
+
+  homes:
+    enabled: true
+    default-limit: 3           # permission minecord.homes.<n> raises it; minecord.homes.unlimited removes it
+    gui: true                  # /homes opens a menu (false = clickable chat list)
+    blocked-worlds: []         # worlds where /sethome is refused, e.g. [world_the_end]
+
+  warps:
+    enabled: true
+    gui: true
+    max: 50
+    per-warp-permission: false # true = players need minecord.warp.<name> for each warp
+
+  spawn:
+    enabled: true
+    on-first-join: true        # new players start at /spawn
+    on-respawn: false          # respawn at /spawn when they have no bed or anchor
+
+  tpa:
+    enabled: true
+    request-timeout-seconds: 60
+    request-cooldown-seconds: 5  # minimum gap between two requests from the same player (minecord.teleport.bypass-cooldown skips it)
+
+  rtp:
+    enabled: true
+    worlds: []                 # empty = the player's current world if it is the overworld. Otherwise list names, first is the fallback
+    min-radius: 500
+    max-radius: 5000
+    center-x: 0
+    center-z: 0
+    cost: 0                    # money charged after a successful teleport (0 = free)
+
+  economy:
+    enabled: true
+    currency-symbol: "$"
+    starting-balance: 100
+    min-payment: 0.01
+    pay-requires-online: false
+
+  trade:
+    enabled: true
+    request-timeout-seconds: 60
+    countdown-seconds: 3       # both players pressed Ready: this long to change your mind
+    max-distance: 0            # blocks between traders (0 = any distance)
+
+  kits:
+    enabled: true              # kits themselves live in kits.yml
+
+  stats:
+    enabled: true
+
+  moderation:
+    enabled: true
+    default-mute-minutes: 60   # length of /mute <player> when no length is given (1 to 525600)
+    # A muted player may not use these commands (names only, no slash). They are checked only while a mute is in force.
+    muted-blocked-commands: [msg, tell, w, whisper, r, reply, me, teammsg, tm, mail, pm, t]
+    # A frozen player may still use these (names only, no slash). They are checked only while a freeze is in force (/freeze, /unfreeze).
+    frozen-allowed-commands: [help]
+
+  activity:
+    enabled: true
+    # What is written to the activity log (read with /activity <player>). Any of: join, quit, death, command.
+    # Typed commands are off unless you add command here: a command line can hold private text.
+    kinds: [join, quit, death]
+    # A command listed here is logged without its arguments ("/msg <hidden>"). Names only, no slash.
+    private-commands: [msg, tell, w, whisper, r, reply, me, teammsg, tm, mail, pm, t, login, l, register, reg, unregister, changepassword, passwd, password]
+    # Rows older than this many days are deleted (1 to 3650). Removal runs at start, every 6 hours and on /minecord reload.
+    retention-days: 30
+
+  announcements:
+    enabled: true
+    # Seconds between two announcements (30 to 86400). Read again on /minecord reload.
+    interval-seconds: 300
+    # order = one after the other, then from the start again. random = a random one, never the same twice in a row.
+    mode: order
+    # The list ships empty, so nothing is sent until you add messages. A message is plain text, or a section with
+    # text and optionally permission (one node) and worlds (a name or a list). It is sent exactly as written, so
+    # start it with your own colour or prefix: & colour codes work (&& is a literal &) and so do %player%, %online%,
+    # %max% and %world%. A message nobody online may see is skipped for the next one. A message that cannot be read
+    # is skipped and named in the console. To use the examples, copy them under messages and remove the [].
+    # Examples:
+    #   - "&6Tip: &7type /help to see what you can do, %player%."
+    #   - "&7%online% of %max% players are online."
+    #   - text: "&cStaff: /activity <player> shows what a player did recently."
+    #     permission: minecord.activity
+    #   - text: "&aWelcome to the nether, %player%! Watch your step."
+    #     worlds: [world_nether]
+    messages: []
+
+  protection:
+    enabled: true
+    # Blocks around the world spawn, as a square on x and z at every height (0 = off, up to 512). Read again on /minecord reload.
+    radius: 16
+    # Worlds that are protected (names, any case). Empty = every world.
+    worlds: []
+    # What a player without minecord.protection.bypass is stopped from: break, place and/or interact (doors, chests, buttons).
+    # An empty list protects nothing. Explosions, pistons, fluids, mobs and PvP are not covered.
+    actions: [break, place]

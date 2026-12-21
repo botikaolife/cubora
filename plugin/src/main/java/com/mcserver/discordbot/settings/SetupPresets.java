@@ -1,0 +1,50 @@
+package com.mcserver.discordbot.settings;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
+/**
+ * Starting points for the Minecraft {@code /setup} wizard. A preset names the Minecraft modules that should be
+ * ON; every other Minecraft module is switched OFF. Discord modules are never part of a preset. {@link #KEEP}
+ * changes nothing. Pure data, so it is unit tested against {@link ModuleCatalog}.
+ */
+public final class SetupPresets {
+
+    /** @param modules ids that end up on; null means "leave every module as it is" */
+    public record Preset(String id, String name, String description, Set<String> modules) {
+        public boolean keepsCurrent() {
+            return modules == null;
+        }
+    }
+
+    public static final String KEEP_ID = "keep";
+
+    public static final Preset KEEP = new Preset(KEEP_ID, "Keep what I have",
+            "Change nothing yet; review the modules and adjust single ones.", null);
+
+    private static final List<Preset> ALL = List.of(
+            KEEP,
+            new Preset("full", "Full survival",
+                    "Everything: homes, warps, spawn, teleports, economy, trading, kits, stats, moderation, the activity log, announcements and spawn protection.",
+                    Set.of("homes", "warps", "spawn", "tpa", "rtp", "economy", "trade", "kits", "stats", "moderation", "activity", "announcements", "protection")),
+            new Preset("essentials", "Essentials",
+                    "Homes, warps, spawn, teleport requests, stats, moderation, the activity log, announcements and spawn protection. No money, trading, kits or random teleport.",
+                    Set.of("homes", "warps", "spawn", "tpa", "stats", "moderation", "activity", "announcements", "protection")),
+            new Preset("minimal", "Minimal",
+                    "Only homes and /spawn. Everything else stays off.",
+                    Set.of("homes", "spawn")));
+
+    private SetupPresets() { }
+
+    public static List<Preset> all() {
+        return ALL;
+    }
+
+    /** The preset with this id (any case), or null. */
+    public static Preset find(String id) {
+        if (id == null) return null;
+        String wanted = id.toLowerCase(Locale.ROOT);
+        return ALL.stream().filter(p -> p.id().equals(wanted)).findFirst().orElse(null);
+    }
+}

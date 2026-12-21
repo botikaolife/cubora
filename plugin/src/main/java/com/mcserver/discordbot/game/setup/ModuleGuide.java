@@ -1,0 +1,188 @@
+package com.mcserver.discordbot.game.setup;
+
+import com.mcserver.discordbot.game.help.HelpTopics;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Function;
+
+/**
+ * What the {@code /setup} module page tells an admin about one Minecraft module: its commands, the
+ * {@code config.yml} values that tune it, the permissions that change its behaviour and the data it keeps when it
+ * is switched off. No Minecraft types, so it is unit tested without a server.
+ *
+ * <p>Nothing here is a setting: tuning numbers still live under {@code gameplay:} in {@code config.yml} (decision
+ * recorded in STATUS, item 10a) and the page shows them read-only. {@code ModuleGuideTest} checks every command,
+ * config key, permission node and table named here against the real plugin.yml, config.yml and migrations, so the
+ * page cannot drift from the code.
+ */
+public final class ModuleGuide {
+
+    /**
+     * @param moduleId    the module this describes
+     * @param configKeys  keys under {@code gameplay.} in config.yml that tune the module (never the on/off switch)
+     * @param permissions permission nodes declared in plugin.yml that change how the module behaves
+     * @param patterns    permission patterns that are not single nodes (for example {@code minecord.homes.<n>})
+     * @param data        what is stored, as {@code table, plain description}; empty when nothing is stored
+     * @param note        one extra sentence, or null
+     */
+    public record Guide(String moduleId, List<String> configKeys, List<String> permissions, List<String> patterns,
+                        List<Data> data, String note) {
+
+        /** Commands of this module, with a leading slash, in the order the {@code /help} topics list them. */
+        public List<String> commands() {
+            List<String> out = new ArrayList<>();
+            for (HelpTopics.Topic topic : HelpTopics.all()) {
+                for (HelpTopics.Entry entry : topic.entries()) {
+                    if (moduleId.equals(entry.module()) && !out.contains("/" + entry.command())) out.add("/" + entry.command());
+                }
+            }
+            return out;
+        }
+    }
+
+    /** One thing a module stores: the SQLite table and what it holds. */
+    public record Data(String table, String what) { }
+
+    private static final List<String> TELEPORT_PERMS = List.of(
+            "minecord.teleport.bypass-warmup", "minecord.teleport.bypass-cooldown", "minecord.teleport.unsafe");
+    private static final String WARMUP = "teleport.warmup-seconds";
+
+    private static final Map<String, Guide> GUIDES = Map.ofEntries(
+            Map.entry("homes", new Guide("homes",
+                    List.of("homes.default-limit", "homes.gui", "homes.blocked-worlds", "teleport.cooldowns.home", WARMUP),
+                    concat(List.of("minecord.homes.unlimited", "minecord.homes.bypass-worlds"), TELEPORT_PERMS),
+                    List.of("minecord.homes.<n> raises the home limit to n"),
+                    List.of(new Data("homes", "every player's saved homes")),
+                    null)),
+            Map.entry("warps", new Guide("warps",
+                    List.of("warps.gui", "warps.max", "warps.per-warp-permission", "teleport.cooldowns.warp", WARMUP),
+                    concat(List.of("minecord.warp.set"), TELEPORT_PERMS),
+                    List.of("minecord.warp.<name> per warp, only while warps.per-warp-permission is true"),
+                    List.of(new Data("warps", "the server warps")),
+                    null)),
+            Map.entry("spawn", new Guide("spawn",
+                    List.of("spawn.on-first-join", "spawn.on-respawn", "teleport.cooldowns.spawn", WARMUP),
+                    concat(List.of("minecord.setspawn"), TELEPORT_PERMS),
+                    List.of(),
+                    List.of(new Data("server_locations", "the spawn point")),
+                    null)),
+            Map.entry("tpa", new Guide("tpa",
+                    List.of("tpa.request-timeout-seconds", "tpa.request-cooldown-seconds", "teleport.cooldowns.tpa", WARMUP),
+                    TELEPORT_PERMS,
+                    List.of(),
+                    List.of(),
+                    "Requests live in memory only, so there is nothing stored to keep.")),
+            Map.entry("rtp", new Guide("rtp",
+                    List.of("rtp.worlds", "rtp.min-radius", "rtp.max-radius", "rtp.center-x", "rtp.center-z", "rtp.cost",
+                            "teleport.cooldowns.rtp", WARMUP),
+                    concat(List.of("minecord.rtp.free"), TELEPORT_PERMS),
+                    List.of(),
+                    List.of(),
+                    "Nothing is stored. The cost is only charged while the economy module is on.")),
+            Map.entry("economy", new Guide("economy",
+                    List.of("economy.currency-symbol", "economy.starting-balance", "economy.min-payment", "economy.pay-requires-online"),
+                    List.of("minecord.balance.others", "minecord.eco", "minecord.eco.log"),
+                    List.of(),
+                    List.of(new Data("balances", "every player's balance"), new Data("eco_log", "the money ledger")),
+                    "While it is off, trade money is refused and paid kits report the balance as unavailable.")),
+            Map.entry("trade", new Guide("trade",
+                    List.of("trade.request-timeout-seconds", "trade.countdown-seconds", "trade.max-distance"),
+                    List.of("minecord.trade.bypass-distance"),
+                    List.of(),
+                    List.of(new Data("trade_log", "completed trades"), new Data("trade_escrow", "items offered in an open trade")),
+                    "Open trades return their items when the module is switched off.")),
+            Map.entry("kits", new Guide("kits",
+                    List.of(),
+                    List.of("minecord.kit.free", "minecord.kit.bypass-cooldown", "minecord.kit.bypass-rank", "minecord.kitreset"),
+                    List.of("minecord.kit.<name> per kit that asks for a permission"),
+                    List.of(new Data("kit_claims", "who claimed which kit and when")),
+                    "The kits themselves, their items, prices and cooldowns are in kits.yml. A kit can ask for a minimum rank with rank: (ranks are in ranks.yml, see /ranks).")),
+            Map.entry("stats", new Guide("stats",
+                    List.of(),
+                    List.of("minecord.profile.others"),
+                    List.of(),
+                    List.of(new Data("player_stats", "playtime, logins, kills, deaths and blocks")),
+                    "Counters are flushed when the module is switched off.")),
+            Map.entry("moderation", new Guide("moderation",
+                    List.of("moderation.default-mute-minutes", "moderation.muted-blocked-commands",
+                            "moderation.frozen-allowed-commands"),
+                    List.of("minecord.mute", "minecord.unmute", "minecord.warn", "minecord.punishments",
+                            "minecord.punishments.revoke", "minecord.freeze", "minecord.unfreeze", "minecord.mod.exempt"),
+                    List.of(),
+                    List.of(new Data("mc_punishments", "every mute and warning, never deleted, only lifted")),
+                    "A freeze is kept in memory only: it holds through a relog and ends with /unfreeze, switching the module off or a restart. While the module is off nobody is muted or frozen and the moderation commands say so; mutes and warnings on record are kept and apply again when it is switched back on.")),
+            Map.entry("activity", new Guide("activity",
+                    List.of("activity.kinds", "activity.private-commands", "activity.retention-days"),
+                    List.of("minecord.activity"),
+                    List.of(),
+                    List.of(new Data("mc_activity", "joins, quits, deaths and, if switched on, typed commands, kept for the retention days")),
+                    "Typed commands are not logged unless config.yml lists command in activity.kinds, and private commands such as /msg and /login never keep their arguments. Rows older than the retention are removed while the module is on; switching it off stops new rows and removes none.")),
+            Map.entry("announcements", new Guide("announcements",
+                    List.of("announcements.interval-seconds", "announcements.mode", "announcements.messages"),
+                    List.of("minecord.announcements"),
+                    List.of(),
+                    List.of(),
+                    "The list is empty until you add messages in config.yml, so a server that switches this on sends nothing yet. Each message is plain text or a section with text, permission and worlds; a message that cannot be read is skipped and named in the console, never shown to everyone. A message is sent as written, with no prefix. The rotation lives in memory and starts again on a restart.")),
+            Map.entry("protection", new Guide("protection",
+                    List.of("protection.radius", "protection.worlds", "protection.actions"),
+                    List.of("minecord.protection", "minecord.protection.bypass"),
+                    List.of(),
+                    List.of(),
+                    "This is spawn protection only, not a claim system: it stops players without minecord.protection.bypass from breaking, placing or using blocks (as listed in actions) within radius blocks of the world spawn, on x and z at every height. Explosions, pistons, fluids, mobs, item frames, armour stands, vehicles and PvP are not covered. Move the zone with /setworldspawn. Nothing is stored, so switching it off deletes nothing.")));
+
+    private ModuleGuide() { }
+
+    /** The guide for a Minecraft module id (any case), or null when the module has none. */
+    public static Guide find(String moduleId) {
+        return moduleId == null ? null : GUIDES.get(moduleId.toLowerCase(Locale.ROOT));
+    }
+
+    /** Ids of every module that has a guide. */
+    public static java.util.Set<String> ids() {
+        return GUIDES.keySet();
+    }
+
+    /**
+     * The tuning rows as {@code gameplay.<key> = <value>}. {@code lookup} gets the key under {@code gameplay.} and
+     * returns the value as text, or null when config.yml has no such key (the code then uses its built-in default).
+     */
+    public static List<String> configRows(Guide guide, Function<String, String> lookup) {
+        List<String> rows = new ArrayList<>();
+        for (String key : guide.configKeys()) {
+            String value = lookup.apply(key);
+            rows.add("gameplay." + key + " = " + (value == null ? "(not in config.yml, built-in default)" : value));
+        }
+        return rows;
+    }
+
+    /** The whole page as plain text lines (for the console and {@code /setup module <id>}); no colour codes. */
+    public static List<String> text(String displayName, boolean now, Guide guide, Function<String, String> lookup) {
+        List<String> out = new ArrayList<>();
+        out.add(displayName + " (" + guide.moduleId() + "): " + (now ? "on" : "off"));
+        out.add("Commands: " + (guide.commands().isEmpty() ? "none" : String.join(" ", guide.commands())));
+        List<String> rows = configRows(guide, lookup);
+        out.add(rows.isEmpty() ? "Tuning in config.yml: none" : "Tuning in config.yml (edit it, then /minecord reload):");
+        for (String row : rows) out.add("  " + row);
+        List<String> perms = new ArrayList<>(guide.permissions());
+        perms.addAll(guide.patterns());
+        out.add(perms.isEmpty() ? "Permissions that change it: none" : "Permissions that change it:");
+        for (String perm : perms) out.add("  " + perm);
+        if (guide.data().isEmpty()) {
+            out.add("Stored data: none");
+        } else {
+            out.add("Kept when switched off (never deleted):");
+            for (Data d : guide.data()) out.add("  " + d.what() + " (table " + d.table() + ")");
+        }
+        if (guide.note() != null) out.add(guide.note());
+        return out;
+    }
+
+    private static List<String> concat(List<String> a, List<String> b) {
+        List<String> out = new ArrayList<>(a);
+        out.addAll(b);
+        return List.copyOf(out);
+    }
+}

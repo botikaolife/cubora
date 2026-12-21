@@ -1,0 +1,340 @@
+package com.mcserver.discordbot.game;
+
+import com.mcserver.discordbot.db.Database;
+import com.mcserver.discordbot.game.announce.AnnounceCommand;
+import com.mcserver.discordbot.game.announce.AnnounceRuntime;
+import com.mcserver.discordbot.game.announce.AnnounceService;
+import com.mcserver.discordbot.game.economy.EconomyCommands;
+import com.mcserver.discordbot.game.economy.EconomyService;
+import com.mcserver.discordbot.game.economy.EconomyStore;
+import com.mcserver.discordbot.game.gui.MenuManager;
+import com.mcserver.discordbot.game.protect.ProtectCommand;
+import com.mcserver.discordbot.game.protect.ProtectListener;
+import com.mcserver.discordbot.game.protect.ProtectRuntime;
+import com.mcserver.discordbot.game.protect.ProtectService;
+import com.mcserver.discordbot.game.help.HelpMenuCommand;
+import com.mcserver.discordbot.game.settings.SettingsCommand;
+import com.mcserver.discordbot.game.setup.SetupCommand;
+import com.mcserver.discordbot.game.setup.SetupMenus;
+import com.mcserver.discordbot.game.settings.SettingsMenus;
+import com.mcserver.discordbot.game.home.HomeCommands;
+import com.mcserver.discordbot.game.home.HomeStore;
+import com.mcserver.discordbot.game.kit.KitCommands;
+import com.mcserver.discordbot.game.kit.KitManager;
+import com.mcserver.discordbot.game.kit.KitResetCommand;
+import com.mcserver.discordbot.game.kit.KitService;
+import com.mcserver.discordbot.game.kit.KitStore;
+import com.mcserver.discordbot.game.log.ActivityCommand;
+import com.mcserver.discordbot.game.log.LogListener;
+import com.mcserver.discordbot.game.log.LogRuntime;
+import com.mcserver.discordbot.game.log.LogService;
+import com.mcserver.discordbot.game.log.LogStore;
+import com.mcserver.discordbot.game.mod.ModCommands;
+import com.mcserver.discordbot.game.mod.ModListener;
+import com.mcserver.discordbot.game.mod.ModService;
+import com.mcserver.discordbot.game.mod.ModStore;
+import com.mcserver.discordbot.game.rank.RankCommand;
+import com.mcserver.discordbot.game.rank.RankManager;
+import com.mcserver.discordbot.game.stats.StatsCommands;
+import com.mcserver.discordbot.game.stats.StatsStore;
+import com.mcserver.discordbot.game.stats.StatsTracker;
+import com.mcserver.discordbot.game.teleport.RtpService;
+import com.mcserver.discordbot.game.teleport.TeleportCommands;
+import com.mcserver.discordbot.game.teleport.TeleportService;
+import com.mcserver.discordbot.game.teleport.TpaService;
+import com.mcserver.discordbot.game.teleport.WarpSpawnCommands;
+import com.mcserver.discordbot.game.teleport.WarpStore;
+import com.mcserver.discordbot.game.trade.TradeCommand;
+import com.mcserver.discordbot.game.trade.TradeManager;
+import com.mcserver.discordbot.game.util.Msg;
+import com.mcserver.discordbot.game.util.PlayerDirectory;
+import com.mcserver.discordbot.settings.ModuleLifecycle;
+import com.mcserver.discordbot.settings.MinecraftSetup;
+import com.mcserver.discordbot.settings.ModuleManager;
+import com.mcserver.discordbot.settings.SettingsAdmin;
+import com.mcserver.discordbot.settings.SettingsService;
+import com.mcserver.discordbot.settings.SetupStateStore;
+import org.bukkit.Bukkit;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.command.TabCompleter;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.HandlerList;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Minecord's Minecraft-side gameplay: homes, warps, spawn, teleport requests, /back, /rtp, economy, trading,
+ * kits, player statistics, staff mutes, an activity log, announcements and spawn protection. It needs only the database - no Discord token - so a server can use it on its own.
+ * Each feature has an {@code enabled} switch under {@code gameplay:} in config.yml.
+ */
+public final class GameplayModule {
+
+    private final JavaPlugin plugin;
+    private final Database db;
+    private GameConfig config;
+    private TeleportService teleports;
+    private TpaService tpa;
+    private RtpService rtp;
+    private TradeManager trades;
+    private StatsTracker tracker;
+    private KitManager kits;
+    private RankManager ranks;
+    private LogRuntime activityRuntime;
+    private AnnounceRuntime announceRuntime;
+    private ProtectRuntime protectRuntime;
+
+    private final boolean recordNames;
+    private final SettingsService settings;
+    private final ModuleManager modules;
+
+    /**
+     * @param recordNames true when the Discord side is not running (no token), so nothing else keeps the
+     *                    {@code players} name table up to date - /pay, /seen and /baltop need it for offline players.
+     */
+    public GameplayModule(JavaPlugin plugin, Database db, boolean recordNames, SettingsService settings, ModuleManager modules) {
+        this.plugin = plugin;
+        this.db = db;
+        this.recordNames = recordNames;
+        this.settings = settings;
+        this.modules = modules;
+    }
+
+    public void enable() {
+        config = new GameConfig(plugin, settings);
+        PlayerDirectory directory = new PlayerDirectory(db);
+
+        plugin.getServer().getPluginManager().registerEvents(new MenuManager(), plugin);
+        if (recordNames) plugin.getServer().getPluginManager().registerEvents(new NameRecorder(), plugin);
+
+        // Ranks: limit overrides read by homes, teleports and /rtp. Not a module: no ranks loaded = no change.
+        ranks = new RankManager(plugin);
+        ranks.reload();
+
+        // Teleport core
+        teleports = new TeleportService(plugin, config, ranks);
+        plugin.getServer().getPluginManager().registerEvents(teleports, plugin);
+        tpa = new TpaService(plugin, config, teleports);
+        plugin.getServer().getPluginManager().registerEvents(tpa, plugin);
+        modules.bind("tpa", lifecycle(() -> { }, () -> tpa.shutdown()));
+
+        // Economy
+        EconomyStore economyStore = new EconomyStore(db);
+        EconomyService economy = new EconomyService(plugin, db, config, economyStore);
+        modules.bind("economy", listenerModule(economy, () -> economy.loadOnline(Bukkit.getOnlinePlayers()), economy::unloadAll));
+        EconomyCommands economyCommands = new EconomyCommands(plugin, db, config, economy, directory);
+        for (String name : List.of("balance", "pay", "baltop", "eco", "transactions", "ecolog")) bind(name, economyCommands);
+
+        rtp = new RtpService(plugin, config, teleports, economy, ranks); // charges only while the economy module is on
+        modules.bind("rtp", lifecycle(() -> { }, () -> rtp.shutdown()));
+
+        // Homes
+        HomeStore homes = new HomeStore(db);
+        modules.bind("homes", listenerModule(new HomeLifecycle(homes),
+                () -> { for (Player online : Bukkit.getOnlinePlayers()) homes.loadAsync(online.getUniqueId()); },
+                () -> { for (Player online : Bukkit.getOnlinePlayers()) homes.unload(online.getUniqueId()); }));
+        HomeCommands homeCommands = new HomeCommands(config, homes, teleports, ranks);
+        for (String name : List.of("sethome", "home", "homes", "delhome", "renamehome")) bind(name, homeCommands);
+        bind("ranks", new RankCommand(config, ranks, homeCommands::limitFor));
+
+        // Warps and spawn
+        WarpStore warps = new WarpStore(db);
+        warps.load();
+        WarpSpawnCommands warpCommands = new WarpSpawnCommands(plugin, config, warps, teleports);
+        plugin.getServer().getPluginManager().registerEvents(warpCommands, plugin);
+        // Command and join/respawn handlers check the switches live, so these two need no start or stop work.
+        modules.bind("warps", lifecycle(() -> { }, () -> { }));
+        modules.bind("spawn", lifecycle(() -> { }, () -> { }));
+        for (String name : List.of("warp", "warps", "setwarp", "delwarp", "spawn", "setspawn")) bind(name, warpCommands);
+
+        // Teleport requests, /back, /rtp
+        TeleportCommands teleportCommands = new TeleportCommands(config, teleports, tpa, rtp);
+        for (String name : List.of("tpa", "tpahere", "tpaccept", "tpdeny", "tpcancel", "back", "rtp")) bind(name, teleportCommands);
+
+        // Trading
+        trades = new TradeManager(plugin, db, config, economy);
+        modules.bind("trade", listenerModule(trades, () -> { }, () -> trades.shutdown("trading was turned off.")));
+        bind("trade", new TradeCommand(config, trades));
+
+        // Kits
+        kits = new KitManager(plugin, ranks); // ranks are already loaded above: a kit's rank: is checked against them
+        kits.reload();
+        KitService kitService = new KitService(plugin, db, config, kits, new KitStore(db), economy, ranks);
+        modules.bind("kits", listenerModule(kitService, () -> { }, () -> { }));
+        KitCommands kitCommands = new KitCommands(config, kitService);
+        bind("kit", kitCommands);
+        bind("kits", kitCommands);
+        bind("kitreset", new KitResetCommand(plugin, db, config, kitService, directory));
+
+        // Statistics and profiles
+        StatsStore statsStore = new StatsStore(db);
+        tracker = new StatsTracker(plugin, db, statsStore);
+        modules.bind("stats", listenerModule(tracker, tracker::start, tracker::shutdown));
+        StatsCommands statsCommands = new StatsCommands(plugin, db, config, statsStore, tracker, directory, economyStore, homes);
+        for (String name : List.of("profile", "stats", "playtime", "seen")) bind(name, statsCommands);
+
+        // Moderation: mutes, warnings and freezes. The listener is the whole module: switching
+        // it off unregisters it, so nobody is muted or frozen, and the stored mutes stay for when it is switched on.
+        ModService modService = new ModService(new ModStore(db));
+        ModListener modListener = new ModListener(plugin, modService, config::mutedBlockedCommands, config::frozenAllowedCommands);
+        modules.bind("moderation", listenerModule(modListener, () -> modListener.loadOnline(Bukkit.getOnlinePlayers()), modService::shutdown));
+        ModCommands modCommands = new ModCommands(plugin, db, config, modService, directory);
+        for (String name : List.of("mute", "unmute", "warn", "punishments", "freeze", "unfreeze")) bind(name, modCommands);
+
+        // Activity log: join, quit, death and (only when an admin lists them) commands. Like moderation, the listener
+        // is the module: switching it off unregisters it and stops the prune timer, and the stored rows stay.
+        LogService logService = new LogService(new LogStore(db));
+        activityRuntime = new LogRuntime(plugin, db::async, config, logService);
+        modules.bind("activity", listenerModule(new LogListener(plugin, db::async, logService), activityRuntime::start, activityRuntime::stop));
+        bind("activity", new ActivityCommand(plugin, db, config, logService, directory));
+
+        // Announcements: a rotating chat message on a main-thread timer. The timer is the module: switching it off
+        // cancels it. Nothing is stored in the database.
+        AnnounceService announceService = new AnnounceService();
+        announceRuntime = new AnnounceRuntime(plugin, config, announceService);
+        modules.bind("announcements", lifecycle(announceRuntime::start, announceRuntime::stop));
+        bind("announcements", new AnnounceCommand(config, announceService, announceRuntime));
+
+        // Spawn protection: one listener that refuses break, place and interact near a world spawn. The listener is the
+        // module: switching it off unregisters it. Nothing is stored in the database.
+        ProtectService protectService = new ProtectService();
+        protectRuntime = new ProtectRuntime(plugin, config, protectService);
+        modules.bind("protection", listenerModule(new ProtectListener(protectService), protectRuntime::start, protectRuntime::stop));
+        bind("protection", new ProtectCommand(config, protectService));
+
+        bind("minecord", new AdminCommand());
+        bind("help", new HelpMenuCommand(plugin, settings));
+        SettingsAdmin settingsAdmin = new SettingsAdmin(settings, modules, msg -> plugin.getLogger().warning(msg));
+        bind("settings", new SettingsCommand(settingsAdmin, new SettingsMenus(settingsAdmin)));
+        MinecraftSetup minecraftSetup = new MinecraftSetup(settingsAdmin, new SetupStateStore(db), System::currentTimeMillis,
+                msg -> plugin.getLogger().warning(msg));
+        bind("setup", new SetupCommand(minecraftSetup, new SetupMenus(minecraftSetup, config::describe), config::describe));
+        plugin.getLogger().info("Gameplay systems ready (homes, warps, spawn, teleports, economy, trading, kits, stats, moderation, activity log, announcements, spawn protection).");
+    }
+
+    /** Called from onDisable, before the database closes. */
+    public void disable() {
+        // Modules (economy, homes, trade, kits, stats ...) are stopped by ModuleManager.shutdown(), which the plugin
+        // calls first. What is left here is the always-on teleport core.
+        MenuManager.closeAll(); // players must not keep a menu whose handlers belong to a stopped module
+        if (tpa != null) tpa.shutdown();
+        if (rtp != null) rtp.shutdown();
+        if (teleports != null) teleports.shutdown();
+    }
+
+    private static ModuleLifecycle lifecycle(ThrowingRunnable enable, ThrowingRunnable disable) {
+        return new ModuleLifecycle() {
+            @Override public void enable() throws Exception { enable.run(); }
+            @Override public void disable() throws Exception { disable.run(); }
+        };
+    }
+
+    private interface ThrowingRunnable { void run() throws Exception; }
+
+    /**
+     * A module whose behaviour is one listener: switching it on registers the listener and runs {@code onEnable};
+     * switching it off unregisters it and runs {@code onDisable}. Stored data is never touched.
+     */
+    private ModuleLifecycle listenerModule(Listener listener, Runnable onEnable, Runnable onDisable) {
+        return new ModuleLifecycle() {
+            @Override public void enable() {
+                plugin.getServer().getPluginManager().registerEvents(listener, plugin);
+                try {
+                    onEnable.run();
+                } catch (RuntimeException e) {
+                    HandlerList.unregisterAll(listener);
+                    throw e;
+                }
+            }
+
+            @Override public void disable() {
+                HandlerList.unregisterAll(listener);
+                onDisable.run();
+            }
+        };
+    }
+
+    private void bind(String name, CommandExecutor executor) {
+        PluginCommand command = plugin.getCommand(name);
+        if (command == null) {
+            plugin.getLogger().warning("Command /" + name + " is missing from plugin.yml");
+            return;
+        }
+        command.setExecutor(executor);
+        if (executor instanceof TabCompleter completer) command.setTabCompleter(completer);
+    }
+
+    /** Keeps the last-known-name table current when the Discord linking listener is not running. */
+    private final class NameRecorder implements Listener {
+        @EventHandler
+        public void onJoin(PlayerJoinEvent event) {
+            Player p = event.getPlayer();
+            long now = java.time.Instant.now().getEpochSecond();
+            db.async(() -> db.update("INSERT INTO players(uuid, name, updated_at) VALUES (?,?,?)"
+                    + " ON CONFLICT(uuid) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at",
+                    p.getUniqueId().toString(), p.getName(), now));
+        }
+    }
+
+    private static final class HomeLifecycle implements Listener {
+        private final HomeStore homes;
+
+        HomeLifecycle(HomeStore homes) {
+            this.homes = homes;
+        }
+
+        @EventHandler
+        public void onJoin(PlayerJoinEvent event) {
+            homes.loadAsync(event.getPlayer().getUniqueId());
+        }
+
+        @EventHandler
+        public void onQuit(PlayerQuitEvent event) {
+            homes.unload(event.getPlayer().getUniqueId());
+        }
+    }
+
+    /** /minecord reload - re-reads config.yml, kits.yml and ranks.yml. */
+    private final class AdminCommand implements CommandExecutor, TabCompleter {
+        @Override
+        public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+            if (!sender.hasPermission("minecord.admin")) {
+                Msg.err(sender, "You don't have permission.");
+                return true;
+            }
+            if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
+                plugin.reloadConfig();
+                // Ranks first: a kit's rank: is checked against the ranks just loaded.
+                boolean ranksRead = ranks.reload();
+                boolean kitsRead = kits.reload();
+                modules.reconcile();
+                activityRuntime.reload(); // applies the activity settings; after reconcile, so a module just switched on is not read twice
+                announceRuntime.reload(); // same for the announcements: re-reads the list and restarts the timer if the interval changed
+                protectRuntime.reload(); // and spawn protection: re-reads radius, worlds and actions
+                if (kitsRead && ranksRead) {
+                    Msg.ok(sender, "Reloaded config.yml, kits.yml and ranks.yml. Limits, cooldowns, messages, kits, ranks and feature switches apply now.");
+                } else {
+                    Msg.err(sender, "Reloaded config.yml, but "
+                            + (!kitsRead && !ranksRead ? "kits.yml and ranks.yml" : !kitsRead ? "kits.yml" : "ranks.yml")
+                            + " could not be read. What was loaded before stays in use; see the console.");
+                }
+            } else {
+                Msg.info(sender, "Usage: /minecord reload");
+            }
+            return true;
+        }
+
+        @Override
+        public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+            return args.length == 1 && "reload".startsWith(args[0].toLowerCase(Locale.ROOT)) ? List.of("reload") : List.of();
+        }
+    }
+}
