@@ -24,13 +24,13 @@ These are source-level observations, not proof that every feature compiles or wo
 
 - Canonical owner command: `cd plugin && mvn -B -q verify`.
 - The owner alone runs Maven and tests, whenever desired. Claude Code never runs them.
-- No trustworthy owner-reported green Maven result is recorded in the supplied docs.
+- Latest Maven result: green on 2026-12-21 (run by Claude at the owner's request; see `BUILD_LOG.md`).
 - GitHub Actions are manual-only by default; Claude does not dispatch them.
 - Maven green, CI green and live Paper/Discord verification are separate evidence levels.
 
 ## Current next job
 
-`BETA-01` — core platform, module toggles and setup foundation (in progress). Slice 1 (2026-12-21, Maven green, not live-tested): central Minecraft command gate — disabled/failed modules' commands are refused, untab-completable and hidden from clients; `ModuleManager` now notifies state changes. Remaining items are in `NEXT.md`.
+BETA (BETA-01, BETA-02, BETA-03) is implemented in source as of 2026-12-21: Maven green (945 tests), **not live-tested**. It adds module dependencies, 11 new Minecraft modules (24 in total), bans and kicks, an audit trail and migration v10. Next job: `MAJOR-I-01`, after the owner live-tests BETA (checklist in `NEXT.md`).
 
 ## GitHub update and release policy
 

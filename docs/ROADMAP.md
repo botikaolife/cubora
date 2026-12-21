@@ -41,7 +41,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 **Done when:** module state has one clear source of truth; disabled features have no outward behavior; disabling does not delete data; dependency failures are understandable; and an owner can configure the server without editing Java.
 
-**Status:** IN PROGRESS — slice 1 (central command gate) in source, not built; see `NEXT.md` for the remaining checklist.
+**Status:** IMPLEMENTED IN SOURCE (2026-12-21) — command gate, declared dependencies with validation, module overview with reasons/needs/commands, dependency-aware setup, per-world command overrides. Maven green; not live-tested. See `NEXT.md`.
 
 ## BETA-02 — Complete everyday Minecraft experience
 
@@ -56,7 +56,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 **Done when:** the selected everyday features work end-to-end, are permission-gated, independently toggleable and discoverable in-game.
 
-**Status:** planned
+**Status:** IMPLEMENTED IN SOURCE (2026-12-21) — `adminutils`, `social`, `mail`, `chat`, `chatfilter`, `visuals`, teleport blocked worlds. Groups, timed ranks, sidebar and nametags are left to later jobs. Maven green; not live-tested.
 
 ## BETA-03 — Server administration, moderation and protection
 
@@ -71,7 +71,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 **Done when:** sensitive actions enforce permissions and hierarchy at execution time, are audited, and cannot silently destroy player data.
 
-**Status:** planned
+**Status:** IMPLEMENTED IN SOURCE (2026-12-21) — `staff`, bans/kicks with hierarchy, `reports`, `appeals`, `claims`, `blocklog` (preview + confirm rollback), audit trail, per-world overrides. Backup/restore deferred to MAJOR-VIII. Maven green; not live-tested.
 
 ---
 

@@ -2,36 +2,37 @@
 
 MODE: PRO
 PLAN: Claude Pro
-ACTIVE_JOB: BETA-01
+ACTIVE_JOB: MAJOR-I-01
 BUILD: OWNER-CONTROLLED
 GITHUB: FEATURE-BRANCH-AND-DRAFT-PR-WHEN-MCP-CONNECTED
 
 `NEXT.md` is the single source of truth for the active job. Read this file, then the one matching job in `ROADMAP.md`, then only directly relevant code-map/design references.
 
-## Active job: BETA-01 — Core platform, module toggles and setup foundation
+## Active job: MAJOR-I-01 — Full transactional economy and progression (not started)
 
-**Goal:** make the existing module/settings foundation consistent and reliable. Reuse the current implementation; do not start a broad rewrite.
+Read the MAJOR-I-01 row in `ROADMAP.md` before starting. **Before starting it, live-test BETA on a Paper server** (see the checklist below); BETA is Maven green but has never run on a real server.
 
-**First implementation pass:** inspect only the current module registry, settings service, module manager, setup UI and the lifecycle wiring they directly use. Identify the smallest high-value missing piece in the toggle contract and implement that end-to-end. Avoid re-auditing every feature.
+## BETA — completed in source (2026-12-21)
 
-**Progress (2026-12-21, slice 1 — Maven GREEN, 918 tests, see BUILD_LOG.md; not live-tested):**
-- Added `settings/CommandOwners` (pure, tested) and `game/CommandGate` (Bukkit). Every Minecraft module command in `GameplayModule` is now bound with its owning module ID. While the module is not RUNNING the command is refused with one consistent message, tab completion is empty, and it is removed from players' command lists via `PlayerCommandSendEvent`; `player.updateCommands()` runs when any module changes state.
-- `ModuleManager.onStateChange(...)` notifies real state transitions; a throwing listener is logged and ignored.
-- Tests added (passing): `CommandOwnersTest`, `ModuleManagerTest.stateListenersHearRealChangesOnlyAndCannotBreakTheManager`.
-- Confirmed during inspection: `GameConfig.*Enabled()` already reads `SettingsService`, so module enabled state has one source of truth on the Minecraft side.
+All three BETA jobs were implemented in one session at the owner's request ("do everything in beta"). Maven verify is green (945 tests, see `BUILD_LOG.md`). **Nothing below has been live-tested on Paper or Discord.**
 
-**Resume point (next slice of BETA-01):** module dependency/conflict declarations with validation messages in `ModuleManager.setEnabled` and setup preview (no current module hard-requires another — Trading/Kits/RTP degrade without Economy — so start with a soft "works better with" note plus the hard-dependency mechanism); then Discord-side handler gating for leveling/automod/bridge; then a `/settings` overview line listing each module's commands via `CommandOwners.commandsOf`. The per-executor "turned off" checks are now redundant but harmless; leave them unless touching those files.
+**BETA-01 (core platform):**
+- [x] One source of truth for module state (`SettingsService`; Minecraft and Discord handlers read `ModuleManager`).
+- [x] Disabled modules register no commands/listeners/tasks/Discord handlers (Minecraft command gate; every new module is a listener/task lifecycle; Discord leveling/automod/bridge were already gated by `isRunning`).
+- [x] Disabling keeps data; no lifecycle deletes rows.
+- [x] Dependencies: `ModuleRegistry.requires/suggests`; `ModuleManager` refuses enabling without a requirement and disabling something a running module needs, with exact `/settings` hints; start/reconcile leave a blocked module FAILED with a reason. `appeals` requires `moderation`; trade/kits/rtp suggest economy; reports suggests moderation.
+- [x] `/settings list` and the settings menu show "Not running: why", needs, works-better-with, needed-by and each module's commands.
+- [x] `/setup` review shows all modules (6-row menu), warns about dependency problems, and applies switch-offs before switch-ons. New preset `protected`.
+- [x] Per-world overrides: `gameplay.worlds.<world>.disabled-modules` refuses a module's commands in that world.
+- [x] Focused tests: `ModuleDependencyTest`, updated `MinecraftSetupTest`/`ModuleCatalogTest`.
 
-**Acceptance checklist:**
-- [x] One clear source of truth for module/subfeature enabled state. (Minecraft side; Discord side not re-checked)
-- [ ] Disabled modules register no outward commands/listeners/tasks/Discord handlers. (Minecraft commands + listeners done in source; Discord handlers remaining)
-- [ ] Disabling retains data; re-enabling does not require recreating it.
-- [ ] Dependencies/conflicts produce clear validation messages.
-- [ ] Settings/setup surfaces make toggles discoverable and safe.
-- [ ] Focused tests are added in source for risky toggle/lifecycle rules where useful (do not execute them).
-- [ ] Docs reflect actual implemented behavior, not planned behavior.
+**BETA-02 (everyday Minecraft):** new modules `adminutils` (15 commands, each with its own switch and `.others` permission), `social` (msg/reply/ignore/nick/socialspy/msgtoggle, sub-switches), `mail`, `chat` (format with rank, colours, local channel; off by default), `chatfilter` (words/caps/links/spam, each switchable; off by default), `visuals` (MOTD, tab header/footer; off by default); teleport `blocked-worlds`. Tests: `BetaRulesTest`, `BetaStoresTest`.
 
-**Scope guard:** do not redesign every GUI, rewrite the database layer, introduce a new backend, or implement another roadmap job here. If the full checklist exceeds the safe window, finish one coherent vertical slice and preserve the remaining checklist under BETA-01.
+**BETA-03 (administration):** `staff` (vanish, staff chat, maintenance, restart countdown, whitelist requests), moderation gained `/kick /ban /tempban /unban /modhistory` with staff-level hierarchy (`minecord.staff.level.<n>`) and ban enforcement at pre-login, `reports`, `appeals` (needs moderation), `claims` (chunk claims, trust, flags; off by default), `blocklog` (history, inspector, lookup, rollback **preview + confirm**, retention; off by default), shared audit trail (`/audit`, table `mc_audit`). Migration v10 adds 12 tables.
+
+**Known limits (carry into later jobs, do not claim otherwise):** no permission groups/timed ranks/sidebar/nametags (MAJOR-IV/VII); friends/parties are MAJOR-V; claims are whole chunks with per-owner flags and protect containers but not doors/buttons/entities; block history logs breaks, places and container *opens* (not item moves, explosions or entities); per-world overrides apply to commands, not listeners; backups/restore deferred to MAJOR-VIII; Discord side unchanged in BETA-02/03.
+
+**Live-test checklist (owner):** toggle each new module with `/settings` and confirm its commands disappear; try enabling `appeals` with moderation off; `/ban` + rejoin; `/vanish` with a second account; `/maintenance on`; `/claim` + break as another player; `/blocklog rollback` preview then `/blocklog confirm`; `/setup` review page layout.
 
 ## Owner-controlled build protocol
 

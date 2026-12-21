@@ -10,6 +10,7 @@ cd plugin && mvn -B -q verify
 
 | Date reported | Scope/command | Result | Evidence / notes |
 |---|---|---|---|
+| 2026-12-21 | `mvn -B verify` after all of BETA (BETA-01 rest, BETA-02, BETA-03; migration v10), run by Claude at the owner's request; JDK 25 (release 17), Maven 3.9.9 | **GREEN** | BUILD SUCCESS; 945 tests, 0 failures (new `ModuleDependencyTest`, `BetaRulesTest`, `BetaStoresTest`; module-count tests updated). Shaded `target/minecord.jar` produced. Not live-tested on Paper/Discord. |
 | 2026-12-21 | `mvn -B verify` on branch `claude/beta-01-command-gate` (BETA-01 slice 1), run by Claude at the owner's explicit request ("you can run maven"); JDK 25 (release 17), Maven 3.9.9 | **GREEN** | BUILD SUCCESS; 918 tests, 0 failures, 0 errors, 0 skipped (includes new `CommandOwnersTest` and the `ModuleManagerTest` state-listener test). Shaded `target/minecord.jar` produced. Not live-tested on Paper/Discord. |
 | Not recorded | Supplied repository baseline | Unknown | No trustworthy owner-reported green result is recorded in this documentation package. Do not repeat a baseline build automatically. |
 
