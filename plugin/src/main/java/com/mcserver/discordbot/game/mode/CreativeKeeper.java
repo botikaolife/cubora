@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.game.mode;
 
+import com.mcserver.discordbot.compat.ServerCompat;
 import com.mcserver.discordbot.db.Database;
 import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.game.util.Tasks;
@@ -7,7 +8,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
-import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
@@ -191,7 +191,7 @@ public final class CreativeKeeper implements Listener {
         p.setExp(k.exp());
         p.setFoodLevel(k.food());
         p.setSaturation(k.saturation());
-        AttributeInstance max = p.getAttribute(Attribute.GENERIC_MAX_HEALTH);
+        AttributeInstance max = p.getAttribute(ServerCompat.maxHealth());
         if (!p.isDead()) p.setHealth(Math.max(1, Math.min(k.health(), max == null ? 20 : max.getValue())));
         p.addPotionEffects(k.effects());
         p.getPersistentDataContainer().remove(key);

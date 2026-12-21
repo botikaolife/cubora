@@ -3,7 +3,7 @@
 ## Current runtime (source-backed)
 
 - Active product: `plugin/` Maven project.
-- Platform: Paper API 1.20.4, Java 17.
+- Platform: Paper 1.20.1 and newer. The build uses the 1.20.1 API and Java 17 on purpose, so the compiler rejects calls the oldest version lacks. Calls that differ on newer versions go through `compat/ServerCompat`.
 - Discord: JDA 5 embedded in the plugin.
 - Storage: SQLite bundled with the plugin.
 - Main package: `com.mcserver.discordbot`.

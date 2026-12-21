@@ -1,6 +1,6 @@
 # MineCord: notes for Claude Code
 
-MineCord is a Paper 1.20.4 plugin with an embedded JDA Discord bot and SQLite storage. The source is in `plugin/`. Planned work is in `docs/ROADMAP.md`, and the code layout is in `docs/CODE_MAP.md`.
+MineCord is a plugin for Paper 1.20.1 and newer (built against the 1.20.1 API; version differences live in `compat/ServerCompat`) with an embedded JDA Discord bot and SQLite storage. The source is in `plugin/`. Planned work is in `docs/ROADMAP.md`, and the code layout is in `docs/CODE_MAP.md`.
 
 - **Build and test:** `cd plugin && mvn -B -q verify`. Run it once when a change is done, not after every edit.
 - **Modules:** every user-facing feature is a module with its own switch, and meaningful subfeatures get switches too. A disabled module registers no commands, listeners, tasks or Discord handlers. Disabling never deletes data. Declare dependencies in `ModuleCatalog`.

@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.pvp;
 
+import com.mcserver.discordbot.compat.ServerCompat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.AreaEffectCloud;
@@ -132,16 +133,13 @@ public class PvpListener implements Listener {
         return false;
     }
 
-    @SuppressWarnings("deprecation") // PotionEffectType#getName is the one spelling stable across 1.20.x
     private static boolean isHarmful(PotionEffectType type) {
-        return type != null && PvpRules.isHarmfulEffect(type.getName());
+        return type != null && PvpRules.isHarmfulEffect(type.getKey().getKey());
     }
 
-    @SuppressWarnings("deprecation") // base potion data is how 1.20.4 exposes the cloud's main effect
     private static boolean cloudIsHarmful(AreaEffectCloud cloud) {
         if (anyHarmful(cloud.getCustomEffects())) return true;
-        PotionEffectType base = cloud.getBasePotionData().getType().getEffectType();
-        return isHarmful(base);
+        return ServerCompat.baseEffects(cloud).stream().anyMatch(PvpListener::isHarmful);
     }
 
     private static Player shooterOf(ProjectileSource source) {

@@ -4,8 +4,9 @@ MineCord currently ships as a Paper plugin with an embedded JDA Discord bot. The
 
 ## Requirements
 
-- A Paper server matching the version currently targeted by the plugin (the supplied source targets Paper 1.20.4).
-- Java 17 for the current plugin build/runtime target.
+- A Paper server, 1.20.1 or newer. Paper 26.4 is still alpha, so support there is best effort.
+- The Java version your Paper needs: 17 for 1.20.1 to 1.20.4, 21 for 1.20.5 to 1.21.11, 25 for 26.x. One jar covers them all.
+- JDK 17 or newer to build from source.
 - Maven to build from source.
 - A Discord application and bot token only if you want Discord integration.
 

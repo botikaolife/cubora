@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased: Paper 1.20.1 and newer (checked on test servers without players)
+### Changed
+- One jar now supports Paper 1.20.1 up to 26.3. Support for 26.4, still alpha, is best effort. The build uses the 1.20.1 API so newer-only calls cannot slip in.
+### Fixed
+- 1.20.1: Lifesteal hearts, and the check for harmful lingering potions in no-PvP worlds, used calls that version lacks.
+- 26.1 and newer: making a plot or island world notices a world folder that already exists in Paper's new location.
+- 26.4: new plot worlds were made of solid stone instead of plots and roads.
+- The PvP switch no longer fails on a lingering cloud without a base potion.
+- The server-started notice shows `26.3` rather than the full Paper build number.
+
 ## Unreleased: MAJOR-IV-01 server profiles and game modes (not live-tested)
 ### Added
 - `/profiles`: thirteen built-in server profiles (Friends SMP, Creator SMP, Lifesteal, Survival, Hardcore, Creative, Factions, Skyblock, Prison, Minigames, Events, Roleplay and Custom), plus your own. The preview lists every change, and confirming applies exactly that preview or nothing. `/profiles undo` puts the old values back, except those changed since. Own profiles can be cloned, saved from the running server, edited, compared, versioned, exported and imported. Profiles hold Minecraft module switches and settings only: never permissions, ranks or player data.

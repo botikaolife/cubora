@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.game.mode;
 
+import com.mcserver.discordbot.compat.ServerCompat;
 import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.settings.SettingsService;
 import org.bukkit.Bukkit;
@@ -100,7 +101,7 @@ public final class WorldRulesModule implements Listener, CommandExecutor, TabCom
         AreaEffectCloud cloud = e.getEntity();
         if (!(cloud.getSource() instanceof Player by) || !on("pvp-off-worlds", cloud.getWorld())) return;
         boolean bad = harmful(cloud.getCustomEffects())
-                || cloud.getBasePotionType() != null && harmful(cloud.getBasePotionType().getPotionEffects());
+                || ServerCompat.baseEffects(cloud).stream().anyMatch(x -> x.getEffectCategory() == PotionEffectType.Category.HARMFUL);
         if (bad) e.getAffectedEntities().removeIf(hit -> hit instanceof Player && hit != by);
     }
 
