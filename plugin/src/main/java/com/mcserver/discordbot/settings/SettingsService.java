@@ -65,6 +65,15 @@ public final class SettingsService {
         SettingDefinition def = require(key);
         String stored = overrides.get(key);
         if (stored != null) return new Resolved(stored, Source.STORED);
+        return resolveUnstored(key, def);
+    }
+
+    /** The value a setting would have without its in-game override (config.yml, or the default). */
+    public String withoutOverride(String key) {
+        return resolveUnstored(key, require(key)).value();
+    }
+
+    private Resolved resolveUnstored(String key, SettingDefinition def) {
         if (def.legacyPath() != null) {
             String raw = legacy.getString(def.legacyPath(), null);
             if (raw != null) {

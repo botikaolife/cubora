@@ -86,6 +86,9 @@ public final class MinecraftSetup {
                     for (String need : registry.requirements(id)) {
                         if (!preset.modules().contains(need)) problems.add("Preset " + preset.id() + " turns on " + id + " without " + need);
                     }
+                    for (String other : registry.conflicts(id)) {
+                        if (preset.modules().contains(other)) problems.add("Preset " + preset.id() + " turns on both " + id + " and " + other);
+                    }
                 }
                 if (module == null) problems.add("Preset " + preset.id() + " names unknown module " + id);
                 else if (module.side() != ModuleSide.MINECRAFT) problems.add("Preset " + preset.id() + " names non-Minecraft module " + id);
@@ -157,6 +160,11 @@ public final class MinecraftSetup {
             for (String need : registry.requirements(l.module().id())) {
                 if (Boolean.FALSE.equals(target.get(need))) {
                     out.add(l.module().displayName() + " needs " + registry.module(need).displayName() + ", which would be off.");
+                }
+            }
+            for (String other : registry.conflicts(l.module().id())) {
+                if (Boolean.TRUE.equals(target.get(other)) && l.module().id().compareTo(other) < 0) {
+                    out.add(l.module().displayName() + " cannot run together with " + registry.module(other).displayName() + "; only one of them would start.");
                 }
             }
         }

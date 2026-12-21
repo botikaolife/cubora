@@ -145,6 +145,8 @@ public final class SettingsAdmin {
         if (!better.isEmpty()) lines.add("  Works better with: " + names(better) + ".");
         List<String> dependents = registry.dependents(moduleId);
         if (!dependents.isEmpty()) lines.add("  Needed by: " + names(dependents) + ".");
+        List<String> clashes = registry.conflicts(moduleId);
+        if (!clashes.isEmpty()) lines.add("  Cannot run together with: " + names(clashes) + ".");
         List<String> commands = commandsOf.apply(moduleId);
         if (commands != null && !commands.isEmpty()) {
             lines.add("  Commands: /" + String.join(", /", commands) + ".");

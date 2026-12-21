@@ -130,6 +130,12 @@ public final class ModuleManager {
                 return new Result(false, module.displayName() + " needs " + need.displayName() + ", which is off. Turn it on first with /settings set "
                         + need.enabledKey() + " on. Nothing was changed.");
             }
+            String clash = runningConflict(moduleId);
+            if (clash != null) {
+                ModuleDefinition other = registry.module(clash);
+                return new Result(false, module.displayName() + " cannot run together with " + other.displayName() + ". Turn that off first with /settings set "
+                        + other.enabledKey() + " off. Nothing was changed.");
+            }
         } else {
             List<String> blocking = runningDependents(moduleId);
             if (!blocking.isEmpty()) {
@@ -183,6 +189,12 @@ public final class ModuleManager {
         return null;
     }
 
+    /** The first running module that cannot run together with {@code moduleId}, or null. */
+    public synchronized String runningConflict(String moduleId) {
+        for (String other : registry.conflicts(moduleId)) if (states.get(other) == State.RUNNING) return other;
+        return null;
+    }
+
     /** Running modules that require {@code moduleId}. */
     public synchronized List<String> runningDependents(String moduleId) {
         List<String> out = new ArrayList<>();
@@ -198,6 +210,13 @@ public final class ModuleManager {
         String missing = missingRequirement(id);
         if (missing != null) {
             blocked(id, missing);
+            return false;
+        }
+        String clash = runningConflict(id);
+        if (clash != null) {
+            reasons.put(id, "it cannot run together with " + registry.module(clash).displayName() + ", which is running");
+            setState(id, State.FAILED);
+            warn.accept("Module " + id + " was not started: it cannot run together with " + clash + ".");
             return false;
         }
         try {

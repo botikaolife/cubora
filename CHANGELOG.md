@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased: MAJOR-IV-01 server profiles and game modes (not live-tested)
+### Added
+- `/profiles`: thirteen built-in server profiles (Friends SMP, Creator SMP, Lifesteal, Survival, Hardcore, Creative, Factions, Skyblock, Prison, Minigames, Events, Roleplay and Custom), plus your own. The preview lists every change, and confirming applies exactly that preview or nothing. `/profiles undo` puts the old values back, except those changed since. Own profiles can be cloned, saved from the running server, edited, compared, versioned, exported and imported. Profiles hold Minecraft module switches and settings only: never permissions, ranks or player data.
+- Eight modules, all off by default.
+  - `worldrules`: `/worldrules`, with PvP, keep-inventory, hunger, fall damage, explosion, monster and money rules per world.
+  - `hearts`: `/hearts` for Lifesteal, with stealing, a wait before the same player counts again, combat logging, heart items that work once, revival, elimination and seasons.
+  - `hardcore`: `/lives`, with a number of lives, optional regeneration, giving a life away, elimination and seasons.
+  - `plots`: `/plot` in a creative plot world, with claiming, trust, visiting, reset and staff ownership changes. Survival items are kept aside and returned.
+  - `islands`: `/island` for Skyblock, with teams, size upgrades, levels, challenges and a top list.
+  - `mines`: `/mine`, `/rankup` and `/prestige` for Prison, with mines that refill by percentage or timer. Mine ranks never change permissions.
+  - `factions`: `/faction` with land, power, roles, allies, enemies, a home, private chat and optional raids.
+  - `roleplay`: `/character`, `/ooc`, `/emote` and `/roll`. Normal chat is spoken by your character and heard nearby.
+- Modules can now conflict. Hearts and hardcore, and claims and factions, cannot run together.
+- Migration v15 adds profiles, lives, plots, islands, mines, factions and characters. New permissions are in `plugin.yml`.
+- Chat that only nearby players see is still sent to Discord by the chat bridge. Switch the bridge's chat off if that is not wanted.
+- Before release, test on a server: preview, apply and undo a profile, and restart in between; kill and be killed with hearts on, log out in combat, reach zero hearts and be revived; lose every life; switch hearts off while someone is eliminated; make the plot world, enter with items, die, log out inside and leave again; reset a plot; make an island, fall into the void, upgrade and delete it; make a mine, stand in it during a refill, rank up twice quickly; claim land, then try buckets, pistons, TNT and doors as a stranger; overclaim in a raid; use `/ooc` and `/emote` while muted; and check money commands in a money-off world.
+
 ## Unreleased: MAJOR-III-01 one identity on Minecraft and Discord (not live-tested)
 ### Added
 - Ten cross-platform modules. They are on by default but do nothing until staff or the player set them up. Copying punishments and moving money from Discord each have their own switch, which ships off.

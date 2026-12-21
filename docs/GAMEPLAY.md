@@ -35,6 +35,8 @@ Each module and meaningful subfeature is independently configurable. A profile e
 | Roleplay | Character profiles, jobs, local chat, emotes, groups, events and optional currency |
 | Custom | Any combination of modules and per-world/per-channel settings |
 
+These are built in as `/profiles`. Lifesteal, Hardcore, Creative, Factions, Skyblock, Prison and Roleplay have their own modules (see MAJOR-IV-01 in the roadmap). The table is the design target: arenas for Minigames, and plot templates, rollback and WorldEdit for Creative, are not built yet.
+
 ## Lifesteal design notes
 
 The heart module must define configurable starting hearts, minimum/maximum hearts, steal amount, cooldown, revival, crafting/earning rules, offline death behavior, combat tagging and staff recovery. Policies such as banning or spectating at zero hearts must be separate switches. Provide protections against alt abuse, self-farming and repeated targeting. Do not hard-code one Lifesteal ruleset.

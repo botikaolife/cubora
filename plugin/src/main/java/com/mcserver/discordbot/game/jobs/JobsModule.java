@@ -169,7 +169,15 @@ public final class JobsModule implements CommandExecutor, TabCompleter, Listener
         return b.getWorld().getName() + ":" + b.getX() + ":" + b.getY() + ":" + b.getZ();
     }
 
+    private volatile java.util.function.Predicate<String> unpaidWorld = world -> false;
+
+    /** Worlds (by name) where work earns nothing. */
+    public void unpaidWorlds(java.util.function.Predicate<String> rule) {
+        this.unpaidWorld = rule;
+    }
+
     private void earn(Player player, JobCatalog.Action action, String name) {
+        if (unpaidWorld.test(player.getWorld().getName())) return;
         if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) return;
         if (!player.hasPermission("minecord.jobs")) return;
         Map<String, Long> jobs = joined.get(player.getUniqueId());
