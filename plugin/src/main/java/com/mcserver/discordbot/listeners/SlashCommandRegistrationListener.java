@@ -32,6 +32,12 @@ public class SlashCommandRegistrationListener extends ListenerAdapter {
 
     private final Map<String, BotCommand> commands;
     private final Logger log;
+    /** False for a command whose module is switched off in that server: it is left out of that server's set. */
+    private volatile java.util.function.BiPredicate<String, String> allowed = (guildId, command) -> true;
+
+    public void setFilter(java.util.function.BiPredicate<String, String> filter) {
+        this.allowed = filter == null ? (guildId, command) -> true : filter;
+    }
 
     public SlashCommandRegistrationListener(Map<String, BotCommand> commands, Logger log) {
         this.commands = commands;
@@ -99,7 +105,8 @@ public class SlashCommandRegistrationListener extends ListenerAdapter {
         return data;
     }
 
-    private void register(Guild guild, List<CommandData> data) {
+    private void register(Guild guild, List<CommandData> all) {
+        List<CommandData> data = all.stream().filter(d -> allowed.test(guild.getId(), d.getName())).toList();
         guild.updateCommands().addCommands(data).queue(
                 success -> log.info("Registered " + success.size() + " slash commands in '" + guild.getName() + "'."),
                 error -> log.severe("Failed to register slash commands in '" + guild.getName() + "' ("

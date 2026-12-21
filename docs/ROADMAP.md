@@ -102,7 +102,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 **Done when:** Discord features can be enabled independently, are permission-safe, recover from interaction failures, and are useful without enabling Minecraft-specific commands.
 
-**Status:** planned
+**Status:** IMPLEMENTED IN SOURCE (2026-12-21). Fourteen Discord modules, each with a plugin-wide switch and a per-server switch (`/modules`): `verify`, `rolemenus`, `profiles`, `cases`, `antiraid`, `logs`, `tickets`, `giveaways`, `suggestions`, `starboard`, `events`, `applications`, `voice` and `statusboard`. They share an interaction router that answers every failed or stale button, a timer thread, typed per-server settings, staff roles and a Discord audit trail. `/modules permissions` lists the least permissions each module needs and what the bot lacks. Migration v13. Maven green (993 tests); not live-tested. Reused from earlier work and not rebuilt: help, the setup wizard with previewable themes, welcome and goodbye, autoroles, leveling, the moderation commands, AutoMod and reaction polls. Polls were not changed: they stay reaction polls without a timer or anonymous mode.
 
 # MAJOR III — One connected Minecraft + Discord ecosystem
 

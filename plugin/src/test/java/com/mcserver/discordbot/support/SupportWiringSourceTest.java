@@ -44,7 +44,10 @@ class SupportWiringSourceTest {
 
     @Test
     void ticketsUseTheOwnerMarkerTheUniqueNameAndTheLimits() throws IOException {
-        String s = source("commands/ticket/TicketCommand.java");
+        // /ticket and the ticket panels share one desk, so the rules are checked there.
+        String s = source("guild/tickets/TicketDesk.java");
+        assertTrue(source("commands/ticket/TicketCommand.java").contains("desk.open("));
+        assertTrue(source("commands/ticket/TicketCommand.java").contains("desk.close("));
         assertTrue(s.contains("support.ticketReason("));
         assertTrue(s.contains("support.refuseTicket("));
         assertTrue(s.contains("TicketRules.channelName("));
@@ -59,7 +62,7 @@ class SupportWiringSourceTest {
 
     @Test
     void theOpenCheckRunsBeforeTheChannelIsCreated() throws IOException {
-        String s = source("commands/ticket/TicketCommand.java");
+        String s = source("guild/tickets/TicketDesk.java");
         int refuse = s.indexOf("support.refuseTicket(");
         int create = s.indexOf("guild.createTextChannel(");
         assertTrue(refuse > 0 && create > refuse, "refuse first, create after");
@@ -70,9 +73,10 @@ class SupportWiringSourceTest {
     void thePluginBuildsOneSharedServiceForAllThree() throws IOException {
         String s = source("DiscordBotPlugin.java");
         assertEquals(1, count(s, "new SupportService("));
-        assertTrue(s.contains("new SuggestCommand(support)"));
+        assertTrue(s.contains("new SuggestCommand(support, communityWiring.suggestions())"));
         assertTrue(s.contains("new ReportCommand(reportChannel, support)"));
-        assertTrue(s.contains("new TicketCommand(ticketCategory, ticketStaffRole, support)"));
+        assertTrue(s.contains("communityWiring.ticketDesk(support, ticketCategory)"));
+        assertTrue(s.contains("new TicketCommand(ticketDesk)"));
     }
 
     @Test

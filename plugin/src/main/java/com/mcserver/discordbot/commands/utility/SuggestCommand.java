@@ -12,9 +12,16 @@ import com.mcserver.discordbot.commands.CommandContext;
 public class SuggestCommand implements BotCommand {
 
     private final SupportService support;
+    private final com.mcserver.discordbot.guild.suggest.SuggestionStore store;
 
     public SuggestCommand(SupportService support) {
+        this(support, null);
+    }
+
+    /** With a store, every suggestion gets a number staff can decide on with {@code /suggestion}. */
+    public SuggestCommand(SupportService support, com.mcserver.discordbot.guild.suggest.SuggestionStore store) {
         this.support = support;
+        this.store = store;
     }
 
     @Override public String getName() { return "suggest"; }
@@ -45,6 +52,11 @@ public class SuggestCommand implements BotCommand {
         event.deleteInvocation();
         var send = configured != null ? configured.sendMessageEmbeds(embed.build()) : event.getChannel().sendMessageEmbeds(embed.build());
         send.queue(message -> {
+            if (store != null) {
+                long number = store.create(guildId, message.getChannel().getId(), message.getId(), userId, verdict.text());
+                message.editMessageEmbeds(embed.setFooter("Suggestion #" + number + " · by " + event.getAuthor().getName()).build())
+                        .queue(ok -> { }, err -> { });
+            }
             message.addReaction(Emoji.fromUnicode("\uD83D\uDC4D")).queue();
             message.addReaction(Emoji.fromUnicode("\uD83D\uDC4E")).queue();
             if (configured != null) event.getAuthor().openPrivateChannel().queue(

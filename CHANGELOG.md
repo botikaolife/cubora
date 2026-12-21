@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased: MAJOR-II-01 Discord community (not live-tested)
+### Added
+- Fourteen Discord modules. Each is on for the plugin by default and does nothing in a server until staff set it up there. Each can also be switched off for one server with `/modules disable`, which removes its commands there and keeps its data.
+  - `/modules`: lists the modules and whether each works here, switches them per server, sets the staff roles the community modules trust, shows the least bot permissions each module needs (and which are missing), and shows recent staff actions.
+  - `verify`: a Verify button that gives a role and can remove an "unverified" role given on join. It can check a minimum account age, a linked Minecraft account, and a small sum.
+  - `rolemenus`: button or select-menu self roles, including single-choice menus. Roles with staff power are refused.
+  - `profiles`: `/profile` shows level, join date, a bio and, only if the member allows it, their Minecraft name.
+  - `cases`: `/case view|reason|note|list` on the existing moderation history. A reason change keeps the old reason as a note. New cases can be posted to a mod-log channel.
+  - `antiraid`: spots join floods and starts raid mode, alerts staff, and can kick young accounts that join during a raid. Alert-only by default.
+  - `logs`: deleted and edited messages, joins, leaves, nicknames, roles, channels, voice, bans and bot staff actions in a log channel. Each kind can be switched.
+  - `tickets`: ticket panels with topic buttons and a form of up to five questions, Claim and Close buttons, `/tickets assign|add|remove`, transcripts (posted as a file and stored), 1-5 star ratings by direct message, retention, and `/tickets stats`. `/ticket open|close` now use the same desk.
+  - `giveaways`: Enter button, role or linked-account rules, fair winner picks, end early, reroll, cancel. They survive a restart.
+  - `suggestions`: `/suggest` posts are numbered; staff `/suggestion decide` approve, deny, consider or mark them implemented, and the author gets a direct message.
+  - `starboard`: copies messages with enough stars (not counting the author or bots) to a starboard channel.
+  - `events`: scheduled events in the server's time zone with Going, Maybe and Not going buttons, and a reminder for the people going.
+  - `applications`: forms, an Apply panel, a review channel with Accept, Deny and Interview (which opens a ticket), an optional role on acceptance, and a direct message for every decision.
+  - `voice`: join a lobby to get your own voice room, with rename, limit, lock, kick, claim and transfer. Empty rooms are deleted.
+  - `statusboard`: a self-updating status message (members, boosts, Minecraft players online) and up to five counter channels.
+- Leveling and AutoMod can also be switched off per server.
+- Migration v13 adds tickets, giveaways, suggestions, starboard, events and RSVPs, applications, profiles, case notes, voice rooms, role menus and the Discord audit trail.
+- The bot now asks for three more gateway intents: message reactions (starboard), voice states (voice rooms and voice logs) and moderation (ban logs). None of them are privileged.
+- Before release, test on a server: verify with the question on, post a role menu and swap a single-choice role, open a ticket from a panel then claim, close and rate it, run a giveaway to the end and reroll it, reach the starboard threshold, RSVP to an event and wait for its reminder, apply then interview and accept, create a voice room and leave it, post a status board, trigger raid mode with test accounts, and switch a module off with `/modules` to check its commands disappear.
+
 ## Unreleased: MAJOR-I-01 economy and progression (not live-tested)
 ### Added
 - Four new economy modules, each off by default and needing `economy`. The `full` setup preset turns them on.
