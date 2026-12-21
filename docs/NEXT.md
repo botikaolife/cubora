@@ -14,10 +14,10 @@ GITHUB: FEATURE-BRANCH-AND-DRAFT-PR-WHEN-MCP-CONNECTED
 
 **First implementation pass:** inspect only the current module registry, settings service, module manager, setup UI and the lifecycle wiring they directly use. Identify the smallest high-value missing piece in the toggle contract and implement that end-to-end. Avoid re-auditing every feature.
 
-**Progress (2026-12-21, slice 1, source only — build not run, owner controlled):**
+**Progress (2026-12-21, slice 1 — Maven GREEN, 918 tests, see BUILD_LOG.md; not live-tested):**
 - Added `settings/CommandOwners` (pure, tested) and `game/CommandGate` (Bukkit). Every Minecraft module command in `GameplayModule` is now bound with its owning module ID. While the module is not RUNNING the command is refused with one consistent message, tab completion is empty, and it is removed from players' command lists via `PlayerCommandSendEvent`; `player.updateCommands()` runs when any module changes state.
 - `ModuleManager.onStateChange(...)` notifies real state transitions; a throwing listener is logged and ignored.
-- Tests added (not run): `CommandOwnersTest`, `ModuleManagerTest.stateListenersHearRealChangesOnlyAndCannotBreakTheManager`.
+- Tests added (passing): `CommandOwnersTest`, `ModuleManagerTest.stateListenersHearRealChangesOnlyAndCannotBreakTheManager`.
 - Confirmed during inspection: `GameConfig.*Enabled()` already reads `SettingsService`, so module enabled state has one source of truth on the Minecraft side.
 
 **Resume point (next slice of BETA-01):** module dependency/conflict declarations with validation messages in `ModuleManager.setEnabled` and setup preview (no current module hard-requires another — Trading/Kits/RTP degrade without Economy — so start with a soft "works better with" note plus the hard-dependency mechanism); then Discord-side handler gating for leveling/automod/bridge; then a `/settings` overview line listing each module's commands via `CommandOwners.commandsOf`. The per-executor "turned off" checks are now redundant but harmless; leave them unless touching those files.
