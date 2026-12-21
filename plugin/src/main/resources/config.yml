@@ -266,6 +266,75 @@ gameplay:
   bounties:
     enabled: false             # /bounty: money held until someone kills the target
 
+  bank:
+    enabled: false             # /bank with daily interest (rate and cap in /settings)
+
+  auction:
+    enabled: false             # /ah: fixed-price and bidding listings; items arrive in /collect
+
+  jobs:
+    enabled: false             # /jobs
+    # <job> <BREAK|KILL|FISH> <target> <money> <xp>. Targets are materials or mobs; * is a wildcard, ANY matches all.
+    # Unripe crops never pay. /minecord reload applies changes.
+    pay:
+      - "miner BREAK STONE 0.05 1"
+      - "miner BREAK DEEPSLATE 0.05 1"
+      - "miner BREAK COAL_ORE 0.50 4"
+      - "miner BREAK *IRON_ORE 1 6"
+      - "miner BREAK *GOLD_ORE 1.50 8"
+      - "miner BREAK *DIAMOND_ORE 8 25"
+      - "woodcutter BREAK *_LOG 0.40 3"
+      - "farmer BREAK WHEAT 0.30 2"
+      - "farmer BREAK CARROTS 0.30 2"
+      - "farmer BREAK POTATOES 0.30 2"
+      - "hunter KILL ZOMBIE 1 5"
+      - "hunter KILL SKELETON 1 5"
+      - "hunter KILL CREEPER 1.50 6"
+      - "hunter KILL SPIDER 1 5"
+      - "fisher FISH ANY 1.50 8"
+
+  quests:
+    enabled: false             # /quests: a few new quests every UTC day
+    # <id> <BREAK|KILL|FISH> <target> <count> <money> <season xp>
+    pool:
+      - "stone BREAK STONE 128 40 30"
+      - "logs BREAK *_LOG 48 40 30"
+      - "coal BREAK COAL_ORE 24 50 35"
+      - "wheat BREAK WHEAT 64 40 30"
+      - "zombies KILL ZOMBIE 10 50 40"
+      - "skeletons KILL SKELETON 10 50 40"
+      - "fishing FISH ANY 8 50 40"
+
+  achievements:
+    enabled: false             # /achievements: one-time goals with money rewards
+
+  seasons:
+    enabled: false             # /season: change the season name in /settings to start a new season
+    # <xp needed> MONEY <amount> | ITEM <MATERIAL> <count> | KEY <crate> <count>
+    tiers:
+      - "100 MONEY 50"
+      - "250 KEY common 1"
+      - "500 MONEY 150"
+      - "800 ITEM DIAMOND 2"
+      - "1200 KEY rare 1"
+      - "2000 MONEY 500"
+
+  crates:
+    enabled: false             # /crate: keys come from season tiers, other crates or /crate give
+    # <crate> <weight> MONEY <amount> | ITEM <MATERIAL> <count> | KEY <crate> <count> | XP <season xp>
+    # The chance of a reward is its weight over the crate total; /crate odds shows it to players.
+    rewards:
+      - "common 50 MONEY 25"
+      - "common 30 ITEM IRON_INGOT 8"
+      - "common 15 ITEM GOLD_INGOT 4"
+      - "common 5 KEY rare 1"
+      - "rare 50 MONEY 150"
+      - "rare 35 ITEM DIAMOND 3"
+      - "rare 15 ITEM NETHERITE_SCRAP 1"
+
+  backpacks:
+    enabled: false             # /backpack: 27 slots, 54 with minecord.backpack.large
+
   # Per-world overrides: a module listed here keeps running, but its commands are refused to players in that world.
   # Example:
   #   world_nether:

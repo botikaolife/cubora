@@ -115,6 +115,8 @@ public final class GameplayModule {
     private AnnounceRuntime announceRuntime;
     private ProtectRuntime protectRuntime;
     private CommandGate commandGate;
+    private com.mcserver.discordbot.game.jobs.JobsModule jobs;
+    private com.mcserver.discordbot.game.quests.QuestsModule quests;
 
     private final boolean recordNames;
     private final SettingsService settings;
@@ -296,8 +298,16 @@ public final class GameplayModule {
         bind("audit", null, new AuditCommand(plugin, db, audit));
 
         // ---- MAJOR-I: economy and progression. Each needs the economy module (declared in ModuleCatalog). ------
+        // Shared: the delivery box (/collect, always available) and the progression hub (counters, achievements, seasons).
+        com.mcserver.discordbot.game.progress.DeliveryStore deliveryStore = new com.mcserver.discordbot.game.progress.DeliveryStore(db);
+        com.mcserver.discordbot.game.progress.Deliveries deliveries = new com.mcserver.discordbot.game.progress.Deliveries(plugin, db, deliveryStore);
+        plugin.getServer().getPluginManager().registerEvents(deliveries, plugin);
+        bind("collect", null, deliveries);
+        com.mcserver.discordbot.game.progress.Progression progression = new com.mcserver.discordbot.game.progress.Progression(
+                plugin, db, settings, economyStore, deliveryStore, config::currencySymbol);
+
         com.mcserver.discordbot.game.rewards.DailyCommand daily = new com.mcserver.discordbot.game.rewards.DailyCommand(
-                plugin, db, config, settings, new com.mcserver.discordbot.game.rewards.DailyStore(db, economyStore));
+                plugin, db, config, settings, new com.mcserver.discordbot.game.rewards.DailyStore(db, economyStore), progression);
         modules.bind("rewards", listenerModule(daily, () -> { }, daily::clear));
         bind("daily", "rewards", daily);
 
@@ -312,9 +322,45 @@ public final class GameplayModule {
         bind("sell", "shop", shop);
 
         com.mcserver.discordbot.game.bounty.BountyModule bounties = new com.mcserver.discordbot.game.bounty.BountyModule(
-                plugin, db, config, settings, new com.mcserver.discordbot.game.bounty.BountyStore(db, economyStore), directory);
+                plugin, db, config, settings, new com.mcserver.discordbot.game.bounty.BountyStore(db, economyStore), directory, progression);
         modules.bind("bounties", listenerModule(bounties, () -> { }, () -> { }));
         bind("bounty", "bounties", bounties);
+
+        bind("bank", "bank", new com.mcserver.discordbot.game.bank.BankCommand(plugin, db, config, settings,
+                new com.mcserver.discordbot.game.bank.BankStore(db, economyStore)));
+        modules.bind("bank", lifecycle(() -> { }, () -> { }));
+
+        com.mcserver.discordbot.game.auction.AuctionModule auction = new com.mcserver.discordbot.game.auction.AuctionModule(plugin, db, config, settings,
+                new com.mcserver.discordbot.game.auction.AuctionStore(db, economyStore, deliveryStore), deliveries, progression);
+        modules.bind("auction", lifecycle(auction::start, auction::stop));
+        bind("ah", "auction", auction);
+
+        jobs = new com.mcserver.discordbot.game.jobs.JobsModule(plugin, db, config, settings,
+                new com.mcserver.discordbot.game.jobs.JobStore(db), economyStore, progression);
+        modules.bind("jobs", listenerModule(jobs, jobs::start, jobs::stop));
+        bind("jobs", "jobs", jobs);
+
+        quests = new com.mcserver.discordbot.game.quests.QuestsModule(plugin, db, config, settings,
+                new com.mcserver.discordbot.game.quests.QuestStore(db, economyStore), progression);
+        modules.bind("quests", listenerModule(quests, quests::start, quests::stop));
+        bind("quests", "quests", quests);
+
+        com.mcserver.discordbot.game.progress.ProgressCommands progressCommands =
+                new com.mcserver.discordbot.game.progress.ProgressCommands(plugin, db, config, settings, progression);
+        modules.bind("achievements", lifecycle(() -> { }, () -> { }));
+        bind("achievements", "achievements", progressCommands);
+        modules.bind("seasons", lifecycle(() -> { }, () -> { }));
+        bind("season", "seasons", progressCommands);
+
+        com.mcserver.discordbot.game.crates.CratesModule crates = new com.mcserver.discordbot.game.crates.CratesModule(
+                plugin, db, config, progression, deliveries, directory, audit);
+        modules.bind("crates", lifecycle(crates::start, () -> { }));
+        bind("crate", "crates", crates);
+
+        com.mcserver.discordbot.game.backpack.BackpackModule backpacks = new com.mcserver.discordbot.game.backpack.BackpackModule(
+                plugin, db, new com.mcserver.discordbot.game.backpack.BackpackStore(db));
+        modules.bind("backpacks", listenerModule(backpacks, () -> { }, backpacks::stop));
+        bind("backpack", "backpacks", backpacks);
 
         bind("minecord", null, new AdminCommand());
         bind("help", null, new HelpMenuCommand(plugin, settings));
@@ -434,6 +480,8 @@ public final class GameplayModule {
                 activityRuntime.reload(); // applies the activity settings; after reconcile, so a module just switched on is not read twice
                 announceRuntime.reload(); // same for the announcements: re-reads the list and restarts the timer if the interval changed
                 protectRuntime.reload(); // and spawn protection: re-reads radius, worlds and actions
+                if (modules.state("jobs") == com.mcserver.discordbot.settings.ModuleManager.State.RUNNING) jobs.reload();
+                if (modules.state("quests") == com.mcserver.discordbot.settings.ModuleManager.State.RUNNING) quests.reload();
                 if (kitsRead && ranksRead) {
                     Msg.ok(sender, "Reloaded config.yml, kits.yml and ranks.yml. Limits, cooldowns, messages, kits, ranks and feature switches apply now.");
                 } else {

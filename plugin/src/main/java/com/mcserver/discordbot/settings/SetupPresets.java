@@ -26,10 +26,11 @@ public final class SetupPresets {
     private static final List<Preset> ALL = List.of(
             KEEP,
             new Preset("full", "Full survival",
-                    "Everything: teleports, economy with daily rewards, shop, banknotes and bounties, trading, kits, stats, moderation, logs, social, mail, chat, staff tools, reports, appeals, claims and block history.",
+                    "Everything: teleports, the full economy (daily rewards, shop, bank, auctions, banknotes, bounties, jobs, quests, achievements, seasons, crates, backpacks), trading, kits, stats, moderation, logs, social, mail, chat, staff tools, reports, appeals, claims and block history.",
                     Set.of("homes", "warps", "spawn", "tpa", "rtp", "economy", "trade", "kits", "stats", "moderation", "activity", "announcements", "protection",
                             "adminutils", "social", "mail", "chat", "chatfilter", "visuals", "staff", "reports", "appeals", "claims", "blocklog",
-                            "rewards", "banknotes", "shop", "bounties")),
+                            "rewards", "banknotes", "shop", "bounties", "bank", "auction", "jobs", "quests", "achievements",
+                            "seasons", "crates", "backpacks")),
             new Preset("essentials", "Essentials",
                     "Homes, warps, spawn, teleport requests, stats, moderation, logs, announcements, spawn protection, social, mail, admin and staff tools, reports and appeals. No money, trading, kits, random teleport, claims or chat changes.",
                     Set.of("homes", "warps", "spawn", "tpa", "stats", "moderation", "activity", "announcements", "protection",

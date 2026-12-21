@@ -162,6 +162,14 @@ public class EconomyStore {
         return new Result(Status.OK, -1, before + cents);
     }
 
+    /**
+     * Writes a ledger line without touching a wallet, for money that moves inside another account (bank interest,
+     * bank deposits shown from the bank side). Must run inside the caller's transaction.
+     */
+    public void recordWithin(String type, String from, String to, long amount, String actor, String note) {
+        if (amount > 0) log(type, from == null ? "" : from, to == null ? "" : to, amount, -1, -1, actor, note);
+    }
+
     /** Removes money (admin, fees). */
     public Result withdraw(UUID from, long cents, String type, String actor, String note) {
         if (cents <= 0) return INVALID;

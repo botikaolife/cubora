@@ -40,14 +40,17 @@ public final class BountyModule implements CommandExecutor, TabCompleter, Listen
     private final SettingsService settings;
     private final BountyStore store;
     private final PlayerDirectory directory;
+    private final com.mcserver.discordbot.game.progress.Progression progression;
 
-    public BountyModule(Plugin plugin, Database db, GameConfig config, SettingsService settings, BountyStore store, PlayerDirectory directory) {
+    public BountyModule(Plugin plugin, Database db, GameConfig config, SettingsService settings, BountyStore store, PlayerDirectory directory,
+                        com.mcserver.discordbot.game.progress.Progression progression) {
         this.plugin = plugin;
         this.db = db;
         this.config = config;
         this.settings = settings;
         this.store = store;
         this.directory = directory;
+        this.progression = progression;
     }
 
     private String fmt(long cents) {
@@ -187,7 +190,11 @@ public final class BountyModule implements CommandExecutor, TabCompleter, Listen
         UUID killerId = killer.getUniqueId();
         String victimName = victim.getName();
         String killerName = killer.getName();
-        Tasks.db(plugin, db, () -> store.claim(victimId, killerId, now()), r -> {
+        Tasks.db(plugin, db, () -> {
+            BountyStore.Result claimed = store.claim(victimId, killerId, now());
+            if (claimed.ok()) progression.add(killerId, com.mcserver.discordbot.game.progress.Counters.BOUNTIES, 1);
+            return claimed;
+        }, r -> {
             if (r == null || r.status() == BountyStore.Status.NONE) return;
             Player k = Bukkit.getPlayer(killerId);
             if (!r.ok()) {

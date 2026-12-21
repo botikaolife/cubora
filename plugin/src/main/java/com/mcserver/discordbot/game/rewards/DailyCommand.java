@@ -36,15 +36,18 @@ public final class DailyCommand implements CommandExecutor, TabCompleter, Listen
     private final GameConfig config;
     private final SettingsService settings;
     private final DailyStore store;
+    private final com.mcserver.discordbot.game.progress.Progression progression;
     /** Players with a claim on its way to the database: a second /daily in that moment is refused, not queued. */
     private final Set<UUID> pending = ConcurrentHashMap.newKeySet();
 
-    public DailyCommand(Plugin plugin, Database db, GameConfig config, SettingsService settings, DailyStore store) {
+    public DailyCommand(Plugin plugin, Database db, GameConfig config, SettingsService settings, DailyStore store,
+                        com.mcserver.discordbot.game.progress.Progression progression) {
         this.plugin = plugin;
         this.db = db;
         this.config = config;
         this.settings = settings;
         this.store = store;
+        this.progression = progression;
     }
 
     static long today() {
@@ -76,7 +79,16 @@ public final class DailyCommand implements CommandExecutor, TabCompleter, Listen
         long bonus = cents("rewards.streak-bonus");
         long cap = settings.getInt("rewards.streak-cap-days");
         long now = Instant.now().getEpochSecond();
-        Tasks.db(plugin, db, () -> store.claim(id, today, base, bonus, cap, now), claim -> {
+        long seasonXp = settings.getInt("rewards.season-xp");
+        Tasks.db(plugin, db, () -> {
+            DailyStore.Claim c = store.claim(id, today, base, bonus, cap, now);
+            if (c.status() == DailyStore.Status.OK) {
+                progression.add(id, com.mcserver.discordbot.game.progress.Counters.DAILY_CLAIMS, 1);
+                progression.best(id, com.mcserver.discordbot.game.progress.Counters.DAILY_STREAK, c.streak());
+                progression.seasonXp(id, seasonXp);
+            }
+            return c;
+        }, claim -> {
             pending.remove(id);
             if (claim == null) {
                 Msg.err(sender, "Could not claim right now (database error). Nothing was given; try again.");
