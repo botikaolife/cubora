@@ -170,7 +170,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 **Done when:** players can join/leave safely, matches recover or clean up correctly, rewards are auditable and each event/game type is independently toggleable.
 
-**Status:** planned
+**Status:** IMPLEMENTED IN SOURCE (2026-12-22). `arenas` (seven games, queues, spectators, ready-made arenas) and `gameevents` (tournaments, treasure hunts, community goals, world bosses, seasons) in Minecraft, both off by default, and `eventcast` on Discord, which does nothing until an admin runs `/gameevent setup`. Migration v17. Maven green (1109 tests). Played through with test players on Paper 1.20.1 and 1.21.11, including a crash in the middle of matches; the Discord side is not live-tested. Seasons here are point races between events and matches; the reward track stays in the `seasons` module. Not built: team games, ready-made Parkour and Hide-and-Seek maps, and restoring blocks other than the breakable floors.
 
 # MAJOR VII — Automation and owner customization
 

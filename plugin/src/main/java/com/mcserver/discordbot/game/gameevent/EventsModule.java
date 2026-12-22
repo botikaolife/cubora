@@ -644,7 +644,7 @@ public final class EventsModule implements CommandExecutor, TabCompleter, Listen
         }
         // "now" waits for staff to set it up, and starts with /gameevent start.
         boolean hold = args[2].equalsIgnoreCase("now");
-        long startsAt = hold ? now() + 600 : at;
+        long startsAt = hold ? now() + 900 : at;
         SavedLocation place = SavedLocation.of(sender instanceof Player p ? p.getLocation() : Bukkit.getWorlds().get(0).getSpawnLocation());
         String by = sender.getName();
         Tasks.db(plugin, db, () -> store.create(type, title, startsAt, by, now()), e -> {
@@ -659,7 +659,7 @@ public final class EventsModule implements CommandExecutor, TabCompleter, Listen
             Msg.ok(sender, "Planned " + e.title + " as #" + e.id + " for " + EventRules.show(e.startsAt, zone()) + "."
                     + (type.hasPlace() ? " It happens at " + place.describe() + "; /gameevent here " + e.id + " changes that." : ""));
             if (!type.defaults.isEmpty()) Msg.info(sender, "Settings: " + settingsOf(e) + ". Change one with /gameevent set " + e.id + " <option> <value>.");
-            Msg.info(sender, "Rewards: /gameevent reward " + e.id + " 1 MONEY 500" + (hold ? ". Start it with /gameevent start " + e.id + ", or it starts by itself in 10 minutes." : ""));
+            Msg.info(sender, "Rewards: /gameevent reward " + e.id + " 1 MONEY 500" + (hold ? ". Start it with /gameevent start " + e.id + ", or it starts by itself in 15 minutes." : ""));
         });
     }
 

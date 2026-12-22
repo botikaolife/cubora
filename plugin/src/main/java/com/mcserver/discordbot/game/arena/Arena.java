@@ -23,7 +23,7 @@ public final class Arena {
     public int[] cornerB;
     public final List<SavedLocation> spawns = new ArrayList<>();
     public SavedLocation watch;
-    /** Below this height a player has fallen; null = two blocks above the bottom of the box. */
+    /** Below this height a player has fallen; null = two blocks above the bottom of the box, or just below the lowest spawn. */
     public Double out;
     public int min;
     public int max;
@@ -48,7 +48,7 @@ public final class Arena {
     }
 
     public double outHeight() {
-        return out != null ? out : region().y1() + 2;
+        return out != null ? out : Math.min(region().y1() + 2, spawns.stream().mapToDouble(SavedLocation::y).min().orElse(Double.MAX_VALUE) - 1);
     }
 
     /** What is still missing before this arena can open, in words; empty when it is ready. */

@@ -542,12 +542,18 @@ public final class ArenasModule implements CommandExecutor, TabCompleter {
 
     // ---- /duel
 
+    /** The name to answer when it was left out: with one open challenge it is clear who is meant. */
+    private String onlyChallenger(Player p) {
+        List<String> asked = Bukkit.getOnlinePlayers().stream().filter(o -> duels.isOpen(p.getUniqueId(), o.getUniqueId())).map(o -> o.getName()).toList();
+        return asked.size() == 1 ? asked.get(0) : "";
+    }
+
     private void duel(Player p, String[] args) {
         String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
-        boolean answer = args.length == 2 && (sub.equals("accept") || sub.equals("deny"));
-        Player other = Bukkit.getPlayerExact(answer ? args[1] : args.length == 1 ? args[0] : "");
+        boolean answer = args.length > 0 && (sub.equals("accept") || sub.equals("deny"));
+        Player other = Bukkit.getPlayerExact(answer ? args.length == 2 ? args[1] : onlyChallenger(p) : args.length == 1 ? args[0] : "");
         if (other == null || other == p || !p.canSee(other)) {
-            Msg.err(p, "Usage: /duel <online player>, or /duel accept|deny <player>");
+            Msg.err(p, "Usage: /duel <online player>, or /duel accept|deny [player] to answer a challenge");
             return;
         }
         if (sub.equals("deny") && answer) {

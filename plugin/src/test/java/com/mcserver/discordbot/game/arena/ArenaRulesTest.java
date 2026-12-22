@@ -116,6 +116,15 @@ class ArenaRulesTest {
         assertTrue(a.missing().contains("spawns inside the box"));
         a.cornerB = new int[] {5000, 60, 5000};
         assertTrue(a.missing().get(0).startsWith("a smaller box"));
+        Arena flat = new Arena(2, "y", GameKind.PARKOUR);
+        flat.world = "world";
+        flat.cornerA = new int[] {0, 60, 0};
+        flat.cornerB = new int[] {9, 70, 9};
+        flat.finish = new int[] {5, 61, 5};
+        flat.spawns.add(new SavedLocation("world", 1, 61, 1, 0, 0));
+        assertEquals(List.of(), flat.missing(), "a course on the ground needs no out height");
+        flat.out = 65.0;
+        assertEquals(1, flat.missing().size());
         assertNull(Floor.read("SNOW_BLOCK:!!", a.region()));
         assertNull(Floor.read(null, a.region()));
     }

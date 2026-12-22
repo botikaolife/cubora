@@ -360,7 +360,7 @@ public final class ModuleGuide {
                     List.of(),
                     List.of(new Data("mc_arenas", "arenas and their floors"), new Data("mc_match_kept", "items kept aside during a match"), new Data("mc_matches", "match results"),
                             new Data("mc_match_players", "who played and their place"), new Data("mc_game_stats", "wins and best times"), new Data("mc_play_rewards", "every reward paid")),
-                    "/arena build <game> <name> makes a ready arena where you stand; /arena create and /arena set use your own build. Switching the module off ends matches and gives everyone their items back.")),
+                    "/arena build <name> <game> makes a ready arena where you stand; /arena create and /arena set use your own build. Switching the module off ends matches and gives everyone their items back.")),
             Map.entry("gameevents", new Guide("gameevents",
                     List.of(),
                     List.of("minecord.gameevents", "minecord.gameevents.admin"),

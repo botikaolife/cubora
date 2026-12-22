@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased: MAJOR-VI-01 arenas, minigames and server events (Minecraft side checked with test players; Discord side not live-tested)
+### Added
+- Two modules, both off by default, each working without the other.
+  - `arenas`: `/arena` and `/duel` with seven games: Duel, Free for all, Sumo, Spleef, TNT Run, Parkour and Hide-and-Seek. Each game has its own switch. There are queues, a countdown, spectators, places, wins and best times. `/arena build <name> <game>` makes a ready arena above you for every game except Parkour and Hide-and-Seek; `/arena create` and `/arena edit` set one up in your own build.
+  - `gameevents`: `/gameevent` (also `/gevent`) for tournaments, treasure hunts, community goals, world bosses and seasons, each with its own switch. Events can be planned for a time, repeat daily or weekly, remind players, take sign-ups, and have rewards per place or for everyone who takes part.
+- Players keep their own items, XP, health, effects and place while they play. These are stored before the match and given back when it ends, when they leave or disconnect, when the module is switched off, and after a server crash. Broken floors are repaired after a crash too.
+- Every reward for a match or an event is stored and paid only once. `/gameevent rewards <number>` shows what an event paid. Rewards for winning matches are set in `gameplay.arenas.win-rewards`, with a daily limit per player.
+- After a restart, community goals and seasons go on. A tournament, hunt or boss that was cut off is called off without rewards.
+- `eventcast` on Discord: after an admin runs `/gameevent setup`, each Minecraft event gets a message with Join and Leave buttons for linked players, kept up to date and followed by the result. `/gameevent` also has `list`, `join`, `leave`, `top` and `results`. `/mcfeeds` can post arena results.
+- Three achievements: winning a match, winning many matches, and placing in events.
+- The Minigames and Events profiles and the Full survival preset turn both modules on.
+- Migration v17 adds arenas, kept items, matches, events, rewards paid and Discord event messages. New permissions: `minecord.arenas` and `minecord.gameevents` (everyone by default), `minecord.arenas.admin` and `minecord.gameevents.admin`.
+### Changed
+- Hits in an arena match do not start a Lifesteal fight.
+- Before release, test with a Discord bot: run `/gameevent setup`, plan an event and press Join and Leave with a linked and an unlinked account; start it, end it and check that the message changes and one result is posted; call one off; delete an event message and check that nothing breaks; turn on the arena results in `/mcfeeds`; switch `eventcast` off and press an old button.
+
 ## Unreleased: MAJOR-V-01 friends, parties and clans (Minecraft side checked with test players; Discord side not live-tested)
 ### Added
 - Three modules, all off by default, each working without the others.
