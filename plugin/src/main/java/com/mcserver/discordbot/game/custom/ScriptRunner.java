@@ -215,7 +215,7 @@ public final class ScriptRunner {
             return;
         }
         active.add(r);
-        go(r);
+        go(r, false);
     }
 
     /** Ends what is waiting. {@code source} null = everything of the module. */
@@ -233,7 +233,7 @@ public final class ScriptRunner {
     }
 
     private void later(Run r, long seconds) {
-        Bukkit.getScheduler().runTaskLater(plugin, () -> go(r), Math.max(1, seconds * 20));
+        Bukkit.getScheduler().runTaskLater(plugin, () -> go(r, true), Math.max(1, seconds * 20));
     }
 
     private void failed(Run r, String error) {
@@ -251,13 +251,20 @@ public final class ScriptRunner {
         r.doneFor.clear();
     }
 
-    private void go(Run r) {
+    /** @param ownTick whether this is a tick task of its own, and so surely not inside a command that is being done */
+    private void go(Run r, boolean ownTick) {
         while (!r.over) {
             if (r.index >= r.job.steps().size()) {
                 end(r, null, false);
                 return;
             }
             Step s = r.job.steps().get(r.index);
+            // From Minecraft 1.20.3 on, a command that is started inside another one waits until that one is over. Then
+            // nobody knows any more what led to it, and the loop guard would not work.
+            if (!ownTick && (s.kind() == Step.Kind.COMMAND || s.kind() == Step.Kind.CONSOLE)) {
+                later(r, 0);
+                return;
+            }
             switch (s.kind()) {
                 case WAIT -> {
                     next(r);
@@ -297,7 +304,7 @@ public final class ScriptRunner {
             return;
         }
         next(r);
-        go(r);
+        go(r, false);
     }
 
     /** The values for a step that is done once. */
@@ -379,6 +386,11 @@ public final class ScriptRunner {
             PlayerCommandPreprocessEvent e = new PlayerCommandPreprocessEvent(p, "/" + line);
             Bukkit.getPluginManager().callEvent(e);
             if (e.isCancelled() || !e.getMessage().startsWith("/")) return null; // they were told why
+            Command known = Bukkit.getCommandMap().getCommand(word(e.getMessage().substring(1)));
+            if (known != null && !known.testPermissionSilent(p)) { // newer versions act as if it did not exist
+                Msg.err(p, "You don't have permission to use /" + word(line) + ".");
+                return null;
+            }
             return Bukkit.dispatchCommand(p, e.getMessage().substring(1)) ? null : "/" + word(line) + " is not a command";
         } catch (RuntimeException ex) {
             plugin.getLogger().warning(r.job.source() + ": /" + line + " failed: " + ex);

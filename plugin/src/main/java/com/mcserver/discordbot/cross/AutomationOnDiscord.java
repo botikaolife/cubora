@@ -8,6 +8,7 @@ import com.mcserver.discordbot.game.custom.AutoStore;
 import com.mcserver.discordbot.game.custom.AutomationModule;
 import com.mcserver.discordbot.game.custom.Rule;
 import com.mcserver.discordbot.game.custom.ScriptRunner;
+import com.mcserver.discordbot.game.custom.Step;
 import com.mcserver.discordbot.game.custom.Template;
 import com.mcserver.discordbot.guild.Interactions;
 import net.dv8tion.jda.api.JDA;
@@ -47,6 +48,7 @@ public final class AutomationOnDiscord extends ListenerAdapter implements CrossC
 
     private static final String POSTS = "autocast.posts";
     private static final String ALERTS = "autocast.alerts";
+    private static final String OWNER_ONLY = "It runs commands, so only the owner can start it from Discord.";
     private static final String MINECRAFT_MODULE = "automation";
     /** After a server start the bot needs a moment; a post waits this long for it. */
     private static final int CONNECT_TRIES = 12;
@@ -196,6 +198,7 @@ public final class AutomationOnDiscord extends ListenerAdapter implements CrossC
         }
         String sub = event.getSubcommandName() == null ? "list" : event.getSubcommandName();
         String rule = event.getOption("rule", "", OptionMapping::getAsString).strip().toLowerCase(Locale.ROOT);
+        Tier tier = ctx.tier(event.getMember());
         switch (sub) {
             case "setup", "off" -> channel(event, guild, sub.equals("setup"));
             case "history" -> answer(event, () -> history(rule));
@@ -205,6 +208,7 @@ public final class AutomationOnDiscord extends ListenerAdapter implements CrossC
                 answer(event, () -> ctx.bridge.callSyncBlocking(() -> {
                     Rule r = module().rules().get(rule);
                     if (r == null) return "There is no rule called " + plain(rule) + ".";
+                    if (!mayStart(r, tier)) return OWNER_ONLY;
                     Player p = player.isEmpty() ? null : Bukkit.getPlayerExact(player);
                     String no = module().runNow(r, p, by);
                     if (no != null) return "It did not run: " + plain(no) + ".";
@@ -218,6 +222,7 @@ public final class AutomationOnDiscord extends ListenerAdapter implements CrossC
                     Rule r = module().rules().get(rule);
                     if (r == null) return "There is no rule called " + plain(rule) + ".";
                     if (sub.equals("resume") && !r.enabled()) return "It is switched off in its file. Start it in Minecraft with `/automation resume " + rule + "`.";
+                    if (sub.equals("resume") && !mayStart(r, tier)) return OWNER_ONLY;
                     if (sub.equals("resume")) module().resume(rule);
                     else module().pause(rule, "paused by " + by);
                     ctx.audit(guild, event.getUser(), "automation." + sub, rule, "");
@@ -226,6 +231,11 @@ public final class AutomationOnDiscord extends ListenerAdapter implements CrossC
             }
             default -> answer(event, () -> ctx.bridge.callSyncBlocking(this::list));
         }
+    }
+
+    /** In Minecraft starting a rule that runs commands needs a permission of its own; here it takes the owner. */
+    static boolean mayStart(Rule r, Tier tier) {
+        return !Step.runsCommands(r.steps()) || tier.atLeast(Tier.OWNER);
     }
 
     private void answer(SlashCommandInteractionEvent event, Supplier<String> work) {

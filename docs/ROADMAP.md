@@ -187,7 +187,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 **Done when:** automations can be independently disabled, cannot bypass permissions, avoid infinite loops and expose understandable execution history.
 
-**Status:** planned
+**Status:** IMPLEMENTED IN SOURCE (2026-12-22). `automation` (rules, schedules, history), `customcommands`, `menus` and `bundles` in Minecraft, all off by default, and `autocast` on Discord. Played with test players on Paper 1.20.1 and 1.21.11 and started on 26.3 and 26.4.1; Discord is not live-tested. "Server offline" is reported after a crash, at the next start, because the bot runs inside the server.
 
 # MAJOR VIII — Operations, security and analytics
 

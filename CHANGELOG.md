@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased: MAJOR-VII-01 automation, custom commands and menus (Minecraft side checked with test players; Discord side not live-tested)
+### Added
+- Four modules, all off by default, each working without the others.
+  - `automation`: `/automation` makes rules like "when a player joins for the first time, give bread and tell everyone". A rule has something that starts it (19 kinds, from joining and playtime to reports, match wins and a crash), conditions, and steps such as messages, titles, sounds, rewards, broadcasts, Discord posts and commands. Rules can also run at set times: every 30m, daily, weekly, monthly or once, in your own time zone.
+  - `customcommands`: `/customcommand` makes your own commands and short names, with cooldowns, permissions, words from the player and an answer on Discord. They work at once, without a restart, and never replace a command that exists.
+  - `menus`: `/menu` opens your own click menus. `/menu edit` changes them by clicking.
+  - `bundles`: `/bundle` makes sets of rewards that rules, commands and menus can give.
+- Ready-made templates for each, such as welcome, daily visit, weekend bonus, crash alert, server rules and a server menu. You can save your own as a template.
+- `/automation test` shows what a rule would do without doing it, `/automation history` shows what ran and what went wrong, and rules can be paused and resumed. Failed steps can be tried again. A rule that fails five times in a row pauses itself and tells staff.
+- Everything is also a readable file in `plugins/Minecord/custom/`. Changes made in the game keep your comments, and a file with a mistake in it never replaces what works.
+- `autocast` on Discord: `/automation` lists, runs, pauses and resumes rules and shows their history. `/automation setup` chooses channels for posts and for staff alerts. Custom commands with a Discord answer work there as `!name`.
+- Migration v18 adds rule states, turns, history and known ranks. New permissions: `minecord.menus` (everyone by default), `minecord.automation.admin`, `minecord.automation.commands`, `minecord.automation.notify`, `minecord.customcommands.admin`, `minecord.menus.admin` and `minecord.bundles.admin`.
+### Security
+- Steps that run a command as the player can only do what that player may do. Console commands are off until you switch them on for each module, risky ones such as `op` and `stop` stay blocked, and what a player typed can only fill in one plain word.
+- Writing, changing or starting anything that runs commands needs `minecord.automation.commands`. On Discord only the owner can start such a rule.
+- Rules, commands and menus that start each other in a loop are stopped, and each rule has a limit per minute.
+### Changed
+- The Full survival preset turns the four modules on.
+- Before release, test with a Discord bot: run `/automation setup` for posts and for alerts and check that an alert channel everyone can read is refused; run a rule with a `discord` and an `alert` step; make a rule fail and look for the alert; list, run, pause and resume rules, also as an admin who is not the owner; write `!website` after making it from the template; kill the server and look for the crash alert at the next start.
+
 ## Unreleased: MAJOR-VI-01 arenas, minigames and server events (Minecraft side checked with test players; Discord side not live-tested)
 ### Added
 - Two modules, both off by default, each working without the other.
