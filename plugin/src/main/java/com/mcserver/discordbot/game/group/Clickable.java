@@ -35,6 +35,16 @@ public final class Clickable {
                 .append(Component.text("  ")).append(button(Msg.tr(to, "[Deny]"), NamedTextColor.RED, denyCommand)));
     }
 
+    /** A line that puts the start of a command into the chat box, for the player to finish. */
+    public static void finish(Player to, String text, String command) {
+        if (mustType(to)) {
+            Msg.info(to, Msg.tr(to, text) + " " + command.strip() + " ...");
+            return;
+        }
+        to.sendMessage(Component.text("» " + Msg.tr(to, text), NamedTextColor.AQUA).clickEvent(ClickEvent.suggestCommand(command))
+                .hoverEvent(HoverEvent.showText(Component.text(Msg.tr(to, "Click, then finish the line: " + command)))));
+    }
+
     private static Component button(String label, NamedTextColor colour, String command) {
         return Component.text(label, colour, TextDecoration.BOLD).clickEvent(ClickEvent.runCommand(command))
                 .hoverEvent(HoverEvent.showText(Component.text(command)));

@@ -14,12 +14,14 @@ public final class SocialModules {
         module(r, "friends", "Friends", "Friend requests, a friend list, online notices and teleporting to friends: /friend.");
         integer(r, "friends.max", 100, 1, 1000, "Most friends one player may have.");
         integer(r, "friends.request-days", 30, 1, 365, "Days an unanswered friend request is kept.");
+        bool(r, "friends.menu", true, "/friend opens a click menu (otherwise it writes the list in chat).");
         bool(r, "friends.notices", true, "Tells friends when a player joins or leaves (players can opt out).");
         bool(r, "friends.teleport", true, "/friend tp teleports to a friend who allows it, or asks them.");
 
         module(r, "parties", "Parties", "Small groups for playing together now, with chat and a call to the leader: /party.");
         integer(r, "parties.max-members", 8, 2, 100, "Players in one party.");
         integer(r, "parties.offline-minutes", 10, 1, 1440, "Minutes a member who disconnected keeps their place.");
+        bool(r, "parties.menu", true, "/party opens a click menu (otherwise it writes the members in chat).");
         bool(r, "parties.chat", true, "/party chat.");
         bool(r, "parties.teleport", true, "/party tp, and /party summon to call everyone over.");
         bool(r, "parties.friendly-fire", false, "Party members can hurt each other.");
@@ -28,6 +30,7 @@ public final class SocialModules {
         integer(r, "clans.create-cost", 0, 0, 1_000_000_000L, "Money it costs to start a clan (needs the economy module).");
         integer(r, "clans.max-members", 20, 2, 500, "Players in a level 1 clan.");
         integer(r, "clans.homes", 1, 0, 50, "Homes a level 1 clan may set (0 = no clan homes).");
+        bool(r, "clans.menu", true, "/clan opens a click menu (otherwise it writes the clan in chat).");
         bool(r, "clans.chat", true, "/clan chat.");
         bool(r, "clans.chat-tag", true, "Shows the clan tag where the chat format has {clan}.");
         bool(r, "clans.bank", true, "A shared bank (needs the economy module).");

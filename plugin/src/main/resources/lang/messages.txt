@@ -20,14 +20,20 @@
 ({1} changed again since and are left alone.)
 , and it does not repeat.
 , and the worlds.
+, and they are an operator.
 , and {1} that can't be read (/automation list).
 , best {1}
 , box {1} {2} {3} to {4} {5} {6}
+, builds on {1}
 , checkpoints {1}
+, everyone is in it
 , floor {1} {2}
 , looked at by {1} {2} ago.
 , never looked at.
 , out below {1}
+, players buy for {1}
+, players sell for {1}
+, points to win {1}
 , right click to watch
 , {1} kills
 , {1} more needed.
@@ -49,9 +55,19 @@
 /backup list | create [note] | worlds [note] | info|verify|delete|restore <name> | cancel | unpack <name>
 /bundle list | create <name> <reward> | add <name> <reward> | remove <name> <n> | name <name> <text> | give <name> <player> | template | copy <name> <new> | delete <name> | reload
 /character create <name> | use <name|none> | set name|age|bio <text> | list | view [player] | delete <name>
+/chestshop set buy <price or off>
+/chestshop set sell <price or off>
+/chestshop set sell|buy <price or off> changes a price. Also remove, info, list, log{1}
 /clan admin disband <clan> | restore <name> | leader <clan> <member> | rename <clan> <name> [tag] | log <clan> [page]
-/clan create <name> [tag] | join <clan> | deny <clan> | info [clan] | top [level|members|kills|bank] | privacy
+/clan create
+/clan deposit
+/clan describe
+/clan invite
+/clan menu | create <name> [tag] | join <clan> | deny <clan> | info [clan] | top [level|members|kills|bank] | privacy
 /clan set {1} on|off: {2} (now {3})
+/clan sethome
+/clan tag
+/clan withdraw
 /customcommand create <name> <answer>, or alias <new name> <command> for a short name.
 /customcommand do|if <name> add <line>, insert <n> <line>, remove <n> or move <n> <to>. /automation help do lists the steps; {arg1} to {arg9} and {args} are what the player typed.
 /customcommand set <name> <{1}> <value or default>, aliases <name> <names>, info|delete <name>, copy <name> <new>, template, reload.
@@ -64,9 +80,13 @@
 /deop {1}
 /faction admin disband <faction> | unclaim | power <player> <amount>
 /faction create <name> | invite <player> | join <faction> | leave | info [faction] | list | claim | unclaim | map | home | sethome | chat <message> | kick, promote, demote, leader <player> | ally, enemy, neutral <faction> | disband
-/friend list | add <player> | accept <player> | deny <player> | remove <player> | requests | tp <friend> | privacy
+/friend add
+/friend menu | list | add <player> | accept <player> | deny <player> | remove <player> | requests | tp <friend> | privacy
 /gameevent info <number> tells more, /gameevent join <number> signs you up.
 /gameevent list | info <number> | join <number> | leave <number> | top <number> | history
+/group give <player> <group> [time, like 30d] [reason] and /group take <player> <group> [reason]. Giving it again adds time.
+/group perm <group> allow|deny|clear <permission> [world]. The heaviest group wins when two disagree.
+/group shows your groups.
 /health | trend [6h|24h|7d] | days | alerts. What sets off an alert is in /settings, under Server health.
 /hearts [player] | top | eliminated | withdraw | revive <player>{1}
 /island admin createworld | delete <player>
@@ -79,7 +99,8 @@
 /menu item <name> <slot> <{1}> <value>. lore, do and if take add <line>, insert <n> <line>, remove <n> or move <n> <to>; icon takes an item name or hand.
 /mine pos1 | pos2 | selection | create <name> | fill <name> <BLOCK weight, ...> | rank <name> <rank|none> | timer <name> <minutes> | setspawn <name> | refill <name> | info <name> | delete <name> | setrank <player> <rank> [prestige]
 /mydata [show | export | delete | cancel]
-/party invite <player> | join <player> | deny <player> | leave | info | chat [message] | tp <member> | summon | come | kick <member> | leader <member> | disband | privacy
+/party invite
+/party menu | invite <player> | join <player> | deny <player> | leave | info | chat [message] | tp <member> | summon | come | kick <member> | leader <member> | disband | privacy
 /plot admin createworld | setowner <player>
 /plot auto | claim | home [number] | visit <player> [number] | list | info | trust <player> | untrust <player> | reset | delete
 /prestige starts the ladder again.
@@ -118,6 +139,7 @@ a member.
 A menu can't have that name.
 A random teleport costs {1}.
 A restart is due in {1}. /restartwarn cancel to stop it.
+A shop costs {1}, and you don't have that.
 A time§7: {1}
 A title has at most 48 characters and no colour codes.
 A tournament ends with its final. /gameevent cancel {1} calls it off.
@@ -126,20 +148,24 @@ Accept a teleport request
 accepted
 accepted; case {1} was lifted.
 Account linking is turned off on this server.
+Add a friend
 Add confirm to take it over. Add replace to also overwrite what Minecord already has.
 Add what it does with /automation do {1} add <step>, then try it
 Admin: a player's money history
 Admin: give, take, set or reset a balance
 Age: §f{1}
+All clans
 All its members are in other clans now.
 All rewards of {1} removed.
 Allies: §b{1}
+allow
 Allow pvp, explosions or public containers on your claims
 Already searching for a spot - hold on.
 An admin turned your PvP off.
 An admin turned your PvP on.
 an officer.
 an unknown date
+and find <item>.
 and gives the plot up
 and is out
 and more
@@ -147,10 +173,12 @@ and need {1}.
 and officers
 and radius.
 and {1} more
+And {1} more. /group menu shows them all.
 and {1} more; the console shows all of them.
 Announcements are turned off on this server.
 Another character or player has that name.
 any kit
+Anyone can join
 Anyone can join: /clan join {1}
 Appeal #{1} is not open.
 Appeal #{1}{2}
@@ -188,8 +216,11 @@ bid {1}
 Block history: inspect, lookup and rollback
 Blocks broken: §f{1} §8| §7Blocks placed: §f{2}
 Both corners set from your selection. Next: /mine create <name>.
+bought
 Bought listing #{1} for {2}.
 Bought {1} {2} for {3}.
+Bought {1}x {2} for {3}.
+bought {1}x {2} for {3}.
 Bring a player to you (staff)
 Brought {1} to you.
 Browse kits
@@ -198,6 +229,9 @@ built in
 Built-in profiles have no versions.
 bundles.yml could not be read. The bundles from before stay in use; see the console.
 Buy the next mine rank
+Buy {1}
+by name: everyone is in it.
+Call everyone over
 Called off. Nobody gets a reward{1}
 Can't be read: {1}
 Cancel trade
@@ -207,6 +241,9 @@ Cannot be applied
 Cashed a banknote for {1}. Balance: {2}.
 Challenge a player to a duel in a free arena
 Change game mode
+Change it with
+Change the description
+Change the tag
 Change them in /settings, module World rules. Separate worlds with commas; * means all.
 Changed to {1} [{2}].
 Charged {1} for the teleport.
@@ -226,26 +263,40 @@ Claim, visit, share and reset building plots
 Claimed {1}
 Claimed. Your faction holds {1} of {2} chunks.
 Claims are still loading; try again in a moment.
+Clan
+Clan bank
+Clan bank: {1}
 Clan bank: §a{1}§7. /clan deposit <amount>{2}
+Clan chat on or off
 Clan home {1} removed.
 Clan home {1} set.
+Clan homes
 Clan homes are off on this server.
 Clan homes: {1}
 Clan homes: {1} ({2} of {3})
+Clan settings
 Clans by {1}
 Clans: members, homes, bank, levels and leaderboards
 Cleared the name, age and bio of {1}.
+Click for more
+Click to accept
+Click to change
+Click to join
 Click to put it in your chat box
 Click to put something here
 Click to remove your money offer
+Click to see its members
+Click to see them in chat
 Click to take it back
 Click to teleport
 Click to type this command
 Click when you are happy with the trade
+Click, then finish the line: {1}
 Click: apply now
 Click: finish setup
 Click: turn {1}
 Close
+Close this shop
 closed
 Collect items waiting in your delivery box
 Collected {1}{2}{3}
@@ -343,6 +394,7 @@ deliveries.
 delivery.
 denied
 denied.
+deny
 Deny a teleport request
 Deposited.
 Describe what your character does
@@ -350,6 +402,8 @@ Description removed.
 Description set.
 Details
 Dice are turned off on this server.
+Disband
+Disband the clan
 Discord events: see what is planned and answer
 Done - {1} now has {2}.
 Edit: {1}
@@ -358,6 +412,7 @@ Emotes are turned off on this server.
 Empty
 End a freeze
 Ender chests are closed in the creative plot world.
+Ends the party for everyone
 Enemies: §c{1}
 Enjoy your new hat.
 Event reminder: {1} starts in {2}.
@@ -365,6 +420,11 @@ Every block between the corners ({1}) will be replaced when the mine fills. Play
 Every duel arena is in use. Try again in a moment.
 Every sensitive action was looked at.
 Every {1} per player.
+everyone
+everyone is in it
+Everyone is in it
+Everyone is in it.
+Everyone is in {1} already.
 Everyone may visit your island.
 Everyone starts fresh in season {1}, and eliminated players return. Season {2} is kept. Type the command again within 30 seconds to confirm.
 Everyone who takes part
@@ -377,13 +437,20 @@ Factions: land, power, allies and enemies
 Fill hunger
 Finish
 First joined: §f{1} §8| §7Logins: §f{2}
+First to {1} points wins.
 Flag {1} is now {2} on all your claims.
 for
 For a permanent ban use /ban.
 for {1}
+For {1}
+for {1}.
+forever.
 free land
 Freeze a player who is online: they cannot move away, use commands, build or fight until unfrozen
+Friend requests
 Friend requests, your friend list and teleporting to friends
+Friend requests: {1}
+Friends
 Friends ({1} of {2})
 From a template
 From nothing: you type what starts it
@@ -391,8 +458,8 @@ From the console use /hearts set <player> <amount>.
 From the console use /lives set <player> <amount>.
 From the console: /clan top, info <clan> or admin.
 From the console: /faction list, info <faction> or admin.
-from {1}
 From {1}
+from {1}
 from {1}.
 Game: {1}.
 Gave {1} to {2}.
@@ -400,20 +467,25 @@ Gave {1} {2} keys to {3}.
 Give a time from 5s to 1h, for example 5m.
 Give minutes from 1 to 10080, or 0 for no timer.
 Give up the chunk you stand in
+Go to the leader
 Goal: {1}. So far {2}.
+Groups
 Growing from {1} to {2} blocks costs {3}. Type it again within 30 seconds to buy.
 Guided setup: choose which Minecraft features this server uses
 Hand the clan over first (/clan leader <member>), or end it with /clan disband.
 Hand the faction over first (/faction leader <player>), or end it with /faction disband.
 Handled by: §f{1}
+Has not answered yet
 Heart
 Help
 Hide from players who cannot see vanished staff
 Highest islands
 History of {1} {2} {3}{4}
 Hold on - your last kit is still being processed.
+Hold the item the shop is for.
 Hold the item you want to sell.
 Hold the item you want to wear.
+Hold what you want to trade, look at your chest and type /chestshop create sell <price> [amount]. With buy instead of sell you buy it from others.
 Home '{1}' set.{2}
 Home names can use letters, numbers, - and _ (up to 24 characters).
 Homes
@@ -421,19 +493,26 @@ Homes are turned off on this server.
 Homes {1}
 Homes: §f{1}
 Hours must be between 1 and {1}.
+How much do you put in?
+How much do you take out?
 How the server is doing: lag, memory, players, trends and alerts
 I don't know a player called {1} (they must have joined this server once).
 I don't know a player called {1}.
 Ignore a player, or list who you ignore
 Imported. Nothing on the server changed; look at it with /profiles list and /profiles preview.
 In circulation: §a{1} §7across {2} accounts.
+In stock: {1}
 Inspector off.
 Inspector on: click a block to see its history.
 Interest paid into your bank: {1}.
 Interest: {1}% a day on up to {2}.
+Invite someone
+Invite someone and play together
+Invite to your party
 Invited {1}.
 Invited {1}. The invitation lasts 2 minutes.
 Invited {1}. The invitation lasts 5 minutes.
+Invites you
 is now whitelisted.
 Island challenges §7- hand items in with /island complete <id>
 Island level: {1}. You can count again in {2} seconds.
@@ -460,12 +539,14 @@ Its bank, {1}, went to the leader.
 Its name or tag is used by another clan now. Rename that one first.
 join
 Join jobs and earn money and levels
+Join {1}
 Keep new players out for a while, for example during a bot attack
 Kept as a template. Use it with /{1} template {2} <new name>.
 Kept when the module is switched off. Never deleted.
 key
 keys
 Kick an online player
+Kick from the clan
 Kills: §f{1} §8| §7Deaths: §f{2} §8| §7K/D: §f{3}
 Kits
 Kits are turned off on this server.
@@ -474,11 +555,18 @@ kits.yml and ranks.yml
 Land cannot be claimed in this world.
 Languages and their texts: {1}. Everything else is shown in English.
 Languages and your own wording of Minecord's messages
+Last sales
 Last time it did not run: {1}.
+Leader
 Leader: promote, demote, leader <member> | set <open|friendlyfire|officerbank> <on|off> | tag <tag> | describe <text> | withdraw <amount> | disband
 Leaderboard
+Leave
 leave
+Leave or disband
+Leave the clan
+Leave the party
 Leave your own island first.
+Leave{1}
 Left alone because they were changed since: {1}.
 Left click to join{1}
 Left click: §f{1}
@@ -489,6 +577,7 @@ Left-click a module to turn it on or off before applying, right-click to see its
 Left-click: teleport
 Let a player build on all your claims
 Let a player claim a kit again (a kit name, or all)
+Level {1}, {2} kills
 Level §f{1}§7, {2} XP{3}, {4} kills
 Lift a ban
 Lift every mute a player has
@@ -501,10 +590,17 @@ List players near you
 Listed {1} as #{2}{3}{4}{5}.
 Listing #{1} cancelled. The item is in /collect.
 Look at staff access, sensitive staff actions and warnings
+Look at the chest or barrel the shop should use.
+Look at the chest or the sign of a shop.
+Look at the chest or the sign of your shop.
 Look at, preview, apply and undo server profiles
 Look into an online player's inventory
 Looking for a safe spot...
+Looking for shops is switched off here.
+LuckPerms is installed, so what you set here is saved but grants nothing. Use /lp for groups.
+LuckPerms looks after groups on this server.
 Made /{1}. Players can use it now.
+Made the group {1}. Next: /group perm {2} allow <permission>, then /group give <player> {3} [30d].
 Made the rule {1}. It is off until you start it with /automation resume {2}.
 Made {1}. Next: {2}. Use /arena edit {3} <what>, then /arena open {4}.
 Mail sent to {1}.
@@ -518,13 +614,19 @@ Make one with /arena build <name> <game>.
 Make room in your inventory first.
 Make rules that run when something happens or at set times
 Make sets of rewards and give them to players
+Make them a member
+Make them an officer
+Make them the leader
 Make your own commands and short names
 Make, check and put back copies of Minecord's data and the worlds
 Making a backup{1}...
 Mark two corners in one world first: /mine pos1 and /mine pos2.
+Member
+Members
 Members ({1} of {2}): {3}
 Members: leave | chat [message] | home [name] | homes | bank | deposit <amount> | log [page]
 Members: {1}
+Members: {1} of {2}
 Memory §f{1}§7 of {2} MB, disk §f{3} GB§7 free, up §f{4}§7, §f{5}§7 of {6} players.
 menus.yml could not be read. The menus from before stay in use; see the console.
 Menus: §f{1}§7. Open one with /menu <name>.
@@ -548,6 +650,8 @@ Mute a player in Minecraft chat (length like 30m, 12h, 7d or perm)
 Name a clan.
 Name a menu: /menu edit <name>
 Name a rule: /automation {1} <rule>
+New home where you stand
+New leader
 New players can't join for another {1}. {2} were refused.
 New report #{1}: {2} reported {3}: {4} (/reports view {5})
 New rule
@@ -562,6 +666,7 @@ No events are planned.{1}
 No faction is called {1}.
 No friend request from {1}.
 No friends yet. Ask someone with /friend add <player>.
+No group says anything about it{1}
 No hearts: you and {1} play from the same connection.
 No hearts: you killed {1} only a moment ago.
 No help topic called {1}.
@@ -579,10 +684,12 @@ No open signals.
 No other money plugin is running behind Vault.
 No pending request from {1}.
 No player called {1} has been here.
+No plugin has announced this permission, so check the spelling.
 No profile is applied, or the last one was undone.
 No report #{1}.
 No requests are waiting.
 No restart is planned.
+No shop in this world trades that.
 no special rules
 No statistics recorded yet.
 No text has that in it. Texts from Minecraft and other plugins are not Minecord's.
@@ -590,6 +697,7 @@ No transactions on page {1}.
 No waiting request from {1}.
 No warp called '{1}'.
 No whitelist requests are waiting.
+No, go back
 nobody
 Nobody else was ready, so you win this one.
 Nobody has a daily streak yet. Start one with /daily.
@@ -598,7 +706,9 @@ Nobody has any playtime yet.
 Nobody has money in the bank yet.
 Nobody has ranked up yet.
 Nobody has season XP yet.
+Nobody has used your shops yet.
 Nobody has won {1} yet.
+Nobody is in it.
 Nobody is on page {1}.
 Nobody is on the list yet.
 Nobody is out.
@@ -633,6 +743,7 @@ Nothing is for sale. List something with /ah sell <price>.
 Nothing on page {1}.
 Nothing recorded for {1}.
 Nothing risky was found in the settings Minecord knows.
+Nothing to change.
 Nothing to claim yet. Earn season XP from quests, jobs and daily rewards.
 Nothing to roll back for {1} in that time{2}{3}
 Nothing was changed. The console says why.
@@ -643,14 +754,18 @@ Nothing was recorded in that time yet. A point is added every {1} minutes.
 Nothing was recorded yet.
 Nothing was rolled back. Fix the cause or use /settings.
 Nothing was sent: no announcement is set, or nobody online may see one.
+Now: §f{1}
 off
+Off
 off.
 Offer less
 Offer more
 Offered. {1} accepts with /faction ally {2}.
 Offered. {1} still counts you as an enemy.
 Offering {1}.
+Officer
 Officers: invite <player> | kick <member> | sethome [name] | delhome <name>
+Offline
 Offline: §f{1}
 offline{1}
 Okay, I won't ask again. You can still link any time with §e/link§7.
@@ -660,6 +775,7 @@ Once per player.
 One moment, your clan is being saved.
 One of you is already in a trade.
 online
+Online
 Online: §a{1}
 Only plain items sell (no names, enchantments or damage).
 Only players can answer events. Staff manage them with /event on Discord.
@@ -690,6 +806,7 @@ Only players can take part.
 Only players can teleport.
 Only players can trade.
 Only players can unlink a Discord account.
+Only players can use chest shops.
 Only players can use claims.
 Only players can use social spy.
 Only players can use that.
@@ -733,12 +850,16 @@ Open the server shop
 Open the warp menu
 Open your backpack
 Open your ender chest, or another player's
+or disband
 or none>
 Or run §e/link§7 in Discord and enter that code here with §e/link <code>§7.
 Other plugins that Minecord works with:
 Other plugins use the money of {1} now. /settings set vault.prefer on puts Minecord first, after /settings set vault.enabled off and on.
 Over time: /health trend, /health days, /health alerts.
 Paid {1} to {2}. You now have {3}.
+Party
+Party chat on or off
+Party of {1}
 Party started. Invite players with /party invite <player>.
 Pay another player
 Payment failed (database error). Nothing was taken.
@@ -756,9 +877,13 @@ Play minigames in arenas: queue, watch, results; staff build and set them up her
 Play together in a party
 Player kills: §f{1} §8| §7Mob kills: §f{2} §8| §7Deaths: §f{3} §8| §7K/D: §f{4}
 player.
+Players buy {1} for {2}
+Players can't buy here
+Players can't sell here
+Players sell {1} for {2}
 Players who were never here can't join for {1}. Everyone else can. A restart also opens the door.
 Players without one of these get {1}. Your own wording goes in plugins/Minecord/lang/.
-Players {1} to {2}, time {3} seconds, spawns {4}, kit {5}{6}{7}{8}{9}
+Players {1} to {2}, time {3} seconds, spawns {4}{5}, kit {6}{7}{8}{9}{10}
 players.
 Playtime: §f{1}
 Playtime: §f{1} §8| §7Logins: §f{2}
@@ -770,6 +895,7 @@ Plot {1},{2} is yours. /plot trust <player> lets friends build.
 plots
 Plots are still loading; try again in a moment.
 Plots need a world, once: /plot admin createworld.
+Prefix "{1}", suffix "{2}"
 Preset: {1}
 Prestige is turned off on this server.
 Preview: rolling back {1}'s last {2}{3} would restore {4} broken block(s) and remove {5} placed block(s). {6} changed again since and would be left alone.
@@ -778,6 +904,8 @@ Previous page
 Problem
 profiles/{1} exists and is different. Type it again within 30 seconds to replace it.
 Punishments and reports stay, and payments stay without your name. Your inventory belongs to Minecraft and stays too.
+Put in another amount
+Put in {1}
 Put §fnot§7 in front to turn one around.
 PvP for §e{1}§7 is now {2}§7.
 PvP is already {1}§7.
@@ -804,6 +932,9 @@ Record of {1}:
 Refilling {1}.
 Reloaded config.yml, but {1} could not be read. What was loaded before stays in use; see the console.
 Reloaded config.yml, kits.yml and ranks.yml. Limits, cooldowns, messages, kits, ranks and feature switches apply now.
+Remove clan home
+Remove friend
+Remove from the party
 Remove the link between your Minecraft account and Discord
 Removed {1} read message{2}.
 Removed {1}'s claim on this chunk.
@@ -839,6 +970,7 @@ Review whitelist requests
 Reviving {1} costs you {2}. Type it again within 30 seconds to confirm.
 Rewards: /gameevent reward {1} 1 MONEY 500{2}
 Richest players
+Right click to decline
 Right click: §f{1}
 Right like this: /security access {1} ok. Not right: take it away with {2}.
 Right now {1}.
@@ -846,12 +978,15 @@ Right-click to cash it in.
 Right-click to gain a heart.
 Roll dice for everyone nearby
 Rolled back {1}: restored {2}, removed {3}, left {4} alone.
+Room for: {1}
 s were
 Saved as version {1}. The profile now leaves {2} alone.
 Saved as version {1}. The server itself has not changed.
 Saved the menu {1}. Players open it with /menu {2}{3}
 Saved the server's switches and settings as {1}.
 Saved: {1} {2}.
+Saved: {1}, {2} {3}.
+Saved: {1}x {2}{3}{4}.
 Say for how long, from 1m to 7d: /joinguard lock 30m
 Say how far back: 6h, 24h or 7d.
 Say whose: /party join <player>
@@ -861,7 +996,9 @@ See, copy or ask to delete what Minecord stores about you
 seen {1} ago
 Select the mine in game.
 Select two corners in this world with WorldEdit first.
+Sell and buy items with a chest and a sign
 Sell the item in your hand, or everything the shop buys
+Sell {1}
 Send a private message
 Send and read offline mail
 Sent the next announcement.
@@ -873,6 +1010,7 @@ Set a home at your location
 Set both corners first, at most {1} blocks apart in total.
 Set or remove a nickname
 Set the server spawn to your location
+Set up: /group create <name> [weight] | delete <group> | set <group> weight|prefix|suffix|everyone <value> | parent <group> add|remove <other group>
 Set walking or flying speed (1-10)
 Settings in config.yml
 Settings: {1}. Change one with /gameevent set {2} <option> <value>.
@@ -889,6 +1027,12 @@ SHA-256: {1}
 Shift + left: §f{1}
 Shift + right-click: delete
 Shift + right: §f{1}
+Shift-click to remove it
+Shift-click to take it back
+Shift-click. The chest and what is in it stay
+Shop of {1}
+Shop open: players buy {1}x {2} for {3}. Put your stock in the chest.
+Shop open: players sell you {1}x {2} for {3}. Keep money in your account and room in the chest.
 Show a player's mutes and warnings, or revoke one by its number
 Show a player's mutes, warnings, bans and kicks
 Show a player's profile
@@ -903,6 +1047,7 @@ Show who owns this chunk and your claims
 Show your or another player's balance
 Show your rank and the limits it gives you
 Shown for reading. Edit gameplay: in config.yml, then run /minecord reload.
+Shown in chat
 signed up
 Signed up: {1}{2}.
 Slot {1}
@@ -910,8 +1055,13 @@ Slot {1} of {2}
 Slot {1}: {2}{3}.
 Slots count from 1 at the top left. /automation help do lists the steps an item can do.
 Social spy {1}
+Sold out.
+sold you
+sold you {1}x {2} for {3}.
 Sold {1} items for {2}{3}§a.
 Sold {1} items; the tax took all {2}.
+Sold {1}x {2} for {3}.
+Someone else leads the party
 Someone has bid on it, so it can't be cancelled.
 Someone just upgraded the island. Nothing was taken.
 Something did not work. Staff can see why.
@@ -923,6 +1073,8 @@ staff get a signal.
 Staff reset {1}: you can claim it again.
 Staff: /arena build <name> <game> makes a ready arena above you. Your own map: /arena create <name> <game>, then /arena edit <name> <{1}>, then /arena open <name>. Also info, close, stop and delete.
 Staff: /gameevent create <{1}> <when> <title>, where when is now, 30m, 18:00 or 2026-12-24T18:00. Then set <number> <title|start|minutes|repeat|option> <value>, here <number>, reward <number> <place or all> <reward>, start, end, cancel and rewards <number>.
+Staff: /group help
+Staff: /group menu | list | info <group> | members <group> | player <player> | history <player> | check <player> <permission>
 Staff: /menu create <name> <rows> <title>, /menu edit <name>, /menu template, /menu help.
 Stand at the corner in game.
 Stand at the place in game.
@@ -933,8 +1085,10 @@ Stand on a full block of the floor.
 Stand on faction land first.
 Stand on your island first.
 Stand outside the mine, so refills don't bury anyone.
-start
 Start
+start
+Start a clan
+Start a party
 Start the mine ladder again with a higher prestige
 Started {1}. /automation history {2} shows how it went.
 Starting a clan costs money, and the economy is off on this server.
@@ -953,6 +1107,8 @@ Switch between global and local chat
 Switch the modules shown in green or red.
 Switch: {1}{2}
 Take back a player's access to your claims
+Take out another amount
+Take out {1}
 Take over data from EssentialsX or another money plugin, and export Minecord's
 Taken over from {1}: {2} balances, {3} homes and {4} warps.
 taking part
@@ -967,6 +1123,7 @@ Teleport to a random safe location
 Teleport to a warp or open the warp menu
 Teleport to one of your homes
 Teleport to the server spawn
+Teleport to them
 Teleported to where report #{1} was made.
 Teleported to {1}.
 Teleporting into {1} is not allowed on this server.
@@ -979,6 +1136,7 @@ that
 That arena is in {1}.
 That banknote is no longer valid, so it was removed.
 That bundle is empty.
+That chest is a shop already.
 That clan is ending.
 That command is switched off.
 That destination's world is not loaded.
@@ -987,6 +1145,7 @@ That did not work. Ask the staff.
 That did not work. See the console.
 That did not work: {1}.
 That didn't work (database error).
+That didn't work (database error). Nothing was paid and the items went back.
 That didn't work (nothing changed).
 That didn't work.
 That event has no place.
@@ -996,6 +1155,7 @@ That heart was already used, so it was removed.
 That home's world is not loaded.
 That is another player's name.
 That is more than can be traded.
+That is the shop of {1}.
 That is turned off in this world.
 That is your own inventory.
 That is {1} blocks; the largest mine is {2} (mines.max-blocks).
@@ -1012,6 +1172,7 @@ That menu could not be opened. See the server log.
 That mine's world is not loaded.
 That name is taken, or the database did not answer.
 That name is taken.
+That needs a permission you don't have yourself: {1}.
 That needs WorldEdit and the worldedit module: /settings set worldedit.enabled on.
 That overlaps the mine {1}.
 That party is full.
@@ -1025,9 +1186,11 @@ That trade can't start right now.
 That was stopped, because commands and menus started each other in a loop.
 That was your last life.
 That would go over the account limit.
+That would join the shop of {1}. Sneak while placing it.
 That would touch the arena {1}. Go somewhere else.
 That's your own listing. Use /ah cancel {1}.
 The activity log is turned off on this server.
+The amount must be between 1 and {1} for this item.
 The auction house
 The auction house is closed.
 The audit trail is empty.
@@ -1037,6 +1200,8 @@ The bank could not be reached (database error). Nothing changed.
 The bank holds {1}, more than the leader's wallet can take. Empty it first.
 The bank only holds {1}.
 The check could not be done. The console says why.
+The chest is full.
+The chest of this shop is gone, so the shop is closed.
 The clan bank needs the economy, which is off on this server.
 The database from before is in plugins/Minecord/datamove. Delete it when you are happy with the result.
 the door closes for new players for {1} minutes.
@@ -1064,6 +1229,7 @@ The plot is clean.
 The plot is free again.
 The plot now belongs to {1}.
 The plot world is ready. Players start with /plot auto.
+The price just changed. Look again.
 The price must be at least {1}.
 The random-teleport area is outside this world's border. An admin should check rtp.min-radius, rtp.max-radius and rtp.center-x/z.
 The report could not be made. The console says why.
@@ -1079,6 +1245,8 @@ The server is in maintenance. Please come back later.
 The shop doesn't buy what you're holding.
 The shop has nothing for sale yet.
 The shop is closed.
+The shop is closed. The chest and what is in it are still yours.
+The shop is closed. The chest and what is in it stay.
 The shop isn't buying anything right now.
 The tag {1} is taken.
 The teleport cost of {1} could not be charged.
@@ -1089,6 +1257,7 @@ The {1} kit costs {2} and the payment was not accepted. Check /balance.
 The {1} kit is ready again in {2}.
 The {1} kit needs the {2} rank or higher.
 The {1} kit no longer exists.
+Their groups {1} it.
 Their money offer: §f{1}
 There are already {1} open events.
 There are no arenas yet.{1}
@@ -1098,6 +1267,7 @@ There are no clans yet.
 There are no crates.
 There are no custom commands yet. Make one: /customcommand create rules &eBe kind and have fun!
 There are no factions yet.
+There are no groups yet. Make one with /group create <name> [weight].
 There are no islands yet.
 There are no kits.
 There are no menus.
@@ -1107,9 +1277,12 @@ There are no quests on this server.
 There are no rules yet. /automation template shows ready-made ones, /automation create <name> <when> starts your own.
 There are no templates.
 There are no warps yet.
+There are not that many left.
+There is a group called {1} already.
 There is more: /collect again.
 There is no custom command called {1}. /customcommand list shows them.
 There is no event with that number.
+There is no group called {1}. See /group list.
 There is no island world yet.{1}
 There is no job called {1}. See /jobs.
 There is no open arena for that. See /arena list.
@@ -1118,7 +1291,9 @@ There is no planned or running event with that number.
 There is no plot world yet.{1}
 There is no plugins/Essentials folder on this server.
 There is no rollback waiting for you. Run /blocklog rollback first.
+There is no room for the sign. Leave a side of the chest free.
 There is no rule called {1}.
+There is no world called {1}.
 There is no {1} called {2}.
 There is not enough room above you. Go lower.
 There were no alerts.
@@ -1136,7 +1311,9 @@ This chunk is not yours.
 This deletes backup {1} for good. Type the command again within 30 seconds to do it.
 This deletes the profile {1} and its {2} versions. The server's settings stay. Type it again within 30 seconds to confirm.
 This deletes your money, homes, ranks, statistics and everything else Minecord stores about you, and nobody can bring it back.
+This deletes {1} and takes it from {2} members. Type it again within 30 seconds to confirm.
 This deletes {1} for good. Type it again within 30 seconds to confirm.
+This ends the clan for all its members.
 This ends {1} and frees its {2} chunks. It cannot be undone. Type it again within 30 seconds to confirm.
 This ends {1} for its {2} members. Type it again within 30 seconds to confirm.
 This ends {1} for its {2} members.{3} Type it again within 30 seconds to confirm.
@@ -1144,6 +1321,7 @@ This forgets the mine {1}; its blocks stay. Type it again within 30 seconds to c
 This gives one of your lives to {1}. Type it again within 30 seconds to confirm.
 This heart belongs to another season.
 This is an arena.
+This is the shop of {1}.
 This land belongs to {1}.
 This land is protected and cannot be claimed.
 This makes a new empty world for islands. The server pauses for a few seconds. Type it again within 30 seconds to confirm.
@@ -1155,14 +1333,17 @@ This plot is being reset.
 This puts back Minecord's data from {1} ago at the next start.
 This removes everything built on plot {1},{2}{3}{4}. It cannot be undone. Type it again within 30 seconds to confirm.
 This removes the arena {1} (its blocks stay). Type it again within 30 seconds to confirm.
+This removes the clan home {1}.
 This removes the island of {1} and everything on it. It cannot be undone. Type it again within 30 seconds to confirm.
 This removes the {1} {2}. Do it again within 30 seconds to confirm.
 This removes your island and everything on it for all {1} members. It cannot be undone. Type it again within 30 seconds to confirm.
 This server has no island challenges.
 This server has no local chat (chat.local-radius is 0).
 This server has no mine ranks (gameplay.mines.ladder is empty).
+This shop is closed.
 This world no longer exists
 To ask the staff for it: §f/mydata delete confirm
+To show it in chat, put {{1}} in the chat format: /settings set chat.format <format>.
 Toggle flying for yourself or another player
 Toggle invulnerability
 Took back your request to {1}.
@@ -1231,6 +1412,9 @@ Usage: /character clear <player> <character name>
 Usage: /character delete <name>
 Usage: /character set name|age|bio <text>
 Usage: /character use <name|none>
+Usage: /chestshop create sell|buy <price> [amount]. The price is for that amount.
+Usage: /chestshop find <item>
+Usage: /chestshop set sell|buy <price or off>, looking at your shop
 Usage: /claimflag <pvp|explosions|containers> <on|off>  (applies to all your claims)
 Usage: /clan admin leader <clan> <member>
 Usage: /clan delhome <{1}>
@@ -1274,6 +1458,10 @@ Usage: /gameevent create <{1}> <when> <title>
 Usage: /gameevent reward {1} <place|all> MONEY <amount> | ITEM <MATERIAL> <count> | KEY <crate> <count> | XP <season xp>, or clear
 Usage: /gameevent {1} <number>. The numbers are in /gameevent list.
 Usage: /gamemode <survival|creative|adventure|spectator> [player]
+Usage: /group check <online player> <permission>
+Usage: /group create <name> [weight 0 to {1}]. A name has letters, numbers, - and _.
+Usage: /group parent <group> add|remove <other group>
+Usage: /group perm <group> allow|deny|clear <permission> [world]
 Usage: /invsee <player>
 Usage: /island accept <player>
 Usage: /island invite <online player>
@@ -1339,9 +1527,13 @@ Usage: set <player> <amount>
 Usage: {1}
 Use /ecolog <player> from the console.
 Use a new name of letters, numbers, _ or -.
+Use a number from 0 to {1}.
+Use a number from 1 to 1000.
 Use a number from {1} to {2}{3}
 Use a number of minutes from 1 to {1}.
+Use at most {1} characters.
 Use none, daily or weekly.
+Use on or off.
 Value: {1}
 Values changed since then stay as they are. Type it again within 30 seconds to confirm.
 version {1}
@@ -1355,25 +1547,38 @@ Waiting whitelist requests:
 waits for the copy of their data
 Wallet: §a{1}§7  Bank: §a{2}
 wants their data deleted
+Wants to be your friend
 Warn a player; the warning stays on their record until it is revoked
 Warn players and restart after a countdown
 Warp '{1}' created.
 Warps
 was
 Wear the item in your hand
+Weight {1}, {2} permissions
+What happened
 What happened in {1}, page {2}
+What is the new tag?
 What is there now is kept in a folder beside it. Type the command again within 30 seconds to go on.
+What is this clan home called?
+What is your clan called?
+What should others read about your clan?
 When a player was last online
+When they called the party over
 When: §f{1}
 Where: §f{1} {2} {3} {4} §7(/reports tp {5})
 Which backup? /backup list shows their names.
 Which number? /datarequests shows them.
 Which number? It is in the list.
 Which other plugins Minecord works with, and whether they are connected
+Who do you want as a friend?
+Who do you want in your clan?
+Who do you want in your party?
+Who may reach you
 Will be off
 Will be on
 with a starting bid of
 with the worlds. The server may stutter while everything is saved
+with {1}.
 Withdrew.
 within {1} blocks
 Within {1} blocks: {2}
@@ -1383,12 +1588,14 @@ Write a message.
 Write it like: /mine fill {1} STONE 80, COAL_ORE 15, IRON_ORE 5
 Write the time as 30m, 18:00 or 2026-12-24T18:00 (time zone {1}), not in the past.
 Write the time as now, 30m, 2h, 18:00 or 2026-12-24T18:00 (time zone {1}), not in the past.
+Write the time like 30m, 12h, 30d or 4w, or leave it out for forever.
 Write yes or no.
 Written by {1}
 Written to plugins/Minecord/datamove/{1}: {2}.
 Written to plugins/Minecord/profiles/{1}.
 Written to plugins/Minecord/{1}. It has no token, names, addresses or ids in it. Read it before you share it.
 Wrote a banknote for {1}. You have {2} left.
+Yes
 You already asked {1}. They can answer whenever they are online.
 You already claimed today's reward. Streak: {1}. The next one opens at midnight UTC.
 You already have a home called '{1}'.
@@ -1414,15 +1621,20 @@ You are back in the game.
 You are handling report #{1}.
 You are in a fight for {1} seconds. Don't leave.
 You are in creative here. Your survival items are kept and come back when you leave.
+You are in the group {1} for {2}.
+You are in the group {1} now.
 You are in the line for {1} ({2}), {3} waiting{4}
 You are muted.
+You are no longer in the group {1}.
 You are not in a clan. Start one with /clan create <name>.
 You are not in a faction. Start one with /faction create <name>.
+You are not in a group.
 You are not in a party. Start one with /party invite <player>.
 You are not in a {1}, so nobody got that message. You talk in public chat again.
 You are not in an arena or a line.
 You are now a {1}.
 You are now rank {1}.
+You are on the {1}§7 team{2}{3}
 You are out yourself.
 You are ready{1}
 You are vanished: players without {1} cannot see you, and your quit is silent.
@@ -1473,6 +1685,8 @@ You don't have access to the {1} kit.
 You don't have permission to bid.
 You don't have permission to buy on the auction house.
 You don't have permission to cash banknotes.
+You don't have permission to do that.
+You don't have permission to make a shop.
 You don't have permission to manage arenas.
 You don't have permission to open crates.
 You don't have permission to place bounties.
@@ -1483,9 +1697,11 @@ You don't have permission to send mail.
 You don't have permission to use /{1}.
 You don't have permission to use the shop.
 You don't have permission.
+You don't have room for that.
 You don't have that job.
 You don't have that much there.
 You don't have that much.
+You don't have {1} of these.
 You found a treasure!
 You gained a heart. You have {1}.
 You gave {1} a life. You have {2} left.
@@ -1509,6 +1725,7 @@ You have no open party invitation{1}
 You have no outgoing request.
 You have no pending teleport requests.
 You have no plot. /plot auto finds you one.
+You have no shops. /chestshop help shows how to make one.
 You have no such character, or play none right now. See /character list.
 You have no trade request to deny.
 You have no trade request{1}.
@@ -1519,13 +1736,18 @@ You have nothing to cancel.
 You have nowhere to go back to.
 You have the highest prestige.
 You have the last rank, {1}.{2}
+You have {1}
 You have {1} friend request{2}: /friend requests
 You have {1} item deliveries waiting: /collect
+You have {1} shops already. Remove one first.
 You have {1} unread mail. Read it with /mail read.
 You ignore nobody. Use /ignore <player>.
 You ignore: {1}. /ignore <player> again to stop.
+You join this clan.
 You lead {1} [{2}]. Invite players with /clan invite <player>.
 You lead {1}. Claim the chunk you stand in with /faction claim and invite players with /faction invite.
+You leave the clan.
+You leave the party.
 You left the arena.
 You left the line.
 You left {1}. Its levels are gone.
@@ -1533,7 +1755,9 @@ You lost a heart. You have {1} left.
 You lost a life. You have {1} left.
 You lost power and now have {1}. It returns with time.
 You may look up history but not roll it back.
+You may not build here.
 You may not revoke punishments.
+You may not use this chest.
 You may only change your own nickname.
 You may only use this on yourself.
 You must be within {1} blocks of {2} to trade.
@@ -1584,6 +1808,7 @@ Your balance is not loaded yet - try again in a moment.
 Your bank account: deposit, withdraw, interest
 Your chat goes to everyone again.
 Your chat now goes to staff only. /sc again to stop.
+Your chest shops while you were away: {1}. /chestshop log
 Your clan has no home. An officer sets one with /clan sethome.
 Your clan is full ({1}).
 Your clan may have {1} home{2}. Remove one with /clan delhome <name>.
@@ -1598,6 +1823,7 @@ Your faction no longer owns the land its home is on.
 Your friend list is full ({1}).
 Your friend {1} is teleporting to you.
 Your friend {1}{2}
+Your group {1} ends in {2}.
 Your hearts, the top list, withdrawing and reviving
 Your homes are still loading - try again in a second.
 Your inventory filled up - you were refunded.
@@ -1621,17 +1847,22 @@ Your match in {1} is ready. {2}
 Your money offer: §f{1}
 Your mute was lifted. You can chat again.
 your own
+Your party
 Your party ({1} of {2}): {3}
 Your party is full.
+Your permission groups; staff make groups and give them, also for a limited time
 your permissions plugin
 Your rank changed meanwhile. Try again.
 Your rank is still loading; try again in a moment.
 Your recent money transactions
 Your report #{1} was handled by staff. Thank you.
 Your roleplay characters
+Your shop
+Your shop chest was full, so some items wait in /collect.
 Your skyblock island
 Your survival items could not be loaded. They are still stored; please tell staff and rejoin to try again.
 Your teleport request to {1} expired.
+Your time in the group {1} is over.
 Your trade request to {1} expired.
 Your wallet cannot hold that much.
 {1} ({2} changed, {3} already right, {4} failed).
@@ -1639,6 +1870,8 @@ Your wallet cannot hold that much.
 {1} accepted your request.
 {1} ago §c{2} §f{3}
 {1} ago §f{2} §7{3}{4}
+{1} ago: {2}{3}{4}
+{1} ago: {2}{3}{4}x {5} for {6}
 {1} already has all their lives.
 {1} already has an open invitation.
 {1} already has your invitation.
@@ -1648,6 +1881,7 @@ Your wallet cannot hold that much.
 {1} appealed case {2} from Discord. /appeals
 {1} appealed case {2}. /appeals
 {1} asked to join (not whitelisted). /wlrequests approve {2}
+{1} builds on {2} already.
 {1} calls the party over. Type /party come within a minute to teleport.
 {1} can no longer build on this plot.
 {1} can run again for {2}.
@@ -1681,16 +1915,23 @@ Your wallet cannot hold that much.
 {1} has no bounty.
 {1} has no character called {2}.
 {1} has no claim on {2}, so there is nothing to reset.
+{1} has no flags.
 {1} has no floor that breaks.
 {1} has no island.
 {1} has no plot.
+{1} has no points.
 {1} has no recorded statistics yet.
+{1} has no rule for {2}{3}
 {1} has no settings besides its switch.
 {1} has no staff access that I know of. I see permissions when someone joins.
+{1} has no teams. Use spawn.
 {1} has not had it yet.
 {1} has nothing left to lose.
 {1} has played for §f{2}§7.
 {1} has the same or a higher staff level than you.
+{1} has to leave the clan.
+{1} has to leave the party.
+{1} has two teams. Use redspawn and bluespawn.
 {1} has {2} balances ({3}), {4} homes and {5} warps.
 {1} has {2} on their head ({3} bounties).
 {1} has {2}{3}{4}.
@@ -1710,12 +1951,17 @@ Your wallet cannot hold that much.
 {1} is dead right now.
 {1} is full.
 {1} is gone.
+{1} is in no group.
+{1} is in {2} forever already.
+{1} is in {2}{3}
 {1} is kept for an event right now.
+{1} is no longer in {2}.
 {1} is no longer your friend.
 {1} is not accepting private messages from you.
 {1} is not accepting private messages.
 {1} is not banned.
 {1} is not frozen.
+{1} is not in {2}{3}
 {1} is not muted.
 {1} is not online.
 {1} is not online. Only a player who is online can be frozen.
@@ -1734,13 +1980,16 @@ Your wallet cannot hold that much.
 {1} lost {2}, but you are already full.
 {1} may now build and open containers on all your claims.
 {1} may now build on this plot.
+{1} members
 {1} more are in the console.
 {1} more problems are in the console.
 {1} more.
 {1} more. Use a longer word.
 {1} needs a map of its own. Build it, then use /arena create {2} {3}.
+{1} no longer builds on {2}.
 {1} no longer has access to your claims.
 {1} not running
+{1} now has everything {2} has.
 {1} now has {2} power.
 {1} now has {2}.
 {1} now leads {2}.
@@ -1759,9 +2008,13 @@ Your wallet cannot hold that much.
 {1} wants to trade. Use §a/trade accept {2}§7 or §c/trade deny {3}§7.
 {1} wants you to teleport to them.
 {1} was last seen §f{2} ago §7({3}).
+{1} was never in a group.
 {1} was not trusted here.
 {1} were already in Minecord and stayed as they are.
+{1} will lead the clan and you become an officer.
+{1} will lead the party.
 {1} will lead {2} and you become an officer. Type it again within 30 seconds to confirm.
+{1} will no longer be your friend.
 {1} with /automation test {2}.
 {1} won of {2}
 {1} world files changed while they were copied.
@@ -1771,6 +2024,8 @@ Your wallet cannot hold that much.
 {1} §7- land {2}, power {3} of {4}
 {1} §7asked {2} ago
 {1} §7level §f{2} §8({3}/{4} xp)
+{1} §7weight {2}, {3}, {4} permissions{5}
+{1} §7weight {2}, {3}{4}
 {1} §7would change {2} values:
 {1} §7{2} ago, {3}{4}, {5}{6}
 {1} §7{2}, {3} to {4} players: {5}
@@ -1779,6 +2034,7 @@ Your wallet cannot hold that much.
 {1}'s friend list is full.
 {1}'s latest changes{2}
 {1}'s mailbox is full.
+{1}, given by {2}{3}
 {1}, {2} to {3} players
 {1}. §a{2} §7- {3} land, {4} power, {5} members
 {1}. §f{2} §8- §elevel {3}
@@ -1789,6 +2045,9 @@ Your wallet cannot hold that much.
 {1}: {2} {3},{4},{5} to {6},{7},{8}, {9} blocks, {10} mined. Filling: {11}. Rank: {12}. Timer: {13} min.
 {1}: §f{2}§7 (change: privacy {3}{4})
 {1}Wallet: {2}, bank: {3}.
+{1}x {2}§7 at {3}{4}{5}
+{1}x {2}§7 by {3}{4}
+{1}x {2}§7 by {3}{4}, at {5} {6} {7}
 {1}{2} was applied {3} by {4}.
 {1}{2}{3}. §fPlot {4},{5} §7- trusted: {6}
 {1}{2}{3}. §f{4} §7- level §a{5}
@@ -1796,6 +2055,7 @@ Your wallet cannot hold that much.
 {1}§7 may: §f{2}
 {1}§7: {2} won of {3}{4}
 {1}§7{2} ago §b{3}§7: §f{4}
+{1}§7{2}, given by {3}
 | /clan withdraw <amount>
 | set <player> <amount> | season <name>
 §7(/security signals)
@@ -1808,8 +2068,10 @@ Your wallet cannot hold that much.
 §7needs {1}
 §7prestige §6{1}
 §a(approved, done at the next start)
+§ahas§7
 §c(not in use: {1})
 §c(out)
+§cdoes not have§7
 §r §6Achievements §7({1}/{2}) §8§m
 §r §6Open bounties §8§m
 §r §6{1} crate §8§m

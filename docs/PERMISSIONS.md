@@ -42,6 +42,8 @@ to everyone, whatever they may do.
 | `minecord.bounty.claim` | Collect bounties by killing their target |  |
 | `minecord.bounty.set` | Place and cancel bounties |  |
 | `minecord.chat.channel` | Switch between global and local chat | `/channel` |
+| `minecord.chestshops` | Buy from and sell to chest shops | `/chestshop` |
+| `minecord.chestshops.create` | Make chest shops |  |
 | `minecord.claims` | Claim land and manage your claims | `/claim` `/unclaim` `/trust` `/untrust` `/claims` `/claimflag` |
 | `minecord.clans` | Join and run a clan | `/clan` |
 | `minecord.crates` | See crates, odds and keys | `/crate` |
@@ -51,6 +53,7 @@ to everyone, whatever they may do.
 | `minecord.factions` | Join and run a faction | `/faction` |
 | `minecord.friends` | Have friends with /friend | `/friend` |
 | `minecord.gameevents` | See and take part in server events | `/gameevent` |
+| `minecord.groups` | See your own permission groups | `/group` |
 | `minecord.hearts` | See hearts | `/hearts` |
 | `minecord.hearts.revive` | Revive an eliminated player with your hearts |  |
 | `minecord.hearts.withdraw` | Turn a heart into an item |  |
@@ -136,6 +139,8 @@ to everyone, whatever they may do.
 | `minecord.bundles.admin` | Make reward bundles and give them to players | `/bundle` |
 | `minecord.chat.colour` | Use & colours in chat |  |
 | `minecord.chatfilter.bypass` | Chat is not filtered |  |
+| `minecord.chestshops.admin` | Open, change and remove anyone's chest shop |  |
+| `minecord.chestshops.unlimited` | No limit and no price for making chest shops |  |
 | `minecord.claims.admin` | Remove anyone's claim with /unclaim (audited) |  |
 | `minecord.claims.bypass` | Build and open containers in anyone's claim |  |
 | `minecord.claims.unlimited` | No limit on claimed chunks |  |
@@ -149,6 +154,8 @@ to everyone, whatever they may do.
 | `minecord.factions.bypass` | Build on every faction's land |  |
 | `minecord.freeze` | Use /freeze, and see every freeze staff start or end | `/freeze` |
 | `minecord.gameevents.admin` | Plan, start, end and call off server events and set their rewards |  |
+| `minecord.groups.admin` | Make permission groups and decide what they allow. Without operator rights only what they have themselves |  |
+| `minecord.groups.give` | Give and take permission groups. Without operator rights only groups whose permissions they have themselves |  |
 | `minecord.health` | See how the server is doing with /health | `/health` |
 | `minecord.hearts.admin` | Set hearts and revive players |  |
 | `minecord.homes.bypass-worlds` | Set homes in worlds listed under gameplay.homes.blocked-worlds |  |

@@ -59,6 +59,7 @@ public final class PartiesModule implements CommandExecutor, TabCompleter, Liste
     private final Map<Long, Long> calls = new HashMap<>();
     private final GroupChat chat;
     private final GroupPvp pvp;
+    private final PartyMenus menus;
     private BukkitTask timer;
 
     public PartiesModule(Plugin plugin, SettingsService settings, Privacy privacy, SocialModule social, TeleportService teleports,
@@ -68,6 +69,7 @@ public final class PartiesModule implements CommandExecutor, TabCompleter, Liste
         this.privacy = privacy;
         this.social = social;
         this.teleports = teleports;
+        this.menus = new PartyMenus(this, settings, privacy);
         this.chat = new GroupChat(plugin, focus, "party", social, otherChat, this::say);
         this.pvp = new GroupPvp("party", (a, b) -> !settings.getBoolean("parties.friendly-fire") && book.together(a.getUniqueId(), b.getUniqueId()));
     }
@@ -75,6 +77,13 @@ public final class PartiesModule implements CommandExecutor, TabCompleter, Liste
     /** The party of a player, or null. */
     public PartyBook.Party of(UUID player) {
         return book.of(player);
+    }
+
+    /** Parties this player is invited to. */
+    List<Party> invitations(UUID player) {
+        List<Party> out = new ArrayList<>();
+        for (long id : invites.openFor(player)) if (book.byId(id) != null) out.add(book.byId(id));
+        return out;
     }
 
     public List<Listener> listeners() {
@@ -138,7 +147,7 @@ public final class PartiesModule implements CommandExecutor, TabCompleter, Liste
         }
         UUID me = p.getUniqueId();
         Party party = book.of(me);
-        String sub = args.length == 0 ? "info" : args[0].toLowerCase(Locale.ROOT);
+        String sub = args.length == 0 ? settings.getBoolean("parties.menu") ? "menu" : "info" : args[0].toLowerCase(Locale.ROOT);
         String arg = args.length > 1 ? args[1] : "";
         switch (sub) {
             case "create" -> {
@@ -148,6 +157,7 @@ public final class PartiesModule implements CommandExecutor, TabCompleter, Liste
                     Msg.ok(p, "Party started. Invite players with /party invite <player>.");
                 }
             }
+            case "menu" -> menus.open(p);
             case "invite" -> invite(p, party, arg);
             case "join", "accept" -> join(p, party, arg);
             case "deny" -> deny(p, arg);
@@ -156,7 +166,7 @@ public final class PartiesModule implements CommandExecutor, TabCompleter, Liste
                 if (party == null) Msg.err(p, "You are not in a party. Start one with /party invite <player>.");
                 else member(p, party, sub, arg, Lookup.rest(args, 1));
             }
-            default -> Msg.info(p, "/party invite <player> | join <player> | deny <player> | leave | info | chat [message] | tp <member> | summon | come | kick <member> | leader <member> | disband | privacy");
+            default -> Msg.info(p, "/party menu | invite <player> | join <player> | deny <player> | leave | info | chat [message] | tp <member> | summon | come | kick <member> | leader <member> | disband | privacy");
         }
         return true;
     }

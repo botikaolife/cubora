@@ -1049,7 +1049,7 @@ final class Migrations {
                             + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
                             + " uuid TEXT NOT NULL,"
                             + " name TEXT NOT NULL,"
-                            + " group_name TEXT NOT NULL,"
+                            + " in_group TEXT NOT NULL,"
                             + " action TEXT NOT NULL,"
                             + " actor TEXT NOT NULL,"
                             + " detail TEXT NOT NULL DEFAULT '',"

@@ -528,17 +528,17 @@ commands:
     permission: minecord.roleplay
   friend:
     description: "Friend requests, your friend list and teleporting to friends"
-    usage: "/friend [list | add <player> | accept <player> | deny <player> | remove <player> | requests | tp <friend> | privacy]"
+    usage: "/friend [menu | list | add <player> | accept <player> | deny <player> | remove <player> | requests | tp <friend> | privacy]"
     aliases: [friends]
     permission: minecord.friends
   party:
     description: "Play together in a party"
-    usage: "/party [invite <player> | join <player> | leave | chat [message] | tp <member> | summon | come | kick | leader | disband | privacy]"
+    usage: "/party [menu | invite <player> | join <player> | leave | chat [message] | tp <member> | summon | come | kick | leader | disband | privacy]"
     aliases: [parties]
     permission: minecord.parties
   clan:
     description: "Clans: members, homes, bank, levels and leaderboards"
-    usage: "/clan [create <name> [tag] | join <clan> | info [clan] | top | chat [message] | home | bank | help]"
+    usage: "/clan [menu | create <name> [tag] | join <clan> | info [clan] | top | chat [message] | home | bank | help]"
     aliases: [clans, guild]
     permission: minecord.clans
   group:

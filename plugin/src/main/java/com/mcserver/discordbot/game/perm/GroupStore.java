@@ -75,13 +75,13 @@ public final class GroupStore {
     }
 
     private void log(GroupBook.Member m, String action, String actor, String detail, long now) {
-        db.update("INSERT INTO mc_group_log(uuid, name, group_name, action, actor, detail, expires_at, created_at) VALUES (?,?,?,?,?,?,?,?)",
+        db.update("INSERT INTO mc_group_log(uuid, name, in_group, action, actor, detail, expires_at, created_at) VALUES (?,?,?,?,?,?,?,?)",
                 m.uuid().toString(), m.name(), m.group(), action, actor, detail, m.expires(), now);
     }
 
     /** Newest first. */
     public List<Change> history(UUID uuid, int limit) {
-        return db.query("SELECT name, group_name, action, actor, detail, expires_at, created_at FROM mc_group_log WHERE uuid = ? ORDER BY id DESC LIMIT ?",
+        return db.query("SELECT name, in_group, action, actor, detail, expires_at, created_at FROM mc_group_log WHERE uuid = ? ORDER BY id DESC LIMIT ?",
                 r -> new Change(r.getString(1), r.getString(2), r.getString(3), r.getString(4), r.getString(5), r.getLong(6), r.getLong(7)), uuid.toString(), limit);
     }
 }

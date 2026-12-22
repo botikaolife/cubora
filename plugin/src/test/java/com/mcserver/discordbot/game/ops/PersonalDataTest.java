@@ -92,6 +92,7 @@ class PersonalDataTest {
                 v.put("kind", "EXPORT");
                 v.put("status", "DONE");
             }
+            if (p.table.equals("mc_group_members")) db.update("INSERT INTO mc_groups(name, created_at) VALUES ('Ana', 1)");
             row(p.table, v);
         }
         row("mc_mail", java.util.Map.of("to_uuid", ANA.toString(), "from_uuid", BOB.toString(), "from_name", "Bob"));
