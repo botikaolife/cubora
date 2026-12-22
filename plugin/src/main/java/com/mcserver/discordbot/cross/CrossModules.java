@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The cross-platform modules of MAJOR-III, and clans on Discord from MAJOR-V: they join a Discord account and a Minecraft player. All are on the Discord
+ * The cross-platform modules of MAJOR-III, clans on Discord from MAJOR-V and game events from MAJOR-VI: they join a Discord account and a Minecraft player. All are on the Discord
  * side, because they need the bot. They are on by default but each does nothing until staff or the player set it up;
  * anything that moves money or mirrors punishments has its own switch that ships off. Pure data.
  */
@@ -30,6 +30,7 @@ public final class CrossModules {
     public static final String MONEY = "discordmoney";
     public static final String REMOTE = "remote";
     public static final String CLANSYNC = "clansync";
+    public static final String EVENTCAST = "eventcast";
 
     /** The modules with Discord commands; servers may switch each one off with {@code /modules}. */
     public static final List<CommunityModules.Def> ALL = List.of(
@@ -45,7 +46,8 @@ public final class CrossModules {
             def(MONEY, "Money on Discord", "Balance, history and confirmed payments for linked players.", "money"),
             def(REMOTE, "Remote controls", "Maintenance, announcements, whitelist and player actions with audit.", "remote"),
             def(CLANSYNC, "Clans on Discord", "A role and private channel per Minecraft clan, with clan chat both ways.", "clan",
-                    Permission.MANAGE_ROLES, Permission.MANAGE_CHANNEL, Permission.MESSAGE_HISTORY));
+                    Permission.MANAGE_ROLES, Permission.MANAGE_CHANNEL, Permission.MESSAGE_HISTORY),
+            def(EVENTCAST, "Game events on Discord", "Posts Minecraft events with sign-up buttons and their results.", "gameevent"));
 
     private CrossModules() { }
 
@@ -98,6 +100,7 @@ public final class CrossModules {
         integer(r, "clansync.max-clans", CLANSYNC, 40, 1, 200, "Most clans that get a role in one server (a category holds 50 channels).");
 
         r.suggests(CLANSYNC, "clans", ACCOUNTS);
+        r.suggests(EVENTCAST, "gameevents", ACCOUNTS);
         r.suggests(CARDS, "stats", "economy", ACCOUNTS);
         r.suggests(RANKSYNC, ACCOUNTS);
         r.suggests(MODSYNC, "moderation", ACCOUNTS);

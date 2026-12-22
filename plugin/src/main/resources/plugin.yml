@@ -538,6 +538,20 @@ commands:
     usage: "/clan [create <name> [tag] | join <clan> | info [clan] | top | chat [message] | home | bank | help]"
     aliases: [clans, guild]
     permission: minecord.clans
+  arena:
+    description: "Play minigames in arenas: queue, watch, results; staff build and set them up here"
+    usage: "/arena [list | join <arena|game> | leave | watch <arena> | stats [player] | top <game> | help]"
+    aliases: [arenas, minigame]
+    permission: minecord.arenas
+  duel:
+    description: "Challenge a player to a duel in a free arena"
+    usage: "/duel <player> | accept [player] | deny [player]"
+    permission: minecord.arenas
+  gameevent:
+    description: "Server events: tournaments, treasure hunts, goals, bosses and seasons"
+    usage: "/gameevent [list | info <number> | join <number> | leave <number> | top <number> | history | help]"
+    aliases: [gevent, gevents]
+    permission: minecord.gameevents
 
 permissions:
   minecord.*:
@@ -704,6 +718,10 @@ permissions:
       minecord.parties: true
       minecord.clans: true
       minecord.clans.admin: true
+      minecord.arenas: true
+      minecord.arenas.admin: true
+      minecord.gameevents: true
+      minecord.gameevents.admin: true
   minecord.help:
     description: "Use /help"
     default: true
@@ -1187,4 +1205,16 @@ permissions:
     default: true
   minecord.clans.admin:
     description: "Disband, restore and rename clans, and set their leader"
+    default: op
+  minecord.arenas:
+    description: "Play in arenas and duel other players"
+    default: true
+  minecord.arenas.admin:
+    description: "Build, change, open and delete arenas and stop matches"
+    default: op
+  minecord.gameevents:
+    description: "See and take part in server events"
+    default: true
+  minecord.gameevents.admin:
+    description: "Plan, start, end and call off server events and set their rewards"
     default: op

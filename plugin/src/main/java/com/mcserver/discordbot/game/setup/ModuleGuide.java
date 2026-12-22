@@ -353,7 +353,20 @@ public final class ModuleGuide {
                     List.of(),
                     List.of(new Data("mc_clans", "clans, their bank and XP"), new Data("mc_clan_members", "members and roles"), new Data("mc_clan_homes", "clan homes"),
                             new Data("mc_clan_log", "what happened in each clan"), new Data("mc_social_privacy", "who may invite"), new Data("eco_log", "CLAN payments")),
-                    "A disbanded clan is kept for clans.keep-days so staff can bring it back with /clan admin restore. Roles and channels on Discord are the separate clansync module.")));
+                    "A disbanded clan is kept for clans.keep-days so staff can bring it back with /clan admin restore. Roles and channels on Discord are the separate clansync module.")),
+            Map.entry("arenas", new Guide("arenas",
+                    List.of("arenas.win-rewards"),
+                    List.of("minecord.arenas", "minecord.arenas.admin"),
+                    List.of(),
+                    List.of(new Data("mc_arenas", "arenas and their floors"), new Data("mc_match_kept", "items kept aside during a match"), new Data("mc_matches", "match results"),
+                            new Data("mc_match_players", "who played and their place"), new Data("mc_game_stats", "wins and best times"), new Data("mc_play_rewards", "every reward paid")),
+                    "/arena build <game> <name> makes a ready arena where you stand; /arena create and /arena set use your own build. Switching the module off ends matches and gives everyone their items back.")),
+            Map.entry("gameevents", new Guide("gameevents",
+                    List.of(),
+                    List.of("minecord.gameevents", "minecord.gameevents.admin"),
+                    List.of(),
+                    List.of(new Data("mc_game_events", "events, their settings and results"), new Data("mc_game_event_entries", "who takes part and their score"), new Data("mc_play_rewards", "every reward paid")),
+                    "Tournaments also need the arenas module and an open arena. Goals and seasons go on after a restart; a hunt, boss or tournament that is cut off is called off without rewards. Showing events on Discord is the separate eventcast module.")));
 
     private ModuleGuide() { }
 

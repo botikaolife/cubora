@@ -54,6 +54,9 @@ public final class HelpTopics {
                     of("friends", "friend"),
                     of("parties", "party"),
                     of("clans", "clan"))),
+            new Topic("play", "Games and events", "FIREWORK_ROCKET", join(
+                    of("arenas", "arena", "duel"),
+                    of("gameevents", "gameevent"))),
             new Topic("land", "Land claims", "GRASS_BLOCK",
                     of("claims", "claim", "unclaim", "trust", "untrust", "claims", "claimflag")),
             new Topic("modes", "Game modes", "NETHER_STAR", join(

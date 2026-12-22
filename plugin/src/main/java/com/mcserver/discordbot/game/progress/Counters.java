@@ -11,5 +11,8 @@ public final class Counters {
     public static final String CRATES = "crates_opened";
     public static final String SEASON_TIERS = "season_tiers";
 
+    public static final String MATCHES_WON = "matches_won";
+    public static final String EVENTS_PLACED = "events_placed";
+
     private Counters() { }
 }

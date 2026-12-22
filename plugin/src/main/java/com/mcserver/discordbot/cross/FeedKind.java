@@ -9,7 +9,8 @@ public enum FeedKind {
     WHITELIST("whitelist requests", true),
     ACHIEVEMENTS("achievements", false),
     AUCTIONS("new auctions", false),
-    BOUNTIES("new bounties", false);
+    BOUNTIES("new bounties", false),
+    MATCHES("arena match results", false);
 
     private final String label;
     private final boolean staff;

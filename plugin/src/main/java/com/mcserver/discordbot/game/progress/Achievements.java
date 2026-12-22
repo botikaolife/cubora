@@ -18,7 +18,10 @@ public final class Achievements {
             new Achievement("bounty_hunter", "Bounty hunter", Counters.BOUNTIES, 1, 10_000, "Claim a bounty."),
             new Achievement("merchant", "Merchant", Counters.AUCTION_SALES, 10, 30_000, "Sell 10 items on the auction house."),
             new Achievement("lucky", "Lucky", Counters.CRATES, 10, 20_000, "Open 10 crates."),
-            new Achievement("season_tier", "Climber", Counters.SEASON_TIERS, 5, 25_000, "Claim 5 season reward tiers."));
+            new Achievement("season_tier", "Climber", Counters.SEASON_TIERS, 5, 25_000, "Claim 5 season reward tiers."),
+            new Achievement("first_win", "Winner", Counters.MATCHES_WON, 1, 5_000, "Win a match in an arena."),
+            new Achievement("champion", "Champion", Counters.MATCHES_WON, 50, 100_000, "Win 50 matches in arenas."),
+            new Achievement("event_star", "Event star", Counters.EVENTS_PLACED, 5, 50_000, "Come in the top three of 5 server events."));
 
     private Achievements() { }
 

@@ -35,7 +35,7 @@ class MinecraftSetupTest {
     }
 
     /** Minecraft modules in the catalog, and how many of them ship switched on. */
-    private static final int MC_MODULES = 47;
+    private static final int MC_MODULES = 49;
     private static final int ON_BY_DEFAULT = 19;
     /** The MAJOR-IV modes; no setup preset turns them on, a profile does. */
     private static final int MODES = 8;
@@ -312,7 +312,7 @@ class MinecraftSetupTest {
         assertEquals(List.of("homes", "warps", "spawn", "tpa", "rtp", "economy", "trade", "kits", "stats", "moderation", "activity", "announcements", "protection",
                 "adminutils", "social", "mail", "chat", "chatfilter", "visuals", "staff", "reports", "appeals", "claims", "blocklog",
                 "rewards", "banknotes", "shop", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks",
-                "worldrules", "hearts", "hardcore", "plots", "islands", "mines", "factions", "roleplay", "friends", "parties", "clans"), setup.moduleIdList());
+                "worldrules", "hearts", "hardcore", "plots", "islands", "mines", "factions", "roleplay", "friends", "parties", "clans", "arenas", "gameevents"), setup.moduleIdList());
     }
 
     @Test

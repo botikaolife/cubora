@@ -141,6 +141,8 @@ public final class ModuleCatalog {
         ModeModules.register(r);
         // MAJOR-V: friends, parties and clans. Off by default; see SocialModules.
         SocialModules.register(r);
+        // MAJOR-VI: arenas, minigames and server events. Off by default; see PlayModules.
+        PlayModules.register(r);
         r.register(new ModuleDefinition("leveling", "Leveling", "Chat XP, levels, /rank and /leaderboard on Discord.",
                 ModuleSide.DISCORD, true, "features.leveling"));
         r.define(SettingDefinition.integer("leveling.xp-per-message", "leveling", 15, 1, 1000, "leveling.xp-per-message",

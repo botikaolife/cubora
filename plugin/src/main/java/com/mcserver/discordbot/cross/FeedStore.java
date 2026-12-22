@@ -2,6 +2,7 @@ package com.mcserver.discordbot.cross;
 
 import com.mcserver.discordbot.bridge.BridgeFormat;
 import com.mcserver.discordbot.db.Database;
+import com.mcserver.discordbot.game.arena.GameKind;
 import com.mcserver.discordbot.game.progress.Achievements;
 import com.mcserver.discordbot.game.util.Money;
 
@@ -61,6 +62,9 @@ public final class FeedStore {
                     "SELECT id, created_at, seller_name, summary, kind, price FROM mc_auctions WHERE id > ? ORDER BY id LIMIT 20");
             case "bounties" -> new Source(name, "mc_bounties", "id",
                     "SELECT id, created_at, setter_name, target_name, amount FROM mc_bounties WHERE id > ? ORDER BY id LIMIT 20");
+            // Tournament rounds are left out: the event itself is announced with its result.
+            case "matches" -> new Source(name, "mc_matches", "id",
+                    "SELECT id, created_at, game, arena, winners FROM mc_matches WHERE id > ? AND event_id IS NULL AND winners <> '' ORDER BY id LIMIT 20");
             default -> throw new IllegalArgumentException(name);
         };
     }
@@ -108,6 +112,7 @@ public final class FeedStore {
             }
             case "auctions" -> "🏷️ " + b(r.getString(3)) + " put " + b(r.getString(4)) + (r.getString(5).equals("BID") ? " up for bids from " : " on sale for ")
                     + Money.format(r.getLong(6), currency) + " (`/ah` in Minecraft)";
+            case "matches" -> "⚔️ " + b(r.getString(5)) + " won " + GameKind.valueOf(r.getString(3)).label + " in " + e(r.getString(4));
             default -> "🎯 " + b(r.getString(3)) + " put a bounty of " + Money.format(r.getLong(5), currency) + " on " + b(r.getString(4));
         };
     }

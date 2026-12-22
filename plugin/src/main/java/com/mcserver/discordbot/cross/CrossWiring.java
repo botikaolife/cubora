@@ -108,6 +108,10 @@ public final class CrossWiring {
         listeners.add(clanSync);
         ctx.game.clans().relay(clanSync);
         bind(CrossModules.CLANSYNC, ctx.tasks.repeating("Clans on Discord", 60, clanSync::tick), new ClanCommand(ctx, clanLinks, clans, clanSync));
+
+        GameEventCommand gameEvents = new GameEventCommand(ctx, new EventPostStore(ctx.db), ctx.game.gameEvents().store());
+        interactions.register(GameEventCommand.KEY, CrossModules.EVENTCAST, gameEvents);
+        bind(CrossModules.EVENTCAST, ctx.tasks.repeating("Game events on Discord", 15, gameEvents::tick), gameEvents);
     }
 
     private void bind(String moduleId, ModuleLifecycle extra, BotCommand... commands) {
