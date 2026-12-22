@@ -147,6 +147,8 @@ public final class ModuleCatalog {
         CustomModules.register(r);
         // MAJOR-VIII: health, backups, security, join protection and personal data. Off by default; see OpsModules.
         OpsModules.register(r);
+        // MAJOR-IX: other plugins, the developer API, languages and moving data; see ConnectModules.
+        ConnectModules.register(r);
         r.register(new ModuleDefinition("leveling", "Leveling", "Chat XP, levels, /rank and /leaderboard on Discord.",
                 ModuleSide.DISCORD, true, "features.leveling"));
         r.define(SettingDefinition.integer("leveling.xp-per-message", "leveling", 15, 1, 1000, "leveling.xp-per-message",

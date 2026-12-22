@@ -126,7 +126,7 @@ public final class MinecraftSetup {
             throw new SettingException(line.module().displayName() + " is not available in this build, so setup cannot change it.");
         }
         boolean wanted = !line.target();
-        if (wanted == presetTarget(SetupPresets.find(draft.presetId), id, line.current())) draft.tweaks.remove(id);
+        if (wanted == presetTarget(SetupPresets.find(draft.presetId), id, line.current(), admin.registry().requirements(id))) draft.tweaks.remove(id);
         else draft.tweaks.put(id, wanted);
     }
 
@@ -181,15 +181,16 @@ public final class MinecraftSetup {
                 lines.add(new Line(module, row.status(), row.enabled(), row.enabled(), false));
                 continue;
             }
-            boolean base = presetTarget(preset, module.id(), row.enabled());
+            boolean base = presetTarget(preset, module.id(), row.enabled(), admin.registry().requirements(module.id()));
             Boolean tweak = draft.tweaks.get(module.id());
             lines.add(new Line(module, row.status(), row.enabled(), tweak != null ? tweak : base, tweak != null));
         }
         return lines;
     }
 
-    private static boolean presetTarget(SetupPresets.Preset preset, String moduleId, boolean current) {
+    private static boolean presetTarget(SetupPresets.Preset preset, String moduleId, boolean current, List<String> needs) {
         if (preset == null || preset.keepsCurrent()) return current;
+        if (ConnectModules.IDS.contains(moduleId)) return current && preset.modules().containsAll(needs);
         return preset.modules().contains(moduleId);
     }
 

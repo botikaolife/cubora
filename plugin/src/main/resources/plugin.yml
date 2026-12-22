@@ -1,8 +1,11 @@
 name: Minecord
-version: 1.0.0-SNAPSHOT
+version: '${project.version}'
 main: com.mcserver.discordbot.DiscordBotPlugin
 api-version: '1.20'
 authors: [Minecord contributors]
+website: https://github.com/botikaolife/minecord
+# Only so that they start first when they are there. None of them is needed.
+softdepend: [Vault, PlaceholderAPI, LuckPerms, floodgate, Geyser-Spigot, WorldEdit, FastAsyncWorldEdit, WorldGuard]
 description: A Discord bot that runs inside your Minecraft server - moderation, chat bridge, account linking, leveling and more
 commands:
   help:
@@ -158,7 +161,7 @@ commands:
     permission: minecord.profile
   minecord:
     description: "Minecord administration"
-    usage: "/minecord reload"
+    usage: "/minecord <reload|check|report>"
     permission: minecord.admin
   settings:
     description: "Turn Minecord features on or off and change their numbers"
@@ -598,6 +601,18 @@ commands:
     description: "Decide what players asked about their personal data"
     usage: "/datarequests [list | approve|deny|done <number> | export <player> | retention]"
     permission: minecord.privacy.admin
+  integrations:
+    description: "Which other plugins Minecord works with, and whether they are connected"
+    usage: "/integrations"
+    permission: minecord.admin
+  messages:
+    description: "Languages and your own wording of Minecord's messages"
+    usage: "/messages [status | find <word> | reload]"
+    permission: minecord.messages
+  datamove:
+    description: "Take over data from EssentialsX or another money plugin, and export Minecord's"
+    usage: "/datamove <essentials|vault> [replace] [confirm] | export [csv|json]"
+    permission: minecord.datamove
 
 permissions:
   minecord.*:
@@ -616,6 +631,7 @@ permissions:
       minecord.homes.bypass-worlds: true
       minecord.warp: true
       minecord.warp.set: true
+      minecord.warp.*: true
       minecord.spawn: true
       minecord.setspawn: true
       minecord.tpa: true
@@ -642,6 +658,8 @@ permissions:
       minecord.profile: true
       minecord.profile.others: true
       minecord.admin: true
+      minecord.messages: true
+      minecord.datamove: true
       minecord.settings: true
       minecord.setup: true
       minecord.mute: true
@@ -812,6 +830,9 @@ permissions:
   minecord.homes.bypass-worlds:
     description: "Set homes in worlds listed under gameplay.homes.blocked-worlds"
     default: op
+  minecord.warp.*:
+    description: "Use every warp when warps ask for their own permission, minecord.warp.<name>"
+    default: op
   minecord.warp:
     description: "Use /warp and /warps"
     default: true
@@ -897,7 +918,7 @@ permissions:
     description: "Look at other players' profile and stats"
     default: true
   minecord.admin:
-    description: "/minecord reload"
+    description: "/minecord <reload|check|report>"
     default: op
   minecord.settings:
     description: "Use /settings: switch modules on or off and change their numbers"
@@ -1323,4 +1344,10 @@ permissions:
     default: true
   minecord.privacy.admin:
     description: "Decide requests about personal data and write copies of it"
+    default: op
+  minecord.messages:
+    description: "Look up Minecord's messages and load your own wording again"
+    default: op
+  minecord.datamove:
+    description: "Bring in homes, warps and money from other plugins and export everyone's. Whoever has this can overwrite balances"
     default: op

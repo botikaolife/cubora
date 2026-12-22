@@ -123,9 +123,9 @@ public final class BankCommand implements CommandExecutor, TabCompleter {
                 Msg.info(sender, rows == null ? "Could not load the savers." : "Nobody has money in the bank yet.");
                 return;
             }
-            sender.sendMessage("§8§m      §r §bBiggest savers §8§m      ");
+            Msg.raw(sender, "§8§m      §r §bBiggest savers §8§m      ");
             int rank = 0;
-            for (BankStore.TopEntry e : rows) sender.sendMessage("§7" + (++rank) + ". §f" + e.name() + " §8- §a" + fmt(e.balance()));
+            for (BankStore.TopEntry e : rows) Msg.raw(sender, "§7" + (++rank) + ". §f" + e.name() + " §8- §a" + fmt(e.balance()));
         });
     }
 

@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.pvp;
 
+import com.mcserver.discordbot.game.util.Msg;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -43,59 +44,59 @@ public class PvpToggleCommand implements CommandExecutor, TabCompleter {
             return setForOther(sender, args[0], args[1]);
         }
         if (!(sender instanceof Player player)) {
-            sender.sendMessage("Console usage: /pvp <on|off> <player>");
+            Msg.raw(sender, "Console usage: /pvp <on|off> <player>");
             return true;
         }
         if (args.length == 0) {
             boolean on = store.isEnabled(player.getUniqueId());
-            player.sendMessage("§7PvP is currently " + (on ? "§aon" : "§coff") + "§7. Use §e/pvp on§7 or §e/pvp off§7.");
+            Msg.raw(player, "§7PvP is currently " + (on ? "§aon" : "§coff") + "§7. Use §e/pvp on§7 or §e/pvp off§7.");
             return true;
         }
         String choice = args[0].toLowerCase(Locale.ROOT);
         if (!choice.equals("on") && !choice.equals("off")) {
-            player.sendMessage("§cUsage: /pvp [on|off]");
+            Msg.raw(player, "§cUsage: /pvp [on|off]");
             return true;
         }
         boolean enable = choice.equals("on");
         if (enable == store.isEnabled(player.getUniqueId())) {
-            player.sendMessage("§7PvP is already " + (enable ? "§aon" : "§coff") + "§7.");
+            Msg.raw(player, "§7PvP is already " + (enable ? "§aon" : "§coff") + "§7.");
             return true;
         }
         long now = System.currentTimeMillis();
         if (!player.hasPermission(PERM_BYPASS_COOLDOWN)) {
             long wait = cooldown.remainingSeconds(player.getUniqueId(), now);
             if (wait > 0) {
-                player.sendMessage("§c" + PvpRules.cooldownMessage(wait));
+                Msg.raw(player, "§c" + PvpRules.cooldownMessage(wait));
                 return true;
             }
         }
         cooldown.markToggled(player.getUniqueId(), now);
         store.setEnabled(player.getUniqueId(), enable);
-        player.sendMessage(enable ? "§aPvP is now on." : "§cPvP is now off. Nobody can hurt you, and you can't hurt others.");
+        Msg.raw(player, enable ? "§aPvP is now on." : "§cPvP is now off. Nobody can hurt you, and you can't hurt others.");
         return true;
     }
 
     private boolean setForOther(CommandSender sender, String choiceArg, String targetName) {
         if (!sender.hasPermission(PERM_OTHERS)) {
-            sender.sendMessage("§cYou can't change other players' PvP.");
+            Msg.raw(sender, "§cYou can't change other players' PvP.");
             return true;
         }
         String choice = choiceArg.toLowerCase(Locale.ROOT);
         if (!choice.equals("on") && !choice.equals("off")) {
-            sender.sendMessage("§cUsage: /pvp <on|off> [player]");
+            Msg.raw(sender, "§cUsage: /pvp <on|off> [player]");
             return true;
         }
         Player target = Bukkit.getPlayerExact(targetName);
         if (target == null) {
-            sender.sendMessage("§c" + targetName + " is not online.");
+            Msg.raw(sender, "§c" + targetName + " is not online.");
             return true;
         }
         boolean enable = choice.equals("on");
         store.setEnabled(target.getUniqueId(), enable);
         cooldown.markToggled(target.getUniqueId(), System.currentTimeMillis());
-        sender.sendMessage("§7PvP for §e" + target.getName() + "§7 is now " + (enable ? "§aon" : "§coff") + "§7.");
+        Msg.raw(sender, "§7PvP for §e" + target.getName() + "§7 is now " + (enable ? "§aon" : "§coff") + "§7.");
         if (!(sender instanceof Player self) || !self.getUniqueId().equals(target.getUniqueId())) {
-            target.sendMessage(enable ? "§aAn admin turned your PvP on." : "§cAn admin turned your PvP off.");
+            Msg.raw(target, enable ? "§aAn admin turned your PvP on." : "§cAn admin turned your PvP off.");
         }
         return true;
     }

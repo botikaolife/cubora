@@ -123,18 +123,18 @@ public final class StatsCommands implements CommandExecutor, TabCompleter {
 
     private void profile(CommandSender sender, Loaded p) {
         StatsStore.PlayerStats s = p.stats();
-        sender.sendMessage("§8§m      §r §b" + p.name() + "'s profile §8§m      ");
-        sender.sendMessage("§7Status: " + (p.online() ? "§aonline" : "§coffline"
+        Msg.raw(sender, "§8§m      §r §b" + p.name() + "'s profile §8§m      ");
+        Msg.raw(sender, "§7Status: " + (p.online() ? "§aonline" : "§coffline"
                 + (s != null ? " §7(last seen " + Durations.format(Instant.now().getEpochSecond() - s.lastSeen()) + " ago)" : "")));
         if (s == null) {
-            sender.sendMessage("§7No statistics recorded yet.");
+            Msg.raw(sender, "§7No statistics recorded yet.");
         } else {
-            sender.sendMessage("§7First joined: §f" + DATE.format(Instant.ofEpochSecond(s.firstJoin())) + " §8| §7Logins: §f" + s.joins());
-            sender.sendMessage("§7Playtime: §f" + Durations.format(s.playtimeSeconds()));
-            sender.sendMessage("§7Kills: §f" + s.kills() + " §8| §7Deaths: §f" + s.deaths() + " §8| §7K/D: §f" + s.kdRatio());
+            Msg.raw(sender, "§7First joined: §f" + DATE.format(Instant.ofEpochSecond(s.firstJoin())) + " §8| §7Logins: §f" + s.joins());
+            Msg.raw(sender, "§7Playtime: §f" + Durations.format(s.playtimeSeconds()));
+            Msg.raw(sender, "§7Kills: §f" + s.kills() + " §8| §7Deaths: §f" + s.deaths() + " §8| §7K/D: §f" + s.kdRatio());
         }
-        if (p.balance() != null) sender.sendMessage("§7Balance: §a" + Money.format(p.balance(), config.currencySymbol()));
-        if (p.homes() > 0) sender.sendMessage("§7Homes: §f" + p.homes());
+        if (p.balance() != null) Msg.raw(sender, "§7Balance: §a" + Money.format(p.balance(), config.currencySymbol()));
+        if (p.homes() > 0) Msg.raw(sender, "§7Homes: §f" + p.homes());
     }
 
     private void stats(CommandSender sender, Loaded p) {
@@ -143,12 +143,12 @@ public final class StatsCommands implements CommandExecutor, TabCompleter {
             Msg.info(sender, p.name() + " has no recorded statistics yet.");
             return;
         }
-        sender.sendMessage("§8§m      §r §b" + p.name() + "'s statistics §8§m      ");
-        sender.sendMessage("§7Player kills: §f" + s.kills() + " §8| §7Mob kills: §f" + s.mobKills() + " §8| §7Deaths: §f" + s.deaths()
+        Msg.raw(sender, "§8§m      §r §b" + p.name() + "'s statistics §8§m      ");
+        Msg.raw(sender, "§7Player kills: §f" + s.kills() + " §8| §7Mob kills: §f" + s.mobKills() + " §8| §7Deaths: §f" + s.deaths()
                 + " §8| §7K/D: §f" + s.kdRatio());
-        sender.sendMessage("§7Blocks broken: §f" + String.format(Locale.ROOT, "%,d", s.blocksBroken())
+        Msg.raw(sender, "§7Blocks broken: §f" + String.format(Locale.ROOT, "%,d", s.blocksBroken())
                 + " §8| §7Blocks placed: §f" + String.format(Locale.ROOT, "%,d", s.blocksPlaced()));
-        sender.sendMessage("§7Playtime: §f" + Durations.format(s.playtimeSeconds()) + " §8| §7Logins: §f" + s.joins());
+        Msg.raw(sender, "§7Playtime: §f" + Durations.format(s.playtimeSeconds()) + " §8| §7Logins: §f" + s.joins());
     }
 
     private void playtime(CommandSender sender, Loaded p) {
@@ -176,11 +176,11 @@ public final class StatsCommands implements CommandExecutor, TabCompleter {
                 Msg.info(sender, "Nobody has any playtime yet.");
                 return;
             }
-            sender.sendMessage("§8§m      §r §bMost playtime §8§m      ");
+            Msg.raw(sender, "§8§m      §r §bMost playtime §8§m      ");
             int rank = 0;
             for (StatsStore.PlayerStats s : list) {
                 rank++;
-                sender.sendMessage("§7" + rank + ". §f" + s.name() + " §8- §a" + Durations.format(s.playtimeSeconds()));
+                Msg.raw(sender, "§7" + rank + ". §f" + s.name() + " §8- §a" + Durations.format(s.playtimeSeconds()));
             }
         });
     }

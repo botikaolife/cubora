@@ -16,6 +16,7 @@ import com.mcserver.discordbot.game.progress.Progression;
 import com.mcserver.discordbot.game.progress.RewardSpec;
 import com.mcserver.discordbot.game.util.Confirm;
 import com.mcserver.discordbot.game.util.Lookup;
+import com.mcserver.discordbot.game.hook.Outside;
 import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.game.util.Names;
 import com.mcserver.discordbot.game.util.Tasks;
@@ -63,10 +64,11 @@ public final class ArenasModule implements CommandExecutor, TabCompleter {
     public static final String PLAY = "minecord.arenas";
     public static final String ADMIN = "minecord.arenas.admin";
     private static final long INVITE_MILLIS = 60_000;
-    private static final List<String> EDITS = List.of("pos1", "pos2", "spawn", "clearspawns", "watch", "out", "floor", "checkpoint", "clearcheckpoints",
+    private static final List<String> EDITS = List.of("pos1", "pos2", "selection", "spawn", "clearspawns", "watch", "out", "floor", "checkpoint", "clearcheckpoints",
             "finish", "kit", "clearkit", "min", "max", "time");
 
     private final Plugin plugin;
+    private final Outside outside;
     private final Database db;
     private final GameConfig config;
     private final SettingsService settings;
@@ -93,7 +95,8 @@ public final class ArenasModule implements CommandExecutor, TabCompleter {
 
     /** @param busyElsewhere why a player can't join a match right now (a fight, a trade, creative items ...), or null */
     public ArenasModule(Plugin plugin, Database db, GameConfig config, SettingsService settings, ArenaStore store, PlayerKeeper keeper, PlayRewards rewards,
-                        Progression progression, AuditLog audit, Function<Player, String> busyElsewhere) {
+                        Progression progression, AuditLog audit, Function<Player, String> busyElsewhere, Outside outside) {
+        this.outside = outside;
         this.plugin = plugin;
         this.db = db;
         this.config = config;
@@ -777,6 +780,21 @@ public final class ArenasModule implements CommandExecutor, TabCompleter {
                 else a.cornerB = here;
                 a.floor = null; // it was measured in the old box
                 said = "Corner set where you stand." + (a.game.breaksFloor() ? " Set the floor again after this." : "");
+            }
+            case "selection" -> {
+                if (!outside.hasSelections()) {
+                    Msg.err(p, "That needs WorldEdit and the worldedit module: /settings set worldedit.enabled on.");
+                    return;
+                }
+                Outside.Selection s = outside.selection(p);
+                if (s == null) {
+                    Msg.err(p, "Select two corners in this world with WorldEdit first.");
+                    return;
+                }
+                a.cornerA = new int[] {s.low().getBlockX(), s.low().getBlockY(), s.low().getBlockZ()};
+                a.cornerB = new int[] {s.high().getBlockX(), s.high().getBlockY(), s.high().getBlockZ()};
+                a.floor = null; // it was measured in the old box
+                said = "Both corners set from your selection." + (a.game.breaksFloor() ? " Set the floor again after this." : "");
             }
             case "spawn" -> {
                 if (a.spawns.size() >= 64) {

@@ -16,6 +16,8 @@
         <!-- If the build breaks after a JDA bump, set this back to 5.0.0 first -->
         <jda.version>5.6.1</jda.version>
         <sqlite.version>3.45.3.0</sqlite.version>
+        <!-- The same source gives the same jar, byte for byte. Change it with each release. -->
+        <project.build.outputTimestamp>2026-12-22T00:00:00Z</project.build.outputTimestamp>
     </properties>
 
     <repositories>
@@ -32,6 +34,15 @@
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>
             <version>1.20.1-R0.1-SNAPSHOT</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Other plugins. Never bundled: each is only touched when it is on the server. Vault, Geyser, Floodgate,
+             WorldEdit and WorldGuard are called by name at runtime and are not needed here. -->
+        <dependency>
+            <groupId>net.luckperms</groupId>
+            <artifactId>api</artifactId>
+            <version>5.4</version>
             <scope>provided</scope>
         </dependency>
 
@@ -68,7 +79,42 @@
 
     <build>
         <finalName>${project.artifactId}</finalName>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <excludes>
+                    <exclude>plugin.yml</exclude>
+                </excludes>
+            </resource>
+            <!-- Only plugin.yml, which takes its version from this file. -->
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>plugin.yml</include>
+                </includes>
+            </resource>
+        </resources>
         <plugins>
+            <!-- The shape of plugins whose own repository is not needed this way. Kept out of the jar below. -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>3.6.0</version>
+                <executions>
+                    <execution>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>add-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>src/compile-only/java</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
@@ -98,6 +144,12 @@
                                         <exclude>META-INF/*.SF</exclude>
                                         <exclude>META-INF/*.DSA</exclude>
                                         <exclude>META-INF/*.RSA</exclude>
+                                    </excludes>
+                                </filter>
+                                <filter>
+                                    <artifact>com.mcserver:minecord</artifact>
+                                    <excludes>
+                                        <exclude>me/clip/**</exclude>
                                     </excludes>
                                 </filter>
                             </filters>

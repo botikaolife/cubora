@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.game.settings;
 
+import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.game.gui.Items;
 import com.mcserver.discordbot.game.gui.MenuManager;
 import com.mcserver.discordbot.settings.ModuleManager;
@@ -81,7 +82,7 @@ public final class SettingsMenus {
         ClickType click = e.getClick();
         if (click.isRightClick()) {
             if (row.extraSettings() > 0) MenuManager.push(player, modulePage(player, row.module().id()));
-            else player.sendMessage("§7" + row.module().displayName() + " has no settings besides its switch.");
+            else Msg.raw(player, "§7" + row.module().displayName() + " has no settings besides its switch.");
         } else if (click.isLeftClick()) {
             act(player, admin.adjust(row.module().enabledKey(), 0, false, actor(player)));
         }
@@ -158,12 +159,12 @@ public final class SettingsMenus {
     private static boolean allowed(Player player) {
         if (player.hasPermission(PERMISSION)) return true;
         MenuManager.close(player);
-        player.sendMessage("§cYou no longer have permission to change settings.");
+        Msg.raw(player, "§cYou no longer have permission to change settings.");
         return false;
     }
 
     private static void act(Player player, ModuleManager.Result result) {
-        player.sendMessage((result.ok() ? "§a" : "§c") + result.message());
+        Msg.raw(player, (result.ok() ? "§a" : "§c") + result.message());
         MenuManager.refresh(player);
     }
 

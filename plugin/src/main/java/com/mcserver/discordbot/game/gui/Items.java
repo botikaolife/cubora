@@ -16,7 +16,7 @@ public final class Items {
     private Items() { }
 
     private static Component text(String legacy) {
-        return LegacyComponentSerializer.legacySection().deserialize(legacy).decoration(TextDecoration.ITALIC, false);
+        return LegacyComponentSerializer.legacySection().deserialize(MenuManager.tr(legacy)).decoration(TextDecoration.ITALIC, false);
     }
 
     public static ItemStack make(Material material, String name, String... lore) {

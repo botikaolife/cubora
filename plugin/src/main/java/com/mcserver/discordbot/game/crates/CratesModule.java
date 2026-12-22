@@ -84,9 +84,9 @@ public final class CratesModule implements CommandExecutor, TabCompleter {
                     Msg.info(sender, "Usage: /crate odds <" + String.join("|", crates.keySet()) + ">");
                     break;
                 }
-                sender.sendMessage("§8§m      §r §6" + args[1].toLowerCase(Locale.ROOT) + " crate §8§m      ");
+                Msg.raw(sender, "§8§m      §r §6" + args[1].toLowerCase(Locale.ROOT) + " crate §8§m      ");
                 for (CrateCatalog.Entry e : entries) {
-                    sender.sendMessage("§e" + CrateCatalog.percent(entries, e) + "% §f" + e.reward().describe(config.currencySymbol()));
+                    Msg.raw(sender, "§e" + CrateCatalog.percent(entries, e) + "% §f" + e.reward().describe(config.currencySymbol()));
                 }
             }
             case "keys" -> keys(sender);

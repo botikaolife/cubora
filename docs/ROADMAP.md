@@ -223,7 +223,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 **Done when:** integrations are independently toggleable and optional, API compatibility is documented, migrations are safe, and the release can be reproduced and manually approved.
 
-**Status:** planned
+**Status:** IMPLEMENTED IN SOURCE (2026-12-22), not released. Modules `vault`, `placeholders`, `luckperms`, `bedrock`, `worldedit`, `regions`, `language` and `datamove` (off by default) and `api` (on). `/integrations`, `/minecord check`, `/minecord report`, a copy of the database before each upgrade, a byte-for-byte repeatable build, and the documents in `docs/`. No migration. Tried on Paper 1.20.1 and 1.21.11 with test players and on 26.3 and 26.4.1 from the console, with stand-ins for Vault, PlaceholderAPI and Floodgate; see `COMPATIBILITY.md`. Limits: LuckPerms is only read, Vault's shared banks are not offered, Bedrock players get no native forms, Discord replies stay English, and there is no event for changed balances. Before the first release, the test list in `RELEASING.md` has to be done with a real bot and real players.
 
 ---
 

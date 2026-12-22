@@ -1,9 +1,11 @@
 package com.mcserver.discordbot.game.teleport;
 
+import com.mcserver.discordbot.api.LandGuard;
 import com.mcserver.discordbot.game.GameConfig;
 import com.mcserver.discordbot.game.economy.EconomyService;
 import com.mcserver.discordbot.game.rank.RankManager;
 import com.mcserver.discordbot.game.util.Money;
+import com.mcserver.discordbot.game.hook.Outside;
 import com.mcserver.discordbot.game.util.Msg;
 import org.bukkit.Bukkit;
 import org.bukkit.HeightMap;
@@ -34,10 +36,12 @@ public final class RtpService {
     private final TeleportService teleports;
     private final EconomyService economy;
     private final RankManager ranks;
+    private final Outside outside;
     private final Set<UUID> searching = new HashSet<>();
 
     public RtpService(Plugin plugin, GameConfig config, TeleportService teleports, EconomyService economy,
-                      RankManager ranks) {
+                      RankManager ranks, Outside outside) {
+        this.outside = outside;
         this.plugin = plugin;
         this.config = config;
         this.teleports = teleports;
@@ -128,7 +132,7 @@ public final class RtpService {
                 }
                 int y = world.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES) + 1;
                 Location spot = new Location(world, x + 0.5, y, z + 0.5, player.getLocation().getYaw(), 0f);
-                if (!isAcceptableBiome(spot) || !SafeLocation.isSafe(spot)) {
+                if (!isAcceptableBiome(spot) || !SafeLocation.isSafe(spot) || !outside.allows(player, spot, LandGuard.Use.RANDOM_TELEPORT)) {
                     attempt(player, world, number + 1);
                     return;
                 }

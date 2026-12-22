@@ -13,6 +13,19 @@ Report vulnerabilities privately through the repository's GitHub security adviso
 - Protect linking flows with short expiry, one-time codes and rate limits. Never log link codes or secrets.
 - Use HTTPS for any optional external integration and do not add a required hosted service without explicit review.
 
+## What leaves the server
+
+- Discord, when a bot token is set: what the modules you switch on post there.
+- `mc-heads.net`, for the pictures of player heads on Discord. Discord loads them, and the address has the player's id in it. Player ids are public in Minecraft.
+- Nothing else. MineCord has no statistics, no update check and no server of its own.
+
+## Other plugins
+
+- A plugin that uses Vault or the [API](docs/API.md) can change balances, like any plugin on your server can change anything. Each change is in `/ecolog` with its source. `vault` is off until you switch it on, and `api.money-changes` can be switched off.
+- Placeholders are only filled into texts that the owner wrote, never into chat.
+- `/datamove` can overwrite balances and export everyone's data. Its files and the copies in `plugins/Minecord/datamove`, and `minecord-before-upgrade-*.db`, hold player data. Delete them when you no longer need them, also when you delete someone's data.
+- [`docs/PERMISSIONS.md`](docs/PERMISSIONS.md) names the permissions to give to few people.
+
 ## Development guidance
 
 Never commit tokens, credentials, personal database files, `.env` files or private test data. Validate all command arguments and component interactions. Re-check permissions at execution time, enforce target hierarchy, rate-limit expensive/public actions and audit sensitive changes without logging secrets.

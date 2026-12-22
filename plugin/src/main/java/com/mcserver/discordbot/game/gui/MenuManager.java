@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.game.gui;
 
+import com.mcserver.discordbot.game.util.Msg;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -44,6 +45,13 @@ public final class MenuManager implements Listener {
     private static final int COL_NEXT = 8;
 
     private static final Map<UUID, NavStack<Page>> STACKS = new HashMap<>();
+    /** Who the menu being built is for, so its texts can be in their language. Main thread. */
+    private static Player viewer;
+
+    /** The text as the reader of the menu being built should see it. */
+    static String tr(String text) {
+        return Msg.tr(viewer, text);
+    }
 
     /** Builds the menu for one screen. Called again on every {@link #refresh}, so keep state in the page. */
     @FunctionalInterface
@@ -59,7 +67,7 @@ public final class MenuManager implements Listener {
 
         public Menu(String title, int rows) {
             this.rows = Math.max(1, Math.min(6, rows));
-            this.inventory = Bukkit.createInventory(this, this.rows * 9, Component.text(title));
+            this.inventory = Bukkit.createInventory(this, this.rows * 9, Component.text(tr(title)));
         }
 
         public void set(int slot, ItemStack item, Consumer<InventoryClickEvent> onClick) {
@@ -210,19 +218,22 @@ public final class MenuManager implements Listener {
     private static void show(Player player, Page page, NavStack<Page> stack) {
         Menu menu;
         try {
+            viewer = player;
             menu = page.render(player);
+            if (menu != null) decorate(menu, player, stack);
         } catch (RuntimeException e) {
             STACKS.remove(player.getUniqueId());
             player.closeInventory();
-            player.sendMessage("§cThat menu could not be opened. See the server log.");
+            Msg.raw(player, "§cThat menu could not be opened. See the server log.");
             Bukkit.getLogger().warning("[Minecord] Menu render failed: " + e);
             return;
+        } finally {
+            viewer = null;
         }
         if (menu == null) {
             close(player);
             return;
         }
-        decorate(menu, player, stack);
         menu.open(player);
     }
 

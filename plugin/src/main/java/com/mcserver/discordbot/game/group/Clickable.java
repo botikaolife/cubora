@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.game.group;
 
+import com.mcserver.discordbot.game.util.Msg;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
@@ -7,14 +8,31 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.entity.Player;
 
+import java.util.function.Predicate;
+
 /** The [Accept] and [Deny] line under a request. */
 public final class Clickable {
 
+    private static volatile Predicate<Player> typing = player -> false;
+
     private Clickable() { }
 
+    /** Who can't click in chat and gets the command to type instead. */
+    public static void typing(Predicate<Player> who) {
+        typing = who;
+    }
+
+    public static boolean mustType(Player player) {
+        return typing.test(player);
+    }
+
     public static void answer(Player to, String acceptCommand, String denyCommand) {
-        to.sendMessage(Component.text("            ").append(button("[Accept]", NamedTextColor.GREEN, acceptCommand))
-                .append(Component.text("  ")).append(button("[Deny]", NamedTextColor.RED, denyCommand)));
+        if (mustType(to)) {
+            Msg.info(to, "Type " + acceptCommand + " or " + denyCommand + ".");
+            return;
+        }
+        to.sendMessage(Component.text("            ").append(button(Msg.tr(to, "[Accept]"), NamedTextColor.GREEN, acceptCommand))
+                .append(Component.text("  ")).append(button(Msg.tr(to, "[Deny]"), NamedTextColor.RED, denyCommand)));
     }
 
     private static Component button(String label, NamedTextColor colour, String command) {

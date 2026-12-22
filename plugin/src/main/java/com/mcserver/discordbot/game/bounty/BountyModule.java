@@ -143,10 +143,10 @@ public final class BountyModule implements CommandExecutor, TabCompleter, Listen
                 Msg.info(sender, "There are no open bounties.");
                 return;
             }
-            sender.sendMessage("§8§m      §r §6Open bounties §8§m      ");
+            Msg.raw(sender, "§8§m      §r §6Open bounties §8§m      ");
             int rank = 0;
             for (BountyStore.Total t : rows) {
-                sender.sendMessage("§7" + (++rank) + ". §f" + t.name() + " §8- §a" + fmt(t.amount()) + " §8(" + t.count() + ")");
+                Msg.raw(sender, "§7" + (++rank) + ". §f" + t.name() + " §8- §a" + fmt(t.amount()) + " §8(" + t.count() + ")");
             }
         });
     }

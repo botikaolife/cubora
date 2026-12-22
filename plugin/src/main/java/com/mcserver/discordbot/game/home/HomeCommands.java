@@ -104,8 +104,8 @@ public final class HomeCommands implements CommandExecutor, TabCompleter {
             return;
         }
         homes.set(uuid, name, SavedLocation.of(player.getLocation()));
-        Msg.ok(player, (exists ? "Moved home '" : "Home '") + name + (exists ? "' here." : "' set.")
-                + (limit == -1 ? "" : " (" + homes.count(uuid) + "/" + limit + ")"));
+        String used = limit == -1 ? "" : " (" + homes.count(uuid) + "/" + limit + ")";
+        Msg.ok(player, exists ? "Moved home '" + name + "' here." + used : "Home '" + name + "' set." + used);
     }
 
     private void home(Player player, String[] args) {
@@ -152,7 +152,7 @@ public final class HomeCommands implements CommandExecutor, TabCompleter {
             return;
         }
         int limit = limitFor(player);
-        Component line = Component.text("Homes (" + names.size() + (limit == -1 ? "" : "/" + limit) + "): ", NamedTextColor.GRAY);
+        Component line = Component.text(Msg.tr(player, "Homes") + " (" + names.size() + (limit == -1 ? "" : "/" + limit) + "): ", NamedTextColor.GRAY);
         for (int i = 0; i < names.size(); i++) {
             String n = names.get(i);
             line = line.append(Component.text(n, NamedTextColor.AQUA).clickEvent(ClickEvent.runCommand("/home " + n)));

@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Writes plugin/src/main/resources/lang/messages.txt: every English text that players and staff can see in Minecraft.
+
+Run it from the repository root after changing texts. It reads the Java source, so a text built in an unusual way can be
+missing from the list; it can still be reworded.
+"""
+import glob
+import re
+
+ROOT = "plugin/src/main/"
+# Calls whose arguments are shown to someone, and the first argument that is a text.
+CALLS = {r"\bMsg\.(?:ok|err|info|raw|tr)\(": 1, r"\bItems\.make\(": 1, r"\bLoreWrap\.wrap\(": 0, r"\bwrap\(": 0,
+         r"\bMenu\(": 0, r"\bMenuManager\.paged\(": 0, r"\bMenuManager\.openPaged\(": 1}
+
+# Texts that are put together where the tool can't see it.
+MORE = ["{1} is turned off on this server.", "{1} could not start, so this command is unavailable. Please tell a staff member."]
+
+
+def split_top(s,sep):
+    out=[];d=0;i=0;cur='';q=None
+    while i<len(s):
+        c=s[i]
+        if q:
+            cur+=c
+            if c=='\\': cur+=s[i+1]; i+=1
+            elif c==q: q=None
+        elif c in '"\'': q=c;cur+=c
+        elif c in '([{': d+=1;cur+=c
+        elif c in ')]}': d-=1;cur+=c
+        elif d==0 and s.startswith(sep,i):
+            out.append(cur);cur='';i+=len(sep);continue
+        else: cur+=c
+        i+=1
+    out.append(cur);return [x.strip() for x in out]
+
+def args(src,pos):
+    d=0;i=pos;q=None
+    while True:
+        c=src[i]
+        if q:
+            if c=='\\': i+=1
+            elif c==q:q=None
+        elif c in '"\'':q=c
+        elif c=='(':d+=1
+        elif c==')':
+            d-=1
+            if d==0:return src[pos+1:i]
+        i+=1
+LIT=re.compile(r'^"((?:[^"\\]|\\.)*)"$')
+
+def tern(e):
+    a=split_top(e,'?')
+    if len(a)<2:return None
+    rest='?'.join(a[1:]); b=split_top(rest,':')
+    if len(b)<2:return None
+    # nested ternary: first balanced
+    return a[0],b[0],':'.join(b[1:])
+
+def strip(e):
+    while e.startswith('(') and args(e,0)==e[1:-1]: e=e[1:-1].strip()
+    return e
+
+def templates(e):
+    e=strip(e); res=[]
+    t=tern(e)
+    if t: return templates(t[1])+templates(t[2])
+    parts=split_top(e,'+'); s='';n=0;lit=False
+    for p in parts:
+        m=LIT.match(p)
+        if m: s+=m.group(1).encode('latin1','backslashreplace').decode('unicode_escape') if '\\' in m.group(1) else m.group(1);lit=True
+        else:
+            n+=1;s+='{%d}'%n
+            for x in re.findall(r'"((?:[^"\\]|\\.)*)"',p) : 
+                pass
+            q=strip(p)
+            if tern(q): res+=templates(q)
+    if lit: res.append(s)
+    return res
+
+
+def main():
+    found = dict.fromkeys(MORE)
+    for path in sorted(glob.glob(ROOT + "java/**/*.java", recursive=True)):
+        source = open(path, encoding="utf-8").read()
+        for call, first in CALLS.items():
+            for m in re.finditer(call, source):
+                for argument in split_top(args(source, m.end() - 1), ",")[first:]:
+                    if argument.startswith("List.of("):
+                        argument_list = split_top(argument[8:-1], ",")
+                    else:
+                        argument_list = [argument]
+                    for one in argument_list:
+                        for text in templates(one):
+                            found.setdefault(text, None)
+    plugin = open(ROOT + "resources/plugin.yml", encoding="utf-8").read().split("\npermissions:")[0]
+    for m in re.finditer(r'^    description: "(.*)"$', plugin, re.M):
+        found.setdefault(m.group(1), None)
+    lines = set()
+    for text in found:
+        text = re.sub("^(\u00a7.)+", "", text.replace("\n", "\\n")).strip()
+        if len(re.findall("[A-Za-z]", re.sub(r"\{\d}|\u00a7.", "", text))) >= 3:
+            lines.add(text)
+    with open(ROOT + "resources/lang/messages.txt", "w", encoding="utf-8") as out:
+        out.write("# Made by tools/list-messages.py. {1}, {2} ... are the parts that change.\n")
+        out.write("\n".join(sorted(lines, key=str.lower)) + "\n")
+    print(len(lines), "texts")
+
+
+if __name__ == "__main__":
+    main()

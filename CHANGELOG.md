@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased: MAJOR-IX-01 other plugins, API, languages, moving data and release preparation (Minecraft side checked with test players; Discord side not live-tested)
+### Added
+- Connections to other plugins, each its own module and off by default: `vault` (other plugins use Minecord's money), `placeholders` (PlaceholderAPI, both ways), `luckperms` (groups count as ranks, `{prefix}` and `{suffix}` in chat), `bedrock` (Geyser and Floodgate players get commands to type where others click in chat), `worldedit` (`/arena edit <name> selection`, `/mine selection`) and `regions` (claims, factions and random teleports stay out of WorldGuard regions). `/integrations` shows what is connected.
+- `api` (on by default): a service and seven events for developers of other plugins. See `docs/API.md`.
+- `language`: German, Spanish and French for the texts players see most, in the language of each player's game, and your own wording for any text with `/messages`.
+- `datamove`: `/datamove` takes over homes, warps and money from EssentialsX, or money from any plugin behind Vault. It shows what would happen first and copies the database before it writes. It also exports players, homes, warps, claims and clans as CSV or JSON.
+- `/minecord check` looks at the server and says what to fix before you open it, also as `/ops check` on Discord. `/minecord report` writes a file for support without token, names or ids.
+- Before a new version upgrades the database, a copy of the old one is kept beside it.
+- Documents on compatibility, integrations, the API, translating, permissions, upgrading, troubleshooting and releasing.
+- New permissions, for operators: `minecord.messages`, `minecord.datamove` and `minecord.warp.*` (it already worked, now permission plugins can list it).
+### Changed
+- The tab list header and footer refresh every 5 seconds when they contain numbers or placeholders. `{online}` used to stay as it was when a player joined.
+- Setup presets and server profiles leave connections to other plugins, the API and languages as they are.
+- The release workflow also checks that the version and the changelog match the tag, and publishes a checksum. The same source gives the same jar.
+### Fixed
+- `/mckick`, `/mcban` and `/mcunban` on Discord refused names of Bedrock players, which start with a dot.
+- Before release, go through the test list in `docs/RELEASING.md`.
+
 ## Unreleased: MAJOR-VIII-01 server health, backups, security and personal data (Minecraft side checked with test players; Discord side not live-tested)
 ### Added
 - Five modules, all off by default, each working without the others.

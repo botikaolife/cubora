@@ -52,6 +52,21 @@ jobs:
             exit 1
           fi
 
+      - name: Check that the version and the changelog match the tag
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          version="${RELEASE_TAG#v}"
+          if ! grep -qF "<version>${version}</version>" <(sed -n '1,15p' pom.xml); then
+            echo "plugin/pom.xml does not have version ${version}."
+            exit 1
+          fi
+          if ! grep -qF "## [${version}]" ../CHANGELOG.md; then
+            echo "CHANGELOG.md has no section for ${version}."
+            exit 1
+          fi
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -64,10 +79,16 @@ jobs:
       - name: Confirm JAR exists
         run: test -s target/minecord.jar
 
+      - name: Write the checksum
+        working-directory: plugin/target
+        run: sha256sum minecord.jar > minecord.jar.sha256
+
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag }}
-          files: plugin/target/minecord.jar
+          files: |
+            plugin/target/minecord.jar
+            plugin/target/minecord.jar.sha256
           generate_release_notes: true
           fail_on_unmatched_files: true

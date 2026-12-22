@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.game.settings;
 
+import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.settings.ModuleManager;
 import com.mcserver.discordbot.settings.SettingDefinition;
 import com.mcserver.discordbot.settings.SettingException;
@@ -34,7 +35,7 @@ public final class SettingsCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!sender.hasPermission(SettingsMenus.PERMISSION)) {
-            sender.sendMessage("§cYou don't have permission.");
+            Msg.raw(sender, "§cYou don't have permission.");
             return true;
         }
         String actor = sender instanceof Player p ? p.getName() : "console";
@@ -76,22 +77,22 @@ public final class SettingsCommand implements CommandExecutor, TabCompleter {
 
     private void sendList(CommandSender sender, String moduleId) {
         try {
-            sender.sendMessage("§6Minecord settings");
-            for (String line : admin.describe(moduleId)) sender.sendMessage("§e" + line);
+            Msg.raw(sender, "§6Minecord settings");
+            for (String line : admin.describe(moduleId)) Msg.raw(sender, "§e" + line);
         } catch (SettingException e) {
-            sender.sendMessage("§c" + e.getMessage());
+            Msg.raw(sender, "§c" + e.getMessage());
         }
     }
 
     private static void reply(CommandSender sender, ModuleManager.Result result) {
-        sender.sendMessage((result.ok() ? "§a" : "§c") + result.message());
+        Msg.raw(sender, (result.ok() ? "§a" : "§c") + result.message());
     }
 
     private static void usage(CommandSender sender) {
-        sender.sendMessage("§e/settings §7- open the menu");
-        sender.sendMessage("§e/settings list [module] §7- show values");
-        sender.sendMessage("§e/settings set <key> <value> §7- change one (on/off, a number, or text)");
-        sender.sendMessage("§e/settings reset <key> §7- back to config.yml or the default");
+        Msg.raw(sender, "§e/settings §7- open the menu");
+        Msg.raw(sender, "§e/settings list [module] §7- show values");
+        Msg.raw(sender, "§e/settings set <key> <value> §7- change one (on/off, a number, or text)");
+        Msg.raw(sender, "§e/settings reset <key> §7- back to config.yml or the default");
     }
 
     private static List<String> matching(List<String> options, String typed) {

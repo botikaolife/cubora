@@ -63,6 +63,13 @@ public final class CrossWiring {
             ranks.linkChanged(discordId);
             java.util.UUID player = ctx.links.getUuidByDiscordId(discordId); // null after an unlink
             if (player != null) ctx.game.custom().automation.linked(player);
+            else {
+                java.util.List<LinkStore.HistoryRow> last = ctx.links.historyOf(discordId, 1);
+                if (!last.isEmpty()) player = last.get(0).uuid();
+                ctx.game.api().linked(player, discordId, false);
+                return;
+            }
+            ctx.game.api().linked(player, discordId, true);
         });
         ModuleLifecycle rankListeners = new ModuleLifecycle() {
             @Override public void enable() {

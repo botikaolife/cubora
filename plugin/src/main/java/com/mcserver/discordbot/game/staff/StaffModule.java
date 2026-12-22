@@ -207,7 +207,7 @@ public final class StaffModule implements CommandExecutor, TabCompleter, Listene
         if (want) {
             for (Player p : new ArrayList<>(Bukkit.getOnlinePlayers())) {
                 if (!p.hasPermission(MAINTENANCE_BYPASS)) {
-                    p.kickPlayer("The server is in maintenance. Please come back later.");
+                    p.kickPlayer(Msg.tr(p, "The server is in maintenance. Please come back later."));
                     kicked++;
                 }
             }
@@ -220,7 +220,7 @@ public final class StaffModule implements CommandExecutor, TabCompleter, Listene
         Player p = event.getPlayer();
         if (event.getResult() == PlayerLoginEvent.Result.ALLOWED && settings.getBoolean("staff.maintenance-mode")
                 && !p.hasPermission(MAINTENANCE_BYPASS)) {
-            event.disallow(PlayerLoginEvent.Result.KICK_OTHER, "The server is in maintenance. Please come back later.");
+            event.disallow(PlayerLoginEvent.Result.KICK_OTHER, Msg.tr(event.getPlayer(), "The server is in maintenance. Please come back later."));
             return;
         }
         if (event.getResult() == PlayerLoginEvent.Result.KICK_WHITELIST && settings.getBoolean("staff.whitelist-requests")) {

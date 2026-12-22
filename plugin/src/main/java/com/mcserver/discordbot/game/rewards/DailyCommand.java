@@ -120,9 +120,9 @@ public final class DailyCommand implements CommandExecutor, TabCompleter, Listen
                 Msg.info(sender, "Nobody has a daily streak yet. Start one with /daily.");
                 return;
             }
-            sender.sendMessage("§8§m      §r §bLongest daily streaks §8§m      ");
+            Msg.raw(sender, "§8§m      §r §bLongest daily streaks §8§m      ");
             int rank = 0;
-            for (DailyStore.TopEntry e : rows) sender.sendMessage("§7" + (++rank) + ". §f" + e.name() + " §8- §e" + e.streak() + " days");
+            for (DailyStore.TopEntry e : rows) Msg.raw(sender, "§7" + (++rank) + ". §f" + e.name() + " §8- §e" + e.streak() + " days");
         });
     }
 

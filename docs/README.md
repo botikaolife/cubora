@@ -11,6 +11,14 @@
 | [DESIGN_DISCORD.md](DESIGN_DISCORD.md) | Discord commands, embeds and permissions |
 | [GAMEPLAY.md](GAMEPLAY.md) | Gameplay systems and server types |
 | [MIGRATION_PLAN.md](MIGRATION_PLAN.md) | Config and database migration rules |
+| [COMPATIBILITY.md](COMPATIBILITY.md) | Which versions and plugins were tried |
+| [INTEGRATIONS.md](INTEGRATIONS.md) | Vault, PlaceholderAPI, LuckPerms, Geyser, WorldEdit, WorldGuard |
+| [API.md](API.md) | For developers of other plugins |
+| [TRANSLATING.md](TRANSLATING.md) | Languages and your own wording |
+| [PERMISSIONS.md](PERMISSIONS.md) | Every permission |
+| [UPGRADING.md](UPGRADING.md) | Updating, going back, moving from other plugins |
+| [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | What to do when something is wrong |
+| [RELEASING.md](RELEASING.md) | How the owner releases a version, with the test list |
 | [decisions/](decisions/) | Architecture decisions |
 
 To build, see [`../CONTRIBUTING.md`](../CONTRIBUTING.md). To install, see [`../INSTALL.md`](../INSTALL.md).

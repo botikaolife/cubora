@@ -124,7 +124,17 @@ Identity/linking, permissions, ranks, economy, profiles, teams, moderation cases
 
 ## Optional integrations
 
-Vault, PlaceholderAPI, LuckPerms import/sync, Geyser/Floodgate, WorldEdit/FAWE, region protection and optional metrics. Each integration is independently toggleable and disabled by default. Core features must continue to work if an integration is absent.
+Each is a module of its own, off by default (only `api` is on), and the core works without all of them. Details: [INTEGRATIONS.md](INTEGRATIONS.md).
+
+| Module | What it does | Evidence |
+|---|---|---|
+| `vault`, `placeholders`, `bedrock` | Money for other plugins; values both ways; Bedrock players | Present in source; tried on Paper with stand-ins, not with the real plugins |
+| `luckperms`, `worldedit`, `regions` | Groups as ranks and prefixes; selections; land kept free | Present in source; not tried on a server |
+| `api` | Service and events for other plugins, see [API.md](API.md) | Tried on Paper with a test plugin |
+| `language` | German, Spanish, French and your own wording, see [TRANSLATING.md](TRANSLATING.md) | Tried on Paper; translations not checked by native speakers |
+| `datamove` | EssentialsX and Vault import, CSV and JSON export | Tried on Paper |
+
+`/minecord check` and `/minecord report` are always there. Not planned: optional metrics.
 
 ## Roadmap mapping
 

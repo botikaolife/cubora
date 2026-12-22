@@ -178,13 +178,13 @@ public final class EconomyCommands implements CommandExecutor, TabCompleter {
                 Msg.info(sender, "Nobody is on page " + pageFinal + ".");
                 return;
             }
-            sender.sendMessage("§8§m      §r §bRichest players §7(page " + pageFinal + ") §8§m      ");
+            Msg.raw(sender, "§8§m      §r §bRichest players §7(page " + pageFinal + ") §8§m      ");
             int rank = top.offset();
             for (EconomyStore.TopEntry entry : top.entries()) {
                 rank++;
-                sender.sendMessage("§7" + rank + ". §f" + entry.name() + " §8- §a" + fmt(entry.balance()));
+                Msg.raw(sender, "§7" + rank + ". §f" + entry.name() + " §8- §a" + fmt(entry.balance()));
             }
-            sender.sendMessage("§7In circulation: §a" + fmt(top.circulating()) + " §7across " + top.accounts() + " accounts.");
+            Msg.raw(sender, "§7In circulation: §a" + fmt(top.circulating()) + " §7across " + top.accounts() + " accounts.");
         });
     }
 
@@ -269,13 +269,13 @@ public final class EconomyCommands implements CommandExecutor, TabCompleter {
                 Msg.info(sender, "No transactions on page " + page + ".");
                 return;
             }
-            sender.sendMessage("§8§m    §r §bTransactions: " + name + " §7(page " + page + ") §8§m    ");
+            Msg.raw(sender, "§8§m    §r §bTransactions: " + name + " §7(page " + page + ") §8§m    ");
             for (EconomyStore.LogEntry e : entries) {
                 boolean incoming = e.toUuid().equals(uuid.toString());
                 String sign = incoming ? "§a+" : "§c-";
                 String other = incoming ? (e.fromUuid().isEmpty() ? "server" : e.fromName()) : (e.toUuid().isEmpty() ? "server" : e.toName());
                 long balanceAfter = incoming ? e.toAfter() : e.fromAfter();
-                sender.sendMessage("§7" + STAMP.format(Instant.ofEpochSecond(e.createdAt())) + " §8| " + sign + fmt(e.amount())
+                Msg.raw(sender, "§7" + STAMP.format(Instant.ofEpochSecond(e.createdAt())) + " §8| " + sign + fmt(e.amount())
                         + " §7" + e.type().toLowerCase(Locale.ROOT) + " §8(" + other + ")"
                         + (balanceAfter >= 0 ? " §7-> " + fmt(balanceAfter) : ""));
             }

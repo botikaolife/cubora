@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.game.setup;
 
+import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.settings.MinecraftSetup;
 import com.mcserver.discordbot.settings.SettingException;
 import com.mcserver.discordbot.settings.SetupPresets;
@@ -35,7 +36,7 @@ public final class SetupCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!sender.hasPermission(SetupMenus.PERMISSION)) {
-            sender.sendMessage("§cYou don't have permission.");
+            Msg.raw(sender, "§cYou don't have permission.");
             return true;
         }
         String actor = sender instanceof Player p ? p.getName() : "console";
@@ -58,9 +59,9 @@ public final class SetupCommand implements CommandExecutor, TabCompleter {
             case "reset" -> {
                 try {
                     setup.clearState();
-                    sender.sendMessage("§aSetup is marked as not done. Module settings were not changed.");
+                    Msg.raw(sender, "§aSetup is marked as not done. Module settings were not changed.");
                 } catch (SettingException e) {
-                    sender.sendMessage("§c" + e.getMessage());
+                    Msg.raw(sender, "§c" + e.getMessage());
                 }
             }
             default -> usage(sender);
@@ -73,57 +74,57 @@ public final class SetupCommand implements CommandExecutor, TabCompleter {
         try {
             setup.choose(draft, presetId);
         } catch (SettingException e) {
-            sender.sendMessage("§c" + e.getMessage());
+            Msg.raw(sender, "§c" + e.getMessage());
             return;
         }
-        for (String problem : setup.dependencyProblems(draft)) sender.sendMessage("§e" + problem);
+        for (String problem : setup.dependencyProblems(draft)) Msg.raw(sender, "§e" + problem);
         MinecraftSetup.Outcome outcome = setup.apply(draft, actor);
-        for (String line : outcome.changed()) sender.sendMessage("§a" + line);
-        for (String line : outcome.failed()) sender.sendMessage("§c" + line);
-        sender.sendMessage((outcome.completed() ? "§aSetup completed" : "§cSetup is not complete") + " (" + outcome.changed().size()
+        for (String line : outcome.changed()) Msg.raw(sender, "§a" + line);
+        for (String line : outcome.failed()) Msg.raw(sender, "§c" + line);
+        Msg.raw(sender, (outcome.completed() ? "§aSetup completed" : "§cSetup is not complete") + " (" + outcome.changed().size()
                 + " changed, " + outcome.unchanged() + " already right, " + outcome.failed().size() + " failed).");
-        if (outcome.warning() != null) sender.sendMessage("§e" + outcome.warning());
-        if (!outcome.failed().isEmpty()) sender.sendMessage("§7Nothing was rolled back. Fix the cause or use /settings.");
+        if (outcome.warning() != null) Msg.raw(sender, "§e" + outcome.warning());
+        if (!outcome.failed().isEmpty()) Msg.raw(sender, "§7Nothing was rolled back. Fix the cause or use /settings.");
     }
 
     private void module(CommandSender sender, String id) {
         MinecraftSetup.Line line = setup.line(setup.newDraft(), id);
         ModuleGuide.Guide guide = ModuleGuide.find(id);
         if (line == null || guide == null) {
-            sender.sendMessage("§cUnknown module: " + id + ". Modules: " + String.join(", ", setup.moduleIdList()) + ".");
+            Msg.raw(sender, "§cUnknown module: " + id + ". Modules: " + String.join(", ", setup.moduleIdList()) + ".");
             return;
         }
         List<String> lines = ModuleGuide.text(line.module().displayName(), line.current(), guide, configLookup);
-        sender.sendMessage("§6" + lines.get(0));
-        for (int i = 1; i < lines.size(); i++) sender.sendMessage("§7" + lines.get(i));
+        Msg.raw(sender, "§6" + lines.get(0));
+        for (int i = 1; i < lines.size(); i++) Msg.raw(sender, "§7" + lines.get(i));
     }
 
     private void sendStatus(CommandSender sender) {
         MinecraftSetup.Status status = setup.status();
-        sender.sendMessage("§6Minecord setup");
-        sender.sendMessage(status.completed()
+        Msg.raw(sender, "§6Minecord setup");
+        Msg.raw(sender, status.completed()
                 ? "§aCompleted (" + status.preset() + ") by " + status.by() + " on "
                         + (status.at() > 0 ? Instant.ofEpochMilli(status.at()).toString().substring(0, 10) : "an unknown date") + "."
                 : "§eNot completed yet. Players open the wizard with /setup; the console can use /setup apply <preset>.");
         for (MinecraftSetup.Line line : setup.preview(setup.newDraft())) {
-            sender.sendMessage("§e" + MinecraftSetup.lineText(line));
+            Msg.raw(sender, "§e" + MinecraftSetup.lineText(line));
         }
     }
 
     private void sendPresets(CommandSender sender) {
-        sender.sendMessage("§6Setup presets");
+        Msg.raw(sender, "§6Setup presets");
         for (SetupPresets.Preset preset : setup.presets()) {
-            sender.sendMessage("§e" + preset.id() + " §7- " + preset.name() + ": " + preset.description());
+            Msg.raw(sender, "§e" + preset.id() + " §7- " + preset.name() + ": " + preset.description());
         }
     }
 
     private static void usage(CommandSender sender) {
-        sender.sendMessage("§e/setup §7- open the setup wizard");
-        sender.sendMessage("§e/setup status §7- is setup done, and what is on or off");
-        sender.sendMessage("§e/setup presets §7- list the starting points");
-        sender.sendMessage("§e/setup apply <preset> §7- apply a preset without the menu");
-        sender.sendMessage("§e/setup module <module> §7- commands, settings, permissions and data of one module");
-        sender.sendMessage("§e/setup reset §7- mark setup as not done (settings stay)");
+        Msg.raw(sender, "§e/setup §7- open the setup wizard");
+        Msg.raw(sender, "§e/setup status §7- is setup done, and what is on or off");
+        Msg.raw(sender, "§e/setup presets §7- list the starting points");
+        Msg.raw(sender, "§e/setup apply <preset> §7- apply a preset without the menu");
+        Msg.raw(sender, "§e/setup module <module> §7- commands, settings, permissions and data of one module");
+        Msg.raw(sender, "§e/setup reset §7- mark setup as not done (settings stay)");
     }
 
     @Override

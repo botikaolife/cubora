@@ -160,7 +160,7 @@ public final class WarpSpawnCommands implements CommandExecutor, TabCompleter, L
             MenuManager.openPaged(player, "Warps", entries, 0);
             return;
         }
-        Component line = Component.text("Warps (" + warps.size() + "): ", NamedTextColor.GRAY);
+        Component line = Component.text(Msg.tr(player, "Warps") + " (" + warps.size() + "): ", NamedTextColor.GRAY);
         for (int i = 0; i < warps.size(); i++) {
             String n = warps.get(i).name();
             line = line.append(Component.text(n, NamedTextColor.AQUA).clickEvent(ClickEvent.runCommand("/warp " + n)));
@@ -195,7 +195,7 @@ public final class WarpSpawnCommands implements CommandExecutor, TabCompleter, L
             if (icon == null || !icon.isItem()) Msg.err(player, "'" + args[1] + "' isn't an item, so the icon was not changed.");
             else store.setIcon(args[0], icon.name());
         }
-        Msg.ok(player, (exists ? "Moved warp '" : "Warp '") + args[0] + (exists ? "' here." : "' created."));
+        Msg.ok(player, exists ? "Moved warp '" + args[0] + "' here." : "Warp '" + args[0] + "' created.");
     }
 
     private void delWarp(Player player, String[] args) {

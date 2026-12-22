@@ -134,6 +134,19 @@ public final class EconomyService implements Listener {
         return result;
     }
 
+    /** Opens an account that does not exist yet. Blocking. */
+    public void openNow(UUID uuid, long startingCents) {
+        store.ensureAccount(uuid, startingCents);
+    }
+
+    /** Money that another plugin gives or takes; taking fails when there is not enough. Blocking. */
+    public EconomyStore.Result pluginNow(UUID who, boolean give, long cents, String type, String actor, String note, long startingCents) {
+        store.ensureAccount(who, startingCents);
+        EconomyStore.Result result = give ? store.deposit(who, cents, type, actor, note) : store.withdraw(who, cents, type, actor, note);
+        if (result.ok()) refresh(who);
+        return result;
+    }
+
     public void depositAsync(UUID to, long cents, String type, String actor, String note, Consumer<EconomyStore.Result> then) {
         Tasks.db(plugin, db, () -> {
             EconomyStore.Result result = store.deposit(to, cents, type, actor, note);

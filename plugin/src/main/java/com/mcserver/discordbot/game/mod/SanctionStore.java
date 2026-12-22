@@ -12,10 +12,21 @@ public class SanctionStore {
 
     private static final String COLUMNS = "id, target_uuid, target_name, actor_name, kind, reason, created_at, expires_at, revoked_at, revoked_by";
 
+    /** Told about each new ban and kick, on the thread that stored it. */
+    @FunctionalInterface
+    public interface Listener {
+        void added(UUID target, String targetName, String actorName, String kind, String reason, Long expiresAt);
+    }
+
     private final Database db;
+    private volatile Listener listener = (target, name, actor, kind, reason, expires) -> { };
 
     public SanctionStore(Database db) {
         this.db = db;
+    }
+
+    public void onAdd(Listener to) {
+        this.listener = to;
     }
 
     public long add(UUID target, String targetName, UUID actor, String actorName, String kind, String reason, long now, Long expiresAt) {
@@ -27,6 +38,7 @@ public class SanctionStore {
             Long last = db.queryOne("SELECT last_insert_rowid()", r -> r.getLong(1));
             id[0] = last == null ? 0 : last;
         });
+        listener.added(target, targetName, actorName, kind, reason, expiresAt);
         return id[0];
     }
 

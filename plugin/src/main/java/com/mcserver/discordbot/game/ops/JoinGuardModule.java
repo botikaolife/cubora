@@ -123,7 +123,7 @@ public final class JoinGuardModule implements Listener, CommandExecutor, TabComp
     }
 
     private static void refuse(AsyncPlayerPreLoginEvent e, String why) {
-        e.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, Component.text(why));
+        e.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, Component.text(Msg.tr(null, why)));
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

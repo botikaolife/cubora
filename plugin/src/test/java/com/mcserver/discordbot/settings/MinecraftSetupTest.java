@@ -35,10 +35,12 @@ class MinecraftSetupTest {
     }
 
     /** Minecraft modules in the catalog, and how many of them ship switched on. */
-    private static final int MC_MODULES = 58;
-    private static final int ON_BY_DEFAULT = 19;
+    private static final int MC_MODULES = 67;
+    private static final int ON_BY_DEFAULT = 20;
     /** The MAJOR-IV modes; no setup preset turns them on, a profile does. */
     private static final int MODES = 8;
+    /** The MAJOR-IX modules; presets leave them as they are. One of them, the API, ships switched on. */
+    private static final int CONNECT = 9;
 
     private SettingsAdminTest.MapConfig config;
     private SettingsAdminTest.MemStore store;
@@ -125,8 +127,8 @@ class MinecraftSetupTest {
         setup.choose(draft, "minimal");
         MinecraftSetup.Outcome out = setup.apply(draft, "Alex");
         assertTrue(out.completed(), out.toString());
-        assertEquals(ON_BY_DEFAULT - 2, out.changed().size());
-        assertEquals(MC_MODULES - (ON_BY_DEFAULT - 2), out.unchanged());
+        assertEquals(ON_BY_DEFAULT - 3, out.changed().size());
+        assertEquals(MC_MODULES - (ON_BY_DEFAULT - 3), out.unchanged());
         assertEquals(List.of(), out.failed());
         assertFalse(on("economy"));
         assertEquals(1, fakes.get("economy").disabled);
@@ -137,7 +139,7 @@ class MinecraftSetupTest {
         setup.choose(again, "full");
         MinecraftSetup.Outcome back = setup.apply(again, "Alex");
         assertTrue(back.completed());
-        assertEquals(MC_MODULES - MODES - 2, back.changed().size());
+        assertEquals(MC_MODULES - MODES - CONNECT - 2, back.changed().size());
         assertTrue(on("economy"));
         assertEquals(2, fakes.get("economy").enabled, "started once at boot, once more by setup");
     }
@@ -222,7 +224,7 @@ class MinecraftSetupTest {
         // Economy fails, and the eleven economy add-ons the full preset turns on cannot start without it.
         assertEquals(12, out.failed().size(), out.failed().toString());
         assertTrue(out.failed().stream().anyMatch(f -> f.startsWith("Economy:")), out.failed().toString());
-        assertEquals(MC_MODULES - MODES - 14, out.changed().size(), "the other modules still switched");
+        assertEquals(MC_MODULES - MODES - CONNECT - 14, out.changed().size(), "the other modules still switched");
         assertFalse(on("economy"), "the failed module keeps its old state");
         assertFalse(setup.status().completed());
     }
@@ -234,7 +236,7 @@ class MinecraftSetupTest {
         setup.choose(draft, "minimal");
         MinecraftSetup.Outcome out = setup.apply(draft, "Alex");
         assertFalse(out.completed());
-        assertEquals(ON_BY_DEFAULT - 2, out.changed().size());
+        assertEquals(ON_BY_DEFAULT - 3, out.changed().size());
         assertTrue(out.warning().contains("could not remember"));
         assertFalse(on("economy"));
         assertTrue(warnings.stream().anyMatch(w -> w.contains("/setup marker")));
@@ -312,7 +314,23 @@ class MinecraftSetupTest {
         assertEquals(List.of("homes", "warps", "spawn", "tpa", "rtp", "economy", "trade", "kits", "stats", "moderation", "activity", "announcements", "protection",
                 "adminutils", "social", "mail", "chat", "chatfilter", "visuals", "staff", "reports", "appeals", "claims", "blocklog",
                 "rewards", "banknotes", "shop", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks",
-                "worldrules", "hearts", "hardcore", "plots", "islands", "mines", "factions", "roleplay", "friends", "parties", "clans", "arenas", "gameevents", "bundles", "menus", "automation", "customcommands", "health", "backups", "security", "joinguard", "privacy"), setup.moduleIdList());
+                "worldrules", "hearts", "hardcore", "plots", "islands", "mines", "factions", "roleplay", "friends", "parties", "clans", "arenas", "gameevents", "bundles", "menus", "automation", "customcommands", "health", "backups", "security", "joinguard", "privacy",
+                "vault", "placeholders", "luckperms", "bedrock", "worldedit", "regions", "api", "language", "datamove"), setup.moduleIdList());
+    }
+
+    @Test
+    void presetsLeaveConnectionsToOtherPluginsAloneUnlessTheyCouldNotRun() {
+        assertTrue(manager.setEnabled("vault", true, "Alex").ok());
+        assertTrue(manager.setEnabled("language", true, "Alex").ok());
+        MinecraftSetup.Draft draft = setup.newDraft();
+        setup.choose(draft, "full");
+        assertEquals(List.of(), setup.apply(draft, "Alex").failed());
+        assertTrue(on("vault") && on("language") && on("api"));
+        assertFalse(on("luckperms"));
+        setup.choose(draft, "minimal");
+        assertEquals(List.of(), setup.apply(draft, "Alex").failed());
+        assertFalse(on("vault"), "it needs the money, which this preset switches off");
+        assertTrue(on("language") && on("api"));
     }
 
     @Test

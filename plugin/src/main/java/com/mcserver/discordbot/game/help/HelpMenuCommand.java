@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.game.help;
 
+import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.game.gui.Items;
 import com.mcserver.discordbot.game.gui.MenuManager;
 import com.mcserver.discordbot.settings.SettingsService;
@@ -49,13 +50,13 @@ public final class HelpMenuCommand implements CommandExecutor, TabCompleter {
                 .filter(t -> t.id().equals(args[0].toLowerCase(Locale.ROOT)))
                 .findFirst().orElse(null);
         if (topic == null) {
-            sender.sendMessage("§cNo help topic called " + args[0] + ".");
+            Msg.raw(sender, "§cNo help topic called " + args[0] + ".");
             sendTopics(sender, topics, label);
             return true;
         }
-        sender.sendMessage("§6" + topic.title());
+        Msg.raw(sender, "§6" + topic.title());
         for (HelpTopics.Entry entry : topic.entries()) {
-            sender.sendMessage(line(plugin.getCommand(entry.command())));
+            sender.sendMessage(line(sender, plugin.getCommand(entry.command())));
         }
         return true;
     }
@@ -102,24 +103,24 @@ public final class HelpMenuCommand implements CommandExecutor, TabCompleter {
                             "§7" + listed.getDescription(), "§8Click to put it in your chat box"),
                     e -> {
                         MenuManager.close(player);
-                        player.sendMessage(line(listed));
+                        player.sendMessage(line(player, listed));
                     }));
         }
         return list;
     }
 
     private static void sendTopics(CommandSender sender, List<HelpTopics.Topic> topics, String label) {
-        sender.sendMessage("§6Minecord help");
+        Msg.raw(sender, "§6Minecord help");
         for (HelpTopics.Topic topic : topics) {
-            sender.sendMessage("§e/" + label + " " + topic.id() + " §7- " + topic.title());
+            Msg.raw(sender, "§e/" + label + " " + topic.id() + " §7- " + Msg.tr(sender, topic.title()));
         }
     }
 
     /** One command as a chat line; clicking it fills the chat box without running anything. */
-    private static Component line(PluginCommand command) {
+    private static Component line(CommandSender to, PluginCommand command) {
         return Component.text(command.getUsage(), NamedTextColor.YELLOW)
-                .append(Component.text(" - " + command.getDescription(), NamedTextColor.GRAY))
+                .append(Component.text(" - " + Msg.tr(to, command.getDescription()), NamedTextColor.GRAY))
                 .clickEvent(ClickEvent.suggestCommand("/" + command.getName() + " "))
-                .hoverEvent(HoverEvent.showText(Component.text("Click to type this command")));
+                .hoverEvent(HoverEvent.showText(Component.text(Msg.tr(to, "Click to type this command"))));
     }
 }

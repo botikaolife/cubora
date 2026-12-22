@@ -4,6 +4,8 @@ import com.mcserver.discordbot.admin.Tier;
 import com.mcserver.discordbot.bridge.BridgeFormat;
 import com.mcserver.discordbot.commands.SlashCapable;
 import com.mcserver.discordbot.game.audit.AuditLog;
+import com.mcserver.discordbot.game.doctor.Checkup;
+import com.mcserver.discordbot.game.doctor.Doctor;
 import com.mcserver.discordbot.game.ops.BackupFiles;
 import com.mcserver.discordbot.game.ops.HealthModule;
 import com.mcserver.discordbot.game.ops.OpsAlerts;
@@ -31,6 +33,10 @@ import net.dv8tion.jda.api.interactions.commands.build.SubcommandData;
 import net.dv8tion.jda.api.interactions.components.buttons.Button;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.function.Supplier;
 
 /**
@@ -118,7 +124,7 @@ public final class OpsCommand implements CrossCommand, SlashCapable, Interaction
 
     @Override public String getName() { return "ops"; }
     @Override public String getDescription() { return "Server health, backups and warnings of the Minecraft server (staff)"; }
-    @Override public String getUsage() { return "/ops <health|trend|backups|backup|signals|access|actions|setup|off>"; }
+    @Override public String getUsage() { return "/ops <health|trend|backups|backup|signals|access|actions|check|setup|off>"; }
     @Override public String getExample() { return "/ops health"; }
 
     @Override
@@ -133,6 +139,7 @@ public final class OpsCommand implements CrossCommand, SlashCapable, Interaction
                 new SubcommandData("signals", "What someone should look at"),
                 new SubcommandData("access", "Who has staff access in Minecraft"),
                 new SubcommandData("actions", "Sensitive staff actions nobody looked at yet"),
+                new SubcommandData("check", "What still needs fixing on the server"),
                 new SubcommandData("setup", "Choose the staff channel for alerts").addOptions(
                         new OptionData(OptionType.CHANNEL, "channel", "A channel only staff can read", true).setChannelTypes(ChannelType.TEXT)),
                 new SubcommandData("off", "Stop posting alerts"));
@@ -158,6 +165,7 @@ public final class OpsCommand implements CrossCommand, SlashCapable, Interaction
             case "signals" -> answer(event, "security", this::signals);
             case "access" -> answer(event, "security", this::access);
             case "actions" -> answer(event, "security", this::actions);
+            case "check" -> ctx.answer(event, () -> CrossContext.Reply.of(check()));
             case "setup", "off" -> channel(event, guild, sub.equals("setup"));
             default -> answer(event, "health", this::health);
         }
@@ -203,6 +211,30 @@ public final class OpsCommand implements CrossCommand, SlashCapable, Interaction
             sb.append("**").append(plain(i.id())).append("** <t:").append(i.at()).append(":R>, ").append(Math.max(1, i.bytes() / (1024 * 1024))).append(" MB").append(i.worlds() ? ", with worlds" : "").append('\n');
         }
         return sb.append("Putting one back is done in Minecraft or the console: `/backup restore`.").toString();
+    }
+
+    /** The same list as {@code /minecord check}, without what is fine. */
+    private String check() {
+        CompletableFuture<List<Checkup.Finding>> found = new CompletableFuture<>();
+        ctx.bridge.callSyncBlocking(() -> {
+            ctx.game.doctor().check(found::complete);
+            return null;
+        });
+        List<Checkup.Finding> all;
+        try {
+            all = found.get(10, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            all = null;
+        } catch (ExecutionException | TimeoutException e) {
+            all = null;
+        }
+        if (all == null) return "The check gave no answer. Try `/minecord check` in the console.";
+        StringBuilder sb = new StringBuilder("**").append(Doctor.summary(all)).append("**\n");
+        for (Checkup.Finding f : all) {
+            if (f.level() != Checkup.Level.GOOD) sb.append(f.level() == Checkup.Level.FIX ? "🔴 " : "🟡 ").append(plain(f.text())).append(' ').append(plain(f.fix())).append('\n');
+        }
+        return CrossContext.clip(sb.toString(), 1900);
     }
 
     private void backup(SlashCommandInteractionEvent event, Guild guild, boolean worlds) {

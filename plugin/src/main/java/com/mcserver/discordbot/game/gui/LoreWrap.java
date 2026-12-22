@@ -12,7 +12,8 @@ public final class LoreWrap {
      * Lines of at most {@code width} characters (a single longer word keeps its own line). A leading {@code §x}
      * colour code is repeated on every line, because lore lines do not inherit colour.
      */
-    public static List<String> wrap(String text, int width) {
+    public static List<String> wrap(String original, int width) {
+        String text = MenuManager.tr(original); // before it is cut into lines
         String colour = text.length() >= 2 && text.charAt(0) == '\u00a7' ? text.substring(0, 2) : "";
         String body = colour.isEmpty() ? text : text.substring(2);
         List<String> out = new ArrayList<>();

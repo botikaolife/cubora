@@ -433,6 +433,26 @@ gameplay:
   privacy:
     enabled: false             # /mydata: players see, copy or ask to delete their data
 
+  # Other plugins. /integrations shows which of them are on this server and connected.
+  vault:
+    enabled: false             # Other plugins use Minecord's money through Vault
+  placeholders:
+    enabled: false             # PlaceholderAPI, both ways
+  luckperms:
+    enabled: false             # LuckPerms groups count as ranks; {prefix} and {suffix} in the chat format
+  bedrock:
+    enabled: false             # Geyser and Floodgate: knows who plays on Bedrock Edition
+  worldedit:
+    enabled: false             # WorldEdit selections for arenas and mines
+  regions:
+    enabled: false             # Claims and random teleports stay out of WorldGuard regions
+  api:
+    enabled: true              # For developers of other plugins; does nothing until one asks
+  language:
+    enabled: false             # /messages: German, Spanish and French, and your own wording
+  datamove:
+    enabled: false             # /datamove: take over data from EssentialsX, and export yours
+
   # Per-world overrides: a module listed here keeps running, but its commands are refused to players in that world.
   # Example:
   #   world_nether:

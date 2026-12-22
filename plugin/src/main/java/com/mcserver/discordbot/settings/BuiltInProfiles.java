@@ -67,6 +67,7 @@ public final class BuiltInProfiles {
             on.addAll(p.extra());
             Map<String, String> values = new LinkedHashMap<>();
             for (ModuleDefinition m : registry.modules()) {
+                if (ConnectModules.IDS.contains(m.id()) && on.containsAll(registry.requirements(m.id()))) continue;
                 if (m.side() == ModuleSide.MINECRAFT) values.put(m.enabledKey(), Boolean.toString(on.contains(m.id())));
             }
             for (String key : new TreeSet<>(p.values().keySet())) {

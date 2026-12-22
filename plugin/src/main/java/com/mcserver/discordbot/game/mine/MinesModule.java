@@ -9,6 +9,7 @@ import com.mcserver.discordbot.game.teleport.TeleportService;
 import com.mcserver.discordbot.game.util.Confirm;
 import com.mcserver.discordbot.game.util.Lookup;
 import com.mcserver.discordbot.game.util.Money;
+import com.mcserver.discordbot.game.hook.Outside;
 import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.game.util.Names;
 import com.mcserver.discordbot.game.util.Places;
@@ -59,7 +60,7 @@ public final class MinesModule implements Listener, CommandExecutor, TabComplete
 
     public static final String ADMIN = "minecord.mines.admin";
 
-    private static final List<String> STAFF = List.of("pos1", "pos2", "create", "delete", "fill", "rank", "timer", "setspawn", "refill", "info", "setrank", "help");
+    private static final List<String> STAFF = List.of("pos1", "pos2", "selection", "create", "delete", "fill", "rank", "timer", "setspawn", "refill", "info", "setrank", "help");
 
     private static final class State {
         MineStore.Mine mine;
@@ -70,6 +71,7 @@ public final class MinesModule implements Listener, CommandExecutor, TabComplete
     }
 
     private final Plugin plugin;
+    private final Outside outside;
     private final Database db;
     private final GameConfig config;
     private final SettingsService settings;
@@ -88,7 +90,8 @@ public final class MinesModule implements Listener, CommandExecutor, TabComplete
     private BukkitTask timer;
 
     public MinesModule(Plugin plugin, Database db, GameConfig config, SettingsService settings, MineStore store, TeleportService teleports,
-                       PlayerDirectory directory, AuditLog audit) {
+                       PlayerDirectory directory, AuditLog audit, Outside outside) {
+        this.outside = outside;
         this.plugin = plugin;
         this.db = db;
         this.config = config;
@@ -317,12 +320,23 @@ public final class MinesModule implements Listener, CommandExecutor, TabComplete
             Msg.ok(sender, "Corner " + sub.substring(3) + ": " + at.getBlockX() + ", " + at.getBlockY() + ", " + at.getBlockZ() + " (the block your feet are in).");
             return;
         }
+        if (sub.equals("selection")) {
+            Outside.Selection s = sender instanceof Player p ? outside.selection(p) : null;
+            if (!(sender instanceof Player p)) Msg.err(sender, "Select the mine in game.");
+            else if (!outside.hasSelections()) Msg.err(sender, "That needs WorldEdit and the worldedit module: /settings set worldedit.enabled on.");
+            else if (s == null) Msg.err(sender, "Select two corners in this world with WorldEdit first.");
+            else {
+                corners.put(p.getUniqueId(), new Location[] {s.low(), s.high()});
+                Msg.ok(sender, "Both corners set from your selection. Next: /mine create <name>.");
+            }
+            return;
+        }
         if (sub.equals("setrank")) {
             setRank(sender, args);
             return;
         }
         if (sub.equals("help") || args.length < 2) {
-            Msg.info(sender, "/mine pos1 | pos2 | create <name> | fill <name> <BLOCK weight, ...> | rank <name> <rank|none> | timer <name> <minutes> | setspawn <name> | refill <name> | info <name> | delete <name> | setrank <player> <rank> [prestige]");
+            Msg.info(sender, "/mine pos1 | pos2 | selection | create <name> | fill <name> <BLOCK weight, ...> | rank <name> <rank|none> | timer <name> <minutes> | setspawn <name> | refill <name> | info <name> | delete <name> | setrank <player> <rank> [prestige]");
             return;
         }
         String name = args[1].toLowerCase(Locale.ROOT);
@@ -583,7 +597,7 @@ public final class MinesModule implements Listener, CommandExecutor, TabComplete
             if (args.length == 1) {
                 out.add("list");
                 out.addAll(mines.keySet());
-                if (admin) out.addAll(List.of("pos1", "pos2", "create", "fill", "rank", "timer", "setspawn", "refill", "info", "delete", "setrank"));
+                if (admin) out.addAll(List.of("pos1", "pos2", "selection", "create", "fill", "rank", "timer", "setspawn", "refill", "info", "delete", "setrank"));
             } else if (admin && args.length == 2) out.addAll(args[0].equalsIgnoreCase("setrank") ? Lookup.onlineNames() : new ArrayList<>(mines.keySet()));
             else if (admin && args.length == 3 && (args[0].equalsIgnoreCase("rank") || args[0].equalsIgnoreCase("setrank"))) for (MineRules.Rank r : ladder) out.add(r.name());
         }

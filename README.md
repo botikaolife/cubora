@@ -4,7 +4,7 @@
 
 MineCord is open source. The current default architecture is a Paper plugin with an embedded JDA bot and local SQLite data. The Discord bot runs while the Minecraft Paper process is running; it is not a separate hosted always-on service.
 
-> **Development status:** active development, no stable release yet. See [`docs/ROADMAP.md`](docs/ROADMAP.md) for what is done and planned, and [`CHANGELOG.md`](CHANGELOG.md) for recent changes.
+> **Development status:** active development, no stable release yet. A release candidate is being prepared; [`docs/RELEASING.md`](docs/RELEASING.md) lists what is left to try with real people and a real bot. See [`docs/ROADMAP.md`](docs/ROADMAP.md) for what is done and planned, and [`CHANGELOG.md`](CHANGELOG.md) for recent changes.
 
 ## Product direction
 
@@ -29,7 +29,7 @@ Development is grouped into a Beta band and nine Major bands. See [`docs/ROADMAP
 
 ## Build and installation
 
-The current source targets the Paper/Java/JDA versions declared in `plugin/pom.xml` and plugin metadata. Use a matching Paper server. Build from source with Maven:
+One jar runs on Paper 1.20.1 and newer; [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) lists the tested versions. Build from source with Maven:
 
 ```bash
 cd plugin && mvn -B -q verify
@@ -37,7 +37,9 @@ cd plugin && mvn -B -q verify
 
 This runs the tests and produces `plugin/target/minecord.jar`.
 
-For installation, Discord bot setup, permissions and data backups, see [`INSTALL.md`](INSTALL.md).
+For installation, Discord bot setup, permissions and data backups, see [`INSTALL.md`](INSTALL.md). After installing, `/minecord check` lists what still needs fixing.
+
+MineCord works with Vault, PlaceholderAPI, LuckPerms, Geyser/Floodgate, WorldEdit and WorldGuard ([`docs/INTEGRATIONS.md`](docs/INTEGRATIONS.md)), takes over data from EssentialsX ([`docs/UPGRADING.md`](docs/UPGRADING.md)), has an API for other plugins ([`docs/API.md`](docs/API.md)) and can be translated ([`docs/TRANSLATING.md`](docs/TRANSLATING.md)).
 
 ## Security and contributions
 

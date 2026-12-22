@@ -207,6 +207,22 @@ public class EconomyStore {
         return out[0];
     }
 
+    /**
+     * Takes over a balance from another plugin. Without {@code replace} someone who already has an account keeps it.
+     * Returns whether anything was written. Must run inside the caller's transaction.
+     */
+    public boolean importWithin(UUID uuid, long cents, boolean replace, String type, String actor, String note) {
+        if (cents < 0 || cents > Money.MAX_CENTS) return false;
+        Long before = find(uuid);
+        if (before != null && !replace) return false;
+        write(uuid, cents);
+        long had = before == null ? 0 : before;
+        // Money that went down is logged as leaving the player, like in set().
+        if (cents >= had) log(type, "", uuid.toString(), cents - had, -1, cents, actor, note);
+        else log(type, uuid.toString(), "", had - cents, cents, -1, actor, note);
+        return true;
+    }
+
     private void write(UUID uuid, long balance) {
         db.update("INSERT INTO balances(uuid, balance, updated_at) VALUES (?,?,?)"
                         + " ON CONFLICT(uuid) DO UPDATE SET balance = excluded.balance, updated_at = excluded.updated_at",

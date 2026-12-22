@@ -1,13 +1,16 @@
 package com.mcserver.discordbot.game.claim;
 
+import com.mcserver.discordbot.api.LandGuard;
 import com.mcserver.discordbot.db.Database;
 import com.mcserver.discordbot.game.audit.AuditLog;
+import com.mcserver.discordbot.game.hook.Outside;
 import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.game.util.PlayerDirectory;
 import com.mcserver.discordbot.game.util.Tasks;
 import com.mcserver.discordbot.settings.SettingsService;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
+import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.block.Container;
 import org.bukkit.command.Command;
@@ -41,6 +44,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiPredicate;
 
 /**
  * The {@code claims} module: chunk claims with trust and flags. {@code /claim}, {@code /unclaim}, {@code /trust},
@@ -64,12 +68,16 @@ public final class ClaimModule implements CommandExecutor, TabCompleter, Listene
     private final ClaimStore store;
     private final PlayerDirectory directory;
     private final AuditLog audit;
+    private final Outside outside;
+    /** Asks other plugins through the API's claim event. */
+    private volatile BiPredicate<Player, Chunk> mayClaim = (player, chunk) -> true;
     private final Map<String, ClaimStore.Claim> claims = new ConcurrentHashMap<>();
     private final Map<UUID, Set<UUID>> trust = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastWarning = new ConcurrentHashMap<>();
     private volatile boolean loaded;
 
-    public ClaimModule(Plugin plugin, Database db, SettingsService settings, ClaimStore store, PlayerDirectory directory, AuditLog audit) {
+    public ClaimModule(Plugin plugin, Database db, SettingsService settings, ClaimStore store, PlayerDirectory directory, AuditLog audit, Outside outside) {
+        this.outside = outside;
         this.plugin = plugin;
         this.db = db;
         this.settings = settings;
@@ -108,6 +116,16 @@ public final class ClaimModule implements CommandExecutor, TabCompleter, Listene
         trust.clear();
         lastWarning.clear();
         loaded = false;
+    }
+
+    public void mayClaim(BiPredicate<Player, Chunk> asked) {
+        this.mayClaim = asked;
+    }
+
+    /** Who owns the chunk, or null. */
+    public UUID ownerAt(Location at) {
+        ClaimStore.Claim c = claims.get(ClaimRules.key(at.getWorld().getName(), at.getBlockX() >> 4, at.getBlockZ() >> 4));
+        return c == null ? null : c.owner();
     }
 
     private ClaimStore.Claim at(Block block) {
@@ -171,6 +189,10 @@ public final class ClaimModule implements CommandExecutor, TabCompleter, Listene
         ClaimStore.Claim existing = claims.get(key);
         if (existing != null) {
             Msg.err(player, existing.owner().equals(player.getUniqueId()) ? "You already own this chunk." : "This chunk belongs to " + existing.ownerName() + ".");
+            return;
+        }
+        if (!outside.allows(player, player.getLocation(), LandGuard.Use.CLAIM) || !mayClaim.test(player, chunk)) {
+            Msg.err(player, "This land is protected and cannot be claimed.");
             return;
         }
         int owned = owned(player.getUniqueId()).size();
