@@ -28,9 +28,14 @@ SQLite, in `plugins/Minecord/minecord.db`. MySQL and other databases are not sup
 
 | Plugin | Tried with |
 |---|---|
-| Vault, PlaceholderAPI, Floodgate | A stand-in with the same methods, on all four versions above |
-| LuckPerms, WorldEdit, FastAsyncWorldEdit, WorldGuard, Geyser alone | Not on a server yet |
-| EssentialsX import | Files in EssentialsX's format, not from a real server |
+| Vault 1.7.3, PlaceholderAPI 2.12.3, LuckPerms 5.5.95 | The real plugins with two scripted players on 1.20.1 and 1.21.11; started on 26.3 |
+| WorldEdit 7.3.1 and WorldGuard 7.0.9 | The real plugins with two scripted players on 1.20.1 with Java 21, which these versions need |
+| FastAsyncWorldEdit 2.16.3 and WorldGuard 7.0.17 | The real plugins with two scripted players on 1.21.11 |
+| WorldEdit 7.4.7-beta-01, WorldGuard 7.0.22, Geyser 2.12.2 | The real plugins started on 26.3, without players |
+| EssentialsX 2.20.1 and 2.22.1 | Money, a home and a warp made by the real plugin, taken over on 1.20.1 and 1.21.11 |
+| Floodgate | A stand-in with the same methods; no Bedrock player has joined yet |
+
+None of the real plugins was tried on 26.4.1.
 
 Minecord has some of the same commands as EssentialsX and CMI. Running both works, but decide whose `/home` you want: switch off the module here, or the command there.
 

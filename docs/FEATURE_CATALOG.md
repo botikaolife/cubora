@@ -128,8 +128,8 @@ Each is a module of its own, off by default (only `api` is on), and the core wor
 
 | Module | What it does | Evidence |
 |---|---|---|
-| `vault`, `placeholders`, `bedrock` | Money for other plugins; values both ways; Bedrock players | Present in source; tried on Paper with stand-ins, not with the real plugins |
-| `luckperms`, `worldedit`, `regions` | Groups as ranks and prefixes; selections; land kept free | Present in source; not tried on a server |
+| `vault`, `placeholders`, `bedrock` | Money for other plugins; values both ways; Bedrock players | Present in source; tried with the real Vault and PlaceholderAPI, Floodgate only as a stand-in |
+| `luckperms`, `worldedit`, `regions` | Groups as ranks and prefixes; selections; land kept free | Present in source; tried with the real plugins on Paper 1.20.1 and 1.21.11 |
 | `api` | Service and events for other plugins, see [API.md](API.md) | Tried on Paper with a test plugin |
 | `language` | German, Spanish, French and your own wording, see [TRANSLATING.md](TRANSLATING.md) | Tried on Paper; translations not checked by native speakers |
 | `datamove` | EssentialsX and Vault import, CSV and JSON export | Tried on Paper |
