@@ -10,7 +10,7 @@ public final class OpsModules {
 
     /** Actions in the audit trail that a second person should look at. A trailing star stands for any ending. */
     public static final String SENSITIVE = "ban,unban,rollback,maintenance-*,profile-*,whitelist-*,appeal-*,clan-*,faction-*,island-delete,plot-owner,plot-reset,hearts-*,lives-*,"
-            + "crate.give,bundle.give,custom.*,automation.run,backup.delete,backup.restore,privacy.approve,privacy.export,datamove.*,remote.*,staffunlink,money.*,ranksync.*,modsync.*";
+            + "crate.give,bundle.give,custom.*,automation.run,group.*,chestshop.*,backup.delete,backup.restore,privacy.approve,privacy.export,datamove.*,remote.*,staffunlink,money.*,ranksync.*,modsync.*";
 
     private OpsModules() { }
 

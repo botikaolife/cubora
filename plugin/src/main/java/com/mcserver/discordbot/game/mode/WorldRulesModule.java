@@ -43,7 +43,7 @@ import java.util.Set;
 public final class WorldRulesModule implements Listener, CommandExecutor, TabCompleter {
 
     /** Modules whose commands and payouts stop in a money-off world. */
-    public static final Set<String> MONEY = Set.of("economy", "trade", "shop", "auction", "bank", "banknotes", "bounties", "crates", "rewards", "jobs");
+    public static final Set<String> MONEY = Set.of("economy", "trade", "shop", "auction", "bank", "banknotes", "bounties", "crates", "rewards", "jobs", "chestshops");
 
     private static final Map<String, String> RULES = new LinkedHashMap<>();
 

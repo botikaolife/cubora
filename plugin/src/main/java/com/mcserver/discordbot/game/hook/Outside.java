@@ -29,6 +29,9 @@ public final class Outside {
     volatile BiFunction<Player, String, String> text = NO_TEXT;
     volatile Function<UUID, String> prefix = NOTHING;
     volatile Function<UUID, String> suffix = NOTHING;
+    /** Those of Minecord's own groups, for players another plugin says nothing about. */
+    private volatile Function<UUID, String> ownPrefix = NOTHING;
+    private volatile Function<UUID, String> ownSuffix = NOTHING;
     volatile Function<UUID, Set<String>> groups = NO_GROUPS;
     volatile Predicate<UUID> bedrock = player -> false;
     volatile java.util.function.BooleanSupplier typedAnswers = () -> false;
@@ -39,9 +42,19 @@ public final class Outside {
     /** Fills {@code %...%}, {@code {prefix}} and {@code {suffix}} in a text the owner wrote. Never give it what a player wrote. Any thread. */
     public String fill(Player player, String ownersText) {
         String t = ownersText;
-        if (t.contains("{prefix}")) t = t.replace("{prefix}", prefix.apply(player.getUniqueId()));
-        if (t.contains("{suffix}")) t = t.replace("{suffix}", suffix.apply(player.getUniqueId()));
+        if (t.contains("{prefix}")) t = t.replace("{prefix}", first(prefix, ownPrefix, player));
+        if (t.contains("{suffix}")) t = t.replace("{suffix}", first(suffix, ownSuffix, player));
         return t.indexOf('%') < 0 ? t : text.apply(player, t);
+    }
+
+    private static String first(Function<UUID, String> one, Function<UUID, String> two, Player player) {
+        String text = one.apply(player.getUniqueId());
+        return text.isEmpty() ? two.apply(player.getUniqueId()) : text;
+    }
+
+    public void ownTexts(Function<UUID, String> prefix, Function<UUID, String> suffix) {
+        ownPrefix = prefix;
+        ownSuffix = suffix;
     }
 
     /** Lower-case names of the permission groups someone online is in. */

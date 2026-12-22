@@ -401,6 +401,10 @@ gameplay:
 
   clans:
     enabled: false             # /clan: lasting groups with roles, homes, bank, levels and leaderboards
+  groups:
+    enabled: false             # /group: permission groups, also for a limited time. Not needed with LuckPerms
+  chestshops:
+    enabled: false             # /chestshop: players sell and buy from a chest with a sign. Needs economy
   arenas:
     enabled: false             # /arena and /duel: minigames with queues, spectators and results
     # What the winner of a match gets: "<game or any> <reward>". Rewards: MONEY <amount>, ITEM <MATERIAL> <count>,
