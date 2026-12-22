@@ -788,6 +788,72 @@ final class Migrations {
                             + " active INTEGER NOT NULL DEFAULT 0,"
                             + " created_at INTEGER NOT NULL)",
                     "CREATE INDEX idx_characters ON mc_characters(uuid)"
+            ),
+            // v16 (MAJOR-V): friends, privacy choices, clans, and the roles and channels clans have on Discord. Parties are
+            // not stored. A disbanded clan keeps its row (deleted_at) for a while; only live clans need a unique name and tag.
+            List.of(
+                    "CREATE TABLE mc_friends ("
+                            + " a_uuid TEXT NOT NULL,"
+                            + " b_uuid TEXT NOT NULL,"
+                            + " created_at INTEGER NOT NULL,"
+                            + " PRIMARY KEY (a_uuid, b_uuid),"
+                            + " CHECK (a_uuid < b_uuid))",
+                    "CREATE TABLE mc_friend_requests ("
+                            + " from_uuid TEXT NOT NULL,"
+                            + " to_uuid TEXT NOT NULL,"
+                            + " created_at INTEGER NOT NULL,"
+                            + " PRIMARY KEY (from_uuid, to_uuid))",
+                    "CREATE TABLE mc_social_privacy ("
+                            + " uuid TEXT NOT NULL,"
+                            + " choice TEXT NOT NULL,"
+                            + " value TEXT NOT NULL,"
+                            + " PRIMARY KEY (uuid, choice))",
+                    "CREATE TABLE mc_clans ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " name TEXT NOT NULL COLLATE NOCASE,"
+                            + " tag TEXT NOT NULL COLLATE NOCASE,"
+                            + " description TEXT NOT NULL DEFAULT '',"
+                            + " flags TEXT NOT NULL DEFAULT '',"
+                            + " bank INTEGER NOT NULL DEFAULT 0 CHECK (bank >= 0),"
+                            + " xp INTEGER NOT NULL DEFAULT 0,"
+                            + " kills INTEGER NOT NULL DEFAULT 0,"
+                            + " created_at INTEGER NOT NULL,"
+                            + " deleted_at INTEGER,"
+                            + " roster TEXT NOT NULL DEFAULT '')",
+                    "CREATE UNIQUE INDEX idx_clans_name ON mc_clans(name) WHERE deleted_at IS NULL",
+                    "CREATE UNIQUE INDEX idx_clans_tag ON mc_clans(tag) WHERE deleted_at IS NULL",
+                    "CREATE TABLE mc_clan_members ("
+                            + " uuid TEXT PRIMARY KEY,"
+                            + " clan_id INTEGER NOT NULL,"
+                            + " name TEXT NOT NULL,"
+                            + " role TEXT NOT NULL CHECK (role IN ('LEADER','OFFICER','MEMBER')),"
+                            + " joined_at INTEGER NOT NULL)",
+                    "CREATE INDEX idx_clan_members ON mc_clan_members(clan_id)",
+                    "CREATE TABLE mc_clan_homes ("
+                            + " clan_id INTEGER NOT NULL,"
+                            + " name TEXT NOT NULL,"
+                            + " place TEXT NOT NULL,"
+                            + " PRIMARY KEY (clan_id, name))",
+                    "CREATE TABLE mc_clan_log ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " clan_id INTEGER NOT NULL,"
+                            + " actor TEXT NOT NULL,"
+                            + " action TEXT NOT NULL,"
+                            + " detail TEXT NOT NULL,"
+                            + " created_at INTEGER NOT NULL)",
+                    "CREATE INDEX idx_clan_log ON mc_clan_log(clan_id, id)",
+                    "CREATE TABLE dc_clan_links ("
+                            + " guild_id TEXT NOT NULL,"
+                            + " clan_id INTEGER NOT NULL,"
+                            + " role_id TEXT NOT NULL,"
+                            + " channel_id TEXT NOT NULL DEFAULT '',"
+                            + " created_at INTEGER NOT NULL,"
+                            + " PRIMARY KEY (guild_id, clan_id))",
+                    "CREATE TABLE dc_clan_roles ("
+                            + " guild_id TEXT NOT NULL,"
+                            + " clan_id INTEGER NOT NULL,"
+                            + " discord_id TEXT NOT NULL,"
+                            + " PRIMARY KEY (guild_id, clan_id, discord_id))"
             )
     );
 

@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The MAJOR-III cross-platform modules: they join a Discord account and a Minecraft player. All are on the Discord
+ * The cross-platform modules of MAJOR-III, and clans on Discord from MAJOR-V: they join a Discord account and a Minecraft player. All are on the Discord
  * side, because they need the bot. They are on by default but each does nothing until staff or the player set it up;
  * anything that moves money or mirrors punishments has its own switch that ships off. Pure data.
  */
@@ -29,6 +29,7 @@ public final class CrossModules {
     public static final String FEEDS = "mcfeeds";
     public static final String MONEY = "discordmoney";
     public static final String REMOTE = "remote";
+    public static final String CLANSYNC = "clansync";
 
     /** The modules with Discord commands; servers may switch each one off with {@code /modules}. */
     public static final List<CommunityModules.Def> ALL = List.of(
@@ -42,7 +43,9 @@ public final class CrossModules {
             def(NOTIFY, "Notifications", "Private messages about Minecraft events, chosen by each player.", "notify"),
             def(FEEDS, "Minecraft feeds", "Posts Minecraft reports, punishments, auctions and more in chosen channels.", "mcfeeds"),
             def(MONEY, "Money on Discord", "Balance, history and confirmed payments for linked players.", "money"),
-            def(REMOTE, "Remote controls", "Maintenance, announcements, whitelist and player actions with audit.", "remote"));
+            def(REMOTE, "Remote controls", "Maintenance, announcements, whitelist and player actions with audit.", "remote"),
+            def(CLANSYNC, "Clans on Discord", "A role and private channel per Minecraft clan, with clan chat both ways.", "clan",
+                    Permission.MANAGE_ROLES, Permission.MANAGE_CHANNEL, Permission.MESSAGE_HISTORY));
 
     private CrossModules() { }
 
@@ -92,6 +95,9 @@ public final class CrossModules {
         integer(r, "eventsync.reminder-minutes", EVENTSYNC, 15, 0, 1440, "Minutes before an event to remind players in game (0 = off).");
         bool(r, "eventsync.answers", EVENTSYNC, true, "Players may answer an event with /events going, maybe or no.");
 
+        integer(r, "clansync.max-clans", CLANSYNC, 40, 1, 200, "Most clans that get a role in one server (a category holds 50 channels).");
+
+        r.suggests(CLANSYNC, "clans", ACCOUNTS);
         r.suggests(CARDS, "stats", "economy", ACCOUNTS);
         r.suggests(RANKSYNC, ACCOUNTS);
         r.suggests(MODSYNC, "moderation", ACCOUNTS);

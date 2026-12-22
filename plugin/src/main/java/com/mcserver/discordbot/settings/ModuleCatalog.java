@@ -46,7 +46,7 @@ public final class ModuleCatalog {
         r.define(SettingDefinition.integer("mail.max-inbox", "mail", 50, 1, 500, null, "Most messages one mailbox holds."));
         gameplay(r, "chat", "Chat format", "Chat format with ranks, colours and an optional local channel.", false);
         r.define(SettingDefinition.string("chat.format", "chat", com.mcserver.discordbot.game.chat.ChatFormat.DEFAULT, 200, null,
-                "Chat line: {rank}, {name}, {world}, {message}; & colours."));
+                "Chat line: {rank}, {clan}, {name}, {world}, {message}; & colours."));
         r.define(SettingDefinition.integer("chat.local-radius", "chat", 0, 0, 10000, null, "Blocks local chat reaches (0 = no local channel)."));
         r.define(SettingDefinition.bool("chat.colours", "chat", true, null, "Players with minecord.chat.colour may use & colours."));
         gameplay(r, "chatfilter", "Chat filter", "Blocked words, capitals, links and spam in Minecraft chat.", false);
@@ -139,6 +139,8 @@ public final class ModuleCatalog {
         for (String feeder : java.util.List.of("rewards", "jobs", "quests")) r.suggests(feeder, "achievements", "seasons");
         // MAJOR-IV: mode mechanics and per-world rules. Off by default; see ModeModules.
         ModeModules.register(r);
+        // MAJOR-V: friends, parties and clans. Off by default; see SocialModules.
+        SocialModules.register(r);
         r.register(new ModuleDefinition("leveling", "Leveling", "Chat XP, levels, /rank and /leaderboard on Discord.",
                 ModuleSide.DISCORD, true, "features.leveling"));
         r.define(SettingDefinition.integer("leveling.xp-per-message", "leveling", 15, 1, 1000, "leveling.xp-per-message",

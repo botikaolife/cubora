@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased: MAJOR-V-01 friends, parties and clans (Minecraft side checked with test players; Discord side not live-tested)
+### Added
+- Three modules, all off by default, each working without the others.
+  - `friends`: `/friend` with requests (also to offline players), a list, join and leave notices, and teleporting to friends who allow it.
+  - `parties`: `/party` with invitations, party chat, no friendly fire, teleporting to members, and `/party summon` to call everyone over. A member who disconnects keeps their place for a while. Parties end when the server restarts.
+  - `clans`: `/clan` (also `/clans` and `/guild`) with a leader, officers and members, clan homes, a shared bank, levels from kills, clan chat, a friendly-fire switch, leaderboards and a log. Leaders cannot leave without handing over, and disbanding asks twice. Staff can disband, restore, rename and change the leader with `/clan admin`.
+- `privacy` in each command lets a player choose who may ask them, and what friends can see and do. A "no" holds for a while, also when the same player asks from a new group, and nobody can send more than five invitations a minute.
+- `clansync` on Discord: `/clan info` and `/clan top` for everyone. After an admin runs `/clan setup`, each clan gets a role and, if wanted, a private channel with clan chat both ways for linked members. `/clan cleanup` removes what the bot made.
+- `{clan}` in the chat format shows the clan tag. The default format now contains it; a format you set yourself is left alone.
+- Built-in profiles and the Full survival preset turn on the social modules that fit them. Hardcore, Prison, Minigames and Roleplay keep the teleports off.
+- Migration v16 adds friends, privacy choices, clans and their Discord links. New permissions: `minecord.friends`, `minecord.parties`, `minecord.clans` (everyone by default) and `minecord.clans.admin`.
+### Changed
+- `/modules` now suggests modules while you type, because Discord shows at most 25 fixed choices.
+- Before release, test with a Discord bot: run `/clan setup` with two linked players in a clan and check the role, the private channel and chat both ways; kick one and check that the role goes; rename and disband the clan; let a muted player write in the clan channel; run `/clan cleanup`; type in the `/modules` option.
+
 ## Unreleased: Paper 1.20.1 and newer (checked on test servers without players)
 ### Changed
 - One jar now supports Paper 1.20.1 up to 26.3. Support for 26.4, still alpha, is best effort. The build uses the 1.20.1 API so newer-only calls cannot slip in.

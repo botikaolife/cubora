@@ -392,6 +392,15 @@ gameplay:
   roleplay:
     enabled: false             # /character, /ooc, /emote and /roll
 
+  friends:
+    enabled: false             # /friend: requests, list, online notices and teleporting (see /settings list friends)
+
+  parties:
+    enabled: false             # /party: small groups with chat, no friendly fire and a call to the leader
+
+  clans:
+    enabled: false             # /clan: lasting groups with roles, homes, bank, levels and leaderboards
+
   # Per-world overrides: a module listed here keeps running, but its commands are refused to players in that world.
   # Example:
   #   world_nether:

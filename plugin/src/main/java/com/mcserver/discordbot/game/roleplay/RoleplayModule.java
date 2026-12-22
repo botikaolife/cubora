@@ -105,6 +105,11 @@ public final class RoleplayModule implements Listener, CommandExecutor, TabCompl
         return c == null ? p.getName() : c.name();
     }
 
+    /** True while /ooc or /emote is speaking through the chat, on this thread. */
+    public boolean speaking() {
+        return mode.get() != null;
+    }
+
     // ---- chat
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

@@ -334,7 +334,26 @@ public final class ModuleGuide {
                     List.of("minecord.roleplay", "minecord.roleplay.admin"),
                     List.of(),
                     List.of(new Data("mc_characters", "characters with name, age and biography")),
-                    "Replaces the chat format while roleplay.chat is on. The Discord bridge still relays all chat, also what only nearby players see: switch the bridge's chat off if that is not wanted.")));
+                    "Replaces the chat format while roleplay.chat is on. The Discord bridge still relays all chat, also what only nearby players see: switch the bridge's chat off if that is not wanted.")),
+            Map.entry("friends", new Guide("friends",
+                    List.of("teleport.cooldowns.tpa", WARMUP),
+                    List.of("minecord.friends"),
+                    List.of(),
+                    List.of(new Data("mc_friends", "friendships"), new Data("mc_friend_requests", "open friend requests"), new Data("mc_social_privacy", "who may ask, see and teleport")),
+                    "Each player decides with /friend privacy who may ask them, who sees them online and who may teleport to them.")),
+            Map.entry("parties", new Guide("parties",
+                    List.of("teleport.cooldowns.tpa", WARMUP),
+                    List.of("minecord.parties"),
+                    List.of(),
+                    List.of(new Data("mc_social_privacy", "who may invite")),
+                    "Parties are kept in memory: they survive switching the module off, but not a server restart.")),
+            Map.entry("clans", new Guide("clans",
+                    List.of("teleport.cooldowns.home", WARMUP),
+                    List.of("minecord.clans", "minecord.clans.admin"),
+                    List.of(),
+                    List.of(new Data("mc_clans", "clans, their bank and XP"), new Data("mc_clan_members", "members and roles"), new Data("mc_clan_homes", "clan homes"),
+                            new Data("mc_clan_log", "what happened in each clan"), new Data("mc_social_privacy", "who may invite"), new Data("eco_log", "CLAN payments")),
+                    "A disbanded clan is kept for clans.keep-days so staff can bring it back with /clan admin restore. Roles and channels on Discord are the separate clansync module.")));
 
     private ModuleGuide() { }
 

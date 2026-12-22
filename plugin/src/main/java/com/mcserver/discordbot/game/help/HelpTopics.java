@@ -50,6 +50,10 @@ public final class HelpTopics {
                     of("social", "msg", "reply", "ignore", "nick", "msgtoggle", "socialspy"),
                     of("mail", "mail"),
                     of("chat", "channel"))),
+            new Topic("groups", "Friends, parties and clans", "TOTEM_OF_UNDYING", join(
+                    of("friends", "friend"),
+                    of("parties", "party"),
+                    of("clans", "clan"))),
             new Topic("land", "Land claims", "GRASS_BLOCK",
                     of("claims", "claim", "unclaim", "trust", "untrust", "claims", "claimflag")),
             new Topic("modes", "Game modes", "NETHER_STAR", join(

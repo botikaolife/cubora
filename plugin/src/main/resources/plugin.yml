@@ -523,6 +523,21 @@ commands:
     description: "Roll dice for everyone nearby"
     usage: "/roll [dice, like d20 or 2d6]"
     permission: minecord.roleplay
+  friend:
+    description: "Friend requests, your friend list and teleporting to friends"
+    usage: "/friend [list | add <player> | accept <player> | deny <player> | remove <player> | requests | tp <friend> | privacy]"
+    aliases: [friends]
+    permission: minecord.friends
+  party:
+    description: "Play together in a party"
+    usage: "/party [invite <player> | join <player> | leave | chat [message] | tp <member> | summon | come | kick | leader | disband | privacy]"
+    aliases: [parties]
+    permission: minecord.parties
+  clan:
+    description: "Clans: members, homes, bank, levels and leaderboards"
+    usage: "/clan [create <name> [tag] | join <clan> | info [clan] | top | chat [message] | home | bank | help]"
+    aliases: [clans, guild]
+    permission: minecord.clans
 
 permissions:
   minecord.*:
@@ -685,6 +700,10 @@ permissions:
       minecord.factions.bypass: true
       minecord.roleplay: true
       minecord.roleplay.admin: true
+      minecord.friends: true
+      minecord.parties: true
+      minecord.clans: true
+      minecord.clans.admin: true
   minecord.help:
     description: "Use /help"
     default: true
@@ -1156,4 +1175,16 @@ permissions:
     default: true
   minecord.roleplay.admin:
     description: "Clear offensive characters"
+    default: op
+  minecord.friends:
+    description: "Have friends with /friend"
+    default: true
+  minecord.parties:
+    description: "Start and join parties"
+    default: true
+  minecord.clans:
+    description: "Join and run a clan"
+    default: true
+  minecord.clans.admin:
+    description: "Disband, restore and rename clans, and set their leader"
     default: op

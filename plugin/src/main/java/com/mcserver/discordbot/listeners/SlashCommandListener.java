@@ -1,10 +1,12 @@
 package com.mcserver.discordbot.listeners;
 
+import com.mcserver.discordbot.commands.AutoCompletes;
 import com.mcserver.discordbot.commands.BotCommand;
 import com.mcserver.discordbot.commands.ReplyPolicy;
 import com.mcserver.discordbot.commands.SlashCapable;
 import com.mcserver.discordbot.commands.SlashContext;
 import com.mcserver.discordbot.commands.SlashSpecs;
+import net.dv8tion.jda.api.events.interaction.command.CommandAutoCompleteInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 
@@ -67,6 +69,12 @@ public class SlashCommandListener extends ListenerAdapter {
             context.fail(GENERIC_ERROR);
             e.printStackTrace();
         }
+    }
+
+    @Override
+    public void onCommandAutoCompleteInteraction(CommandAutoCompleteInteractionEvent event) {
+        if (event.getGuild() == null || !allowed.test(event.getGuild().getId(), event.getName())) return;
+        if (commands.get(event.getName()) instanceof AutoCompletes command) command.complete(event);
     }
 
     private void runNative(SlashCapable slashCommand, SlashCommandInteractionEvent event) {
