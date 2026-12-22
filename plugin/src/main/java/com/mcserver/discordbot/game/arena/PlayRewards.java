@@ -59,6 +59,12 @@ public final class PlayRewards {
         return got;
     }
 
+    /** How many rewards a player got for one source and label. */
+    public int count(UUID player, String source, String label) {
+        Integer n = db.queryOne("SELECT COUNT(*) FROM mc_play_rewards WHERE source = ? AND uuid = ? AND label = ?", r -> r.getInt(1), source, player.toString(), label);
+        return n == null ? 0 : n;
+    }
+
     /** How many different matches paid this player since a moment. */
     public int matchesPaidSince(UUID player, long since) {
         Integer n = db.queryOne("SELECT COUNT(DISTINCT source) FROM mc_play_rewards WHERE uuid = ? AND created_at >= ? AND source LIKE 'match:%'",

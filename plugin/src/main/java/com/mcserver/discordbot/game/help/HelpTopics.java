@@ -56,7 +56,8 @@ public final class HelpTopics {
                     of("clans", "clan"))),
             new Topic("play", "Games and events", "FIREWORK_ROCKET", join(
                     of("arenas", "arena", "duel"),
-                    of("gameevents", "gameevent"))),
+                    of("gameevents", "gameevent"),
+                    of("menus", "menu"))),
             new Topic("land", "Land claims", "GRASS_BLOCK",
                     of("claims", "claim", "unclaim", "trust", "untrust", "claims", "claimflag")),
             new Topic("modes", "Game modes", "NETHER_STAR", join(
@@ -79,6 +80,9 @@ public final class HelpTopics {
                     of(null, "audit"))),
             new Topic("admin", "Administration", "COMMAND_BLOCK", join(
                     of(null, "minecord", "settings", "setup", "profiles"),
+                    of("automation", "automation"),
+                    of("customcommands", "customcommand"),
+                    of("bundles", "bundle"),
                     of("worldrules", "worldrules"),
                     of("moderation", "mute", "unmute", "warn", "punishments", "freeze", "unfreeze", "kick", "ban", "tempban", "unban", "modhistory"),
                     of("activity", "activity"),

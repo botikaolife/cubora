@@ -1,0 +1,19 @@
+# Custom menus. Switch them on with /settings set menus.enabled on, and open one with /menu <name>.
+#
+# Make them in the game with /menu create and /menu edit, or here. After a change here use /menu reload.
+#
+# menus:
+#   server:
+#     title: "&8Server menu"
+#     rows: 3                     1 to 6. The last row also gets a Close button where it is empty
+#     permission: my.permission   optional
+#     items:
+#       11:                       the slot, counted from 1 at the top left
+#         icon: COMPASS
+#         name: "&bSpawn"
+#         lore: ["&7Back to the start"]
+#         if: ["world world_nether"]     optional: who sees it
+#         do: ["command spawn"]   the same steps as in automations.yml
+#         close: true             optional: whether a click closes the menu (default: true)
+#         cooldown: 1h            optional, per player; or once: true
+menus: {}

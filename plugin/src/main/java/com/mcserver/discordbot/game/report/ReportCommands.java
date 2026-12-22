@@ -44,6 +44,17 @@ public final class ReportCommands implements CommandExecutor, TabCompleter {
     private final PlayerDirectory directory;
     private final AuditLog audit;
     private final Map<UUID, Long> lastReport = new ConcurrentHashMap<>();
+    private Listener listener = (by, target, reason) -> { };
+
+    /** Told about each new report, on the main thread. */
+    @FunctionalInterface
+    public interface Listener {
+        void reported(Player by, String target, String reason);
+    }
+
+    public void onReport(Listener to) {
+        this.listener = to;
+    }
 
     public ReportCommands(Plugin plugin, Database db, SettingsService settings, ReportStore store, PlayerDirectory directory, AuditLog audit) {
         this.plugin = plugin;
@@ -117,6 +128,7 @@ public final class ReportCommands implements CommandExecutor, TabCompleter {
                             + " (/reports view " + result[0] + ")");
                 }
             }
+            if (player.isOnline()) listener.reported(player, (String) result[1], finalReason);
         });
     }
 

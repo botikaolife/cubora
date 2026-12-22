@@ -517,7 +517,8 @@ public class DiscordBotPlugin extends JavaPlugin {
                     linkStore, linkEffects, adminGuard, serverBridge, moduleManager, communityWiring.modules(), communityWiring.config(),
                     communityWiring.audit(), communityWiring.tasks(), () -> jda, msg -> getLogger().warning(msg)),
                     moduleCommands, communityWiring.interactions(), moderationStore);
-            crossWiring.start(gameplay, communityWiring.events(), link, unlink);
+            crossWiring.start(gameplay, communityWiring.events(), link, unlink, config.prefix(),
+                    name -> config.prefixCommands() && commands.containsKey(name));
         }
 
         // Help lists whatever ended up registered, and shows the prefix people can actually use.

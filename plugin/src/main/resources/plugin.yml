@@ -552,6 +552,26 @@ commands:
     usage: "/gameevent [list | info <number> | join <number> | leave <number> | top <number> | history | help]"
     aliases: [gevent, gevents]
     permission: minecord.gameevents
+  automation:
+    description: "Make rules that run when something happens or at set times"
+    usage: "/automation [list | info|test|run|pause|resume|history <rule> | create <name> <when> | template | help]"
+    aliases: [automations]
+    permission: minecord.automation.admin
+  customcommand:
+    description: "Make your own commands and short names"
+    usage: "/customcommand [list | create <name> <answer> | alias <name> <command> | info|delete <name> | template | help]"
+    aliases: [customcommands, ccmd]
+    permission: minecord.customcommands.admin
+  menu:
+    description: "Open a menu of this server; staff make and edit them here"
+    usage: "/menu [name]"
+    aliases: [menus]
+    permission: minecord.menus
+  bundle:
+    description: "Make sets of rewards and give them to players"
+    usage: "/bundle [list | create|add <name> <reward> | give <name> <player> | delete <name>]"
+    aliases: [bundles]
+    permission: minecord.bundles.admin
 
 permissions:
   minecord.*:
@@ -722,6 +742,13 @@ permissions:
       minecord.arenas.admin: true
       minecord.gameevents: true
       minecord.gameevents.admin: true
+      minecord.automation.admin: true
+      minecord.automation.commands: true
+      minecord.automation.notify: true
+      minecord.customcommands.admin: true
+      minecord.menus: true
+      minecord.menus.admin: true
+      minecord.bundles.admin: true
   minecord.help:
     description: "Use /help"
     default: true
@@ -1217,4 +1244,25 @@ permissions:
     default: true
   minecord.gameevents.admin:
     description: "Plan, start, end and call off server events and set their rewards"
+    default: op
+  minecord.automation.admin:
+    description: "Make, change, run and pause automations"
+    default: op
+  minecord.automation.commands:
+    description: "Write automations, custom commands and menu items that run commands. Whoever has this can make the console run commands"
+    default: op
+  minecord.automation.notify:
+    description: "Get messages for staff from automations, and see when one fails"
+    default: op
+  minecord.customcommands.admin:
+    description: "Make and change custom commands"
+    default: op
+  minecord.menus:
+    description: "Open custom menus"
+    default: true
+  minecord.menus.admin:
+    description: "Make and change custom menus"
+    default: op
+  minecord.bundles.admin:
+    description: "Make reward bundles and give them to players"
     default: op

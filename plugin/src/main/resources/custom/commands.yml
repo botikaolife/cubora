@@ -1,0 +1,19 @@
+# Custom commands. Switch them on with /settings set customcommands.enabled on.
+#
+# Make them in the game with /customcommand, or here. After a change here use /customcommand reload.
+#
+# commands:
+#   rules:
+#     aliases: [serverrules]
+#     description: "What is allowed here"
+#     do:                         the same steps as in automations.yml
+#       - "message &eBe kind and have fun!"
+#     discord: "Be kind and have fun!"     optional: the answer to !serverrules on Discord
+#     permission: my.permission   optional: who may use it
+#     args: 1                     optional: how many words must follow. {arg1} to {arg9} and {args} hold them
+#     usage: "<player>"           optional: shown when words are missing
+#     cooldown: 5m                optional, per player
+#     once: true                  optional: only once per player, ever
+#   hub:                          a short name for another command
+#     do: ["command warp hub {args}"]
+commands: {}

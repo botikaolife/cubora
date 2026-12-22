@@ -1,0 +1,23 @@
+# Automations: when this happens, do that. Switch them on with /settings set automation.enabled on.
+#
+# You can make and change rules in the game with /automation, or here. After a change here use /automation reload.
+# Changes made in the game are written to this file. Put quotes around every line under "if" and "do".
+#
+# rules:
+#   welcome:                      small letters, numbers, - and _
+#     when: join                  /automation help when lists everything that can start a rule
+#     if:                         optional; every line must be true. /automation help if
+#       - "not permission minecord.staff"
+#     do:                         one after the other. /automation help do
+#       - "message &aWelcome back, {player}! {online} players are online."
+#     cooldown: 1h                optional: the shortest time between two runs (per player, if it is about one)
+#     once: true                  optional: only once per player, ever
+#     limit-per-hour: 20          optional
+#     retries: 3                  optional: how often a step that failed is tried again ...
+#     retry-wait: 1m              ... and how long it waits before that
+#     timezone: Europe/Berlin     optional, for times; otherwise automation.timezone
+#     missed: run                 optional: makes up for a time when the server was off (default: skip)
+#     enabled: true
+#
+# Times: every 30m, daily 18:00, weekly mon,fri 18:00, monthly 1 18:00, once 2027-01-01T00:00
+rules: {}
