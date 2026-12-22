@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased: permission groups, chest shops, click menus and team games (Minecraft side checked with test players; no Discord changes)
+### Added
+- `groups`: permission groups without another plugin. `/group` makes groups, decides what they allow or refuse, in all worlds or in one, and gives them to players for good or for a time such as `30d`. Giving a timed group again adds the time. Groups can build on other groups and have a prefix and suffix for chat. A group also counts as the rank of the same name in `ranks.yml`. `/group history` shows who gave what, and `/group menu` does the daily work by clicking.
+- `chestshops`: `/chestshop create sell|buy <price> [amount]` turns the chest you look at into a shop. Others click it to buy from you or sell to you, also while you are away. You get a summary when you are back. `/chestshop find <item>` looks for shops.
+- Click menus for `/friend`, `/party` and `/clan`. Every command still works, and `friends.menu`, `parties.menu` and `clans.menu` bring the old text answers back.
+- Three team games for arenas: Team fight, Team deathmatch and Capture the flag. `/arena build` makes a map for each. Friends in one party land on the same team.
+- Placeholders `group` and `group_ends`.
+- Migration v20 adds groups, their members and history, chest shops, their sales, and items on their way. New permissions: `minecord.chestshops`, `minecord.chestshops.create` and `minecord.groups` for everyone; `minecord.chestshops.admin`, `minecord.chestshops.unlimited`, `minecord.groups.give` and `minecord.groups.admin` for operators.
+### Security
+- Staff without operator rights can only give and change groups whose permissions they have themselves.
+- `groups` does nothing while LuckPerms is on the server, so the two never disagree.
+- Shop chests and signs can't be broken, blown up, burned, pushed or emptied by hoppers. Items and money of a sale change hands together, and after a crash both are put right at the next start.
+### Changed
+- Full survival turns on `groups` and `chestshops`; the survival profile turns on `chestshops`.
+- A tournament can't use a team game, because it needs one winner.
+
 ## Unreleased: MAJOR-IX-01 other plugins, API, languages, moving data and release preparation (Minecraft side checked with test players; Discord side not live-tested)
 ### Added
 - Connections to other plugins, each its own module and off by default: `vault` (other plugins use Minecord's money), `placeholders` (PlaceholderAPI, both ways), `luckperms` (groups count as ranks, `{prefix}` and `{suffix}` in chat), `bedrock` (Geyser and Floodgate players get commands to type where others click in chat), `worldedit` (`/arena edit <name> selection`, `/mine selection`) and `regions` (claims, factions and random teleports stay out of WorldGuard regions). `/integrations` shows what is connected.

@@ -59,6 +59,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.OptionalLong;
 import java.util.Set;
 import java.util.UUID;
@@ -196,9 +197,15 @@ public final class ChestShopsModule implements CommandExecutor, TabCompleter {
         return b != null && isChest(b.getType()) && b.getState() instanceof Container c ? c.getInventory() : null;
     }
 
+    /** Old versions write the same enchantment or name in more than one way, which {@code isSimilar} alone takes for different items. */
+    private static boolean same(ItemStack item, ItemStack like) {
+        if (item == null || item.getType() != like.getType()) return false;
+        return item.isSimilar(like) || Objects.equals(item.getItemMeta(), like.getItemMeta());
+    }
+
     private static int count(Inventory in, ItemStack like) {
         int n = 0;
-        for (ItemStack i : in.getStorageContents()) if (i != null && i.isSimilar(like)) n += i.getAmount();
+        for (ItemStack i : in.getStorageContents()) if (same(i, like)) n += i.getAmount();
         return n;
     }
 
@@ -206,7 +213,7 @@ public final class ChestShopsModule implements CommandExecutor, TabCompleter {
         int n = 0;
         for (ItemStack i : in.getStorageContents()) {
             if (i == null || i.getType().isAir()) n += like.getMaxStackSize();
-            else if (i.isSimilar(like)) n += Math.max(0, i.getMaxStackSize() - i.getAmount());
+            else if (same(i, like)) n += Math.max(0, i.getMaxStackSize() - i.getAmount());
         }
         return n;
     }
@@ -215,7 +222,7 @@ public final class ChestShopsModule implements CommandExecutor, TabCompleter {
     private static void take(Inventory in, ItemStack like, int n) {
         ItemStack[] all = in.getStorageContents();
         for (int i = 0; i < all.length && n > 0; i++) {
-            if (all[i] == null || !all[i].isSimilar(like)) continue;
+            if (!same(all[i], like)) continue;
             int here = Math.min(n, all[i].getAmount());
             n -= here;
             if (here == all[i].getAmount()) all[i] = null;

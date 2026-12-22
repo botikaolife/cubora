@@ -50,7 +50,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 **Done when:** the selected everyday features work end-to-end, are permission-gated, independently toggleable and discoverable in-game.
 
-**Status:** IMPLEMENTED IN SOURCE (2026-12-21) — `adminutils`, `social`, `mail`, `chat`, `chatfilter`, `visuals`, teleport blocked worlds. Groups, timed ranks, sidebar and nametags are left to later jobs. Maven green; not live-tested.
+**Status:** IMPLEMENTED IN SOURCE (2026-12-21) — `adminutils`, `social`, `mail`, `chat`, `chatfilter`, `visuals`, teleport blocked worlds. Groups and timed ranks came later (see the follow-up at the end); sidebar and nametags are not built. Maven green; not live-tested.
 
 ## BETA-03 — Server administration, moderation and protection
 
@@ -224,6 +224,10 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 **Done when:** integrations are independently toggleable and optional, API compatibility is documented, migrations are safe, and the release can be reproduced and manually approved.
 
 **Status:** IMPLEMENTED IN SOURCE (2026-12-22), not released. Modules `vault`, `placeholders`, `luckperms`, `bedrock`, `worldedit`, `regions`, `language` and `datamove` (off by default) and `api` (on). `/integrations`, `/minecord check`, `/minecord report`, a copy of the database before each upgrade, a byte-for-byte repeatable build, and the documents in `docs/`. No migration. Tried on Paper 1.20.1 and 1.21.11 with test players and on 26.3 and 26.4.1 from the console, with the real Vault, PlaceholderAPI, LuckPerms, WorldEdit, FastAsyncWorldEdit, WorldGuard and EssentialsX on the versions that `COMPATIBILITY.md` lists, and a stand-in for Floodgate. Limits: LuckPerms is only read, Vault's shared banks are not offered, Bedrock players get no native forms, Discord replies stay English, and there is no event for changed balances. Before the first release, the test list in `RELEASING.md` has to be done with a real bot and real players.
+
+## Follow-up: ranks, shops, menus and team games
+
+**Status:** IMPLEMENTED IN SOURCE (2026-12-22). What earlier jobs left out: modules `groups` (permission groups, timed members) and `chestshops`, click menus for friends, parties and clans, and three team games in `arenas`. Migration v20. Played with test players on Paper 1.20.1 and 1.21.11 and started on 26.3 and 26.4.1. Not built: `groups` does not offer itself to other plugins as a Vault permission provider, and prefixes show in chat, not above heads or in the player list.
 
 ---
 
