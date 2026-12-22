@@ -173,7 +173,7 @@ public final class ClanSync extends ListenerAdapter implements ClansModule.Relay
         }
         TextChannel channel = channelId.isEmpty() ? null : guild.getTextChannelById(channelId);
         if (channel == null && channels) {
-            Category category = guild.getCategoryById(ctx.config.id(id, CATEGORY));
+            Category category = ctx.config.category(guild, CATEGORY);
             if (category == null) {
                 problems.put(id, "The category for clan channels is gone. Run /clan setup again.");
             } else {

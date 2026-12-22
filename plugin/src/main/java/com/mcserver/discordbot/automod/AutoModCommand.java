@@ -214,7 +214,9 @@ public class AutoModCommand implements BotCommand {
                 .append(" | Duplicates: ").append(cfg.duplicateCount()).append(" in ").append(cfg.duplicateSeconds()).append("s")
                 .append(" | Mentions: ").append(cfg.maxMentions()).append("+")
                 .append(" | Caps: ").append(cfg.capsPercent()).append("% of ").append(cfg.capsMinLength()).append("+ letters")
-                .append(" | Repeat: ").append(cfg.repeatCount()).append(" | Timeout: ").append(cfg.timeoutMinutes()).append("m\n");
+                .append(" | Repeat: ").append(cfg.repeatCount())
+                .append(" | Wave: ").append(cfg.waveMembers()).append(" members in ").append(cfg.waveSeconds()).append("s")
+                .append(" | Timeout: ").append(cfg.timeoutMinutes()).append("m\n");
         out.append("Banned words: ").append(cfg.bannedWords().size())
                 .append(" | Exempt roles: ").append(cfg.exemptRoleIds().size())
                 .append(" | Exempt channels: ").append(cfg.exemptChannelIds().size())

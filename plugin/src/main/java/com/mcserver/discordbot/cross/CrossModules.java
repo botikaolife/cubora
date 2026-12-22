@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The cross-platform modules of MAJOR-III, clans on Discord from MAJOR-V game events from MAJOR-VI and automations from MAJOR-VII: they join a Discord account and a Minecraft player. All are on the Discord
+ * The cross-platform modules of MAJOR-III, clans on Discord from MAJOR-V game events from MAJOR-VI, automations from MAJOR-VII and operations from MAJOR-VIII: they join a Discord account and a Minecraft player. All are on the Discord
  * side, because they need the bot. They are on by default but each does nothing until staff or the player set it up;
  * anything that moves money or mirrors punishments has its own switch that ships off. Pure data.
  */
@@ -32,6 +32,8 @@ public final class CrossModules {
     public static final String CLANSYNC = "clansync";
     public static final String EVENTCAST = "eventcast";
     public static final String AUTOCAST = "autocast";
+    public static final String OPSCAST = "opscast";
+    public static final String MYDATA = "mydata";
 
     /** The modules with Discord commands; servers may switch each one off with {@code /modules}. */
     public static final List<CommunityModules.Def> ALL = List.of(
@@ -49,7 +51,9 @@ public final class CrossModules {
             def(CLANSYNC, "Clans on Discord", "A role and private channel per Minecraft clan, with clan chat both ways.", "clan",
                     Permission.MANAGE_ROLES, Permission.MANAGE_CHANNEL, Permission.MESSAGE_HISTORY),
             def(EVENTCAST, "Game events on Discord", "Posts Minecraft events with sign-up buttons and their results.", "gameevent"),
-            def(AUTOCAST, "Automation on Discord", "Posts and alerts from automations, controls for staff, and custom answers.", "automation"));
+            def(AUTOCAST, "Automation on Discord", "Posts and alerts from automations, controls for staff, and custom answers.", "automation"),
+            def(OPSCAST, "Server operations on Discord", "Health, backups and warnings for staff: alerts in a staff channel and /ops.", "ops"),
+            def(MYDATA, "Personal data on Discord", "Members see, copy or ask to delete what is stored about them.", "mydata"));
 
     private CrossModules() { }
 
@@ -104,6 +108,8 @@ public final class CrossModules {
         bool(r, "autocast.answers", AUTOCAST, true, "Custom commands with a Discord answer work there, like !website.");
 
         r.suggests(AUTOCAST, "automation", "customcommands");
+        r.suggests(OPSCAST, "health", "backups", "security", "joinguard");
+        r.suggests(MYDATA, "privacy");
         r.suggests(CLANSYNC, "clans", ACCOUNTS);
         r.suggests(EVENTCAST, "gameevents", ACCOUNTS);
         r.suggests(CARDS, "stats", "economy", ACCOUNTS);

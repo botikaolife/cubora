@@ -4,9 +4,9 @@ Report vulnerabilities privately through the repository's GitHub security adviso
 
 ## Operator guidance
 
-- Treat `plugins/Minecord/config.yml` as sensitive: it contains the Discord bot token and possibly role/channel/user IDs. Never commit or share it.
+- Treat `plugins/Minecord/config.yml` as sensitive: it contains the Discord bot token and possibly role/channel/user IDs. Never commit or share it. Safer still, keep the token in the environment variable `MINECORD_TOKEN` and leave the line in the file as it is.
 - Regenerate a Discord token immediately if it is exposed.
-- Keep database backups private; they may contain player identifiers, links, economy and moderation records.
+- Keep database backups private; they may contain player identifiers, links, economy and moderation records. Backups made with `/backup` leave out the bot token, but not this data. After a restore, the old data stays in a `before-restore-...` folder until you delete it.
 - Use least-privilege Discord permissions and keep the bot role below only the roles it must manage.
 - Give staff commands only to trusted roles and review cross-platform action logs.
 - Configure retention for tickets, logs, moderation cases and transcripts. Do not collect player message content unless the relevant feature is enabled and disclosed.

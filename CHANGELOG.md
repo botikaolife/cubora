@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased: MAJOR-VIII-01 server health, backups, security and personal data (Minecraft side checked with test players; Discord side not live-tested)
+### Added
+- Five modules, all off by default, each working without the others.
+  - `health`: `/health` shows TPS, tick time, memory, disk, uptime and players, a trend over hours or days, and totals per day. Staff get an alert when the server is slow, short of memory or disk, hangs or crashed, when unusually many punishments are given, and when far fewer or more players came than usual. Each alert has its own switch, must last a while, and is not repeated for an hour.
+  - `backups`: `/backup` copies Minecord's data, and the worlds if you want, by itself every day or by hand. Every backup is checked before it counts, and `/backup verify` checks it again. Old automatic ones are removed, those made by hand stay. `/backup restore` asks twice, checks the backup and puts it back at the next start; what was there is kept beside it. Worlds are unpacked beside the server for you to put in place.
+  - `security`: `/security` lists who has staff access and asks you to look at it again now and then, shows sensitive staff actions that nobody looked at, and collects warnings: new or changed staff access, a staff member who punishes very often, a player whom many people report, large sums of money given out, and (off by default) a new player from the address of a banned one. `/security check` points out risky settings.
+  - `joinguard`: notices many new players at once and can close the door for players who were never here, by hand with `/joinguard lock` or by itself. Stops the same message from several players, and links from players who only just started.
+  - `privacy`: with `/mydata` players see what is stored about them, get a copy and can ask to have it deleted. Staff decide with `/datarequests`. You can set how many days audit trails, payments, reports, finished punishments and link history are kept; without a limit nothing is deleted.
+- On Discord, `opscast` posts alerts in a staff channel and adds `/ops` for health, trend, backups, warnings, staff access and actions. `mydata` adds `/mydata`. That makes 99 of the 100 commands Discord allows.
+- Two AutoMod rules, off by default: `wave` for the same message from several members and `links` for any link.
+- The bot token can come from the environment variable `MINECORD_TOKEN` instead of `config.yml`.
+- Migration v19 adds trends, warnings, staff access reviews and data requests. New permissions: `minecord.mydata` (everyone by default), `minecord.health`, `minecord.ops.alerts`, `minecord.backups`, `minecord.backups.restore`, `minecord.security`, `minecord.joinguard` and `minecord.privacy.admin`.
+### Security
+- Warnings are for people to decide on. None of them bans, kicks or takes away access.
+- Staff can't tick off their own actions or access unless you allow it (`security.self-review`), for servers with one admin.
+- Backups never contain the bot token. A backup can be made from Discord but not put back or deleted there.
+- Addresses are only kept when you switch that on, and only in a scrambled form whose key is in no backup.
+- Whoever had their data deleted is deleted again when an older backup is put back. Bans, punishments, reports and audit trails stay after a deletion.
+### Changed
+- The Full survival preset turns the five modules on.
+### Fixed
+- Discord posts for logs, cases, events, automations and others failed with an error when a server had not chosen a channel or role for them.
+- Before release, test with a Discord bot: `/ops setup` with a staff channel and with one everyone can read (must be refused); `/ops health`, `trend`, `backups` and `backup`; kill the server and look for the crash alert at the next start; press Handled as an admin and as someone who is not; `/mydata` as a linked and an unlinked member, with `export` and `delete`; `/mydata export` in Minecraft with a linked account (the bot sends a private message); the AutoMod rules `wave` and `links`.
+
 ## Unreleased: MAJOR-VII-01 automation, custom commands and menus (Minecraft side checked with test players; Discord side not live-tested)
 ### Added
 - Four modules, all off by default, each working without the others.

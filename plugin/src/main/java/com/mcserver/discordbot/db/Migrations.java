@@ -959,6 +959,66 @@ final class Migrations {
                     "CREATE TABLE mc_auto_values ("
                             + " key TEXT PRIMARY KEY,"
                             + " value TEXT NOT NULL)"
+            ),
+            // v19: MAJOR-VIII-01 health, signals for staff, staff access and data requests (backups describe themselves in files)
+            List.of(
+                    "CREATE TABLE mc_health ("
+                            + " at INTEGER PRIMARY KEY,"
+                            + " tps REAL NOT NULL,"
+                            + " mspt REAL NOT NULL,"
+                            + " memory INTEGER NOT NULL,"
+                            + " players INTEGER NOT NULL)",
+                    "CREATE TABLE mc_health_days ("
+                            + " day TEXT PRIMARY KEY,"
+                            + " players INTEGER NOT NULL,"
+                            + " fresh INTEGER NOT NULL,"
+                            + " peak INTEGER NOT NULL,"
+                            + " messages INTEGER NOT NULL,"
+                            + " minutes INTEGER NOT NULL)",
+                    "CREATE TABLE mc_ops_values ("
+                            + " key TEXT PRIMARY KEY,"
+                            + " value TEXT NOT NULL)",
+                    "CREATE TABLE mc_signals ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " kind TEXT NOT NULL,"
+                            + " subject TEXT NOT NULL,"
+                            + " text TEXT NOT NULL,"
+                            + " status TEXT NOT NULL CHECK (status IN ('NOTE','OPEN','HANDLED','DISMISSED')),"
+                            + " decided_by TEXT NOT NULL DEFAULT '',"
+                            + " note TEXT NOT NULL DEFAULT '',"
+                            + " created_at INTEGER NOT NULL,"
+                            + " decided_at INTEGER NOT NULL DEFAULT 0)",
+                    "CREATE INDEX idx_signals ON mc_signals(kind, subject, created_at)",
+                    "CREATE TABLE mc_staff_access ("
+                            + " uuid TEXT PRIMARY KEY,"
+                            + " name TEXT NOT NULL,"
+                            + " powers TEXT NOT NULL,"
+                            + " since INTEGER NOT NULL,"
+                            + " last_seen INTEGER NOT NULL,"
+                            + " reviewed_powers TEXT NOT NULL DEFAULT '',"
+                            + " reviewed_by TEXT NOT NULL DEFAULT '',"
+                            + " reviewed_at INTEGER NOT NULL DEFAULT 0)",
+                    "CREATE TABLE mc_action_reviews ("
+                            + " audit_id INTEGER PRIMARY KEY,"
+                            + " reviewer TEXT NOT NULL,"
+                            + " note TEXT NOT NULL DEFAULT '',"
+                            + " created_at INTEGER NOT NULL)",
+                    "CREATE TABLE mc_address_marks ("
+                            + " mark TEXT NOT NULL,"
+                            + " uuid TEXT NOT NULL,"
+                            + " seen_at INTEGER NOT NULL,"
+                            + " PRIMARY KEY (mark, uuid))",
+                    "CREATE TABLE mc_data_requests ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " kind TEXT NOT NULL CHECK (kind IN ('EXPORT','DELETE')),"
+                            + " uuid TEXT NOT NULL,"
+                            + " name TEXT NOT NULL,"
+                            + " discord_id TEXT NOT NULL,"
+                            + " status TEXT NOT NULL CHECK (status IN ('OPEN','APPROVED','DONE','DENIED','WITHDRAWN')),"
+                            + " note TEXT NOT NULL DEFAULT '',"
+                            + " decided_by TEXT NOT NULL DEFAULT '',"
+                            + " created_at INTEGER NOT NULL,"
+                            + " decided_at INTEGER NOT NULL DEFAULT 0)"
             )
     );
 

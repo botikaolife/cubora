@@ -90,7 +90,7 @@ public final class AutomationOnDiscord extends ListenerAdapter implements CrossC
         String problem = null;
         for (Guild guild : jda.getGuilds()) {
             String id = ctx.config.id(guild.getId(), staff ? ALERTS : POSTS);
-            if (id == null || !ctx.modules.isOn(guild.getId(), CrossModules.AUTOCAST)) continue;
+            if (id.isEmpty() || !ctx.modules.isOn(guild.getId(), CrossModules.AUTOCAST)) continue;
             TextChannel channel = guild.getTextChannelById(id);
             String no = problem(channel, staff);
             if (no == null) channels.add(channel);

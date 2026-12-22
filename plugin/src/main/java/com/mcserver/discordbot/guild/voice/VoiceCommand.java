@@ -219,7 +219,7 @@ public class VoiceCommand extends ListenerAdapter implements BotCommand, SlashCa
         if (member.getUser().isBot()) return;
         Member self = guild.getSelfMember();
         if (!self.hasPermission(Permission.MANAGE_CHANNEL, Permission.VOICE_MOVE_OTHERS)) return;
-        Category category = guild.getCategoryById(config.id(guild.getId(), VoiceRules.CATEGORY));
+        Category category = config.category(guild, VoiceRules.CATEGORY);
         if (category == null) category = joined.getParentCategory();
         String name = VoiceRules.roomName(config.text(guild.getId(), NAME_TEMPLATE, ""), member.getEffectiveName());
         var create = category != null ? category.createVoiceChannel(name) : guild.createVoiceChannel(name);

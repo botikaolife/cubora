@@ -1,5 +1,6 @@
 # Minecord - config.yml
 # Paste your Discord bot token below. Keep this file private: never share it or commit it.
+# Safer: leave it as it is and put the token in the environment variable MINECORD_TOKEN, which wins over this line.
 token: "YOUR_BOT_TOKEN_HERE"
 
 # Command prefix for "!help"-style commands (1-5 characters, no spaces).
@@ -418,6 +419,19 @@ gameplay:
     enabled: false             # /automation: when this happens, do that; also at set times
   customcommands:
     enabled: false             # /customcommand: your own commands and short names
+
+  # Operations and security. All other options are in /settings.
+  health:
+    enabled: false             # /health: lag, memory, players and trends, with alerts for staff
+  backups:
+    enabled: false             # /backup: scheduled and checked copies of Minecord's data, and of the worlds if you want
+    folder: ""                 # Where backups go; empty = plugins/Minecord/backups. Another disk is safer.
+  security:
+    enabled: false             # /security: who has staff access, sensitive staff actions, warnings to look at
+  joinguard:
+    enabled: false             # /joinguard: floods of new players and bot spam
+  privacy:
+    enabled: false             # /mydata: players see, copy or ask to delete their data
 
   # Per-world overrides: a module listed here keeps running, but its commands are refused to players in that world.
   # Example:

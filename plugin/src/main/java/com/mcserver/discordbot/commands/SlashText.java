@@ -34,7 +34,9 @@ public final class SlashText {
             // MAJOR-VI
             "gameevent",
             // MAJOR-VII
-            "automation");
+            "automation",
+            // MAJOR-VIII
+            "ops", "mydata");
 
     private SlashText() { }
 

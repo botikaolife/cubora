@@ -11,7 +11,9 @@ public enum Rule {
     MENTIONS("mentions", "Too many mentions in one message"),
     CAPS("caps", "Messages that are mostly capital letters"),
     WORDS("words", "Words on the banned list"),
-    REPEAT("repeat", "Repeated characters or words (\"aaaaaaaa\", \"buy buy buy buy\")");
+    REPEAT("repeat", "Repeated characters or words (\"aaaaaaaa\", \"buy buy buy buy\")"),
+    WAVE("wave", "The same message from several members"),
+    LINKS("links", "Any link");
 
     private final String key;
     private final String description;

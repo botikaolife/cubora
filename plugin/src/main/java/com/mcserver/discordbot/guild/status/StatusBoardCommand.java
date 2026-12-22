@@ -207,7 +207,7 @@ public class StatusBoardCommand implements BotCommand, SlashCapable {
             }
             if (boardDue) {
                 lastBoard.put(g, now);
-                TextChannel channel = guild.getTextChannelById(config.id(g, CHANNEL));
+                TextChannel channel = config.channel(guild, CHANNEL);
                 if (channel != null) {
                     channel.editMessageEmbedsById(config.id(g, MESSAGE), board(guild, mc).build()).queue(ok -> { }, err -> { });
                 }

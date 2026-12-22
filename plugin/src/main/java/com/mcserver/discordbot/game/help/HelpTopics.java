@@ -50,10 +50,11 @@ public final class HelpTopics {
                     of("social", "msg", "reply", "ignore", "nick", "msgtoggle", "socialspy"),
                     of("mail", "mail"),
                     of("chat", "channel"))),
-            new Topic("groups", "Friends, parties and clans", "TOTEM_OF_UNDYING", join(
+            new Topic("groups", "Friends, parties, clans and your data", "TOTEM_OF_UNDYING", join(
                     of("friends", "friend"),
                     of("parties", "party"),
-                    of("clans", "clan"))),
+                    of("clans", "clan"),
+                    of("privacy", "mydata"))),
             new Topic("play", "Games and events", "FIREWORK_ROCKET", join(
                     of("arenas", "arena", "duel"),
                     of("gameevents", "gameevent"),
@@ -77,12 +78,17 @@ public final class HelpTopics {
             new Topic("staff", "Staff", "SHIELD", join(
                     of("staff", "vanish", "staffchat", "maintenance", "restartwarn", "wlrequests"),
                     of("blocklog", "blocklog"),
+                    of("security", "security"),
+                    of("joinguard", "joinguard"),
+                    of("privacy", "datarequests"),
                     of(null, "audit"))),
             new Topic("admin", "Administration", "COMMAND_BLOCK", join(
                     of(null, "minecord", "settings", "setup", "profiles"),
                     of("automation", "automation"),
                     of("customcommands", "customcommand"),
                     of("bundles", "bundle"),
+                    of("health", "health"),
+                    of("backups", "backup"),
                     of("worldrules", "worldrules"),
                     of("moderation", "mute", "unmute", "warn", "punishments", "freeze", "unfreeze", "kick", "ban", "tempban", "unban", "modhistory"),
                     of("activity", "activity"),

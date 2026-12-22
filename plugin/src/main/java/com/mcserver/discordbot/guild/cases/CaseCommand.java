@@ -177,7 +177,7 @@ public class CaseCommand implements BotCommand, SlashCapable {
         if (current == null || !modules.isOn(c.guildId(), MODULE)) return;
         Guild guild = current.getGuildById(c.guildId());
         if (guild == null) return;
-        TextChannel channel = guild.getTextChannelById(config.id(c.guildId(), CHANNEL));
+        TextChannel channel = config.channel(guild, CHANNEL);
         if (channel == null || !channel.canTalk()) return;
         channel.sendMessageEmbeds(describe(c).build()).setAllowedMentions(EnumSet.noneOf(Message.MentionType.class))
                 .queue(ok -> { }, err -> { });

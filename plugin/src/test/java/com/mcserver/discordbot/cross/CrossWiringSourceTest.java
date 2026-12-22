@@ -65,7 +65,7 @@ class CrossWiringSourceTest {
 
     @Test
     void staffCommandsCheckTheTierAndAuditAndButtonsCheckAgain() throws IOException {
-        for (String f : List.of("PlayerCommand", "RankSyncCommand", "ModSyncCommand", "McAppealCommand", "MoneyCommand", "RemoteCommand", "FeedsCommand", "ClanCommand", "GameEventCommand", "AutomationOnDiscord")) {
+        for (String f : List.of("PlayerCommand", "RankSyncCommand", "ModSyncCommand", "McAppealCommand", "MoneyCommand", "RemoteCommand", "FeedsCommand", "ClanCommand", "GameEventCommand", "AutomationOnDiscord", "OpsCommand")) {
             String s = source("cross/" + f + ".java");
             assertTrue(s.contains(".atLeast("), f + " checks the staff tier");
             assertTrue(s.contains("ctx.audit("), f + " audits");
@@ -121,7 +121,7 @@ class CrossWiringSourceTest {
         String s = source("DiscordBotPlugin.java");
         assertTrue(s.contains("crossWiring.start(") && s.contains("crossWiring.listeners()") && s.contains("crossWiring.shutdown()"));
         String wiring = source("cross/CrossWiring.java");
-        for (String module : List.of("ACCOUNTS", "CARDS", "RANKSYNC", "MODSYNC", "APPEALS", "EVENTSYNC", "NOTIFY", "FEEDS", "MONEY", "REMOTE", "CLANSYNC", "EVENTCAST", "AUTOCAST")) {
+        for (String module : List.of("ACCOUNTS", "CARDS", "RANKSYNC", "MODSYNC", "APPEALS", "EVENTSYNC", "NOTIFY", "FEEDS", "MONEY", "REMOTE", "CLANSYNC", "EVENTCAST", "AUTOCAST", "OPSCAST", "MYDATA")) {
             assertTrue(wiring.contains("bind(CrossModules." + module), module);
         }
     }

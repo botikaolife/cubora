@@ -140,7 +140,7 @@ public class StarboardCommand extends ListenerAdapter implements BotCommand, Sla
         String g = guild.getId();
         if (!modules.isOn(g, MODULE)) return;
         if (!event.getEmoji().getFormatted().equals(emoji(g)) && !event.getEmoji().getName().equals(emoji(g))) return;
-        TextChannel board = guild.getTextChannelById(config.id(g, StarboardRules.CHANNEL));
+        TextChannel board = config.channel(guild, StarboardRules.CHANNEL);
         if (board == null || !board.canTalk()) return;
         if (!(event.getChannel() instanceof TextChannel source)) return;
         if (!StarboardRules.eligibleChannel(source.getId(), board.getId(), config.ids(g, StarboardRules.EXCLUDED), source.isNSFW())) return;

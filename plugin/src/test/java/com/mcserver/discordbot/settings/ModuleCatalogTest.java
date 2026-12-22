@@ -20,15 +20,15 @@ class ModuleCatalogTest {
         assertEquals(Set.of("homes", "warps", "spawn", "tpa", "rtp", "economy", "trade", "kits", "stats", "moderation", "activity", "announcements", "protection",
                 "adminutils", "social", "mail", "chat", "chatfilter", "visuals", "staff", "reports", "appeals", "claims", "blocklog",
                 "rewards", "banknotes", "shop", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks",
-                "worldrules", "hearts", "hardcore", "plots", "islands", "mines", "factions", "roleplay", "friends", "parties", "clans", "arenas", "gameevents", "bundles", "menus", "automation", "customcommands",
+                "worldrules", "hearts", "hardcore", "plots", "islands", "mines", "factions", "roleplay", "friends", "parties", "clans", "arenas", "gameevents", "bundles", "menus", "automation", "customcommands", "health", "backups", "security", "joinguard", "privacy",
                 "leveling", "automod", "bridge",
                 "verify", "rolemenus", "profiles", "cases", "antiraid", "logs", "tickets", "giveaways", "suggestions",
                 "starboard", "events", "applications", "voice", "statusboard",
-                "accounts", "playercards", "ranksync", "modsync", "mcappeals", "eventsync", "notifications", "mcfeeds", "discordmoney", "remote", "clansync", "eventcast", "autocast"), ids);
+                "accounts", "playercards", "ranksync", "modsync", "mcappeals", "eventsync", "notifications", "mcfeeds", "discordmoney", "remote", "clansync", "eventcast", "autocast", "opscast", "mydata"), ids);
         // Modules that change what every player sees or protect land ship switched off; the owner opts in.
         Set<String> offByDefault = Set.of("chat", "chatfilter", "visuals", "claims", "blocklog",
                 "rewards", "banknotes", "shop", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks",
-                "worldrules", "hearts", "hardcore", "plots", "islands", "mines", "factions", "roleplay", "friends", "parties", "clans", "arenas", "gameevents", "bundles", "menus", "automation", "customcommands");
+                "worldrules", "hearts", "hardcore", "plots", "islands", "mines", "factions", "roleplay", "friends", "parties", "clans", "arenas", "gameevents", "bundles", "menus", "automation", "customcommands", "health", "backups", "security", "joinguard", "privacy");
         for (ModuleDefinition m : r.modules()) {
             assertTrue(m.description().length() <= 100, m.id());
             assertEquals(m.enabledKey(), r.settingsOf(m.id()).get(0).key(), m.id() + ": the switch comes first");

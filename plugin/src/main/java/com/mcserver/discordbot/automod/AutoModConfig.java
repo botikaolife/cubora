@@ -27,6 +27,7 @@ public record AutoModConfig(
         int maxMentions,
         int capsPercent, int capsMinLength,
         int repeatCount,
+        int waveMembers, int waveSeconds,
         int timeoutMinutes,
         Pattern wordPattern) {
 
@@ -42,6 +43,8 @@ public record AutoModConfig(
         CAPS_PERCENT("caps-percent", 70, 50, 100),
         CAPS_MIN_LENGTH("caps-min-length", 15, 5, 200),
         REPEAT_COUNT("repeat-count", 10, 4, 50),
+        WAVE_MEMBERS("wave-members", 3, 2, 50),
+        WAVE_SECONDS("wave-seconds", 30, 5, 600),
         TIMEOUT_MINUTES("timeout-minutes", 10, 1, 40320);
 
         public final String key;
@@ -65,14 +68,14 @@ public record AutoModConfig(
         }
     }
 
-    /** What a rule does until an admin changes it. Caps is off by default because it annoys more than it protects. */
+    /** What a rule does until an admin changes it. Caps, waves and links are off by default: they also catch people who mean no harm. */
     public static RuleSetting defaultSetting(Rule rule) {
         return switch (rule) {
             case SPAM -> new RuleSetting(true, Set.of(Action.DELETE, Action.WARN, Action.LOG));
             case DUPLICATE, REPEAT -> new RuleSetting(true, Set.of(Action.DELETE, Action.LOG));
             case INVITES, MENTIONS -> new RuleSetting(true, Set.of(Action.DELETE, Action.WARN, Action.LOG));
             case WORDS -> new RuleSetting(true, Set.of(Action.DELETE, Action.WARN, Action.LOG));
-            case CAPS -> new RuleSetting(false, Set.of(Action.DELETE, Action.LOG));
+            case CAPS, WAVE, LINKS -> new RuleSetting(false, Set.of(Action.DELETE, Action.LOG));
         };
     }
 
@@ -118,6 +121,7 @@ public record AutoModConfig(
                 number(get, Threshold.MENTIONS_MAX),
                 number(get, Threshold.CAPS_PERCENT), number(get, Threshold.CAPS_MIN_LENGTH),
                 repeat,
+                number(get, Threshold.WAVE_MEMBERS), number(get, Threshold.WAVE_SECONDS),
                 number(get, Threshold.TIMEOUT_MINUTES),
                 compileWords(words));
     }
@@ -141,6 +145,8 @@ public record AutoModConfig(
             case CAPS_PERCENT -> capsPercent;
             case CAPS_MIN_LENGTH -> capsMinLength;
             case REPEAT_COUNT -> repeatCount;
+            case WAVE_MEMBERS -> waveMembers;
+            case WAVE_SECONDS -> waveSeconds;
             case TIMEOUT_MINUTES -> timeoutMinutes;
         };
     }
