@@ -14,11 +14,13 @@ public final class PlayModules {
     private PlayModules() { }
 
     static void register(ModuleRegistry r) {
-        module(r, "arenas", "Arenas and minigames", "Duels, sumo, spleef, TNT run, parkour, hide and seek in arenas: /arena, /duel.");
+        module(r, "arenas", "Arenas and minigames", "Duels, sumo, spleef, TNT run, parkour, hide and seek, team games: /arena, /duel.");
         for (GameKind g : GameKind.values()) bool(r, g.settingKey(), true, g.label + " can be played.");
         integer(r, "arenas.start-seconds", 20, 3, 600, "Seconds a queue waits for more players once there are enough.");
         integer(r, "arenas.countdown-seconds", 5, 1, 30, "Seconds players stand still before a match starts.");
         integer(r, "arenas.hide-seconds", 30, 5, 300, "Hide and seek: seconds to hide before the seekers may move.");
+        integer(r, "arenas.respawn-seconds", 4, 1, 60, "Team games with points: seconds before a beaten player comes back.");
+        integer(r, "arenas.flag-return-seconds", 20, 1, 300, "Capture the flag: seconds before a dropped flag goes home by itself.");
         bool(r, "arenas.watch-after-out", true, "Players who are out watch the rest of the match (otherwise they go back at once).");
         bool(r, "arenas.announce", true, "Tells everyone who won, and that a queue waits for players.");
         bool(r, "arenas.protect", true, "Nobody can build in an arena outside a match, and explosions do no damage there.");

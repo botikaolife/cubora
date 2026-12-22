@@ -14,6 +14,10 @@ public final class Blueprint {
 
     private static final int RADIUS = 12;
     private static final int WALL = 5;
+    /** Team maps are longer: half the length, and how far from the middle a team's end begins. */
+    private static final int LONG = 20;
+    private static final int WIDE = 10;
+    private static final int END = 14;
     /** Heights of the breakable layers above the bottom. */
     private static final int[] LAYERS = {6, 11, 16};
 
@@ -39,7 +43,9 @@ public final class Blueprint {
     }
 
     public Region region() {
-        return new Region(x - RADIUS, y, z - RADIUS, x + RADIUS, y + height(game) - 1, z + RADIUS);
+        int rx = game.teams() ? LONG : RADIUS;
+        int rz = game.teams() ? WIDE : RADIUS;
+        return new Region(x - rx, y, z - rz, x + rx, y + height(game) - 1, z + rz);
     }
 
     private String floorMaterial() {
@@ -51,11 +57,23 @@ public final class Blueprint {
         int dx = Math.abs(bx - x);
         int dz = Math.abs(bz - z);
         int up = by - y;
+        if (game.teams()) return teamMap(bx < x ? Side.RED : Side.BLUE, dx, dz, up);
         if (dx == RADIUS || dz == RADIUS) return game.fights() && up > WALL ? "AIR" : up == 0 ? "STONE_BRICKS" : "GLASS";
         if (up == 0) return game.fights() ? "STONE_BRICKS" : "BLACK_CONCRETE";
         if (game.fights()) return up == 1 && dx == RADIUS - 1 && dz == RADIUS - 1 ? "SEA_LANTERN" : "AIR";
         if (game == GameKind.SUMO) return up == 7 && dx * dx + dz * dz <= 30 ? (dx == 0 && dz == 0 ? "SEA_LANTERN" : "SMOOTH_STONE") : "AIR";
         return isFloor(up) ? floorMaterial() : "AIR";
+    }
+
+    /** A long hall with a coloured end for each team and low walls to hide behind, the same on both sides. */
+    private static String teamMap(Side side, int dx, int dz, int up) {
+        if (dx == LONG || dz == WIDE) return up == 0 ? "STONE_BRICKS" : up <= WALL ? "GLASS" : "AIR";
+        if (up == 0) {
+            if (dz == 0 && dx % 6 == 5 || dx == 8 && dz == 6 || dx == 0 && dz == 0) return "SEA_LANTERN";
+            return dx >= END ? side.name() + "_CONCRETE" : "SMOOTH_STONE";
+        }
+        boolean cover = dx == 12 && dz >= 3 && dz <= 6 || dx == 6 && dz <= 2 || dx <= 1 && dz >= 5 && dz <= 7;
+        return cover && up <= 2 ? "STONE_BRICKS" : "AIR";
     }
 
     private static boolean isFloor(int up) {
@@ -69,6 +87,16 @@ public final class Blueprint {
         a.world = world;
         a.cornerA = new int[] {r.x1(), r.y1(), r.z1()};
         a.cornerB = new int[] {r.x2(), r.y2(), r.z2()};
+        if (game.teams()) {
+            for (Side side : Side.values()) {
+                int way = side == Side.RED ? -1 : 1;
+                a.spawns(side).clear();
+                for (int dz : new int[] {-2, 2, -5, 5}) a.spawns(side).add(new SavedLocation(world, x + 0.5 + way * 16, y + 1, z + 0.5 + dz, side == Side.RED ? -90 : 90, 0));
+                if (game == GameKind.CTF) a.flags[side.ordinal()] = new int[] {x + way * 17, y + 1, z};
+            }
+            a.watch = new SavedLocation(world, x + 0.5, y + 6, z + 0.5, 90, 50);
+            return;
+        }
         int standing = game.fights() ? 1 : game == GameKind.SUMO ? 8 : LAYERS[LAYERS.length - 1] + 1;
         double ring = game == GameKind.SUMO ? 3.5 : RADIUS - 4;
         int spots = game == GameKind.DUEL ? 2 : 8;

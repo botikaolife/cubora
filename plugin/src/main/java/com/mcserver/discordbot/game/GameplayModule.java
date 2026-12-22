@@ -491,6 +491,7 @@ public final class GameplayModule {
             return null;
         }, outside);
         hearts.exempt(matchKeeper::busy);
+        arenas.parties(u -> running("parties") ? parties.of(u) : null);
         modules.bind("arenas", listenerModule(arenas.listeners(), arenas::start, arenas::stop));
         for (String name : List.of("arena", "duel")) bind(name, "arenas", arenas);
         com.mcserver.discordbot.game.gameevent.EventsModule gameEvents = new com.mcserver.discordbot.game.gameevent.EventsModule(plugin, db, config, settings,

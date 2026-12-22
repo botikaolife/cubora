@@ -65,7 +65,7 @@ public enum EventType {
         return switch (key) {
             case "game" -> {
                 GameKind g = GameKind.find(value);
-                yield g == null || g == GameKind.HIDESEEK ? "Pick a game with one winner: duel, ffa, sumo, spleef, tntrun or parkour." : null;
+                yield g == null || !g.oneWinner() ? "Pick a game with one winner: duel, ffa, sumo, spleef, tntrun or parkour." : null;
             }
             case "count" -> range(value, 1, 50);
             case "radius" -> range(value, 5, 500);

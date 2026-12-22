@@ -10,7 +10,10 @@ public enum GameKind {
     SPLEEF("Spleef", 2, 16, 600, "DIAMOND_SHOVEL", "Hit the floor to remove it. Don't fall."),
     TNTRUN("TNT Run", 2, 16, 600, "TNT", "The floor disappears where you walk. Keep moving."),
     PARKOUR("Parkour", 1, 16, 600, "FEATHER", "Reach the finish. Falling takes you to your last checkpoint."),
-    HIDESEEK("Hide-and-Seek", 2, 24, 300, "ENDER_EYE", "Hide before the seekers come. Who is found joins them.");
+    HIDESEEK("Hide-and-Seek", 2, 24, 300, "ENDER_EYE", "Hide before the seekers come. Who is found joins them."),
+    TEAMFIGHT("Team fight", 2, 16, 600, "IRON_CHESTPLATE", "Two teams. The last team standing wins."),
+    TDM("Team deathmatch", 2, 16, 600, "DIAMOND_SWORD", "Two teams. You come back after a knockout. Most knockouts wins."),
+    CTF("Capture the flag", 2, 16, 900, "WHITE_BANNER", "Take the other team's flag to your own.");
 
     public final String label;
     public final int min;
@@ -39,7 +42,27 @@ public enum GameKind {
 
     /** Players hurt each other here, with the arena's kit. */
     public boolean fights() {
-        return this == DUEL || this == FFA;
+        return this == DUEL || this == FFA || teams();
+    }
+
+    /** Two teams play against each other. */
+    public boolean teams() {
+        return this == TEAMFIGHT || respawns();
+    }
+
+    /** Players come back after they were beaten, and the game is about points. */
+    public boolean respawns() {
+        return this == TDM || this == CTF;
+    }
+
+    /** Points a team needs to win, unless the arena says otherwise; 0 when there are no points. */
+    public int goal() {
+        return this == TDM ? 20 : this == CTF ? 3 : 0;
+    }
+
+    /** One player wins, so a tournament can be played with it. */
+    public boolean oneWinner() {
+        return this != HIDESEEK && !teams();
     }
 
     /** The game takes its floor away. */

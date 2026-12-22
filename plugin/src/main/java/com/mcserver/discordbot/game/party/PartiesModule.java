@@ -72,6 +72,11 @@ public final class PartiesModule implements CommandExecutor, TabCompleter, Liste
         this.pvp = new GroupPvp("party", (a, b) -> !settings.getBoolean("parties.friendly-fire") && book.together(a.getUniqueId(), b.getUniqueId()));
     }
 
+    /** The party of a player, or null. */
+    public PartyBook.Party of(UUID player) {
+        return book.of(player);
+    }
+
     public List<Listener> listeners() {
         return List.of(this, chat, pvp);
     }
