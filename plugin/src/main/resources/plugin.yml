@@ -528,19 +528,29 @@ commands:
     permission: minecord.roleplay
   friend:
     description: "Friend requests, your friend list and teleporting to friends"
-    usage: "/friend [list | add <player> | accept <player> | deny <player> | remove <player> | requests | tp <friend> | privacy]"
+    usage: "/friend [menu | list | add <player> | accept <player> | deny <player> | remove <player> | requests | tp <friend> | privacy]"
     aliases: [friends]
     permission: minecord.friends
   party:
     description: "Play together in a party"
-    usage: "/party [invite <player> | join <player> | leave | chat [message] | tp <member> | summon | come | kick | leader | disband | privacy]"
+    usage: "/party [menu | invite <player> | join <player> | leave | chat [message] | tp <member> | summon | come | kick | leader | disband | privacy]"
     aliases: [parties]
     permission: minecord.parties
   clan:
     description: "Clans: members, homes, bank, levels and leaderboards"
-    usage: "/clan [create <name> [tag] | join <clan> | info [clan] | top | chat [message] | home | bank | help]"
+    usage: "/clan [menu | create <name> [tag] | join <clan> | info [clan] | top | chat [message] | home | bank | help]"
     aliases: [clans, guild]
     permission: minecord.clans
+  group:
+    description: "Your permission groups; staff make groups and give them, also for a limited time"
+    usage: "/group [list | info <group> | player <player> | give <player> <group> [time] [reason] | take <player> <group> | menu | help]"
+    aliases: [groups, permgroup]
+    permission: minecord.groups
+  chestshop:
+    description: "Sell and buy items with a chest and a sign"
+    usage: "/chestshop [create sell|buy <price> [amount] | set sell|buy <price|off> | remove | info | list | find <item> | log]"
+    aliases: [cshop, chestshops]
+    permission: minecord.chestshops
   arena:
     description: "Play minigames in arenas: queue, watch, results; staff build and set them up here"
     usage: "/arena [list | join <arena|game> | leave | watch <arena> | stats [player] | top <game> | help]"
@@ -782,6 +792,13 @@ permissions:
       minecord.parties: true
       minecord.clans: true
       minecord.clans.admin: true
+      minecord.groups: true
+      minecord.groups.give: true
+      minecord.groups.admin: true
+      minecord.chestshops: true
+      minecord.chestshops.create: true
+      minecord.chestshops.unlimited: true
+      minecord.chestshops.admin: true
       minecord.arenas: true
       minecord.arenas.admin: true
       minecord.gameevents: true
@@ -1287,6 +1304,27 @@ permissions:
     default: true
   minecord.clans.admin:
     description: "Disband, restore and rename clans, and set their leader"
+    default: op
+  minecord.groups:
+    description: "See your own permission groups"
+    default: true
+  minecord.groups.give:
+    description: "Give and take permission groups. Without operator rights only groups whose permissions they have themselves"
+    default: op
+  minecord.groups.admin:
+    description: "Make permission groups and decide what they allow. Without operator rights only what they have themselves"
+    default: op
+  minecord.chestshops:
+    description: "Buy from and sell to chest shops"
+    default: true
+  minecord.chestshops.create:
+    description: "Make chest shops"
+    default: true
+  minecord.chestshops.unlimited:
+    description: "No limit and no price for making chest shops"
+    default: op
+  minecord.chestshops.admin:
+    description: "Open, change and remove anyone's chest shop"
     default: op
   minecord.arenas:
     description: "Play in arenas and duel other players"

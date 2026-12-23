@@ -65,7 +65,7 @@ public final class ArenasModule implements CommandExecutor, TabCompleter {
     public static final String ADMIN = "minecord.arenas.admin";
     private static final long INVITE_MILLIS = 60_000;
     private static final List<String> EDITS = List.of("pos1", "pos2", "selection", "spawn", "clearspawns", "watch", "out", "floor", "checkpoint", "clearcheckpoints",
-            "finish", "kit", "clearkit", "min", "max", "time");
+            "finish", "redspawn", "bluespawn", "redflag", "blueflag", "goal", "kit", "clearkit", "min", "max", "time");
 
     private final Plugin plugin;
     private final Outside outside;
@@ -90,6 +90,7 @@ public final class ArenasModule implements CommandExecutor, TabCompleter {
     private final AskLimits<UUID> duels = new AskLimits<>(INVITE_MILLIS, INVITE_MILLIS);
     private final Confirm confirm = new Confirm();
     private Consumer<Match.Result> onResult = r -> { };
+    private Function<UUID, Object> partyOf = u -> null;
     private BukkitTask ticker;
     private BukkitTask clock;
 
@@ -117,6 +118,20 @@ public final class ArenasModule implements CommandExecutor, TabCompleter {
     /** Called on the main thread for every match that was played to its end. */
     public void onResult(Consumer<Match.Result> listener) {
         this.onResult = listener;
+    }
+
+    /** What party a player is in, any object or null. Its members stay on one team where the numbers allow it. */
+    public void parties(Function<UUID, Object> partyOf) {
+        this.partyOf = partyOf;
+    }
+
+    private List<List<UUID>> together(Set<UUID> players) {
+        Map<Object, List<UUID>> groups = new HashMap<>();
+        for (UUID u : players) {
+            Object party = partyOf.apply(u);
+            groups.computeIfAbsent(party == null ? u : party, k -> new ArrayList<>()).add(u);
+        }
+        return List.copyOf(groups.values());
     }
 
     public void start() {
@@ -248,8 +263,9 @@ public final class ArenasModule implements CommandExecutor, TabCompleter {
     public Match play(Arena a, List<Player> players, Long eventId, Consumer<Match.Result> done) {
         for (Player p : players) unqueue(p.getUniqueId());
         starting.remove(a.id);
-        Match match = new Match(a, Bukkit.getWorld(a.world), eventId, keeper, (int) settings.getInt("arenas.countdown-seconds"),
-                (int) settings.getInt("arenas.hide-seconds"), settings.getBoolean("arenas.watch-after-out"), result -> {
+        Match match = new Match(a, Bukkit.getWorld(a.world), eventId, keeper, new Match.Rules((int) settings.getInt("arenas.countdown-seconds"),
+                (int) settings.getInt("arenas.hide-seconds"), (int) settings.getInt("arenas.respawn-seconds"), (int) settings.getInt("arenas.flag-return-seconds"),
+                settings.getBoolean("arenas.watch-after-out")), this::together, result -> {
             matches.remove(a.id);
             if (a.game.breaksFloor()) db.async(() -> store.dirty(a.id, false));
             if (result.decided()) finished(result);
@@ -743,7 +759,7 @@ public final class ArenasModule implements CommandExecutor, TabCompleter {
     private void info(CommandSender to, Arena a) {
         Region r = a.region();
         Msg.info(to, "§f" + a.name + " §7" + a.game.label + " in " + a.world + ": " + state(a));
-        Msg.info(to, "Players " + a.min + " to " + a.max + ", time " + a.seconds + " seconds, spawns " + a.spawns.size() + ", kit " + (a.kit.isEmpty() ? "built in" : "your own")
+        Msg.info(to, "Players " + a.min + " to " + a.max + ", time " + a.seconds + " seconds, spawns " + a.starts().size() + (a.goal > 0 ? ", points to win " + a.goal : "") + ", kit " + (a.kit.isEmpty() ? "built in" : "your own")
                 + (r == null ? "" : ", box " + r.x1() + " " + r.y1() + " " + r.z1() + " to " + r.x2() + " " + r.y2() + " " + r.z2())
                 + (a.game.falls() && r != null ? ", out below " + a.outHeight() : "") + (a.floor == null ? "" : ", floor " + a.floor.size() + " " + a.floor.material)
                 + (a.game == GameKind.PARKOUR ? ", checkpoints " + a.checkpoints.size() : ""));
@@ -761,7 +777,7 @@ public final class ArenasModule implements CommandExecutor, TabCompleter {
             return;
         }
         if (!p.getWorld().getName().equals(a.world)) {
-            if (a.region() != null || !a.spawns.isEmpty()) {
+            if (a.region() != null || !a.starts().isEmpty()) {
                 Msg.err(p, "That arena is in " + a.world + ".");
                 return;
             }
@@ -801,12 +817,38 @@ public final class ArenasModule implements CommandExecutor, TabCompleter {
                     Msg.err(p, "64 spawns are enough.");
                     return;
                 }
+                if (a.game.teams()) {
+                    Msg.err(p, a.game.label + " has two teams. Use redspawn and bluespawn.");
+                    return;
+                }
                 a.spawns.add(SavedLocation.of(at));
                 said = "Spawn " + a.spawns.size() + " added.";
             }
             case "clearspawns" -> {
                 a.spawns.clear();
+                for (Side s : Side.values()) a.spawns(s).clear();
                 said = "All spawns removed.";
+            }
+            case "redspawn", "bluespawn" -> {
+                Side side = what.startsWith("red") ? Side.RED : Side.BLUE;
+                if (!a.game.teams()) {
+                    Msg.err(p, a.game.label + " has no teams. Use spawn.");
+                    return;
+                }
+                if (a.spawns(side).size() >= 64) {
+                    Msg.err(p, "64 spawns are enough.");
+                    return;
+                }
+                a.spawns(side).add(SavedLocation.of(at));
+                said = side.label + " spawn " + a.spawns(side).size() + " added.";
+            }
+            case "redflag", "blueflag" -> {
+                if (a.game != GameKind.CTF) {
+                    Msg.err(p, a.game.label + " has no flags.");
+                    return;
+                }
+                a.flags[what.startsWith("red") ? 0 : 1] = here;
+                said = (what.startsWith("red") ? "Red" : "Blue") + " flag set where you stand.";
             }
             case "watch" -> {
                 a.watch = SavedLocation.of(at);
@@ -848,6 +890,15 @@ public final class ArenasModule implements CommandExecutor, TabCompleter {
             default -> {
                 int n = args.length > 3 && args[3].matches("\\d{1,5}") ? Integer.parseInt(args[3]) : -1;
                 boolean time = what.equals("time");
+                if (what.equals("goal")) {
+                    if (!a.game.respawns() || n < 1 || n > 1000) {
+                        Msg.err(p, a.game.respawns() ? "Use a number from 1 to 1000." : a.game.label + " has no points.");
+                        return;
+                    }
+                    a.goal = n;
+                    said = "Saved: goal " + n + ".";
+                    break;
+                }
                 int low = time ? 10 : what.equals("min") ? a.game.min : Math.max(a.min, a.game.min);
                 int high = time ? 7200 : what.equals("min") ? a.max : a.game == GameKind.DUEL ? 2 : 100;
                 if (n < low || n > high) {

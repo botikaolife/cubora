@@ -30,7 +30,7 @@ public final class PlayerFacts {
 
     /** Every name, for help and documentation. {@code top_1_name} works up to 10. */
     public static final List<String> NAMES = List.of("balance", "balance_raw", "rank", "clan", "clan_tag", "clan_role", "clan_members", "playtime", "playtime_hours", "kills", "deaths",
-            "kd", "mob_kills", "logins", "linked", "homes", "platform", "top_1_name", "top_1_balance", "module_economy");
+            "kd", "mob_kills", "logins", "linked", "homes", "platform", "top_1_name", "top_1_balance", "module_economy", "group", "group_ends");
 
     private static final long FRESH_MILLIS = 30_000;
     private static final int KEPT = 2000;
@@ -51,6 +51,8 @@ public final class PlayerFacts {
     private volatile List<EconomyStore.TopEntry> top = List.of();
     private volatile long topAt;
     private final AtomicBoolean topAsked = new AtomicBoolean();
+    private volatile Function<UUID, String> groupOf = id -> "";
+    private volatile Function<UUID, Long> groupEnds = id -> 0L;
 
     public PlayerFacts(Database db, GameConfig config, EconomyService economy, RankManager ranks, StatsStore stats, Function<UUID, ClanBook.Clan> clans, Outside outside,
                        Predicate<String> running) {
@@ -62,6 +64,12 @@ public final class PlayerFacts {
         this.clans = clans;
         this.outside = outside;
         this.running = running;
+    }
+
+    /** Permission groups: the name of the most important one and when it ends (0 = never). Any thread. */
+    public void groups(Function<UUID, String> name, Function<UUID, Long> ends) {
+        groupOf = name;
+        groupEnds = ends;
     }
 
     /** Null for a name that does not exist; empty when there is nothing to show, for example because the module is off. */
@@ -81,6 +89,11 @@ public final class PlayerFacts {
                 yield cents == null ? "" : name.equals("balance") ? Money.format(cents, config.currencySymbol()) : cents / 100 + "." + (cents % 100 < 10 ? "0" : "") + cents % 100;
             }
             case "rank" -> online == null ? "" : ranks.rankOf(online).map(Rank::display).orElse("");
+            case "group" -> running.test("groups") ? groupOf.apply(id) : "";
+            case "group_ends" -> {
+                long ends = running.test("groups") ? groupEnds.apply(id) : 0;
+                yield ends == 0 ? "" : Durations.format(ends - System.currentTimeMillis() / 1000);
+            }
             case "platform" -> outside.isBedrock(id) ? "bedrock" : "java";
             case "linked" -> stored(id).linked ? "yes" : "no";
             case "homes" -> running.test("homes") ? String.valueOf(stored(id).homes) : "";

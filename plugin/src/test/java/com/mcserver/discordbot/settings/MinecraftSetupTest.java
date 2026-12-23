@@ -35,7 +35,7 @@ class MinecraftSetupTest {
     }
 
     /** Minecraft modules in the catalog, and how many of them ship switched on. */
-    private static final int MC_MODULES = 67;
+    private static final int MC_MODULES = 69;
     private static final int ON_BY_DEFAULT = 20;
     /** The MAJOR-IV modes; no setup preset turns them on, a profile does. */
     private static final int MODES = 8;
@@ -221,10 +221,10 @@ class MinecraftSetupTest {
         setup.choose(draft, "full");
         MinecraftSetup.Outcome out = setup.apply(draft, "Alex");
         assertFalse(out.completed());
-        // Economy fails, and the eleven economy add-ons the full preset turns on cannot start without it.
-        assertEquals(12, out.failed().size(), out.failed().toString());
+        // Economy fails, and the twelve economy add-ons the full preset turns on cannot start without it.
+        assertEquals(13, out.failed().size(), out.failed().toString());
         assertTrue(out.failed().stream().anyMatch(f -> f.startsWith("Economy:")), out.failed().toString());
-        assertEquals(MC_MODULES - MODES - CONNECT - 14, out.changed().size(), "the other modules still switched");
+        assertEquals(MC_MODULES - MODES - CONNECT - 15, out.changed().size(), "the other modules still switched");
         assertFalse(on("economy"), "the failed module keeps its old state");
         assertFalse(setup.status().completed());
     }
@@ -315,7 +315,7 @@ class MinecraftSetupTest {
                 "adminutils", "social", "mail", "chat", "chatfilter", "visuals", "staff", "reports", "appeals", "claims", "blocklog",
                 "rewards", "banknotes", "shop", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks",
                 "worldrules", "hearts", "hardcore", "plots", "islands", "mines", "factions", "roleplay", "friends", "parties", "clans", "arenas", "gameevents", "bundles", "menus", "automation", "customcommands", "health", "backups", "security", "joinguard", "privacy",
-                "vault", "placeholders", "luckperms", "bedrock", "worldedit", "regions", "api", "language", "datamove"), setup.moduleIdList());
+                "vault", "placeholders", "luckperms", "bedrock", "worldedit", "regions", "api", "language", "datamove", "groups", "chestshops"), setup.moduleIdList());
     }
 
     @Test

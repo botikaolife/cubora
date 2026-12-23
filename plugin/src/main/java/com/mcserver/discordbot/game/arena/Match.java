@@ -1,12 +1,14 @@
 package com.mcserver.discordbot.game.arena;
 
 import com.mcserver.discordbot.compat.ServerCompat;
+import com.mcserver.discordbot.game.SavedLocation;
 import com.mcserver.discordbot.game.mode.KeptState;
 import com.mcserver.discordbot.game.util.Msg;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -19,6 +21,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.BoundingBox;
@@ -29,12 +32,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * One match, from taking the players' things to giving them back. The module ticks it every server tick and passes on
@@ -51,13 +56,18 @@ public final class Match {
     /** Ticks a TNT Run block holds after someone stepped on it. */
     private static final int CRUMBLE_TICKS = 7;
     private static final double SPECTATE_MARGIN = 12;
+    /** Ticks nobody can hurt a player who just came back. */
+    private static final int SAFE_TICKS = 40;
+
+    /** The numbers from the settings a match goes by, in seconds. */
+    record Rules(int countdown, int hide, int respawn, int flagReturn, boolean watchAfterOut) { }
 
     public final Arena arena;
     final Long eventId;
     private final PlayerKeeper keeper;
-    private final int countdown;
-    private final int hideSeconds;
-    private final boolean watchAfterOut;
+    private final Rules rules;
+    /** Puts players of one party in one group, for team games. */
+    private final Function<Set<UUID>, List<List<UUID>>> together;
     private final Consumer<Result> done;
     private final Region region;
     private final World world;
@@ -65,7 +75,7 @@ public final class Match {
     /** Everyone who was let in, with their name; stays complete until the end. */
     private final Map<UUID, String> names = new LinkedHashMap<>();
     /** Players still inside: playing, seeking or watching after going out. */
-    private final Set<UUID> inside = new HashSet<>();
+    private final Set<UUID> inside = new LinkedHashSet<>();
     private final Set<UUID> watchers = new HashSet<>();
     private final Set<UUID> seekers = new HashSet<>();
     private final Map<UUID, Location> starts = new HashMap<>();
@@ -74,6 +84,11 @@ public final class Match {
     /** Floor blocks taken out, and TNT Run blocks about to go with the tick they go at. */
     private final Set<Block> broken = new HashSet<>();
     private final Map<Block, Integer> crumbling = new HashMap<>();
+    private Map<UUID, Side> sides = Map.of();
+    /** Team games: who waits to come back and until which tick, and until when someone can't be hurt. */
+    private final Map<UUID, Integer> returning = new HashMap<>();
+    private final Map<UUID, Integer> safe = new HashMap<>();
+    private final List<Flag> flags = new ArrayList<>();
     private Standing standing;
     private Phase phase = Phase.PREPARING;
     private int expected;
@@ -81,14 +96,13 @@ public final class Match {
     private long startedAt;
     private Result result;
 
-    Match(Arena arena, World world, Long eventId, PlayerKeeper keeper, int countdown, int hideSeconds, boolean watchAfterOut, Consumer<Result> done) {
+    Match(Arena arena, World world, Long eventId, PlayerKeeper keeper, Rules rules, Function<Set<UUID>, List<List<UUID>>> together, Consumer<Result> done) {
         this.arena = arena;
         this.world = world;
         this.eventId = eventId;
         this.keeper = keeper;
-        this.countdown = countdown;
-        this.hideSeconds = hideSeconds;
-        this.watchAfterOut = watchAfterOut;
+        this.rules = rules;
+        this.together = together;
         this.done = done;
         this.region = arena.region();
     }
@@ -116,6 +130,7 @@ public final class Match {
     void prepare(List<Player> players) {
         expected = players.size();
         int[] open = {players.size()};
+        if (arena.game.teams()) sides = draw(new LinkedHashSet<>(players.stream().map(Player::getUniqueId).toList()));
         for (Player p : players) {
             keeper.enter(p, ok -> {
                 if (ok && phase == Phase.PREPARING) {
@@ -132,11 +147,33 @@ public final class Match {
         }
     }
 
+    private Map<UUID, Side> draw(Set<UUID> players) {
+        List<List<UUID>> groups = new ArrayList<>(together.apply(players));
+        Collections.shuffle(groups);
+        return Side.split(groups);
+    }
+
     private void place(Player p, int n) {
-        Location at = arena.spawns.get(n % arena.spawns.size()).toLocation();
+        Side side = sides.get(p.getUniqueId());
+        List<SavedLocation> from = side == null ? arena.spawns : arena.spawns(side);
+        Location at = from.get(n % from.size()).toLocation();
         starts.put(p.getUniqueId(), at);
         fresh(p, GameMode.SURVIVAL);
         keeper.move(p, at);
+    }
+
+    /** Someone could not be let in after the teams were drawn: draws them again when that left them uneven. */
+    private void even() {
+        int red = (int) inside.stream().filter(u -> sides.get(u) == Side.RED).count();
+        if (Math.abs(inside.size() - 2 * red) <= 1) {
+            Map<UUID, Side> kept = new LinkedHashMap<>(sides);
+            kept.keySet().retainAll(inside);
+            sides = kept;
+            return;
+        }
+        sides = draw(inside);
+        int n = 0;
+        for (Player p : here()) place(p, n++);
     }
 
     /** Full health and food, and nothing in the inventory. */
@@ -159,7 +196,8 @@ public final class Match {
             callOff("not enough players were ready");
             return;
         }
-        standing = new Standing(arena.game, inside);
+        if (arena.game.teams()) even();
+        standing = new Standing(arena.game, inside, sides, arena.goal);
         phase = Phase.COUNTDOWN;
         ticks = 0;
         if (arena.game == GameKind.HIDESEEK) {
@@ -172,11 +210,33 @@ public final class Match {
         }
         for (Player p : here()) {
             if (arena.game.fights()) equip(p);
-            title(p, "§b" + arena.game.label, "§7" + (seekers.contains(p.getUniqueId()) ? "You seek. Hit everyone you find." : arena.game.how), 60);
+            Side side = sides.get(p.getUniqueId());
+            if (side != null) {
+                List<String> mates = inside.stream().filter(u -> sides.get(u) == side && !u.equals(p.getUniqueId())).map(names::get).toList();
+                Msg.info(p, "You are on the " + side.shown() + "§7 team" + (mates.isEmpty() ? "." : " with " + String.join(", ", mates) + ".")
+                        + (arena.game.respawns() ? " First to " + arena.goal + " points wins." : ""));
+            }
+            title(p, side == null ? "§b" + arena.game.label : side.shown() + " team", "§7" + (seekers.contains(p.getUniqueId()) ? "You seek. Hit everyone you find." : arena.game.how), 60);
         }
     }
 
+    static ItemStack helmet(Side side) {
+        return dyed(Material.LEATHER_HELMET, side);
+    }
+
+    private static ItemStack dyed(Material piece, Side side) {
+        ItemStack item = new ItemStack(piece);
+        item.editMeta(LeatherArmorMeta.class, m -> m.setColor(Color.fromRGB(side.rgb)));
+        return item;
+    }
+
     private void equip(Player p) {
+        kit(p);
+        Side side = sides.get(p.getUniqueId());
+        if (side != null) p.getInventory().setItem(EquipmentSlot.HEAD, helmet(side)); // also with a kit of your own: it shows the team
+    }
+
+    private void kit(Player p) {
         if (!arena.kit.isEmpty()) {
             try {
                 p.getInventory().setContents(KeptState.decode(arena.kit).items());
@@ -185,8 +245,9 @@ public final class Match {
                 Bukkit.getLogger().warning("[Minecord] The kit of arena " + arena.name + " could not be read, so the built-in one is used: " + e);
             }
         }
+        Side side = sides.get(p.getUniqueId());
         p.getInventory().setItem(EquipmentSlot.HEAD, new ItemStack(Material.IRON_HELMET));
-        p.getInventory().setItem(EquipmentSlot.CHEST, new ItemStack(Material.IRON_CHESTPLATE));
+        p.getInventory().setItem(EquipmentSlot.CHEST, side == null ? new ItemStack(Material.IRON_CHESTPLATE) : dyed(Material.LEATHER_CHESTPLATE, side));
         p.getInventory().setItem(EquipmentSlot.LEGS, new ItemStack(Material.IRON_LEGGINGS));
         p.getInventory().setItem(EquipmentSlot.FEET, new ItemStack(Material.IRON_BOOTS));
         p.getInventory().addItem(new ItemStack(Material.IRON_SWORD), new ItemStack(Material.BOW), new ItemStack(Material.GOLDEN_APPLE, 2), new ItemStack(Material.ARROW, 16));
@@ -214,7 +275,7 @@ public final class Match {
 
     private Location watchSpot() {
         Location at = arena.watch == null ? null : arena.watch.toLocation();
-        return at != null ? at : arena.spawns.get(0).toLocation().add(0, 3, 0);
+        return at != null ? at : arena.starts().get(0).toLocation().add(0, 3, 0);
     }
 
     // ---- every tick
@@ -245,7 +306,7 @@ public final class Match {
             callOff("too few players are left");
             return;
         }
-        int left = countdown - ticks / 20;
+        int left = rules.countdown() - ticks / 20;
         if (ticks % 20 != 0) return;
         if (left > 0) {
             if (left <= 5) for (Player p : here()) {
@@ -261,18 +322,24 @@ public final class Match {
             title(p, arena.game == GameKind.HIDESEEK && !seekers.contains(p.getUniqueId()) ? "§aHide!" : "§aGo!", "", 20);
             sound(p, "minecraft:block.note_block.pling", 2);
         }
-        if (arena.game == GameKind.HIDESEEK && hideSeconds > 0) {
+        if (arena.game == GameKind.CTF) {
+            for (Side side : Side.values()) {
+                int[] f = arena.flags[side.ordinal()];
+                flags.add(new Flag(side, new Location(world, f[0] + 0.5, f[1] + 0.3, f[2] + 0.5)));
+            }
+        }
+        if (arena.game == GameKind.HIDESEEK && rules.hide() > 0) {
             for (UUID u : seekers) blind(Bukkit.getPlayer(u));
-            say("The seekers come in " + hideSeconds + " seconds. Sneak so your name does not give you away.");
+            say("The seekers come in " + rules.hide() + " seconds. Sneak so your name does not give you away.");
         }
     }
 
     private void blind(Player p) {
-        if (p != null) p.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, hideSeconds * 20, 1, false, false));
+        if (p != null) p.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, rules.hide() * 20, 1, false, false));
     }
 
     private boolean hiding() {
-        return arena.game == GameKind.HIDESEEK && ticks < hideSeconds * 20;
+        return arena.game == GameKind.HIDESEEK && ticks < rules.hide() * 20;
     }
 
     private void run() {
@@ -281,7 +348,12 @@ public final class Match {
             UUID u = p.getUniqueId();
             Location at = p.getLocation();
             boolean in = at.getWorld() == world;
-            if (!plays(u)) {
+            Integer back = returning.get(u);
+            if (back != null && ticks >= back) {
+                comeBack(p);
+                continue;
+            }
+            if (!plays(u) || back != null) {
                 if (!in || !region.near(at.getX(), at.getY(), at.getZ(), SPECTATE_MARGIN)) keeper.move(p, watchSpot());
                 continue;
             }
@@ -298,23 +370,28 @@ public final class Match {
             } else if (arena.game == GameKind.HIDESEEK) {
                 if (left) keeper.move(p, starts.get(u));
             } else if (left || fell) {
-                out(p, fell ? "fell" : "left the arena");
+                beaten(p, fell ? "fell" : "left the arena");
+            } else if (arena.game == GameKind.CTF) {
+                flags(p, at);
             } else if (arena.game == GameKind.TNTRUN) {
                 step(p);
             }
         }
         crumble();
         if (phase != Phase.RUNNING) return;
+        for (Flag f : flags) if (f.tick(ticks)) say("The " + f.side.shown() + "§7 flag is back.");
         if (arena.game == GameKind.HIDESEEK && !hiding() && ticks % 400 == 0) {
             for (UUID u : standing.alive()) {
                 Player p = Bukkit.getPlayer(u);
                 if (p != null) world.playSound(p.getLocation(), "minecraft:entity.chicken.ambient", 1.5f, 1f);
             }
         }
-        long left = arena.seconds + (arena.game == GameKind.HIDESEEK ? hideSeconds : 0) - ticks / 20;
+        long left = arena.seconds + (arena.game == GameKind.HIDESEEK ? rules.hide() : 0) - ticks / 20;
         if (ticks % 20 == 0) {
             if (left == 60 || left == 30 || left == 10) say(left + " seconds left.");
-            Component bar = Component.text(standing.alive().size() + (arena.game == GameKind.HIDESEEK ? " hiding" : " left") + "  |  " + left / 60 + ":" + (left % 60 < 10 ? "0" : "") + left % 60);
+            String clock = left / 60 + ":" + (left % 60 < 10 ? "0" : "") + left % 60;
+            Component bar = arena.game.teams() ? LegacyComponentSerializer.legacySection().deserialize(score() + "§7  |  " + (arena.game.respawns() ? "first to " + arena.goal : "left")
+                    + "  |  " + clock) : Component.text(standing.alive().size() + (arena.game == GameKind.HIDESEEK ? " hiding" : " left") + "  |  " + clock);
             for (Player p : here()) p.sendActionBar(bar);
         }
         if (left <= 0) timeUp();
@@ -353,6 +430,74 @@ public final class Match {
     private void take(Block b) {
         broken.add(b);
         b.setType(Material.AIR, false);
+    }
+
+    // ---- teams
+
+    /** "§cRed 3 §7: §95 Blue" */
+    private String score() {
+        return Side.RED.shown() + " " + standing.score(Side.RED) + " §7: " + Side.BLUE.colour + standing.score(Side.BLUE) + " " + Side.BLUE.label;
+    }
+
+    private void comeBack(Player p) {
+        returning.remove(p.getUniqueId());
+        safe.put(p.getUniqueId(), ticks + SAFE_TICKS);
+        place(p, (int) (Math.random() * 64));
+        equip(p);
+    }
+
+    private Flag carried(UUID player) {
+        for (Flag f : flags) if (player.equals(f.carrier())) return f;
+        return null;
+    }
+
+    /** Capture the flag: what the player touches where they are. */
+    private void flags(Player p, Location at) {
+        Side mine = standing.side(p.getUniqueId());
+        Flag own = flags.get(mine.ordinal());
+        Flag theirs = flags.get(mine.other().ordinal());
+        if (own.touches(at)) {
+            if (!own.isHome()) {
+                own.goHome(null);
+                say(p.getName() + " brought the " + mine.shown() + "§7 flag back.");
+            } else if (p.getUniqueId().equals(theirs.carrier())) {
+                theirs.goHome(p);
+                standing.point(mine);
+                say(p.getName() + " captured the " + mine.other().shown() + "§7 flag. " + score());
+                for (Player o : here()) sound(o, "minecraft:entity.player.levelup", 1);
+                check();
+                return;
+            }
+        }
+        if (theirs.touches(at)) {
+            theirs.take(p);
+            say(p.getName() + " has the " + mine.other().shown() + "§7 flag!");
+            for (Player o : here()) sound(o, "minecraft:block.note_block.pling", 0.7f);
+            title(p, "", "§eBring it to your own flag", 40);
+        }
+    }
+
+    private void letGo(Player p) {
+        Flag f = carried(p.getUniqueId());
+        if (f == null) return;
+        Location at = p.getLocation();
+        if (at.getWorld() == world && region.near(at.getX(), at.getY(), at.getZ(), 0) && !p.isInLava()) f.drop(p, at.add(0, 0.3, 0), ticks + rules.flagReturn() * 20);
+        else f.goHome(p);
+        say("The " + f.side.shown() + "§7 flag " + (f.isHome() ? "is back." : "was dropped."));
+    }
+
+    /** Beaten in a game with points: the other team scores, and the player comes back in a moment. */
+    private void knockedOut(Player p, String how) {
+        UUID u = p.getUniqueId();
+        if (returning.containsKey(u)) return;
+        letGo(p);
+        Side side = standing.side(u);
+        if (arena.game == GameKind.TDM) standing.point(side.other());
+        say(side.colour + p.getName() + " §7" + how + "." + (arena.game == GameKind.TDM ? " " + score() : ""));
+        returning.put(u, ticks + rules.respawn() * 20);
+        look(p);
+        title(p, "§cYou were beaten", "§7You are back in " + rules.respawn() + (rules.respawn() == 1 ? " second" : " seconds"), 40);
+        check();
     }
 
     // ---- parkour
@@ -417,12 +562,19 @@ public final class Match {
     /** True when {@code attacker} may hurt or push {@code victim} now. */
     boolean mayHit(Player attacker, Player victim) {
         return phase == Phase.RUNNING && attacker != victim && standing.isIn(attacker.getUniqueId()) && standing.isIn(victim.getUniqueId())
-                && (arena.game.fights() || arena.game == GameKind.SUMO);
+                && (arena.game.fights() || arena.game == GameKind.SUMO) && (!arena.game.teams() || foes(attacker.getUniqueId(), victim.getUniqueId()));
+    }
+
+    /** On different teams, and neither has just come back or is still waiting to. */
+    private boolean foes(UUID attacker, UUID victim) {
+        if (sides.get(attacker) == sides.get(victim) || returning.containsKey(attacker) || returning.containsKey(victim) || safe.getOrDefault(victim, 0) > ticks) return false;
+        safe.remove(attacker);
+        return true;
     }
 
     /** True when this player can lose health now. */
     boolean hurts(Player victim) {
-        return phase == Phase.RUNNING && arena.game.fights() && standing.isIn(victim.getUniqueId());
+        return phase == Phase.RUNNING && arena.game.fights() && standing.isIn(victim.getUniqueId()) && !returning.containsKey(victim.getUniqueId());
     }
 
     /** A seeker touched someone. */
@@ -438,13 +590,18 @@ public final class Match {
     /** The player would have died. */
     void lethal(Player p, Player by) {
         if (phase == Phase.RUNNING && standing.isIn(p.getUniqueId()) && arena.game == GameKind.PARKOUR) backToCheckpoint(p);
-        else if (phase == Phase.RUNNING && standing.isIn(p.getUniqueId()) && arena.game != GameKind.HIDESEEK) out(p, by == null ? "is out" : "was beaten by " + by.getName());
+        else if (phase == Phase.RUNNING && standing.isIn(p.getUniqueId()) && arena.game != GameKind.HIDESEEK) beaten(p, by == null ? "is out" : "was beaten by " + by.getName());
         else keeper.move(p, starts.getOrDefault(p.getUniqueId(), watchSpot()));
+    }
+
+    private void beaten(Player p, String how) {
+        if (arena.game.respawns()) knockedOut(p, how);
+        else out(p, how);
     }
 
     private void out(Player p, String how) {
         if (!standing.out(p.getUniqueId())) return;
-        say(p.getName() + " " + how + ". " + standing.alive().size() + " left.");
+        say(p.getName() + " " + how + ". " + (arena.game.teams() ? score() : standing.alive().size() + " left."));
         sound(p, "minecraft:entity.villager.no", 1);
         retire(p);
         check();
@@ -452,7 +609,7 @@ public final class Match {
 
     /** Out or finished: the player watches the rest, or goes home. */
     private void retire(Player p) {
-        if (watchAfterOut || standing.decided(seekers.size())) look(p);
+        if (rules.watchAfterOut() || standing.decided(seekers.size())) look(p);
         else send(p);
     }
 
@@ -473,6 +630,8 @@ public final class Match {
         UUID u = p.getUniqueId();
         watchers.remove(u);
         boolean played = plays(u);
+        if (phase == Phase.RUNNING) letGo(p);
+        returning.remove(u);
         inside.remove(u);
         seekers.remove(u);
         if (standing == null || phase == Phase.OVER) return;
@@ -488,7 +647,7 @@ public final class Match {
     }
 
     private void timeUp() {
-        if (arena.game.fights() && standing.alive().size() > 1) {
+        if (arena.game.fights() && !arena.game.teams() && standing.alive().size() > 1) {
             // Whoever has the most health left wins; equal health is a draw.
             List<Player> left = new ArrayList<>();
             for (UUID u : standing.alive()) if (Bukkit.getPlayer(u) != null) left.add(Bukkit.getPlayer(u));
@@ -505,11 +664,13 @@ public final class Match {
         phase = Phase.OVER;
         ticks = 0;
         List<UUID> winners = standing.winners();
-        String text = winners.isEmpty() ? (arena.game == GameKind.PARKOUR ? "Nobody finished" : "Draw") : String.join(", ", winners.stream().map(names::get).toList()) + (winners.size() == 1 ? " wins" : " win");
+        for (Flag f : flags) f.hide();
+        Side won = arena.game.teams() ? standing.leading() : null;
+        String text = won != null ? won.shown() + " wins" : winners.isEmpty() ? (arena.game == GameKind.PARKOUR ? "Nobody finished" : "Draw") : String.join(", ", winners.stream().map(names::get).toList()) + (winners.size() == 1 ? " wins" : " win");
         for (Player p : here()) {
             title(p, winners.contains(p.getUniqueId()) ? "§6Victory!" : "§e" + text, winners.contains(p.getUniqueId()) ? "" : "§7" + arena.game.label, 60);
         }
-        say(text + ".");
+        say(text + (arena.game.teams() ? "§7. " + score() : "."));
         result = new Result(arena, true, standing, Map.copyOf(names), Map.copyOf(times), (System.currentTimeMillis() - startedAt) / 1000, eventId);
     }
 
@@ -529,6 +690,7 @@ public final class Match {
     private void close() {
         if (closed) return;
         closed = true;
+        for (Flag f : flags) f.hide();
         for (Player p : here()) send(p);
         for (Block b : broken) b.setType(Material.valueOf(arena.floor.material), false);
         for (Entity e : world.getNearbyEntities(new BoundingBox(region.x1(), region.y1(), region.z1(), region.x2() + 1, region.y2() + 1, region.z2() + 1),

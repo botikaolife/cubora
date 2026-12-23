@@ -360,6 +360,7 @@ public final class ClaimModule implements CommandExecutor, TabCompleter, Listene
     public void onInteract(PlayerInteractEvent event) {
         Block block = event.getClickedBlock();
         if (block == null || event.getAction() != Action.RIGHT_CLICK_BLOCK || !(block.getState() instanceof Container)) return;
+        if (event.useInteractedBlock() == org.bukkit.event.Event.Result.DENY) return; // nothing opens anyway, for example at a chest shop
         Player p = event.getPlayer();
         if (p.hasPermission(BYPASS)) return;
         ClaimStore.Claim c = loaded ? at(block) : null;

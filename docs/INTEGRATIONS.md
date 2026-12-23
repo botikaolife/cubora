@@ -29,6 +29,7 @@ Put `%minecord_<name>%` in any plugin that knows PlaceholderAPI.
 | `balance`, `balance_raw` | Money, as `$1,250.50` or `1250.50` |
 | `rank` | Rank from `ranks.yml`, while online |
 | `clan`, `clan_tag`, `clan_role`, `clan_members` | Their clan |
+| `group`, `group_ends` | Their heaviest permission group, and when a timed one ends |
 | `playtime`, `playtime_hours` | Time played |
 | `kills`, `deaths`, `kd`, `mob_kills`, `logins` | Statistics |
 | `linked` | `yes` when a Discord account is linked |
@@ -42,6 +43,8 @@ A name is empty while its module is off. Stored values are up to 30 seconds old,
 The other way round, `%...%` from other plugins works in `chat.format`, `visuals.tab-header` and `visuals.tab-footer`. What players write is never filled in, so nobody can use a placeholder through chat.
 
 ## LuckPerms
+
+Minecord has its own permission groups (`groups`, `/group`). Use one or the other: while LuckPerms is on the server, `groups` gives nobody anything, and its data stays.
 
 Minecord reads from LuckPerms and never changes anything in it. Permissions always work, also without this module. The module adds two things:
 

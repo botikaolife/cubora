@@ -48,7 +48,7 @@ import java.util.function.Predicate;
 public final class CreativeKeeper implements Listener {
 
     /** Modules whose commands could carry creative items out of the plot world. */
-    private static final Set<String> CLOSED_MODULES = Set.of("trade", "auction", "shop", "backpacks", "kits", "crates", "banknotes", "hearts", "islands", "mines", "arenas");
+    private static final Set<String> CLOSED_MODULES = Set.of("trade", "auction", "shop", "backpacks", "kits", "crates", "banknotes", "hearts", "islands", "mines", "arenas", "chestshops");
 
     private final Plugin plugin;
     private final Database db;

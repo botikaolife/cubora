@@ -33,6 +33,12 @@ public final class Arena {
     public Floor floor;
     public final List<int[]> checkpoints = new ArrayList<>();
     public int[] finish;
+    /** Team games: where each team starts, by {@link Side#ordinal()}. */
+    private final List<List<SavedLocation>> teamSpawns = List.of(new ArrayList<>(), new ArrayList<>());
+    /** Capture the flag: the block each flag stands on top of, by {@link Side#ordinal()}. */
+    public final int[][] flags = new int[2][];
+    /** Points a team needs to win; 0 in games without points. */
+    public int goal;
 
     public Arena(long id, String name, GameKind game) {
         this.id = id;
@@ -41,6 +47,19 @@ public final class Arena {
         this.min = game.min;
         this.max = game.max;
         this.seconds = game.seconds;
+        this.goal = game.goal();
+    }
+
+    public List<SavedLocation> spawns(Side side) {
+        return teamSpawns.get(side.ordinal());
+    }
+
+    /** Every place a player can start at in this arena's game. */
+    public List<SavedLocation> starts() {
+        if (!game.teams()) return spawns;
+        List<SavedLocation> all = new ArrayList<>(spawns(Side.RED));
+        all.addAll(spawns(Side.BLUE));
+        return all;
     }
 
     public Region region() {
@@ -48,7 +67,7 @@ public final class Arena {
     }
 
     public double outHeight() {
-        return out != null ? out : Math.min(region().y1() + 2, spawns.stream().mapToDouble(SavedLocation::y).min().orElse(Double.MAX_VALUE) - 1);
+        return out != null ? out : Math.min(region().y1() + 2, starts().stream().mapToDouble(SavedLocation::y).min().orElse(Double.MAX_VALUE) - 1);
     }
 
     /** What is still missing before this arena can open, in words; empty when it is ready. */
@@ -57,10 +76,12 @@ public final class Arena {
         Region r = region();
         if (r == null) need.add("both corners (pos1 and pos2)");
         else if (r.volume() > MAX_VOLUME) need.add("a smaller box (at most " + MAX_VOLUME + " blocks)");
-        if (spawns.isEmpty()) need.add("a spawn");
+        if (game.teams()) {
+            for (Side s : Side.values()) if (spawns(s).isEmpty()) need.add("a spawn for the " + s.label + " team (" + s.name().toLowerCase(Locale.ROOT) + "spawn)");
+        } else if (spawns.isEmpty()) need.add("a spawn");
         else if (game.fights() && spawns.size() < 2) need.add("a second spawn");
         if (r != null) {
-            for (SavedLocation s : spawns) {
+            for (SavedLocation s : starts()) {
                 if (!s.world().equals(world) || !r.near(s.x(), s.y(), s.z(), 0)) {
                     need.add("spawns inside the box");
                     break;
@@ -77,6 +98,13 @@ public final class Arena {
         }
         if (game.breaksFloor() && (floor == null || floor.size() == 0)) need.add("the floor (stand on it and use floor)");
         if (game == GameKind.PARKOUR && finish == null) need.add("the finish");
+        if (game == GameKind.CTF) {
+            for (Side s : Side.values()) {
+                int[] f = flags[s.ordinal()];
+                if (f == null) need.add("the " + s.label + " flag (" + s.name().toLowerCase(Locale.ROOT) + "flag)");
+                else if (r != null && !r.near(f[0], f[1], f[2], 0)) need.add("the " + s.label + " flag inside the box");
+            }
+        }
         return need;
     }
 
@@ -95,6 +123,12 @@ public final class Arena {
         if (floor != null) line(sb, "floor", floor.write());
         for (int[] c : checkpoints) line(sb, "checkpoint", ints(c));
         if (finish != null) line(sb, "finish", ints(finish));
+        for (Side s : Side.values()) {
+            String key = s.name().toLowerCase(Locale.ROOT);
+            for (SavedLocation at : spawns(s)) line(sb, key + "spawn", Places.write(at));
+            if (flags[s.ordinal()] != null) line(sb, key + "flag", ints(flags[s.ordinal()]));
+        }
+        if (goal != game.goal()) line(sb, "goal", String.valueOf(goal));
         return sb.toString();
     }
 
@@ -134,6 +168,13 @@ public final class Arena {
                 case "floor" -> floor = value;
                 case "checkpoint" -> a.checkpoints.add(ints(value));
                 case "finish" -> a.finish = ints(value);
+                case "redspawn", "bluespawn" -> {
+                    Side side = line.startsWith("red") ? Side.RED : Side.BLUE;
+                    if (Places.read(value) != null) a.spawns(side).add(Places.read(value));
+                }
+                case "redflag" -> a.flags[0] = ints(value);
+                case "blueflag" -> a.flags[1] = ints(value);
+                case "goal" -> a.goal = Integer.parseInt(value);
                 default -> { }
             }
         }

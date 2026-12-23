@@ -23,6 +23,7 @@ import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
+import org.bukkit.event.inventory.InventoryPickupItemEvent;
 import org.bukkit.event.player.PlayerArmorStandManipulateEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
@@ -144,6 +145,12 @@ final class ArenaListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onPickup(EntityPickupItemEvent e) {
         stop(e, e.getEntity());
+    }
+
+    /** A hopper must not swallow a flag. */
+    @EventHandler(priority = EventPriority.LOW)
+    public void onHopper(InventoryPickupItemEvent e) {
+        if (Flag.is(e.getItem())) e.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)

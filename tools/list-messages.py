@@ -10,10 +10,14 @@ import re
 ROOT = "plugin/src/main/"
 # Calls whose arguments are shown to someone, and the first argument that is a text.
 CALLS = {r"\bMsg\.(?:ok|err|info|raw|tr)\(": 1, r"\bItems\.make\(": 1, r"\bLoreWrap\.wrap\(": 0, r"\bwrap\(": 0,
-         r"\bMenu\(": 0, r"\bMenuManager\.paged\(": 0, r"\bMenuManager\.openPaged\(": 1}
+         r"\bMenu\(": 0, r"\bMenuManager\.paged\(": 0, r"\bMenuManager\.openPaged\(": 1,
+         r"\bGroupMenus\.ask\(": 1, r"\bGroupMenus\.head\(": 1, r"\bGroupMenus\.confirm\(": 0}
 
 # Texts that are put together where the tool can't see it.
-MORE = ["{1} is turned off on this server.", "{1} could not start, so this command is unavailable. Please tell a staff member."]
+MORE = ["{1} is turned off on this server.", "{1} could not start, so this command is unavailable. Please tell a staff member.",
+        # Lines of the group and shop menus that are collected in a list first.
+        "Click for more", "Officer", "In stock: {1}", "Room for: {1}", "You have {1}", "Click to teleport", "Shift-click to remove it", "Anyone can join",
+        "Level {1}, {2} kills", "Members: {1} of {2}"]
 
 
 def split_top(s,sep):

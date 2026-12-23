@@ -784,7 +784,7 @@ public final class EventsModule implements CommandExecutor, TabCompleter, Listen
             } else if (sub.equals("set") && args.length == 4) {
                 switch (args[2].toLowerCase(Locale.ROOT)) {
                     case "repeat" -> out.addAll(List.of("none", "daily", "weekly"));
-                    case "game" -> { for (GameKind g : GameKind.values()) if (g != GameKind.HIDESEEK) out.add(g.id()); }
+                    case "game" -> { for (GameKind g : GameKind.values()) if (g.oneWinner()) out.add(g.id()); }
                     case "mob" -> out.addAll(EventType.BOSSES);
                     case "do" -> out.addAll(EventType.TASKS);
                     default -> { }

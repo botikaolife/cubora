@@ -23,6 +23,7 @@ Things that automatic tests can't show. Do them once with a real bot and at leas
 - [ ] A ticket, a giveaway, a warning and a timeout on Discord
 - [ ] `/ops check` and `/mydata` on Discord
 - [ ] Homes, teleports, a trade, the shop and a claim with two players
+- [ ] A chest shop with two players, a timed group that runs out, and a team game with four players
 - [ ] The other plugins you use: `/integrations` shows them as connected
 - [ ] `/backup create`, then `/backup restore` and a restart
 - [ ] A day with players and no errors in the console

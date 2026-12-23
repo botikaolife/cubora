@@ -57,6 +57,7 @@ public final class FriendsModule implements CommandExecutor, TabCompleter, Liste
     private final AskLimits<UUID> limits = new AskLimits<>(0, DECLINED_MILLIS);
     private FriendBook book = new FriendBook();
     private boolean loaded;
+    private final FriendMenus menus;
 
     public FriendsModule(Plugin plugin, Database db, SettingsService settings, FriendStore store, PlayerDirectory directory, Privacy privacy,
                          SocialModule social, TeleportService teleports, TpaService tpa, BooleanSupplier tpaOn) {
@@ -70,6 +71,7 @@ public final class FriendsModule implements CommandExecutor, TabCompleter, Liste
         this.teleports = teleports;
         this.tpa = tpa;
         this.tpaOn = tpaOn;
+        this.menus = new FriendMenus(this, settings, privacy);
     }
 
     public void start() {
@@ -83,6 +85,10 @@ public final class FriendsModule implements CommandExecutor, TabCompleter, Liste
         loaded = false;
         book = new FriendBook();
         limits.clear();
+    }
+
+    FriendBook book() {
+        return book;
     }
 
     private FriendBook read() {
@@ -121,9 +127,10 @@ public final class FriendsModule implements CommandExecutor, TabCompleter, Liste
             Msg.err(sender, "Only players have friends here.");
             return true;
         }
-        String sub = args.length == 0 ? "list" : args[0].toLowerCase(Locale.ROOT);
+        String sub = args.length == 0 ? settings.getBoolean("friends.menu") ? "menu" : "list" : args[0].toLowerCase(Locale.ROOT);
         String arg = args.length > 1 ? args[1] : "";
         switch (sub) {
+            case "menu" -> menus.open(p);
             case "list" -> list(p);
             case "requests" -> requests(p);
             case "add" -> {
@@ -135,7 +142,7 @@ public final class FriendsModule implements CommandExecutor, TabCompleter, Liste
             case "remove" -> remove(p, arg);
             case "tp" -> teleport(p, arg);
             case "privacy" -> PrivacyCommand.run(p, privacy, args, Privacy.Choice.FRIEND_REQUESTS, Privacy.Choice.FRIEND_ONLINE, Privacy.Choice.FRIEND_TELEPORT);
-            default -> Msg.info(p, "/friend list | add <player> | accept <player> | deny <player> | remove <player> | requests | tp <friend> | privacy");
+            default -> Msg.info(p, "/friend menu | list | add <player> | accept <player> | deny <player> | remove <player> | requests | tp <friend> | privacy");
         }
         return true;
     }
@@ -247,7 +254,7 @@ public final class FriendsModule implements CommandExecutor, TabCompleter, Liste
     }
 
     /** Online as far as this friend may know: not vanished, and not hiding from friends. */
-    private boolean seen(Player viewer, Player friend) {
+    boolean seen(Player viewer, Player friend) {
         return viewer.canSee(friend) && privacy.get(friend.getUniqueId(), Privacy.Choice.FRIEND_ONLINE).equals("on");
     }
 
@@ -318,7 +325,7 @@ public final class FriendsModule implements CommandExecutor, TabCompleter, Liste
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (!(sender instanceof Player p)) return List.of();
-        if (args.length == 1) return Lookup.matching(List.of("list", "add", "accept", "deny", "remove", "requests", "tp", "privacy"), args);
+        if (args.length == 1) return Lookup.matching(List.of("menu", "list", "add", "accept", "deny", "remove", "requests", "tp", "privacy"), args);
         UUID me = p.getUniqueId();
         List<String> out = new ArrayList<>();
         switch (args[0].toLowerCase(Locale.ROOT)) {

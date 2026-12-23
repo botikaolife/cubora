@@ -49,7 +49,7 @@ Statuses say what is in source and what was tested; nothing here is live-verifie
 | `social` | Private messages, reply, ignore, nickname, social spy, privacy controls |
 | `mail` | Offline mail, inbox, unread state, expiry, notifications |
 | `staff` | Vanish, staff chat, staff alerts, maintenance mode, whitelist queue, restart announcements |
-| `groups` | Permission groups, inheritance, weights, prefixes/suffixes, world scopes, timed ranks, rank history |
+| `groups` | Permission groups, inheritance, weights, prefixes/suffixes, world scopes, timed ranks, rank history (built: module `groups`) |
 | `chat` | Global/local/staff channels, format, colors, mentions, item display, per-world routing |
 | `chatfilter` | Word filter, links, caps, spam/repeat, flood thresholds, bypass roles |
 | `homes` | Multiple homes, limits, rename, delete, visit rules, per-world support |
@@ -71,6 +71,7 @@ Statuses say what is in source and what was tested; nothing here is live-verifie
 | `trade` | Player trade, escrow, confirmation, timeout, cancellation and history |
 | `shops` | Admin shops, player shops, sell, worth, taxes, restock and shop analytics |
 | `auction` | Listings, bids, buy-now, fees, expiry, search, history and notifications |
+| `chestshops` | Player shops in chests and barrels: sell, buy, find, sales log (built) |
 | `bank` | Accounts, deposits, withdrawals, optional interest and notes |
 | `jobs` | Professions, tasks, reward rates, progression and anti-farm controls |
 | `bounties` | Bounties, claim/cancel/expiry and leaderboards |
@@ -87,7 +88,7 @@ Statuses say what is in source and what was tested; nothing here is live-verifie
 | `crates` | Keys, configurable pools, previews, rolls and audit history |
 | `graves` | Death storage, recovery, ownership, expiry and protection |
 | `teams` | Parties, teams, clans, roles, bank, home and chat |
-| `minigames` | Arenas, queues, spectators, player state snapshots and restore |
+| `minigames` | Arenas, queues, spectators, player state snapshots and restore, team games (built: module `arenas`) |
 | `visuals` | Tab, sidebar, nametags, MOTD, titles, boss bars, hologram integrations |
 | `notifications` | In-game message/title/action bar and opt-in event notifications |
 | `profiles` | Friends, Creator, Lifesteal, Survival, Hardcore, Creative, Factions, Skyblock, Prison, Minigames, Roleplay and Custom presets |

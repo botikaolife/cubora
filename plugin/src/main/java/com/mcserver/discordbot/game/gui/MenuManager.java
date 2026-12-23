@@ -107,7 +107,7 @@ public final class MenuManager implements Listener {
 
     /** A 6-row page showing {@value Paging#PER_PAGE} entries with previous/next arrows. */
     public static Page paged(String title, List<Entry> entries) {
-        return new PagedPage(title, () -> entries, 0);
+        return new PagedPage(title, () -> entries, 0, null);
     }
 
     /**
@@ -115,15 +115,22 @@ public final class MenuManager implements Listener {
      * that changes data (a switch, a number) shows its new state after {@link #refresh}.
      */
     public static Page paged(String title, Supplier<List<Entry>> entries) {
-        return new PagedPage(title, entries, 0);
+        return new PagedPage(title, entries, 0, null);
+    }
+
+    /** With buttons of its own in the bottom row; columns 1, 2, 5, 6 and 7 are free there. */
+    public static Page paged(String title, Supplier<List<Entry>> entries, Consumer<Menu> footer) {
+        return new PagedPage(title, entries, 0, footer);
     }
 
     private static final class PagedPage implements Page {
         private final String title;
         private final Supplier<List<Entry>> source;
+        private final Consumer<Menu> footer;
         private int page;
 
-        PagedPage(String title, Supplier<List<Entry>> source, int page) {
+        PagedPage(String title, Supplier<List<Entry>> source, int page, Consumer<Menu> footer) {
+            this.footer = footer;
             this.title = title;
             this.source = source;
             this.page = page;
@@ -147,6 +154,7 @@ public final class MenuManager implements Listener {
             if (page < pages - 1) {
                 menu.set(bottom + COL_NEXT, Items.make(Material.ARROW, "§eNext page"), e -> { page++; refresh(player); });
             }
+            if (footer != null) footer.accept(menu);
             return menu;
         }
     }
@@ -212,7 +220,7 @@ public final class MenuManager implements Listener {
 
     /** Old entry point kept for callers that just want a paged list. */
     public static void openPaged(Player player, String title, List<Entry> entries, int page) {
-        open(player, new PagedPage(title, () -> entries, page));
+        open(player, new PagedPage(title, () -> entries, page, null));
     }
 
     private static void show(Player player, Page page, NavStack<Page> stack) {

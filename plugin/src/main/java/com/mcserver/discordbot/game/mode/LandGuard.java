@@ -121,6 +121,7 @@ public abstract class LandGuard implements Listener {
     public void onInteract(PlayerInteractEvent e) {
         Block b = e.getClickedBlock();
         if (b == null || !covers(b.getWorld()) || e.getAction() == Action.LEFT_CLICK_BLOCK) return;
+        if (e.useInteractedBlock() == Event.Result.DENY && e.useItemInHand() == Event.Result.DENY) return; // nothing happens anyway, for example at a chest shop
         Player p = e.getPlayer();
         Location at = b.getLocation();
         if (!mayUse(p, at)) {

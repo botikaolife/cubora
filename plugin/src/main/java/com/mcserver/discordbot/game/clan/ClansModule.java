@@ -98,6 +98,7 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
     private final Set<Object> busy = new HashSet<>();
     private volatile ClanBook book = new ClanBook();
     private boolean loaded;
+    private final ClanMenus menus;
     private BukkitTask timer;
     private volatile Relay relay = (clan, player, text) -> { };
 
@@ -112,6 +113,7 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
         this.social = social;
         this.teleports = teleports;
         this.audit = audit;
+        this.menus = new ClanMenus(this, settings, privacy);
         this.chat = new GroupChat(plugin, focus, "clan", social, otherChat, this::say);
         this.pvp = new GroupPvp("clan", (a, b) -> {
             Clan c = book.of(a.getUniqueId());
@@ -189,11 +191,27 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
         return settings.getBoolean("clans.chat-tag") ? book.tagOf(player) : "";
     }
 
-    private int level(Clan c) {
+    ClanBook book() {
+        return book;
+    }
+
+    /** Clans this player is invited to. */
+    List<Clan> invitations(UUID player) {
+        List<Clan> out = new ArrayList<>();
+        for (long id : invites.openFor(player)) if (book.byId(id) != null) out.add(book.byId(id));
+        return out;
+    }
+
+    /** The player said yes in a menu, so the command that follows does not ask again. */
+    void confirmed(Player p, String action) {
+        if (confirm.check(p.getUniqueId(), action)) confirm.check(p.getUniqueId(), action);
+    }
+
+    int level(Clan c) {
         return settings.getBoolean("clans.levels") ? ClanRules.level(c.xp, settings.getInt("clans.max-level")) : 1;
     }
 
-    private long room(Clan c) {
+    long room(Clan c) {
         return ClanRules.members(settings.getInt("clans.max-members"), settings.getInt("clans.members-per-level"), level(c));
     }
 
@@ -201,7 +219,7 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
         return ClanRules.homes(settings.getInt("clans.homes"), settings.getInt("clans.levels-per-home"), level(c));
     }
 
-    private String money(long cents) {
+    String money(long cents) {
         return Money.format(cents, config.currencySymbol());
     }
 
@@ -238,7 +256,7 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        String sub = args.length == 0 ? "info" : args[0].toLowerCase(Locale.ROOT);
+        String sub = args.length == 0 ? sender instanceof Player && settings.getBoolean("clans.menu") ? "menu" : "info" : args[0].toLowerCase(Locale.ROOT);
         switch (sub) {
             case "list", "top" -> top(sender, args.length > 1 ? args[1] : "level");
             case "info", "who" -> info(sender, args.length > 1 ? args[1] : null);
@@ -253,7 +271,7 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
     }
 
     private static void help(CommandSender to) {
-        Msg.info(to, "/clan create <name> [tag] | join <clan> | deny <clan> | info [clan] | top [level|members|kills|bank] | privacy");
+        Msg.info(to, "/clan menu | create <name> [tag] | join <clan> | deny <clan> | info [clan] | top [level|members|kills|bank] | privacy");
         Msg.info(to, "Members: leave | chat [message] | home [name] | homes | bank | deposit <amount> | log [page]");
         Msg.info(to, "Officers: invite <player> | kick <member> | sethome [name] | delhome <name>");
         Msg.info(to, "Leader: promote, demote, leader <member> | set <open|friendlyfire|officerbank> <on|off> | tag <tag> | describe <text> | withdraw <amount> | disband");
@@ -267,6 +285,7 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
             return;
         }
         switch (sub) {
+            case "menu" -> menus.open(p);
             case "create" -> create(p, c, arg, args.length > 2 ? args[2] : null);
             case "join", "accept" -> join(p, c, arg);
             case "deny" -> deny(p, arg);
@@ -449,7 +468,7 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
         }
     }
 
-    private static boolean mayWithdraw(Clan c, Role role) {
+    static boolean mayWithdraw(Clan c, Role role) {
         return role == Role.LEADER || role == Role.OFFICER && c.is(Flag.OFFICER_BANK);
     }
 
@@ -839,7 +858,7 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
         Clan mine = sender instanceof Player p ? book.of(p.getUniqueId()) : null;
         String sub = args[0].toLowerCase(Locale.ROOT);
         if (args.length == 1) {
-            out.addAll(List.of("info", "top", "help", "privacy"));
+            out.addAll(List.of("menu", "info", "top", "help", "privacy"));
             if (mine == null) out.addAll(List.of("create", "join", "deny"));
             else {
                 Role role = mine.member(((Player) sender).getUniqueId()).role();

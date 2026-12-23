@@ -458,6 +458,26 @@ public final class GameplayModule {
         modules.bind("roleplay", listenerModule(roleplay, roleplay::start, roleplay::stop));
         for (String name : List.of("character", "ooc", "emote", "roll")) bind(name, "roleplay", roleplay);
 
+        // ---- Permission groups and chest shops. Both ship switched off. -------------------------------------------
+        com.mcserver.discordbot.game.perm.GroupsModule groups = new com.mcserver.discordbot.game.perm.GroupsModule(plugin, db, settings,
+                new com.mcserver.discordbot.game.perm.GroupStore(db), directory, audit, outside, name -> ranks.all().find(name).isPresent());
+        modules.bind("groups", listenerModule(groups, groups::start, groups::stop));
+        bind("group", "groups", groups);
+        com.mcserver.discordbot.game.chestshop.ShopStore shopStore = new com.mcserver.discordbot.game.chestshop.ShopStore(db, economyStore, deliveries.store());
+        // Also with the module off: items of a trade that a stopped server left half done belong to someone.
+        int halfDone = shopStore.recover(java.time.Instant.now().getEpochSecond());
+        if (halfDone > 0) plugin.getLogger().info("Items of " + halfDone + " unfinished chest shop trade(s) wait in /collect.");
+        com.mcserver.discordbot.game.chestshop.ChestShopsModule chestShops = new com.mcserver.discordbot.game.chestshop.ChestShopsModule(plugin, db, config, settings,
+                economy, shopStore, audit, p -> {
+            if (config.moduleOffInWorld(p.getWorld().getName(), "chestshops") || moneyOff.test(p.getWorld().getName(), "chestshops")) return "Chest shops are closed in this world.";
+            if (keeper.busy(p) || matchKeeper.busy(p)) return "Not with the items you have right now.";
+            if (running("moderation") && modService.isFrozen(p.getUniqueId())) return "You are frozen by staff.";
+            if (running("trade") && trades.isTrading(p.getUniqueId())) return "Finish your trade first.";
+            return null;
+        });
+        modules.bind("chestshops", listenerModule(chestShops.listener(), chestShops::start, chestShops::stop));
+        bind("chestshop", "chestshops", chestShops);
+
         // ---- MAJOR-V: friends, parties and clans. Each works without the others and ships switched off. ----------
         com.mcserver.discordbot.game.group.Privacy privacy = new com.mcserver.discordbot.game.group.Privacy(db);
         com.mcserver.discordbot.game.group.GroupChat.Focus focus = new com.mcserver.discordbot.game.group.GroupChat.Focus();
@@ -491,6 +511,7 @@ public final class GameplayModule {
             return null;
         }, outside);
         hearts.exempt(matchKeeper::busy);
+        arenas.parties(u -> running("parties") ? parties.of(u) : null);
         modules.bind("arenas", listenerModule(arenas.listeners(), arenas::start, arenas::stop));
         for (String name : List.of("arena", "duel")) bind(name, "arenas", arenas);
         com.mcserver.discordbot.game.gameevent.EventsModule gameEvents = new com.mcserver.discordbot.game.gameevent.EventsModule(plugin, db, config, settings,
@@ -512,6 +533,7 @@ public final class GameplayModule {
 
         // ---- MAJOR-IX: other plugins, the developer API, languages and moving data. ---------------------------------
         com.mcserver.discordbot.game.hook.PlayerFacts facts = new com.mcserver.discordbot.game.hook.PlayerFacts(db, config, economy, ranks, statsStore, clans::clanOf, outside, this::running);
+        facts.groups(groups::shownGroup, groups::ends);
         com.mcserver.discordbot.game.hook.HooksWiring hooks = new com.mcserver.discordbot.game.hook.HooksWiring(plugin, settings, modules, config, economy, directory, outside, facts);
         bind("integrations", null, hooks);
         com.mcserver.discordbot.game.api.ApiModule api = new com.mcserver.discordbot.game.api.ApiModule(plugin, db, settings, modules, config, economy, ranks, clans::clanOf, claims::ownerAt, facts, outside);
