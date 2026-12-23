@@ -318,6 +318,117 @@ final class Migrations {
                             + " created_at INTEGER NOT NULL)",
                     "CREATE INDEX idx_audit_created ON mc_audit(created_at)",
                     "CREATE INDEX idx_audit_target ON mc_audit(target, id)"
+            ),
+            // v11: MAJOR-I economy - daily reward claims (one row per player per UTC day, so a day can never be claimed
+            // twice), banknotes (a note is redeemed at most once, whatever happens to the paper item) and bounties held in
+            // escrow until claimed or cancelled. Money itself still moves only through balances and eco_log.
+            List.of(
+                    "CREATE TABLE mc_daily_claims ("
+                            + " uuid TEXT NOT NULL,"
+                            + " day INTEGER NOT NULL,"
+                            + " streak INTEGER NOT NULL CHECK (streak >= 1),"
+                            + " amount INTEGER NOT NULL CHECK (amount >= 0),"
+                            + " claimed_at INTEGER NOT NULL,"
+                            + " PRIMARY KEY (uuid, day))",
+                    "CREATE TABLE mc_banknotes ("
+                            + " id TEXT PRIMARY KEY,"
+                            + " issuer_uuid TEXT NOT NULL,"
+                            + " amount INTEGER NOT NULL CHECK (amount > 0),"
+                            + " created_at INTEGER NOT NULL,"
+                            + " redeemed_by TEXT,"
+                            + " redeemed_at INTEGER,"
+                            + " CHECK ((redeemed_by IS NULL) = (redeemed_at IS NULL)))",
+                    "CREATE TABLE mc_bounties ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " target_uuid TEXT NOT NULL,"
+                            + " target_name TEXT NOT NULL,"
+                            + " setter_uuid TEXT NOT NULL,"
+                            + " setter_name TEXT NOT NULL,"
+                            + " amount INTEGER NOT NULL CHECK (amount > 0),"
+                            + " status TEXT NOT NULL CHECK (status IN ('OPEN','CLAIMED','CANCELLED')),"
+                            + " created_at INTEGER NOT NULL,"
+                            + " closed_by TEXT,"
+                            + " closed_at INTEGER)",
+                    "CREATE INDEX idx_bounties_target ON mc_bounties(target_uuid, status)"
+            ),
+            // v12: rest of MAJOR-I - bank accounts, the auction house, the shared delivery box (items owed to a player,
+            // collected with /collect), jobs, daily quests, progression counters and achievements, seasonal reward tracks,
+            // crate keys and backpacks. Nothing here is deleted by a module being switched off.
+            List.of(
+                    "CREATE TABLE mc_bank ("
+                            + " uuid TEXT PRIMARY KEY,"
+                            + " balance INTEGER NOT NULL CHECK (balance >= 0),"
+                            + " interest_day INTEGER NOT NULL)",
+                    "CREATE TABLE mc_auctions ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " seller_uuid TEXT NOT NULL,"
+                            + " seller_name TEXT NOT NULL,"
+                            + " item TEXT NOT NULL,"
+                            + " summary TEXT NOT NULL,"
+                            + " kind TEXT NOT NULL CHECK (kind IN ('FIXED','BID')),"
+                            + " price INTEGER NOT NULL CHECK (price > 0),"
+                            + " bid INTEGER,"
+                            + " bidder_uuid TEXT,"
+                            + " bidder_name TEXT,"
+                            + " status TEXT NOT NULL CHECK (status IN ('ACTIVE','SOLD','EXPIRED','CANCELLED')),"
+                            + " created_at INTEGER NOT NULL,"
+                            + " expires_at INTEGER NOT NULL,"
+                            + " closed_at INTEGER,"
+                            + " buyer_uuid TEXT,"
+                            + " CHECK ((bid IS NULL) = (bidder_uuid IS NULL)))",
+                    "CREATE INDEX idx_auctions_status ON mc_auctions(status, expires_at)",
+                    "CREATE INDEX idx_auctions_seller ON mc_auctions(seller_uuid, status)",
+                    "CREATE TABLE mc_deliveries ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " uuid TEXT NOT NULL,"
+                            + " item TEXT NOT NULL,"
+                            + " source TEXT NOT NULL,"
+                            + " created_at INTEGER NOT NULL)",
+                    "CREATE INDEX idx_deliveries_uuid ON mc_deliveries(uuid, id)",
+                    "CREATE TABLE mc_jobs ("
+                            + " uuid TEXT NOT NULL,"
+                            + " job TEXT NOT NULL,"
+                            + " xp INTEGER NOT NULL DEFAULT 0 CHECK (xp >= 0),"
+                            + " joined_at INTEGER NOT NULL,"
+                            + " PRIMARY KEY (uuid, job))",
+                    "CREATE INDEX idx_jobs_top ON mc_jobs(job, xp DESC)",
+                    "CREATE TABLE mc_quest_progress ("
+                            + " uuid TEXT NOT NULL,"
+                            + " day INTEGER NOT NULL,"
+                            + " quest_id TEXT NOT NULL,"
+                            + " progress INTEGER NOT NULL DEFAULT 0 CHECK (progress >= 0),"
+                            + " completed_at INTEGER,"
+                            + " PRIMARY KEY (uuid, day, quest_id))",
+                    "CREATE TABLE mc_counters ("
+                            + " uuid TEXT NOT NULL,"
+                            + " counter TEXT NOT NULL,"
+                            + " value INTEGER NOT NULL DEFAULT 0,"
+                            + " PRIMARY KEY (uuid, counter))",
+                    "CREATE TABLE mc_achievements ("
+                            + " uuid TEXT NOT NULL,"
+                            + " id TEXT NOT NULL,"
+                            + " unlocked_at INTEGER NOT NULL,"
+                            + " PRIMARY KEY (uuid, id))",
+                    "CREATE TABLE mc_season_xp ("
+                            + " season TEXT NOT NULL,"
+                            + " uuid TEXT NOT NULL,"
+                            + " xp INTEGER NOT NULL DEFAULT 0 CHECK (xp >= 0),"
+                            + " PRIMARY KEY (season, uuid))",
+                    "CREATE TABLE mc_season_claims ("
+                            + " season TEXT NOT NULL,"
+                            + " uuid TEXT NOT NULL,"
+                            + " tier INTEGER NOT NULL,"
+                            + " claimed_at INTEGER NOT NULL,"
+                            + " PRIMARY KEY (season, uuid, tier))",
+                    "CREATE TABLE mc_crate_keys ("
+                            + " uuid TEXT NOT NULL,"
+                            + " crate TEXT NOT NULL,"
+                            + " count INTEGER NOT NULL CHECK (count >= 0),"
+                            + " PRIMARY KEY (uuid, crate))",
+                    "CREATE TABLE mc_backpacks ("
+                            + " uuid TEXT PRIMARY KEY,"
+                            + " items TEXT NOT NULL,"
+                            + " updated_at INTEGER NOT NULL)"
             )
     );
 

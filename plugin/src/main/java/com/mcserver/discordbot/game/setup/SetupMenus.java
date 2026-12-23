@@ -35,7 +35,11 @@ public final class SetupMenus {
             Map.entry("adminutils", "DIAMOND_PICKAXE"), Map.entry("social", "PLAYER_HEAD"), Map.entry("mail", "PAPER"),
             Map.entry("chat", "OAK_SIGN"), Map.entry("chatfilter", "BARRIER"), Map.entry("visuals", "PAINTING"),
             Map.entry("staff", "IRON_HELMET"), Map.entry("reports", "BOOK"), Map.entry("appeals", "WRITTEN_BOOK"),
-            Map.entry("claims", "GOLDEN_SHOVEL"), Map.entry("blocklog", "SPYGLASS"));
+            Map.entry("claims", "GOLDEN_SHOVEL"), Map.entry("blocklog", "SPYGLASS"),
+            Map.entry("rewards", "CLOCK"), Map.entry("banknotes", "PAPER"), Map.entry("shop", "EMERALD_BLOCK"),
+            Map.entry("bounties", "SKELETON_SKULL"), Map.entry("bank", "GOLD_BLOCK"), Map.entry("auction", "ANVIL"),
+            Map.entry("jobs", "IRON_PICKAXE"), Map.entry("quests", "MAP"), Map.entry("achievements", "NETHER_STAR"),
+            Map.entry("seasons", "SUNFLOWER"), Map.entry("crates", "ENDER_CHEST"), Map.entry("backpacks", "BUNDLE"));
 
     private static final int WRAP = 38;
 

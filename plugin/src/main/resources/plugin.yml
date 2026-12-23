@@ -399,6 +399,65 @@ commands:
     description: "Show the staff audit trail"
     usage: "/audit [player]"
     permission: minecord.audit
+  daily:
+    description: "Claim your daily reward or see the longest streaks"
+    usage: "/daily [top]"
+    permission: minecord.daily
+  withdraw:
+    description: "Turn money into a banknote"
+    usage: "/withdraw <amount>"
+    aliases: [banknote]
+    permission: minecord.banknote
+  shop:
+    description: "Open the server shop"
+    usage: "/shop"
+    permission: minecord.shop
+  sell:
+    description: "Sell the item in your hand, or everything the shop buys"
+    usage: "/sell hand|all"
+    permission: minecord.shop.sell
+  bounty:
+    description: "Place, list, check or cancel bounties"
+    usage: "/bounty set <player> <amount> | list | check <player> | cancel <player>"
+    permission: minecord.bounty
+  collect:
+    description: "Collect items waiting in your delivery box"
+    usage: "/collect"
+  bank:
+    description: "Your bank account: deposit, withdraw, interest"
+    usage: "/bank [deposit|withdraw <amount|all>] | /bank top"
+    permission: minecord.bank
+  ah:
+    description: "The auction house"
+    usage: "/ah | sell <price> | auction <start> [hours] | bid <id> <amount> | cancel <id> | mine"
+    aliases: [auction, auctionhouse]
+    permission: minecord.auction
+  jobs:
+    description: "Join jobs and earn money and levels"
+    usage: "/jobs [list | join <job> | leave <job> | stats | top <job>]"
+    permission: minecord.jobs
+  quests:
+    description: "Your daily quests"
+    usage: "/quests"
+    permission: minecord.quests
+  achievements:
+    description: "Your achievements"
+    usage: "/achievements"
+    permission: minecord.achievements
+  season:
+    description: "The seasonal reward track"
+    usage: "/season [claim|top]"
+    permission: minecord.season
+  crate:
+    description: "Crate keys, odds and opening"
+    usage: "/crate [keys | list | odds <crate> | open <crate> | give <player> <crate> <n>]"
+    aliases: [crates]
+    permission: minecord.crates
+  backpack:
+    description: "Open your backpack"
+    usage: "/backpack"
+    aliases: [bp]
+    permission: minecord.backpack
 
 permissions:
   minecord.*:
@@ -515,6 +574,29 @@ permissions:
       minecord.blocklog.rollback: true
       minecord.audit: true
       minecord.teleport.bypass-worlds: true
+      minecord.daily: true
+      minecord.banknote: true
+      minecord.banknote.redeem: true
+      minecord.shop: true
+      minecord.shop.sell: true
+      minecord.bounty: true
+      minecord.bounty.set: true
+      minecord.bounty.claim: true
+      minecord.bounty.exempt: true
+      minecord.bank: true
+      minecord.auction: true
+      minecord.auction.sell: true
+      minecord.auction.buy: true
+      minecord.auction.admin: true
+      minecord.jobs: true
+      minecord.quests: true
+      minecord.achievements: true
+      minecord.season: true
+      minecord.crates: true
+      minecord.crates.open: true
+      minecord.crates.admin: true
+      minecord.backpack: true
+      minecord.backpack.large: true
   minecord.help:
     description: "Use /help"
     default: true
@@ -848,4 +930,73 @@ permissions:
     default: op
   minecord.teleport.bypass-worlds:
     description: "Teleport into worlds listed under gameplay.teleport.blocked-worlds"
+    default: op
+  minecord.daily:
+    description: "Claim the daily reward"
+    default: true
+  minecord.banknote:
+    description: "Write banknotes with /withdraw"
+    default: true
+  minecord.banknote.redeem:
+    description: "Cash banknotes by right-clicking them"
+    default: true
+  minecord.shop:
+    description: "Open and buy from the server shop"
+    default: true
+  minecord.shop.sell:
+    description: "Sell items to the server shop"
+    default: true
+  minecord.bounty:
+    description: "List and check bounties"
+    default: true
+  minecord.bounty.set:
+    description: "Place and cancel bounties"
+    default: true
+  minecord.bounty.claim:
+    description: "Collect bounties by killing their target"
+    default: true
+  minecord.bounty.exempt:
+    description: "Nobody can place a bounty on you"
+    default: false
+  minecord.bank:
+    description: "Use the bank"
+    default: true
+  minecord.auction:
+    description: "Browse the auction house"
+    default: true
+  minecord.auction.sell:
+    description: "List items on the auction house"
+    default: true
+  minecord.auction.buy:
+    description: "Buy and bid on the auction house"
+    default: true
+  minecord.auction.admin:
+    description: "Cancel any listing (refunds the bidder)"
+    default: op
+  minecord.jobs:
+    description: "Have jobs and earn from them"
+    default: true
+  minecord.quests:
+    description: "Do daily quests"
+    default: true
+  minecord.achievements:
+    description: "See achievements"
+    default: true
+  minecord.season:
+    description: "See and claim the season track"
+    default: true
+  minecord.crates:
+    description: "See crates, odds and keys"
+    default: true
+  minecord.crates.open:
+    description: "Open crates"
+    default: true
+  minecord.crates.admin:
+    description: "Give crate keys"
+    default: op
+  minecord.backpack:
+    description: "Use a backpack"
+    default: true
+  minecord.backpack.large:
+    description: "A 54-slot backpack"
     default: op

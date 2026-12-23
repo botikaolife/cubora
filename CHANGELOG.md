@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased: MAJOR-I-01 economy and progression (not live-tested)
+### Added
+- Four new economy modules, each off by default and needing `economy`. The `full` setup preset turns them on.
+  - `rewards`: `/daily` pays a reward that grows with a streak of days in a row (UTC), `/daily top`, and a reminder when you join.
+  - `banknotes`: `/withdraw <amount>` turns money into a paper note. Right-click a note to cash it. Each note can be cashed only once, so copies are worthless.
+  - `shop`: `/shop` menu and `/sell hand|all`, with prices from `gameplay.shop.items` and an optional sell tax. Only plain items sell. A sell price above the buy price is refused.
+  - `bounties`: `/bounty set|list|check|cancel`. The money is held until someone kills the target, or until the player who set the bounty cancels it and gets a refund.
+- Eight more modules, each off by default. All of them except `backpacks` need `economy`.
+  - `bank`: `/bank deposit|withdraw|top`, with daily interest. The rate, the cap on how much earns interest, and the account limit are in `/settings`. Interest is paid when the account is next used, for at most 30 missed days.
+  - `auction`: `/ah` for fixed-price or bidding listings, with a listing fee, a sale tax and a minimum bid step. Outbid players are refunded at once, and a late bid extends the auction. Bought, won, expired and cancelled items wait in the delivery box.
+  - `jobs`: `/jobs join|leave|stats|top`. Jobs pay for breaking blocks, killing mobs and fishing, as listed in `gameplay.jobs.pay`, and higher levels raise the pay. Blocks players placed, unripe crops, mobs from spawners and creative mode don't pay, and there is an optional hourly cap. Pay is grouped into one ledger line every 10 seconds.
+  - `quests`: `/quests` gives each player a few quests from `gameplay.quests.pool` each UTC day. Quests pay money and season XP, and each pays once.
+  - `achievements`: `/achievements` lists 11 built-in goals with money rewards. Progress counters are kept even while the module is off.
+  - `seasons`: `/season [claim|top]` runs a reward track from `gameplay.seasons.tiers`, filled by quests, jobs and daily rewards. Renaming the season starts a new one.
+  - `crates`: `/crate keys|list|odds|open|give`. Rewards come from `gameplay.crates.rewards`, and every chance is shown before opening. `/crate give` is audited, and MineCord does not sell keys.
+  - `backpacks`: `/backpack` opens 27 slots, or 54 with a permission. It is saved once when it closes.
+- Shared `/collect` delivery box for items owed to a player, with a notice when they join. It always works, whatever modules are off.
+- Migration v12 adds the bank, auctions, deliveries, jobs, quest progress, counters, achievements, season XP and claims, crate keys and backpacks.
+- Migration v11 adds `mc_daily_claims`, `mc_banknotes` and `mc_bounties`. All money moves through the existing ledger, so it shows in `/transactions` and `/ecolog`.
+- Before release, test on a server: sell on `/ah`, outbid someone, and let an auction end with the seller offline. Earn job pay, finish a quest, claim a season tier, open a crate, and use a backpack, then rejoin. Also claim `/daily` twice, withdraw a note and cash it, then try a copy. Buy and sell with a full inventory. Place a bounty, then kill the target.
+
 ## Unreleased: BETA (not live-tested)
 ### Added
 - Module dependencies: modules declare what they need. `/settings` and `/setup` refuse or warn about unsafe switches and show why a module is not running. Commands can be turned off per world.

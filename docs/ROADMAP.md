@@ -84,7 +84,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 **Done when:** transfers are transactional/idempotent, duplication/exploit paths are considered, and players can see a useful history of their own economy/progression.
 
-**Status:** planned
+**Status:** IMPLEMENTED IN SOURCE (2026-12-21). Modules `rewards`, `banknotes`, `shop`, `bank`, `auction`, `bounties`, `jobs`, `quests`, `achievements`, `seasons`, `crates` and `backpacks`, plus the shared `/collect` delivery box. Migrations v11 and v12. Maven green (968 tests); not live-tested. Not built: chest player shops (the auction house covers player selling), pets and cosmetics, collectibles and graves. All of these are optional in the job scope.
 
 # MAJOR II — Discord community powerhouse
 
