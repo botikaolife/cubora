@@ -1,0 +1,82 @@
+name: Launcher installers
+
+# Manual only. Builds the launcher for Windows, macOS and Linux to try out; the files are at the bottom of the run.
+# Publishing happens in "Manual Release".
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'What to build'
+        required: true
+        type: string
+      version:
+        description: 'Version without the v'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Build and test the plugin
+        working-directory: plugin
+        run: mvn -B verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minecord-plugin
+          path: plugin/target/minecord.jar
+          if-no-files-found: error
+
+  launcher:
+    needs: plugin
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: launcher
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: launcher/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: minecord-plugin
+          path: plugin/target
+      - run: npm ci
+      - name: Set the version
+        if: inputs.version != ''
+        env:
+          VERSION: ${{ inputs.version }}
+        run: npm version "$VERSION" --no-git-tag-version --allow-same-version
+      - run: npm test
+      - run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-${{ matrix.os }}
+          path: |
+            launcher/dist/MineCord-Launcher-*.exe
+            launcher/dist/MineCord-Launcher-*.dmg
+            launcher/dist/MineCord-Launcher-*.AppImage
+            launcher/dist/MineCord-Launcher-*.deb
+          if-no-files-found: error

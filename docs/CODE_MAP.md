@@ -36,6 +36,21 @@ Active product: `plugin/`. Package root: `plugin/src/main/java/com/mcserver/disc
 | `resources/themes/` | Existing Discord builder theme definitions |
 | `plugin/src/test/java/` | JUnit tests; add tests beside the relevant feature area |
 
+### The launcher (`launcher/`)
+
+An Electron app in plain JavaScript, without a build step. It only talks to the server through its console and files, so the plugin does not know about it.
+
+| Path | Responsibility |
+|---|---|
+| `src/main/core/launcher.js` | Everything the app does, without a window: setup, start, settings, backups, updates |
+| `src/main/core/server.js` | The Paper process: states, who is on, typing commands and collecting their answers |
+| `src/main/core/features.js` | Reads the console's answer to `/settings list`. **Changing the format of `SettingsAdmin.describe` breaks the Features page**, so change both |
+| `src/main/core/styles.js` | The server styles of the setup; the ids are those of `BuiltInProfiles` |
+| `src/main/core/` others | One job each: `java`, `paper`, `backups`, `discord`, `releases`, `properties`, `net`, `store`; `sources` has every outside address |
+| `src/main/main.js`, `preload.js` | The window, and the list of actions a page may call |
+| `src/renderer/` | The pages. `h()` in `ui.js` makes elements; text is never read as HTML |
+| `test/` | `npm test`, needs no server |
+
 ## Where to start on a change
 
 1. The matching `docs/ROADMAP.md` job.
