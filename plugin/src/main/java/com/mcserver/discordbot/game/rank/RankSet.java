@@ -16,7 +16,7 @@ import java.util.function.Predicate;
  * <p><b>Which rank a player has:</b> the highest-weight rank whose permission {@code minecord.rank.<name>} the player
  * holds. A player holding none gets the rank marked {@code default: true}, if there is one; with no default rank they
  * get no overrides and every limit comes from {@code config.yml}. Whoever grants the permission (a permissions plugin
- * group, or {@code /lp user x permission set minecord.rank.vip}) decides the rank: Minecord stores no rank itself.
+ * group, or {@code /lp user x permission set minecord.rank.vip}) decides the rank: Cubora stores no rank itself.
  */
 public final class RankSet {
 

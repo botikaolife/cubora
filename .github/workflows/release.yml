@@ -123,7 +123,7 @@ jobs:
         with:
           tag_name: ${{ inputs.tag }}
           files: files/*
-          name: MineCord ${{ needs.check.outputs.version }}
+          name: Cubora ${{ needs.check.outputs.version }}
           body_path: notes.md
           # The download links in the README point to the latest release, so betas count too.
           make_latest: true

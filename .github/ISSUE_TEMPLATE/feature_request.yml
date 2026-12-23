@@ -1,11 +1,11 @@
 name: Feature request
-description: Suggest a MineCord module, integration or workflow
+description: Suggest a Cubora module, integration or workflow
 labels: [enhancement]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: What problem should MineCord solve?
+      label: What problem should Cubora solve?
       description: Describe the server-owner, player or Discord-community problem.
     validations:
       required: true

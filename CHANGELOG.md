@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+**MineCord is now Cubora.** Your server, world and settings stay where they are. Internal names also stay: the folder `plugins/Minecord`, the file `minecord.jar`, the `/minecord` command, permissions and placeholders.
+
+### Changed
+- The Discord bot is now invited with **Administrator**. Whoever has its token can do anything on that Discord server, so keep it secret.
+- On Discord, `/link` is the one command for your account: `/account` and `/unlink` are now options of it. `/linkedrole` is hidden from members without Manage Server.
+- The Discord library is updated to JDA 6.7.0, which handles the channels Discord has hidden from bots since 16 November 2026.
+- The launcher no longer points to one hosting provider; it lists several.
+
+### Added
+- Launcher: a **World** page with buttons for time, weather, difficulty and game rules such as "always day".
+- Launcher: the **Players** page shows faces, and a "may join" switch for everyone the server knows.
+
+### Fixed
+- Launcher: a wrong Minecraft name is pointed out at the field, not only when you press Install.
+
 ## [1.0.0-beta.1] - 2026-12-23
 
 The first release. It is a **beta**: try it on a new server or a copy, and keep backups.

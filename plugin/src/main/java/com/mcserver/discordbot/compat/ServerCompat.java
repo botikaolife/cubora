@@ -102,7 +102,7 @@ public final class ServerCompat {
     }
 
     private static Object call(Method method, Object target, Object... arguments) {
-        if (method == null) throw new IllegalStateException("This Paper version lacks a method Minecord needs");
+        if (method == null) throw new IllegalStateException("This Paper version lacks a method Cubora needs");
         try {
             return method.invoke(target, arguments);
         } catch (ReflectiveOperationException e) {

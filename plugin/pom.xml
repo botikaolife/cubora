@@ -7,7 +7,7 @@
     <groupId>com.mcserver</groupId>
     <artifactId>minecord</artifactId>
     <version>1.0.0-beta.1</version>
-    <name>Minecord</name>
+    <name>Cubora</name>
     <packaging>jar</packaging>
 
     <properties>

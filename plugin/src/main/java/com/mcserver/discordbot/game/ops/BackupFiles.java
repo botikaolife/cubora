@@ -395,7 +395,7 @@ public final class BackupFiles {
     public void prepareRestore(String id, String by, int newestSchema, long now) throws IOException, BackupException {
         Info i = find(id);
         if (i == null) throw new BackupException("there is no such backup");
-        if (i.schema() > newestSchema) throw new BackupException("it was made by a newer version of Minecord");
+        if (i.schema() > newestSchema) throw new BackupException("it was made by a newer version of Cubora");
         String problem = check(i, zip(id));
         if (problem != null) throw new BackupException(problem);
         cancelRestore();
@@ -516,7 +516,7 @@ public final class BackupFiles {
 
     private static void store(Properties p, Path f) throws IOException {
         StringWriter w = new StringWriter();
-        p.store(w, "Minecord backup");
+        p.store(w, "Cubora backup");
         Path part = f.resolveSibling(f.getFileName() + ".part");
         Files.writeString(part, w.toString());
         Files.move(part, f, StandardCopyOption.REPLACE_EXISTING);

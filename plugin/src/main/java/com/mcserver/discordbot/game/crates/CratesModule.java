@@ -32,7 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * The {@code crates} module: crate keys are earned (season tiers, other crates) or given by staff, and opened with
  * {@code /crate open <crate>}. {@code /crate odds <crate>} shows every reward's chance before anyone opens one. Keys are
- * not sold by MineCord; a server that sells them must follow the platform rules for paid random items. Opening a crate
+ * not sold by Cubora; a server that sells them must follow the platform rules for paid random items. Opening a crate
  * takes the key and grants the reward in one transaction.
  */
 public final class CratesModule implements CommandExecutor, TabCompleter {

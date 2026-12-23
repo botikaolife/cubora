@@ -1,6 +1,6 @@
 # Minecraft UX and interface design
 
-MineCord should feel like one polished plugin, not a pile of unrelated command handlers. Every new feature must be discoverable, consistent, permission-safe and usable without reading Java source.
+Cubora should feel like one polished plugin, not a pile of unrelated command handlers. Every new feature must be discoverable, consistent, permission-safe and usable without reading Java source.
 
 ## Entry points
 

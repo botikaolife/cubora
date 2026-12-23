@@ -5,8 +5,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const network = require('./core/net');
+const hosts = require('./core/hosts');
 const { Launcher } = require('./core/launcher');
 const { UserError } = network;
+
+// The app was called MineCord Launcher. That name stays inside: it decides where the settings are kept and,
+// on macOS and Linux, which key the saved bot token is locked with.
+app.setName('MineCord Launcher');
 
 const PAGE = path.join(__dirname, '..', 'renderer', 'index.html');
 const PAGE_URL = pathToFileURL(PAGE).href;
@@ -20,7 +25,7 @@ const LINKS = {
   discordApps: 'https://discord.com/developers/applications',
   playit: 'https://playit.gg',
   playitPlugin: 'https://hangar.papermc.io/playit/playit',
-  falix: 'https://guides.falixnodes.net/minecraft-plugins/getting-started-with-plugins',
+  ...Object.fromEntries(hosts.map((host) => [`host-${host.id}`, host.url])),
 };
 
 let window = null;
@@ -58,6 +63,10 @@ const actions = {
   saveSettings: (changes) => launcher.saveSettings(changes),
   setFeature: (key, value) => launcher.setFeature(String(key), value),
   changeStyle: (id) => launcher.changeStyle(id),
+  head: (name) => launcher.head(String(name)),
+  world: (action) => launcher.worldAction(String(action)),
+  readWorld: () => launcher.readWorld(),
+  setRule: (id, on) => launcher.setRule(String(id), on === true),
   connectBot: (token) => launcher.connectBot(token),
   checkBot: () => launcher.checkBot(),
   forgetBot: () => launcher.forgetBot(),
@@ -74,7 +83,7 @@ const actions = {
   },
   async savePlugin() {
     const { canceled, filePath } = await dialog.showSaveDialog(window, {
-      title: 'Save the MineCord plugin', defaultPath: path.join(app.getPath('downloads'), 'minecord.jar'), filters: [{ name: 'Plugin', extensions: ['jar'] }],
+      title: 'Save the Cubora plugin', defaultPath: path.join(app.getPath('downloads'), 'minecord.jar'), filters: [{ name: 'Plugin', extensions: ['jar'] }],
     });
     if (canceled) return null;
     await launcher.savePlugin(filePath);
@@ -137,7 +146,7 @@ function createWindow() {
     minWidth: 860,
     minHeight: 600,
     backgroundColor: '#14181a',
-    title: 'MineCord Launcher',
+    title: 'Cubora Launcher',
     icon: path.join(__dirname, '..', 'renderer', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
   });
@@ -159,6 +168,7 @@ async function askToQuit() {
   const running = launcher.server.state !== 'stopped';
   const { response } = await dialog.showMessageBox(window, {
     type: 'question',
+    title: 'Cubora',
     message: running ? 'Stop the server and close?' : 'A task is still running. Close anyway?',
     detail: running
       ? 'The server only runs while the launcher is open. Everyone who is playing will be disconnected. The world is saved first. To keep playing, minimise the window instead.'

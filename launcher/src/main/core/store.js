@@ -15,9 +15,9 @@ const DEFAULTS = {
   token: null, // encrypted by the operating system where it can
   bot: null, // { id, name }
   pendingCommands: [], // console lines for the next start
-  pendingSettings: {}, // MineCord settings changed while the server was off
+  pendingSettings: {}, // Cubora settings changed while the server was off
   pendingProfile: null,
-  features: null, // what MineCord last said about its modules
+  features: null, // what Cubora last said about its modules
 };
 
 /** The launcher's own memory: one small JSON file, written in one step so a crash can't leave half of it. */

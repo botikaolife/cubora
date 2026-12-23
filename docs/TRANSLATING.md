@@ -1,6 +1,6 @@
 # Languages and your own wording
 
-`/settings set language.enabled on` shows Minecord's Minecraft texts in the language each player chose in their game. German, Spanish and French ship with the plugin and cover the texts that players see most; everything else stays English. They were written without a native speaker checking them, so corrections are welcome. Discord replies and the console are English.
+`/settings set language.enabled on` shows Cubora's Minecraft texts in the language each player chose in their game. German, Spanish and French ship with the plugin and cover the texts that players see most; everything else stays English. They were written without a native speaker checking them, so corrections are welcome. Discord replies and the console are English.
 
 | Setting | What it does |
 |---|---|

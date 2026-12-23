@@ -46,7 +46,7 @@ public final class HooksWiring implements CommandExecutor, TabCompleter {
             Msg.err(sender, "You don't have permission.");
             return true;
         }
-        Msg.info(sender, "Other plugins that Minecord works with:");
+        Msg.info(sender, "Other plugins that Cubora works with:");
         for (State s : states()) {
             if (s.found() == null) Msg.raw(sender, "§8- §7" + s.title() + ": not on this server" + (s.on() ? " (waiting for it)" : ""));
             else if (!s.on()) Msg.raw(sender, "§8- §e" + s.found() + ": found, switched off. /settings set " + s.id() + ".enabled on");
@@ -54,7 +54,7 @@ public final class HooksWiring implements CommandExecutor, TabCompleter {
             else Msg.raw(sender, "§8- §c" + (s.problem() == null ? s.found() + ": it is not running" : s.problem()));
         }
         String first = vault.connected() ? vault.inUse() : null;
-        if (first != null) Msg.info(sender, "Other plugins use the money of " + first + " now. /settings set vault.prefer on puts Minecord first, after /settings set vault.enabled off and on.");
+        if (first != null) Msg.info(sender, "Other plugins use the money of " + first + " now. /settings set vault.prefer on puts Cubora first, after /settings set vault.enabled off and on.");
         return true;
     }
 

@@ -102,7 +102,7 @@ public final class GroupsModule implements CommandExecutor, TabCompleter, Listen
     public void start() {
         book = store.load();
         aside = luckPerms();
-        if (aside) plugin.getLogger().info("LuckPerms is installed, so Minecord's own permission groups grant nothing. Use LuckPerms for groups.");
+        if (aside) plugin.getLogger().info("LuckPerms is installed, so Cubora's own permission groups grant nothing. Use LuckPerms for groups.");
         sweep();
         applyAll();
         sweeper = Bukkit.getScheduler().runTaskTimer(plugin, this::sweep, 100, 100);

@@ -3,7 +3,7 @@ package com.mcserver.discordbot.api;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
-/** Says whether Minecord may use a place. Called on the main thread, often: answer fast. */
+/** Says whether Cubora may use a place. Called on the main thread, often: answer fast. */
 @FunctionalInterface
 public interface LandGuard {
 
@@ -14,6 +14,6 @@ public interface LandGuard {
         RANDOM_TELEPORT
     }
 
-    /** False keeps Minecord out. */
+    /** False keeps Cubora out. */
     boolean allows(Player player, Location at, Use use);
 }

@@ -1,4 +1,4 @@
-# Contributing to MineCord
+# Contributing to Cubora
 
 Thanks for helping. **New here?** Start with [your first contribution](docs/FIRST_CONTRIBUTION.md) and pick one of the [first tasks](docs/FIRST_TASKS.md). Many need no Java.
 

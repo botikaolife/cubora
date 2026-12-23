@@ -80,7 +80,7 @@ public class SlashCommandRegistrationListener extends ListenerAdapter {
 
     /** Public and static so the mapping can be unit tested without a Discord connection. */
     public static List<CommandData> buildCommandData(Map<String, BotCommand> commands) {
-        return buildCommandData(commands, message -> System.err.println("[Minecord] " + message));
+        return buildCommandData(commands, message -> System.err.println("[Cubora] " + message));
     }
 
     /** As above, with every problem (a missing spec, a description that had to be cut) sent to {@code warn}. */

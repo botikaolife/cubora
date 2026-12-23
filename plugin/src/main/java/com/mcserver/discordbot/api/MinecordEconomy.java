@@ -7,7 +7,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Minecord's money. Amounts are whole cents: 12.50 is 1250. Every change is written down with your plugin's name, for
+ * Cubora's money. Amounts are whole cents: 12.50 is 1250. Every change is written down with your plugin's name, for
  * {@code /ecolog}.
  */
 public interface MinecordEconomy {
@@ -37,6 +37,6 @@ public interface MinecordEconomy {
 
     CompletableFuture<Result> transfer(Plugin by, UUID from, UUID to, long cents, String reason);
 
-    /** An amount as Minecord writes it, such as $1,250.50. */
+    /** An amount as Cubora writes it, such as $1,250.50. */
     String format(long cents);
 }

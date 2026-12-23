@@ -1,9 +1,9 @@
 'use strict';
 
-/* The first screens: where to run MineCord, and setting up a server on this computer. */
+/* The first screens: where to run Cubora, and setting up a server on this computer. */
 
 const draft = {
-  step: 0, root: null, version: null, style: 'friends', motd: 'A MineCord server', maxPlayers: 10, difficulty: 'normal',
+  step: 0, root: null, version: null, style: 'friends', motd: 'A Cubora server', maxPlayers: 10, difficulty: 'normal',
   whitelist: true, owner: '', memoryMb: null, token: '', bot: null, eula: false, versions: null, versionsError: null,
 };
 
@@ -18,7 +18,7 @@ function loadVersions() {
 function welcomePage() {
   return h('section.welcome',
     h('img.logo', { src: 'logo.svg', alt: '' }),
-    h('h1', 'Your own Minecraft server, with its Discord bot'),
+    h('h1', 'Run your own Minecraft server with friends'),
     h('p.lead', 'Where should it run?'),
     h('div.choices',
       h('button.choice', { id: 'choose-own', onclick: () => { app.page = 'setup'; loadVersions(); render(); } },
@@ -26,8 +26,9 @@ function welcomePage() {
         h('span', 'The launcher downloads and sets up everything. Free. The server and the bot are on while the launcher is open.')),
       h('button.choice', { id: 'choose-host', onclick: () => go('hosting') },
         h('strong', 'At a hosting provider'),
-        h('span', 'You already have a Paper server at FalixNodes or somewhere else. You only need the plugin.'))),
-    h('p.small', 'MineCord is open source. ', link('project', 'Look at the project')));
+        h('span', 'You have, or want, a server at a hosting company. You only need the plugin.'))),
+    h('p.small', 'Cubora is open source. ', link('project', 'Look at the project')),
+    h('p.small', 'Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.'));
 }
 
 const STEPS = [
@@ -49,7 +50,7 @@ function setupPage() {
       h('button', { onclick: () => { if (draft.step) draft.step--; else app.page = 'welcome'; render(true); } }, 'Back'),
       last
         ? h('button.primary', { id: 'install', disabled: !draft.eula || !draft.version, onclick: install }, 'Install')
-        : h('button.primary', { id: 'next', onclick: (event) => next(event) }, draft.step === 2 && !draft.bot ? 'Skip for now' : 'Next')));
+        : h('button.primary', { id: 'next', disabled: draft.step === 1 && nameIsBad(draft.owner), onclick: (event) => next(event) }, draft.step === 2 && !draft.bot ? 'Skip for now' : 'Next')));
 }
 
 function styleStep() {
@@ -70,11 +71,30 @@ function styleStep() {
       'Everyone who joins needs the same version in their Minecraft launcher.'));
 }
 
+// The same rule the main process checks at Install.
+const PLAYER_NAME = /^\.?[A-Za-z0-9_]{1,17}$/;
+const NAME_PROBLEM = 'A Minecraft name has only letters, numbers and _, without spaces or accents.';
+
+const nameIsBad = (name) => Boolean(name.trim()) && !PLAYER_NAME.test(name.trim());
+
 function playersStep() {
+  const bad = nameIsBad(draft.owner);
+  const problem = h('span.problem', { id: 'owner-problem', hidden: !bad }, NAME_PROBLEM);
   return h('div.form',
-    field('Your Minecraft name', h('input', { id: 'owner', value: draft.owner, maxLength: 17, placeholder: 'Optional', oninput: (e) => { draft.owner = e.target.value; } }),
-      'You become the operator, so you can use every command in the game.'),
-    field('Name of the server', h('input', { id: 'motd', value: draft.motd, maxLength: 120, oninput: (e) => { draft.motd = e.target.value; } }), 'Shown in the server list.'),
+    h('h2', 'You'),
+    field('Your Minecraft name (the one you play with)', h('input', {
+      id: 'owner', value: draft.owner, maxLength: 17, placeholder: 'Optional, for example Alex_123', 'aria-invalid': bad ? 'true' : undefined,
+      oninput: (e) => {
+        draft.owner = e.target.value;
+        const wrong = nameIsBad(draft.owner);
+        problem.hidden = !wrong;
+        e.target.setAttribute('aria-invalid', String(wrong));
+        $('next').disabled = wrong;
+      },
+    }), 'You become the operator, so you can use every command in the game.'),
+    problem,
+    h('h2', 'Your server'),
+    field('Name of the server', h('input', { id: 'motd', value: draft.motd, maxLength: 120, oninput: (e) => { draft.motd = e.target.value; } }), 'Shown in the server list. Any text is fine here.'),
     field('Most players at once', h('input', { id: 'max', type: 'number', min: 1, max: 500, value: draft.maxPlayers, oninput: (e) => { draft.maxPlayers = e.target.value; } })),
     field('Difficulty', select({ id: 'difficulty', value: draft.difficulty, options: ['peaceful', 'easy', 'normal', 'hard'], onchange: (e) => { draft.difficulty = e.target.value; } })),
     h('div.line', h('div', h('strong', 'Only people I allow can join'), h('p.help', 'Recommended. You add your friends by name on the Players page.')),
@@ -87,7 +107,7 @@ function botSteps(value, oninput) {
     h('li', 'On its ', h('b', 'Bot'), ' page switch on ', h('b', 'Server Members Intent'), ' and ', h('b', 'Message Content Intent'), ', then save.'),
     h('li', 'On the same page press ', h('b', 'Reset Token'), ', copy the token and paste it here:',
       h('input', { id: 'token', type: 'password', autocomplete: 'off', placeholder: 'Bot token', value, oninput: (e) => oninput(e.target.value) }),
-      h('span.help', 'The token is the password of your bot. It is stored on this computer and only sent to Discord. Never show it to anyone.')));
+      h('span.help', 'The token is the password of your bot. It is stored on this computer and only sent to Discord. Never show it to anyone: the bot is invited as Administrator, so whoever has the token can do anything on your Discord server.')));
 }
 
 function botStep() {
@@ -150,7 +170,7 @@ function install(event) {
 function installingPage() {
   return h('section.setup', h('h1', 'Installing'),
     h('p', 'This takes a few minutes, depending on your internet connection.'),
-    h('ol.stages', [['java', 'Java'], ['paper', 'Paper, the Minecraft server'], ['plugin', 'MineCord']].map(([step, name], i, all) => {
+    h('ol.stages', [['java', 'Java'], ['paper', 'Paper, the Minecraft server'], ['plugin', 'Cubora']].map(([step, name], i, all) => {
       const now = all.findIndex(([one]) => one === app.progress?.step);
       return h('li', { className: i < now ? 'done' : i === now ? 'now' : '' }, name);
     })),

@@ -541,7 +541,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
         switch (sub) {
             case "build" -> {
                 if (built) Msg.err(by, "The hub stands already: /hub takes you there. /hub rebuild puts it back as it was at first.");
-                else if (store.get("world") == null && ModeWorlds.folderExists(ModeWorlds.HUB)) Msg.err(by, "There is already a folder called " + ModeWorlds.HUB + " on the server that Minecord did not make. Move it away first.");
+                else if (store.get("world") == null && ModeWorlds.folderExists(ModeWorlds.HUB)) Msg.err(by, "There is already a folder called " + ModeWorlds.HUB + " on the server that Cubora did not make. Move it away first.");
                 else build(by, false);
             }
             case "rebuild" -> {

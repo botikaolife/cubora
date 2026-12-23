@@ -2,14 +2,14 @@ name: Minecord
 version: '${project.version}'
 main: com.mcserver.discordbot.DiscordBotPlugin
 api-version: '1.20'
-authors: [Minecord contributors]
+authors: [Cubora contributors]
 website: https://github.com/botikaolife/minecord
 # Only so that they start first when they are there. None of them is needed.
 softdepend: [Vault, PlaceholderAPI, LuckPerms, floodgate, Geyser-Spigot, WorldEdit, FastAsyncWorldEdit, WorldGuard]
-description: A Discord bot that runs inside your Minecraft server - moderation, chat bridge, account linking, leveling and more
+description: Cubora - features and a Discord bot for your Minecraft server
 commands:
   help:
-    description: "Minecord command help"
+    description: "Cubora command help"
     usage: "/help [topic|chat]"
     aliases: [mhelp]
     permission: minecord.help
@@ -160,11 +160,11 @@ commands:
     usage: "/seen <player>"
     permission: minecord.profile
   minecord:
-    description: "Minecord administration"
+    description: "Cubora administration"
     usage: "/minecord <reload|check|report>"
     permission: minecord.admin
   settings:
-    description: "Turn Minecord features on or off and change their numbers"
+    description: "Turn Cubora features on or off and change their numbers"
     usage: "/settings [list [module]|set <key> <value>|reset <key>]"
     permission: minecord.settings
   setup:
@@ -596,7 +596,7 @@ commands:
     aliases: [serverhealth]
     permission: minecord.health
   backup:
-    description: "Make, check and put back copies of Minecord's data and the worlds"
+    description: "Make, check and put back copies of Cubora's data and the worlds"
     usage: "/backup [list | create [note] | worlds [note] | info|verify|delete|restore|unpack <name> | cancel]"
     aliases: [backups]
     permission: minecord.backups
@@ -609,7 +609,7 @@ commands:
     usage: "/joinguard [status | lock [time] | unlock]"
     permission: minecord.joinguard
   mydata:
-    description: "See, copy or ask to delete what Minecord stores about you"
+    description: "See, copy or ask to delete what Cubora stores about you"
     usage: "/mydata [show | export | delete | cancel]"
     permission: minecord.mydata
   datarequests:
@@ -617,21 +617,21 @@ commands:
     usage: "/datarequests [list | approve|deny|done <number> | export <player> | retention]"
     permission: minecord.privacy.admin
   integrations:
-    description: "Which other plugins Minecord works with, and whether they are connected"
+    description: "Which other plugins Cubora works with, and whether they are connected"
     usage: "/integrations"
     permission: minecord.admin
   messages:
-    description: "Languages and your own wording of Minecord's messages"
+    description: "Languages and your own wording of Cubora's messages"
     usage: "/messages [status | find <word> | reload]"
     permission: minecord.messages
   datamove:
-    description: "Take over data from EssentialsX or another money plugin, and export Minecord's"
+    description: "Take over data from EssentialsX or another money plugin, and export Cubora's"
     usage: "/datamove <essentials|vault> [replace] [confirm] | export [csv|json]"
     permission: minecord.datamove
 
 permissions:
   minecord.*:
-    description: "Everything Minecord offers"
+    description: "Everything Cubora offers"
     default: op
     children:
       minecord.help: true
@@ -1382,7 +1382,7 @@ permissions:
     description: "Make, list and check backups"
     default: op
   minecord.backups.restore:
-    description: "Delete backups and put one back. Whoever has this can replace all of Minecord's data"
+    description: "Delete backups and put one back. Whoever has this can replace all of Cubora's data"
     default: op
   minecord.security:
     description: "Look at staff access, staff actions and warnings, and tick them off"
@@ -1397,7 +1397,7 @@ permissions:
     description: "Decide requests about personal data and write copies of it"
     default: op
   minecord.messages:
-    description: "Look up Minecord's messages and load your own wording again"
+    description: "Look up Cubora's messages and load your own wording again"
     default: op
   minecord.datamove:
     description: "Bring in homes, warps and money from other plugins and export everyone's. Whoever has this can overwrite balances"

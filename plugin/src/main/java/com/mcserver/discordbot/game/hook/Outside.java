@@ -14,7 +14,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
- * What other plugins add to Minecord. Modules ask here and never know which plugin answers; without one, every answer
+ * What other plugins add to Cubora. Modules ask here and never know which plugin answers; without one, every answer
  * is the harmless one. Only the hooks change it.
  */
 public final class Outside {
@@ -29,7 +29,7 @@ public final class Outside {
     volatile BiFunction<Player, String, String> text = NO_TEXT;
     volatile Function<UUID, String> prefix = NOTHING;
     volatile Function<UUID, String> suffix = NOTHING;
-    /** Those of Minecord's own groups, for players another plugin says nothing about. */
+    /** Those of Cubora's own groups, for players another plugin says nothing about. */
     private volatile Function<UUID, String> ownPrefix = NOTHING;
     private volatile Function<UUID, String> ownSuffix = NOTHING;
     volatile Function<UUID, Set<String>> groups = NO_GROUPS;
@@ -96,7 +96,7 @@ public final class Outside {
             try {
                 if (!g.getValue().allows(player, at, use)) return false;
             } catch (RuntimeException | LinkageError e) {
-                g.getKey().getLogger().warning("Minecord asked whether a place may be used and got an error: " + e);
+                g.getKey().getLogger().warning("Cubora asked whether a place may be used and got an error: " + e);
                 return false;
             }
         }

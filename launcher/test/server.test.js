@@ -69,3 +69,15 @@ test('nothing is installed without the EULA, and names can not carry commands', 
   assert.throws(() => launcher.player('op', 'Alma\nstop'), /not a Minecraft name/);
   assert.throws(() => launcher.player('constructor', 'Alma'), /Unknown action/);
 });
+
+test('what waits for the next start already shows on the player lists', () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'minecord-'));
+  const launcher = new Launcher({ dataDir, version: '1.0.0', bundledPlugin: 'none', protect: (x) => x, reveal: (x) => x });
+  launcher.store.set({ installed: true, root: dataDir, paper: { version: '1.21.11', build: 1 } });
+  launcher.player('allow', 'Alma');
+  launcher.player('allow', 'Korte');
+  launcher.player('op', 'Alma');
+  launcher.player('disallow', 'korte');
+  const people = launcher.people();
+  assert.deepEqual([people.whitelist, people.operators, people.everyone], [['Alma'], ['Alma'], ['Alma']]);
+});

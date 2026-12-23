@@ -39,7 +39,7 @@ public final class SettingsMenus {
     }
 
     public void openRoot(Player player) {
-        MenuManager.open(player, MenuManager.paged("Minecord settings", () -> moduleEntries(player)));
+        MenuManager.open(player, MenuManager.paged("Cubora settings", () -> moduleEntries(player)));
     }
 
     // ---- module list ---------------------------------------------------------------------------------

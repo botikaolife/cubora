@@ -32,7 +32,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * The {@code privacy} module: people see, copy or ask to delete what Minecord stores about them, staff decide, and old
+ * The {@code privacy} module: people see, copy or ask to delete what Cubora stores about them, staff decide, and old
  * records go after the time the owner chose. An approved deletion is carried out at the next start ({@link Erasures}).
  */
 public final class PrivacyModule implements CommandExecutor, TabCompleter {
@@ -190,7 +190,7 @@ public final class PrivacyModule implements CommandExecutor, TabCompleter {
             case "delete" -> {
                 if (args.length > 1 && args[1].equalsIgnoreCase("confirm")) say(p, () -> askDeletion(person(uuid, name)), null);
                 else {
-                    Msg.info(p, "This deletes your money, homes, ranks, statistics and everything else Minecord stores about you, and nobody can bring it back.");
+                    Msg.info(p, "This deletes your money, homes, ranks, statistics and everything else Cubora stores about you, and nobody can bring it back.");
                     Msg.info(p, "Punishments and reports stay, and payments stay without your name. Your inventory belongs to Minecraft and stays too.");
                     Msg.info(p, "To ask the staff for it: §f/mydata delete confirm");
                 }

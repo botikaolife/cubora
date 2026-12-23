@@ -94,7 +94,7 @@ public class SetupCommand extends ListenerAdapter implements BotCommand, SlashCa
     }
 
     @Override public String getName() { return "setup"; }
-    @Override public String getDescription() { return "Build your Discord server from a theme and configure Minecord"; }
+    @Override public String getDescription() { return "Build your Discord server from a theme and configure Cubora"; }
     @Override public String getUsage() { return "/setup"; }
     @Override public String getExample() { return "/setup"; }
     @Override public String getCategory() { return "Moderation"; }
@@ -106,7 +106,7 @@ public class SetupCommand extends ListenerAdapter implements BotCommand, SlashCa
 
     @Override
     public CommandData getSlashData() {
-        return Commands.slash("setup", "Build your Discord server from a theme and configure Minecord");
+        return Commands.slash("setup", "Build your Discord server from a theme and configure Cubora");
     }
 
     // --- entry point -------------------------------------------------------------------------------
@@ -421,7 +421,7 @@ public class SetupCommand extends ListenerAdapter implements BotCommand, SlashCa
     // --- screens -----------------------------------------------------------------------------------
 
     private MessageEmbed home(Guild guild) {
-        EmbedBuilder embed = EmbedUtil.base().setTitle("🧙 Minecord setup");
+        EmbedBuilder embed = EmbedUtil.base().setTitle("🧙 Cubora setup");
         StringBuilder text = new StringBuilder();
         if (service.isConfigured(guild.getId())) {
             text.append("This server was already set up with the **").append(service.themeOf(guild.getId()))
@@ -444,11 +444,11 @@ public class SetupCommand extends ListenerAdapter implements BotCommand, SlashCa
         StringSelectMenu.Builder menu = StringSelectMenu.create(P + ":theme").setPlaceholder("Choose a theme");
         for (Theme theme : themes.get()) {
             menu.addOptions(SelectOption.of(theme.name(), theme.id())
-                    .withDescription(SlashText.fit("theme " + theme.id(), theme.description(), message -> System.err.println("[Minecord] " + message))));
+                    .withDescription(SlashText.fit("theme " + theme.id(), theme.description(), message -> System.err.println("[Cubora] " + message))));
         }
         if (service.customThemes().has(guild.getId())) {
             menu.addOptions(SelectOption.of("Custom layout", CustomTheme.ID)
-                    .withDescription(SlashText.fit("theme custom", "Your saved layout for this server", message -> System.err.println("[Minecord] " + message))));
+                    .withDescription(SlashText.fit("theme custom", "Your saved layout for this server", message -> System.err.println("[Cubora] " + message))));
         }
         return menu.build();
     }

@@ -9,6 +9,7 @@ const PAGES = {
   setup: { draw: setupPage },
   home: { draw: homePage, name: 'Home' },
   players: { draw: playersPage, name: 'Players' },
+  world: { draw: worldPage, name: 'World' },
   features: { draw: featuresPage, name: 'Features' },
   console: { draw: consolePage, name: 'Console' },
   discord: { draw: discordPage, name: 'Discord bot' },
@@ -19,12 +20,13 @@ const PAGES = {
   hosting: { draw: hostingPage, name: 'Hosting provider' },
 };
 
-const STEP_NAMES = { java: 'Downloading Java', paper: 'Downloading Paper', plugin: 'Installing MineCord', backup: 'Making a backup' };
+const STEP_NAMES = { java: 'Downloading Java', paper: 'Downloading Paper', plugin: 'Installing Cubora', backup: 'Making a backup' };
 const JOB_NAMES = { install: 'Installing', start: 'Starting', backup: 'Making a backup', restore: 'Restoring the backup', update: 'Updating' };
 
 function go(page) {
   clearProblems();
   app.page = page;
+  if (page === 'world') act(null, () => call('readWorld'));
   if (page === 'updates' && !app.state.updates && !app.state.busy) act(null, () => call('checkUpdates'));
   render(true);
   $('page').focus({ preventScroll: true });
@@ -36,7 +38,7 @@ function drawNav() {
   nav.hidden = !installed;
   if (!installed) return;
   nav.replaceChildren(
-    h('div.brand', h('img', { src: 'logo.svg', alt: '' }), h('span', 'MineCord')),
+    h('div.brand', h('img', { src: 'logo.svg', alt: '' }), h('span', 'Cubora')),
     ...Object.entries(PAGES).filter(([, page]) => page.name).map(([id, page]) => h('button', {
       id: `nav-${id}`, 'aria-current': id === app.page ? 'page' : undefined, onclick: () => go(id),
     }, page.name, id === 'players' && server.players.length > 0 && h('span.count', String(server.players.length)))),
@@ -93,7 +95,9 @@ function addLines(fresh) {
 
 window.minecord.on('state', (state) => {
   const typing = document.activeElement?.closest?.('.settings') && ['text', 'number'].includes(document.activeElement.type);
+  const started = app.state?.server.state !== 'running' && state.server.state === 'running';
   app.state = state;
+  if (started && app.page === 'world') act(null, () => call('readWorld'));
   if (typing) { drawNav(); drawWork(); } // a half-typed value must not be thrown away
   else render();
 });

@@ -89,7 +89,7 @@ public final class ModeWorlds {
     public String create(Kind kind, int size, int gap, long now) {
         if (layout(kind) != null) return "That world already exists.";
         if (folderExists(kind.world)) {
-            return "There is already a folder called " + kind.world + " on the server that Minecord did not make. Move it away first.";
+            return "There is already a folder called " + kind.world + " on the server that Cubora did not make. Move it away first.";
         }
         Layout layout = new Layout(kind.world, size, gap);
         if (load(kind, layout) == null) return "The world could not be created (see the server log).";

@@ -12,9 +12,9 @@
 | 26.4.1 | 25 | Early Paper builds. Started and tried from the console, no players |
 | Older than 1.20.1 | | Not supported |
 
-- **Paper only.** Forks such as Purpur and Pufferfish are close to it but were not tried. Spigot and CraftBukkit lack parts Minecord needs. Folia is not supported.
+- **Paper only.** Forks such as Purpur and Pufferfish are close to it but were not tried. Spigot and CraftBukkit lack parts Cubora needs. Folia is not supported.
 - One jar for all versions. It is Java 17 bytecode, built against the API of 1.20.1.
-- Behind Velocity or BungeeCord, install Minecord on the Paper servers, not the proxy. Each server has its own data.
+- Behind Velocity or BungeeCord, install Cubora on the Paper servers, not the proxy. Each server has its own data.
 
 ## Discord
 
@@ -37,6 +37,6 @@ SQLite, in `plugins/Minecord/minecord.db`. MySQL and other databases are not sup
 
 None of the real plugins was tried on 26.4.1.
 
-Minecord has some of the same commands as EssentialsX and CMI. Running both works, but decide whose `/home` you want: switch off the module here, or the command there.
+Cubora has some of the same commands as EssentialsX and CMI. Running both works, but decide whose `/home` you want: switch off the module here, or the command there.
 
 A version that is not listed can still work. Try it on a copy of your server and run `/minecord check`.

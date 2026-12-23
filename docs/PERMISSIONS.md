@@ -16,7 +16,7 @@ to everyone, whatever they may do.
 | `minecord.setup` | switch many features at once |
 | `minecord.eco` | create and remove money |
 | `minecord.automation.commands` | make the console run commands |
-| `minecord.backups.restore` | replace all of Minecord's data |
+| `minecord.backups.restore` | replace all of Cubora's data |
 | `minecord.datamove` | overwrite balances, homes and warps, and export everyone's |
 | `minecord.privacy.admin` | read and delete a player's data |
 
@@ -97,7 +97,7 @@ to everyone, whatever they may do.
 
 | Permission | What it is for | Commands |
 |---|---|---|
-| `minecord.*` | Everything Minecord offers |  |
+| `minecord.*` | Everything Cubora offers |  |
 | `minecord.activity` | Use /activity to read a player's activity log | `/activity` |
 | `minecord.admin` | /minecord <reload/check/report> | `/minecord` `/integrations` |
 | `minecord.adminutils.anvil` | Use /anvil | `/anvil` |
@@ -133,7 +133,7 @@ to everyone, whatever they may do.
 | `minecord.automation.notify` | Get messages for staff from automations, and see when one fails |  |
 | `minecord.backpack.large` | A 54-slot backpack |  |
 | `minecord.backups` | Make, list and check backups | `/backup` |
-| `minecord.backups.restore` | Delete backups and put one back. Whoever has this can replace all of Minecord's data |  |
+| `minecord.backups.restore` | Delete backups and put one back. Whoever has this can replace all of Cubora's data |  |
 | `minecord.ban` | Use /ban and /tempban and see ban notices | `/ban` `/tempban` |
 | `minecord.blocklog` | Inspect and look up block history | `/blocklog` |
 | `minecord.blocklog.rollback` | Roll back a player's block changes (preview, then confirm) |  |
@@ -173,7 +173,7 @@ to everyone, whatever they may do.
 | `minecord.kitreset` | Use /kitreset to let a player claim a kit again | `/kitreset` |
 | `minecord.lives.admin` | Set lives |  |
 | `minecord.menus.admin` | Make and change custom menus |  |
-| `minecord.messages` | Look up Minecord's messages and load your own wording again | `/messages` |
+| `minecord.messages` | Look up Cubora's messages and load your own wording again | `/messages` |
 | `minecord.mines.admin` | Make and change mines, and set mine ranks |  |
 | `minecord.mod.exempt` | Cannot be muted, warned or frozen by staff |  |
 | `minecord.mute` | Use /mute | `/mute` |

@@ -16,7 +16,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * Economy API for the rest of Minecord. Everything that touches the disk runs on the database thread
+ * Economy API for the rest of Cubora. Everything that touches the disk runs on the database thread
  * and answers on the main thread; online players' balances are cached so cheap checks (like "can you
  * afford this?") never wait. The ledger itself is {@link EconomyStore}.
  */

@@ -233,7 +233,7 @@ public final class MenuManager implements Listener {
             STACKS.remove(player.getUniqueId());
             player.closeInventory();
             Msg.raw(player, "§cThat menu could not be opened. See the server log.");
-            Bukkit.getLogger().warning("[Minecord] Menu render failed: " + e);
+            Bukkit.getLogger().warning("[Cubora] Menu render failed: " + e);
             return;
         } finally {
             viewer = null;

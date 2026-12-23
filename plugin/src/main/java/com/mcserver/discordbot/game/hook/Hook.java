@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * A module that works with another plugin. It may be on without that plugin: then it waits, and connects when the
- * plugin starts. A plugin that turns out to be incompatible is reported and left alone; Minecord goes on without it.
+ * plugin starts. A plugin that turns out to be incompatible is reported and left alone; Cubora goes on without it.
  */
 abstract class Hook implements ModuleLifecycle, Listener {
 
@@ -62,7 +62,7 @@ abstract class Hook implements ModuleLifecycle, Listener {
             plugin.getLogger().info("Connected to " + label(p) + ".");
         } catch (Exception | LinkageError e) {
             Throwable cause = e instanceof java.lang.reflect.InvocationTargetException && e.getCause() != null ? e.getCause() : e;
-            problem = label(p) + " does not fit this Minecord version (" + cause + ")";
+            problem = label(p) + " does not fit this Cubora version (" + cause + ")";
             plugin.getLogger().warning(problem + ". Everything else keeps working.");
         }
     }

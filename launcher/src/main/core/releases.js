@@ -21,7 +21,7 @@ function compare(a, b) {
   return left.pre.localeCompare(right.pre, 'en', { numeric: true }) < 0 ? -1 : 1;
 }
 
-/** The newest published MineCord, or null while there is none. */
+/** The newest published Cubora, or null while there is none. */
 async function latest() {
   let release;
   try {

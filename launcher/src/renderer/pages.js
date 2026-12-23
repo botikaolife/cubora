@@ -52,17 +52,62 @@ function homePage() {
     h('div.panel', h('h2', 'Next steps'), h('ul.plain', todo.map(([text, page]) => h('li', h('button.link', { onclick: () => go(page) }, text))))));
 }
 
+/** The face from a skin: the head, with the hat layer on top. A letter until, or unless, there is one. */
+function playerHead(name) {
+  const heads = (app.heads ||= {});
+  if (!(name in heads)) {
+    heads[name] = null;
+    call('head', name).then((url) => {
+      if (!url) return;
+      const image = new Image();
+      image.onload = () => { heads[name] = image; render(); };
+      image.src = url;
+    }).catch(() => {});
+  }
+  if (!heads[name]) return h('span.head-icon', { 'aria-hidden': 'true' }, name.replace(/^\./, '')[0].toUpperCase());
+  const canvas = h('canvas.head-icon', { width: 8, height: 8, 'aria-hidden': 'true' });
+  const paint = canvas.getContext('2d');
+  paint.drawImage(heads[name], 8, 8, 8, 8, 0, 0, 8, 8);
+  paint.drawImage(heads[name], 40, 8, 8, 8, 0, 0, 8, 8);
+  return canvas;
+}
+
 function playersPage() {
-  const { server, whitelist, operators, banned, settings } = app.state;
+  const { server, whitelist, operators, banned, everyone, settings } = app.state;
+  const closed = settings['white-list'] === 'true';
+  const has = (list, name) => list.some((one) => one.toLowerCase() === name.toLowerCase());
+  const run = async (event, action, name) => {
+    const answer = await act(event, () => call('player', action, name));
+    if (answer && server.state !== 'running') notice('ok', answer);
+    if (!answer) render(); // puts a switch back that could not be changed
+    return answer;
+  };
   const button = (action, name, text, question) => h('button.small', {
     onclick: async (event) => {
+      const target = event.currentTarget;
       if (question && !(await confirmFirst({ title: question, text: action === 'ban' ? 'They can not join again until you unban them.' : 'Operators can use every command, also those that stop the server.', yes: text, danger: action === 'ban' }))) return;
-      const answer = await act(event, () => call('player', action, name));
-      if (answer && server.state !== 'running') notice('ok', answer);
+      run({ currentTarget: target }, action, name);
     },
   }, text);
-  const list = (names, none, buttons) => (names.length ? h('ul.people', names.map((name) => h('li', h('strong', name), h('div.row', buttons(name))))) : h('p.help', none));
-  const isOperator = (name) => operators.includes(name);
+  const online = new Set(server.players.map((player) => player.name.toLowerCase()));
+  const row = (name) => {
+    const operator = has(operators, name);
+    const out = has(banned, name);
+    const on = online.has(name.toLowerCase());
+    // Operators get in without being on the list, and banned players never do.
+    const may = !out && (operator || has(whitelist, name));
+    return h('li',
+      h('div.who', playerHead(name), h('div', h('strong', name),
+        h('p.help', [on && 'playing now', operator && 'operator', out && 'banned'].filter(Boolean).join(' · ') || 'not playing'))),
+      h('div.row',
+        h('label.may', h('span.help', 'May join'), toggle({
+          id: `may-${name}`, checked: may, disabled: operator || out, label: `${name} may join`,
+          onchange: (event) => run(null, event.target.checked ? 'allow' : 'disallow', name),
+        })),
+        operator ? button('deop', name, 'Remove operator') : !out && button('op', name, 'Make operator', `Make ${name} an operator?`),
+        on && button('kick', name, 'Kick'),
+        out ? button('pardon', name, 'Unban') : button('ban', name, 'Ban', `Ban ${name}?`)));
+  };
   const add = (event) => {
     event.preventDefault();
     const input = $('friend');
@@ -73,18 +118,35 @@ function playersPage() {
       notice('ok', server.state === 'running' ? 'Added.' : answer);
     });
   };
+  const ordered = [...everyone].sort((a, b) => online.has(b.toLowerCase()) - online.has(a.toLowerCase()));
   return h('section', head('Players'),
-    h('div.panel', h('h2', 'Playing now'),
-      list(server.players.map((player) => player.name), server.state === 'running' ? 'Nobody is on right now.' : 'The server is off.', (name) => [
-        !isOperator(name) && button('op', name, 'Make operator', `Make ${name} an operator?`),
-        button('kick', name, 'Kick'), button('ban', name, 'Ban', `Ban ${name}?`)])),
-    h('div.panel', h('div.line', h('div', h('h2', 'Allowed to join'), h('p.help', settings['white-list'] === 'true' ? 'Only these people can join.' : 'Anyone who knows the address can join.')),
-      toggle({ id: 'whitelist-on', checked: settings['white-list'] === 'true', label: 'Only allowed people can join',
+    h('div.panel', h('div.line', h('div', h('h2', 'Only people I allow can join'), h('p.help', closed ? 'Operators can always join.' : 'Off: anyone who knows the address can join, whatever the switches below say.')),
+      toggle({ id: 'whitelist-on', checked: closed, label: 'Only allowed people can join',
         onchange: (event) => act(null, () => call('saveSettings', { 'white-list': event.target.checked })) })),
-    h('form.row', { onsubmit: add }, h('input', { id: 'friend', placeholder: 'Minecraft name', maxLength: 17, value: app.values.friend || '', oninput: (e) => { app.values.friend = e.target.value; } }), h('button', 'Add')),
-    list(whitelist, 'Nobody has been added yet.', (name) => [button('disallow', name, 'Remove')])),
-    h('div.panel', h('h2', 'Operators'), list(operators, 'There is no operator yet.', (name) => [button('deop', name, 'Remove')])),
-    banned.length > 0 && h('div.panel', h('h2', 'Banned'), list(banned, '', (name) => [button('pardon', name, 'Unban')])));
+    h('form.row', { onsubmit: add }, h('input', { id: 'friend', placeholder: "A friend's Minecraft name", maxLength: 17, value: app.values.friend || '', oninput: (e) => { app.values.friend = e.target.value; } }), h('button', 'Add'))),
+    h('div.panel', ordered.length ? h('ul.people', ordered.map(row)) : h('p.help', 'Nobody yet. Add your friends by their Minecraft name.')));
+}
+
+function worldPage() {
+  const { server, rules, settings } = app.state;
+  if (server.state !== 'running') {
+    return h('section', head('World'), h('div.panel', h('p', server.state === 'stopped' ? 'Start the server to change the time, the weather and the rules.' : 'One moment…'),
+      h('div.row', server.state === 'stopped' && powerButtons())));
+  }
+  const press = (action, text) => h('button', { id: `world-${action}`, onclick: (event) => act(event, () => call('world', action)) }, text);
+  const rule = (id, title, text) => h('div.line', h('div', h('strong', title), h('p.help', text)),
+    toggle({ id: `rule-${id}`, checked: rules[id], disabled: !(id in rules), label: title, onchange: (event) => act(null, () => call('setRule', id, event.target.checked)) }));
+  return h('section', head('World'),
+    h('div.panel', h('h2', 'Time of day'), h('div.row', press('morning', 'Morning'), press('noon', 'Noon'), press('evening', 'Evening'), press('night', 'Night'))),
+    h('div.panel', h('h2', 'Weather'), h('div.row', press('clear', 'Clear'), press('rain', 'Rain'), press('thunder', 'Thunder'))),
+    h('div.panel.form',
+      rule('alwaysDay', 'Always day', 'The sun stays up.'),
+      rule('sameWeather', 'Always clear weather', 'No rain or storms.'),
+      rule('keepInventory', 'Keep items on death', 'Players keep what they carry when they die.'),
+      rule('noGriefing', 'Mobs do not damage blocks', 'Creepers leave your house alone. Villagers then stop farming too.')),
+    h('div.panel.line', h('div', h('strong', 'Difficulty'), h('p.help', 'Peaceful removes the monsters.')),
+      select({ id: 'world-difficulty', value: settings.difficulty, options: ['peaceful', 'easy', 'normal', 'hard'], onchange: (e) => act(null, () => call('saveSettings', { difficulty: e.target.value })) })),
+    h('p.small', 'These buttons change the main world. To give yourself more commands in the game, make yourself an operator on the Players page.'));
 }
 
 const isOn = (module) => {
@@ -95,15 +157,15 @@ const isOn = (module) => {
 function featuresPage() {
   const { features, server, styles, waitingProfile } = app.state;
   if (!features) {
-    return h('section', head('MineCord features'), h('div.panel', h('p', server.state === 'stopped'
-      ? 'Start the server once. MineCord then tells the launcher what it can do, and you can change it here.'
-      : 'MineCord is being asked what it can do. This takes a moment after the start.'), h('div.row', server.state === 'stopped' && powerButtons())));
+    return h('section', head('Cubora features'), h('div.panel', h('p', server.state === 'stopped'
+      ? 'Start the server once. Cubora then tells the launcher what it can do, and you can change it here.'
+      : 'Cubora is being asked what it can do. This takes a moment after the start.'), h('div.row', server.state === 'stopped' && powerButtons())));
   }
   const search = (app.values.search || '').toLowerCase();
   const filter = app.values.filter || 'all';
   const shown = features.filter((module) => (filter === 'all' || (filter === 'on') === isOn(module))
     && (!search || `${module.name} ${module.id} ${module.description} ${module.settings.map((s) => s.description).join(' ')}`.toLowerCase().includes(search)));
-  return h('section', head('MineCord features'),
+  return h('section', head('Cubora features'),
     h('div.panel', field('Server style', h('div.row',
       select({ id: 'style', value: app.values.style || waitingProfile || '', onchange: (e) => { app.values.style = e.target.value; render(); }, options: [['', 'Choose…'], ...styles.map((s) => [s.id, s.name])] }),
       h('button', {
@@ -128,7 +190,7 @@ function featuresPage() {
 async function changeFeature(key, value) {
   const answer = await act(null, () => call('setFeature', key, value));
   if (answer) notice(answer.ok ? 'ok' : 'warn', answer.text);
-  render(); // also puts a switch back that MineCord refused
+  render(); // also puts a switch back that Cubora refused
 }
 
 function moduleRow(module) {
@@ -330,7 +392,7 @@ function updatesPage() {
   const chosen = newer.includes(app.values.upgrade) ? app.values.upgrade : newer[0];
   return h('section', head('Updates', h('button', { id: 'check', disabled: Boolean(busy), onclick: (event) => act(event, () => call('checkUpdates')) }, 'Check now')),
     !off && h('p.hint', 'Stop the server to install updates.'),
-    h('div.panel.line', h('div', h('h2', 'MineCord'), h('p.help', `Installed: ${plugin.version}`)),
+    h('div.panel.line', h('div', h('h2', 'Cubora'), h('p.help', `Installed: ${plugin.version}`)),
       updates && (updates.plugin ? update(`Update to ${updates.plugin}`, null, 'updatePlugin') : h('span.good', 'Up to date'))),
     h('div.panel.line', h('div', h('h2', `Paper for Minecraft ${paper.version}`), h('p.help', `Installed: build ${paper.build}`)),
       updates && (updates.build ? update(`Update to build ${updates.build}`, null, 'updatePaper', paper.version) : h('span.good', 'Up to date'))),
@@ -343,7 +405,7 @@ function updatesPage() {
 }
 
 function hostingPage() {
-  return h('section', head('MineCord at a hosting provider'),
+  return h('section', head('Cubora at a hosting provider'),
     h('p.lead', 'This works at every provider that lets you use Paper and upload your own plugins.'),
     h('div.panel', h('ol.steps',
       h('li', h('button.primary', { id: 'save-plugin', onclick: (event) => act(event, async () => { const file = await call('savePlugin'); if (file) notice('ok', `Saved to ${file}`); }) }, 'Save the plugin file')),
@@ -351,8 +413,9 @@ function hostingPage() {
       h('li', 'Open the file manager, go into the ', h('b', 'plugins'), ' folder and upload ', h('code', 'minecord.jar'), '.'),
       h('li', 'Restart the server. Join it and type ', h('code', '/setup'), ' to choose your features. You must be an operator: type ', h('code', 'op YourName'), ' in the console of the panel.'),
       h('li', 'For the Discord bot, open ', h('code', 'plugins/Minecord/config.yml'), ' in the file manager, put your bot token after ', h('code', 'token:'), ' and restart. You make a bot in the ', link('discordApps', 'Discord Developer Portal'), '. On its Bot page switch on Server Members Intent and Message Content Intent.'))),
-    h('div.panel', h('h2', 'At FalixNodes'),
-      h('p', 'On the ', h('b', 'Console'), ' page press the current software, then ', h('b', 'Change version or software'), ', and take Paper from the ', h('b', 'Plugin servers'), ' group. Upload the file under ', h('b', 'File manager'), ', ', h('b', 'Upload'), '. ', link('falix', 'Their guide')),
-      h('p.help', 'On a free plan the bot is only online while your server is, and a server with little memory may be too small.')),
+    h('div.panel', h('h2', 'No server yet?'),
+      h('p.help', 'These let you upload your own plugin, according to their own pages in December 2026. We have not tried them, and their offers change. On a free plan the bot is only online while your server is, and a server with little memory may be too small.'),
+      [[true, 'Free'], [false, 'Paid']].map(([free, title]) => [h('h2', title),
+        h('ul.plain', app.state.hosts.filter((host) => host.free === free).map((host) => h('li', link(`host-${host.id}`, host.name), h('span.help', host.note))))])),
     !app.state.installed && h('div.row', h('button', { onclick: () => go('welcome') }, 'Back')));
 }

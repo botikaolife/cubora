@@ -4,9 +4,9 @@ Every connection is a module of its own, off at first, and none of the other plu
 
 | Module | Needs | What it does |
 |---|---|---|
-| `vault` | Vault | Shops and other plugins use Minecord's money |
-| `placeholders` | PlaceholderAPI | Minecord's values in other plugins, theirs in Minecord's chat format and tab list |
-| `luckperms` | LuckPerms | Groups count as Minecord ranks; prefixes and suffixes in chat |
+| `vault` | Vault | Shops and other plugins use Cubora's money |
+| `placeholders` | PlaceholderAPI | Cubora's values in other plugins, theirs in Cubora's chat format and tab list |
+| `luckperms` | LuckPerms | Groups count as Cubora ranks; prefixes and suffixes in chat |
 | `bedrock` | Floodgate or Geyser | Knows Bedrock players and tells them what to type where others click in chat |
 | `worldedit` | WorldEdit or FastAsyncWorldEdit | A selection becomes the box of an arena or a mine |
 | `regions` | WorldGuard | Claims, factions and random teleports stay out of regions |
@@ -15,9 +15,9 @@ Switch one on with `/settings set vault.enabled on`.
 
 ## Vault
 
-- Balances stay in Minecord's database. Every payment by another plugin is in `/ecolog` as `VAULT`.
+- Balances stay in Cubora's database. Every payment by another plugin is in `/ecolog` as `VAULT`.
 - When there is another money plugin too, `vault.prefer` decides whose money comes first. `/integrations` names the one in use.
-- Amounts are rounded to cents, never in a player's favour. Minecord has no shared Vault banks and says so when a plugin asks.
+- Amounts are rounded to cents, never in a player's favour. Cubora has no shared Vault banks and says so when a plugin asks.
 - Vault wants an answer at once, so each payment is one short write to the database. A plugin that pays hundreds of times a second would slow the server.
 
 ## PlaceholderAPI
@@ -44,9 +44,9 @@ The other way round, `%...%` from other plugins works in `chat.format`, `visuals
 
 ## LuckPerms
 
-Minecord has its own permission groups (`groups`, `/group`). Use one or the other: while LuckPerms is on the server, `groups` gives nobody anything, and its data stays.
+Cubora has its own permission groups (`groups`, `/group`). Use one or the other: while LuckPerms is on the server, `groups` gives nobody anything, and its data stays.
 
-Minecord reads from LuckPerms and never changes anything in it. Permissions always work, also without this module. The module adds two things:
+Cubora reads from LuckPerms and never changes anything in it. Permissions always work, also without this module. The module adds two things:
 
 - A LuckPerms group with the same name as a rank in `ranks.yml` gives that rank, with its limits.
 - `{prefix}` and `{suffix}` in `chat.format`, for example `{prefix}{name}{suffix}: {message}`.

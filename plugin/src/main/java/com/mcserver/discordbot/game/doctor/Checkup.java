@@ -42,7 +42,7 @@ public final class Checkup {
         List<Finding> out = new ArrayList<>();
         if (f.java < MIN_JAVA) fix(out, "Java " + f.java + " is too old.", "Install Java 17 or newer, the version your Minecraft version asks for.");
         version(out, f.game);
-        if (f.version.endsWith("-SNAPSHOT")) note(out, "This is a development build of Minecord (" + f.version + ").", "Use a released version on a server that people play on.");
+        if (f.version.endsWith("-SNAPSHOT")) note(out, "This is a development build of Cubora (" + f.version + ").", "Use a released version on a server that people play on.");
         switch (f.bot) {
             case NO_TOKEN -> note(out, "The Discord bot is off: there is no token.", "To use it, follow INSTALL.md. Minecraft features work without it.");
             case CONNECTING -> fix(out, "The Discord bot is not connected.", "Wait a minute and check again. If it stays, the console says why, for example a wrong token or a missing intent.");
@@ -64,25 +64,25 @@ public final class Checkup {
         for (String m : f.failed) fix(out, "A feature could not start: " + m + ".", "The console says more. /settings shows the switch.");
         for (HooksWiring.State p : f.plugins) {
             if (p.found() == null) {
-                if (p.on()) note(out, p.title() + " is switched on in Minecord but not on this server.", "Install it, or: /settings set " + p.id() + ".enabled off");
-            } else if (!p.on()) note(out, p.found() + " is here but Minecord does not use it.", "/settings set " + p.id() + ".enabled on");
+                if (p.on()) note(out, p.title() + " is switched on in Cubora but not on this server.", "Install it, or: /settings set " + p.id() + ".enabled off");
+            } else if (!p.on()) note(out, p.found() + " is here but Cubora does not use it.", "/settings set " + p.id() + ".enabled on");
             else if (p.connected()) good(out, "Connected to " + p.found() + ".");
             else fix(out, p.problem() == null ? p.found() + " is not running." : p.problem() + ".", "Update both plugins, or: /settings set " + p.id() + ".enabled off");
         }
-        for (String r : f.rivals) note(out, r + " has some of the same commands as Minecord.", "Switch off what you don't want twice: /settings, or write /minecord:home for Minecord's. To move over: /settings set datamove.enabled on");
+        for (String r : f.rivals) note(out, r + " has some of the same commands as Cubora.", "Switch off what you don't want twice: /settings, or write /minecord:home for Cubora's. To move over: /settings set datamove.enabled on");
         return out;
     }
 
     private static void version(List<Finding> out, String game) {
         if (TESTED.contains(game)) good(out, "Minecraft " + game + " is a tested version.");
         else if (EARLY.equals(game)) note(out, "Paper for Minecraft " + game + " is still an early build.", "Keep good backups.");
-        else if (compare(game, TESTED.get(0)) < 0) fix(out, "Minecraft " + game + " is older than Minecord supports.", "Use Paper " + TESTED.get(0) + " or newer.");
-        else note(out, "Minecord was not tested on Minecraft " + game + ".", "It should work. docs/COMPATIBILITY.md lists the tested versions.");
+        else if (compare(game, TESTED.get(0)) < 0) fix(out, "Minecraft " + game + " is older than Cubora supports.", "Use Paper " + TESTED.get(0) + " or newer.");
+        else note(out, "Cubora was not tested on Minecraft " + game + ".", "It should work. docs/COMPATIBILITY.md lists the tested versions.");
     }
 
     private static void backups(List<Finding> out, Facts f) {
         if (!f.backupsOn) {
-            note(out, "Minecord makes no backups.", "/settings set backups.enabled on, unless your host or another plugin makes them.");
+            note(out, "Cubora makes no backups.", "/settings set backups.enabled on, unless your host or another plugin makes them.");
             return;
         }
         if (f.lastBackup == 0) note(out, "There is no backup yet.", "/backup create makes one.");

@@ -30,7 +30,7 @@ public final class OpsModules {
         integer(r, "health.alert-punishments", 15, 0, 1000, "Alert when staff and AutoMod punish this often in an hour (0 = off).");
         integer(r, "health.alert-activity-percent", 50, 0, 100, "Alert when a day has this many percent fewer or more players than usual (0 = off).");
 
-        module(r, "backups", "Backups", "Scheduled and checked copies of Minecord's data and the worlds: /backup.");
+        module(r, "backups", "Backups", "Scheduled and checked copies of Cubora's data and the worlds: /backup.");
         integer(r, "backups.every-hours", 24, 0, 720, "Hours between automatic backups (0 = only by hand).");
         bool(r, "backups.worlds", false, "Automatic backups contain the worlds too. That can take a lot of space.");
         integer(r, "backups.keep", 7, 1, 1000, "Automatic backups to keep. The oldest go when a new one is good; those made by hand stay.");

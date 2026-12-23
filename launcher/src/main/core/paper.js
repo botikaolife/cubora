@@ -16,7 +16,7 @@ function compareVersions(a, b) {
   return 0;
 }
 
-/** Released Minecraft versions MineCord runs on, newest first. */
+/** Released Minecraft versions Cubora runs on, newest first. */
 function usable(project) {
   return Object.values(project.versions).flat()
     .filter((version) => /^\d+(\.\d+)+$/.test(version) && compareVersions(version, OLDEST) >= 0)

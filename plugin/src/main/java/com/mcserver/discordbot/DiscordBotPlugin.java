@@ -188,7 +188,7 @@ public class DiscordBotPlugin extends JavaPlugin {
         try {
             database = Database.open(new File(getDataFolder(), "minecord.db"));
         } catch (RuntimeException e) {
-            getLogger().severe("Could not open plugins/Minecord/minecord.db - Minecord will not start: " + e.getMessage());
+            getLogger().severe("Could not open plugins/Minecord/minecord.db - Cubora will not start: " + e.getMessage());
             return;
         }
 
@@ -202,7 +202,7 @@ public class DiscordBotPlugin extends JavaPlugin {
             sharedSettings.load();
             moduleManager = new ModuleManager(registry, sharedSettings, msg -> getLogger().warning(msg));
         } catch (RuntimeException e) {
-            getLogger().severe("Shared settings failed to start - Minecord will not start: " + e.getMessage());
+            getLogger().severe("Shared settings failed to start - Cubora will not start: " + e.getMessage());
             e.printStackTrace();
             return;
         }

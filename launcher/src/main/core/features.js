@@ -1,16 +1,17 @@
 'use strict';
 
 /**
- * Understands the console's answer to "/settings list", in which MineCord describes every module and setting itself.
- * That way the launcher shows exactly what the installed MineCord can do, whatever its version.
+ * Understands the console's answer to "/settings list", in which Cubora describes every module and setting itself.
+ * That way the launcher shows exactly what the installed Cubora can do, whatever its version.
  */
 
-const HEADER = 'Minecord settings';
+const HEADER = 'Cubora settings';
+const OLD_HEADER = 'Minecord settings'; // a plugin from before the rename
 const MODULE = /^(.+?) \(([a-z][a-z0-9_-]*)\): (on|off|failed to start|waiting to start|not available right now) \[(set in-game|from config\.yml|default)\] - (.*)$/;
 const SETTING = /^ {2}([a-z][a-z0-9_.-]*) = (.*) \[(set in-game|from config\.yml|default); default (.*); (on or off|-?\d+ to -?\d+|up to \d+ characters)\] - (.*)$/;
 const NOTE = /^ {2}(Not running|Needs|Works better with|Needed by|Cannot run together with|Commands): (.*)$/;
 
-const isListLine = (text) => text === HEADER || MODULE.test(text) || SETTING.test(text) || NOTE.test(text);
+const isListLine = (text) => text === HEADER || text === OLD_HEADER || MODULE.test(text) || SETTING.test(text) || NOTE.test(text);
 
 const empty = (text) => (text === '(empty)' ? '' : text);
 
@@ -58,7 +59,7 @@ function find(modules, key) {
   return null;
 }
 
-/** The value as MineCord takes it, or an error text. */
+/** The value as Cubora takes it, or an error text. */
 function check(target, raw) {
   if (target.type === 'switch') return { value: raw === true || raw === 'on' ? 'on' : 'off' };
   const { setting } = target;

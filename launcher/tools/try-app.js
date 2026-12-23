@@ -73,10 +73,10 @@ async function main() {
 
     const root = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'minecord-')), 'My server'); // a space, as many users have
     await page.call('install', { root, version: MINECRAFT, style: 'friends', memoryMb: 2048, motd: 'Test', maxPlayers: 5, difficulty: 'easy', whitelist: true, owner: '', eula: true });
-    console.log(`Paper ${MINECRAFT}, Java and MineCord installed`);
+    console.log(`Paper ${MINECRAFT}, Java and Cubora installed`);
 
     await page.call('start');
-    // The features come from the plugin itself, so this also shows that MineCord runs.
+    // The features come from the plugin itself, so this also shows that Cubora runs.
     const state = await until('the server and its features', 300, async () => {
       const now = await page.call('state');
       if (now.server.state === 'stopped') throw new Error('The server stopped by itself');

@@ -17,7 +17,8 @@ Report vulnerabilities privately through the repository's GitHub security adviso
 
 - Discord, when a bot token is set: what the modules you switch on post there.
 - `mc-heads.net`, for the pictures of player heads on Discord. Discord loads them, and the address has the player's id in it. Player ids are public in Minecraft.
-- Nothing else. MineCord has no statistics, no update check and no server of its own.
+- The launcher asks Mojang (`sessionserver.mojang.com`, `textures.minecraft.net`) for the skins of the players on your server, to show their faces.
+- Nothing else. Cubora has no statistics, no update check and no server of its own.
 
 ## Other plugins
 

@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * Wires what the server builder made into Minecord's settings. The rule is "fill blanks only": a channel,
+ * Wires what the server builder made into Cubora's settings. The rule is "fill blanks only": a channel,
  * role or switch an admin already chose is never overwritten by the wizard.
  */
 public class SetupService {

@@ -1,4 +1,4 @@
-# Minecord - config.yml
+# Cubora - config.yml
 # Paste your Discord bot token below. Keep this file private: never share it or commit it.
 # Safer: leave it as it is and put the token in the environment variable MINECORD_TOKEN, which wins over this line.
 token: "YOUR_BOT_TOKEN_HERE"
@@ -430,7 +430,7 @@ gameplay:
   health:
     enabled: false             # /health: lag, memory, players and trends, with alerts for staff
   backups:
-    enabled: false             # /backup: scheduled and checked copies of Minecord's data, and of the worlds if you want
+    enabled: false             # /backup: scheduled and checked copies of Cubora's data, and of the worlds if you want
     folder: ""                 # Where backups go; empty = plugins/Minecord/backups. Another disk is safer.
   security:
     enabled: false             # /security: who has staff access, sensitive staff actions, warnings to look at
@@ -441,7 +441,7 @@ gameplay:
 
   # Other plugins. /integrations shows which of them are on this server and connected.
   vault:
-    enabled: false             # Other plugins use Minecord's money through Vault
+    enabled: false             # Other plugins use Cubora's money through Vault
   placeholders:
     enabled: false             # PlaceholderAPI, both ways
   luckperms:

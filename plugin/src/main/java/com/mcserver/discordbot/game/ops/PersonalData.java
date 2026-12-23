@@ -256,7 +256,7 @@ public final class PersonalData {
         }
         return DataObject.empty()
                 .put("about", DataObject.empty().put("player", p.name()).put("uuid", p.id()).put("discord", p.discordId()).put("made", Instant.ofEpochSecond(now).toString())
-                        .put("note", "This is what Minecord stores about you. Items are left out, and so is who reported you or decided about you. What Minecraft itself stores"
+                        .put("note", "This is what Cubora stores about you. Items are left out, and so is who reported you or decided about you. What Minecraft itself stores"
                                 + " (inventory, position, advancements) is in the server's world folder and not in here. Times are in seconds since 1970."))
                 .put("data", data).put("stored too, but not shown", untold).toPrettyString();
     }

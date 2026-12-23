@@ -10,7 +10,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Minecord for other plugins. Get it when you need it and don't keep it, because an owner can switch it off:
+ * Cubora for other plugins. Get it when you need it and don't keep it, because an owner can switch it off:
  * <pre>{@code
  * MinecordApi minecord = Bukkit.getServicesManager().load(MinecordApi.class);
  * if (minecord != null) minecord.economy().ifPresent(money -> ...);
@@ -55,7 +55,7 @@ public interface MinecordApi {
     String placeholder(OfflinePlayer player, String name);
 
     /**
-     * Lets your plugin keep Minecord out of places. Every guard is asked before land is claimed and before a random
+     * Lets your plugin keep Cubora out of places. Every guard is asked before land is claimed and before a random
      * teleport. One guard for each plugin; it goes away when your plugin is disabled.
      */
     void guardLand(Plugin plugin, LandGuard guard);

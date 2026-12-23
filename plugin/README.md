@@ -1,4 +1,4 @@
-# MineCord plugin
+# Cubora plugin
 
 The active Paper plugin with the embedded Discord bot. It supports Paper 1.20.1 and newer from one Java 17 jar, uses JDA 5 for Discord and SQLite for local persistence.
 

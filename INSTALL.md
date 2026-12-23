@@ -1,13 +1,13 @@
-# Installing MineCord
+# Installing Cubora
 
-MineCord currently ships as a Paper plugin with an embedded JDA Discord bot. The bot runs inside the Minecraft server process, so Discord features are available while that server process is online.
+Cubora is a launcher that runs your own server, and a Paper plugin with a Discord bot inside it. The bot runs inside the Minecraft server process, so Discord features are available while that server process is online.
 
 ## Which download do I need?
 
 | You want to | Download |
 |---|---|
 | Run the server and the bot on your own computer, without knowing how servers work | The **launcher** for [Windows](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Windows.exe), Mac (coming soon), [Ubuntu, Debian and Mint](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.deb) or [other Linux](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.AppImage). See [`docs/LAUNCHER.md`](docs/LAUNCHER.md) |
-| Use a hosting provider such as FalixNodes, or a Paper server you already have | Only the **plugin**, [`minecord.jar`](https://github.com/botikaolife/minecord/releases/latest/download/minecord.jar). Go on reading here |
+| Use a hosting provider, or a Paper server you already have | Only the **plugin**, [`minecord.jar`](https://github.com/botikaolife/minecord/releases/latest/download/minecord.jar). Go on reading here |
 
 ## Requirements
 
@@ -28,14 +28,14 @@ The packaged jar is `plugin/target/minecord.jar`.
 ## Create a Discord bot (optional)
 
 1. Create an application in the [Discord Developer Portal](https://discord.com/developers/applications).
-2. Create its bot user and copy the token into the server's MineCord config. Never commit or share the token.
+2. Create its bot user and copy the token into the server's Cubora config. Never commit or share the token.
 3. Enable only the privileged gateway intents required by the Discord modules you enable. Existing prefix-command behavior and member/role features may need Message Content and Server Members intents respectively; see the current Discord feature implementation before disabling an intent.
-4. Invite the bot with `bot` and `applications.commands` scopes. Grant only the permissions required by enabled features.
+4. Invite the bot with `bot` and `applications.commands` scopes and the **Administrator** permission (the launcher makes that link for you). With Administrator there is nothing else to grant, but whoever gets the token can do anything on your Discord server, so keep it secret.
 5. Place the bot's role above roles it must manage. Discord role hierarchy can prevent role assignment or nickname actions even when a permission is granted.
 
 ## Install on the server
 
-At a hosting provider you do the same in its panel: choose Paper as the software, upload the file to `plugins` in the file manager, restart. At FalixNodes the software is on the Console page, under **Change version or software**, in the group **Plugin servers**.
+At a hosting provider you do the same in its panel: choose Paper as the software, upload the file to `plugins` in the file manager, restart. The launcher's **Hosting provider** page lists companies that let you upload your own plugin.
 
 1. Stop the Paper server.
 2. Copy `minecord.jar` into `plugins/`.
@@ -46,7 +46,7 @@ At a hosting provider you do the same in its panel: choose Paper as the software
 
 ## Data and backups
 
-MineCord's current local database is stored under `plugins/Minecord/`. Back up the entire MineCord data directory before upgrades ([`docs/UPGRADING.md`](docs/UPGRADING.md)). When the server is running, SQLite may also have WAL/SHM sidecar files; stop the server or use a consistent backup procedure before copying the database.
+Cubora's current local database is stored under `plugins/Minecord/`. Back up the entire Cubora data directory before upgrades ([`docs/UPGRADING.md`](docs/UPGRADING.md)). When the server is running, SQLite may also have WAL/SHM sidecar files; stop the server or use a consistent backup procedure before copying the database.
 
 Disabling a module should retain its data. Do not manually delete tables or configuration keys to turn a feature off.
 
@@ -62,5 +62,5 @@ Run `/minecord check`. It looks at Java, the Paper version, the bot, accounts, b
 
 - **Bot does not connect:** verify token, bot invitation, intents and network access. Do not paste the token into a support issue.
 - **Slash commands missing:** check bot application-command scope, console logs and enabled modules.
-- **Permission action refused:** check both MineCord permission nodes and Discord role hierarchy/permissions.
+- **Permission action refused:** check both Cubora permission nodes and Discord role hierarchy/permissions.
 - **Upgrade issue:** restore the pre-upgrade backup and report the migration error. Do not repeatedly retry a failing migration on production data.

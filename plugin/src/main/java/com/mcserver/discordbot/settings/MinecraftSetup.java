@@ -226,7 +226,7 @@ public final class MinecraftSetup {
                 completed = true;
             } catch (RuntimeException e) {
                 warn.accept("Could not save the /setup marker: " + e);
-                warning = "The changes were made, but Minecord could not remember that setup is done (see the server log).";
+                warning = "The changes were made, but Cubora could not remember that setup is done (see the server log).";
             }
         }
         return new Outcome(changed, failed, unchanged, completed, warning);

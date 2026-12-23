@@ -36,7 +36,7 @@ import java.util.function.Consumer;
 
 /**
  * The {@code backups} module: {@code /backup} makes, checks, deletes and puts back copies, one at a time on a thread of
- * its own. Restoring replaces Minecord's data at the next start, after someone confirmed it; worlds are only unpacked.
+ * its own. Restoring replaces Cubora's data at the next start, after someone confirmed it; worlds are only unpacked.
  */
 public final class BackupsModule implements CommandExecutor, TabCompleter {
 
@@ -289,7 +289,7 @@ public final class BackupsModule implements CommandExecutor, TabCompleter {
     }
 
     private void list(CommandSender to) {
-        if (known.isEmpty()) Msg.info(to, "There are no backups yet. /backup create makes one of Minecord's data, /backup worlds also of the worlds.");
+        if (known.isEmpty()) Msg.info(to, "There are no backups yet. /backup create makes one of Cubora's data, /backup worlds also of the worlds.");
         for (Info i : known.subList(0, Math.min(15, known.size()))) {
             Msg.raw(to, "§f" + i.id() + " §7" + Durations.format(Math.max(0, now() - i.at())) + " ago, " + size(i.bytes()) + (i.worlds() ? ", §fwith worlds§7" : "") + ", "
                     + (i.automatic() ? "automatic" : "by " + i.by()) + (i.note().isEmpty() ? "" : ": " + i.note()));
@@ -301,17 +301,17 @@ public final class BackupsModule implements CommandExecutor, TabCompleter {
     }
 
     private void info(CommandSender to, Info i) {
-        Msg.info(to, "Backup §f" + i.id() + "§7, made " + Durations.format(Math.max(0, now() - i.at())) + " ago " + (i.automatic() ? "automatically" : "by " + i.by()) + " with Minecord " + i.version() + ", " + size(i.bytes()) + ".");
+        Msg.info(to, "Backup §f" + i.id() + "§7, made " + Durations.format(Math.max(0, now() - i.at())) + " ago " + (i.automatic() ? "automatically" : "by " + i.by()) + " with Cubora " + i.version() + ", " + size(i.bytes()) + ".");
         if (!i.note().isEmpty()) Msg.info(to, "Note: " + i.note());
-        Msg.info(to, "It has Minecord's database and settings, without the bot token" + (i.worlds() ? ", and the worlds." : ". The worlds are not in it."));
+        Msg.info(to, "It has Cubora's database and settings, without the bot token" + (i.worlds() ? ", and the worlds." : ". The worlds are not in it."));
         if (i.moved() > 0) Msg.info(to, i.moved() + " world files changed while they were copied.");
         Msg.info(to, "SHA-256: " + i.sha256());
     }
 
     private void restore(CommandSender sender, Info i) {
         if (!confirm.check(sender.getName(), "restore " + i.id())) {
-            Msg.info(sender, "§eThis puts back Minecord's data from " + Durations.format(Math.max(0, now() - i.at())) + " ago at the next start.");
-            Msg.info(sender, "Everything Minecord stored since then is replaced: money, homes, claims, clans, punishments, links and settings. The worlds and what players carry stay as they are now, so items that were sold, stored or cashed in since then can exist twice or be missing.");
+            Msg.info(sender, "§eThis puts back Cubora's data from " + Durations.format(Math.max(0, now() - i.at())) + " ago at the next start.");
+            Msg.info(sender, "Everything Cubora stored since then is replaced: money, homes, claims, clans, punishments, links and settings. The worlds and what players carry stay as they are now, so items that were sold, stored or cashed in since then can exist twice or be missing.");
             Msg.info(sender, "What is there now is kept in a folder beside it. Type the command again within 30 seconds to go on.");
             return;
         }

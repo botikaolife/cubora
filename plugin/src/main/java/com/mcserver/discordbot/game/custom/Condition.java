@@ -27,7 +27,7 @@ public record Condition(Kind kind, boolean not, String text, long number, String
         TIME(false, "it is between two times: time 18:00-22:00"),
         DAY(false, "it is one of these days: day sat,sun"),
         CHANCE(false, "this often, in percent: chance 25"),
-        MODULE(false, "a MineCord module is running: module economy");
+        MODULE(false, "a Cubora module is running: module economy");
 
         /** Whether it asks something about a player. */
         public final boolean player;

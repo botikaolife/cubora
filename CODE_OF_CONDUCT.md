@@ -1,6 +1,6 @@
 # Code of Conduct
 
-MineCord welcomes contributors and users with different backgrounds and experience levels. We want collaboration to be constructive, safe and focused on building a better open-source project.
+Cubora welcomes contributors and users with different backgrounds and experience levels. We want collaboration to be constructive, safe and focused on building a better open-source project.
 
 ## Expected behavior
 

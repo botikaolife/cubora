@@ -1,6 +1,6 @@
-# MineCord master roadmap — 12 meaningful jobs
+# Cubora master roadmap — 12 meaningful jobs
 
-MineCord is an open-source **all-in-one Minecraft server platform and Discord bot**. This roadmap is the product direction, not a statement that planned features already exist. Preserve existing source and owner work; extend the implementation rather than rewriting working systems for style.
+Cubora is an open-source **all-in-one Minecraft server platform and Discord bot**. This roadmap is the product direction, not a statement that planned features already exist. Preserve existing source and owner work; extend the implementation rather than rewriting working systems for style.
 
 ## How to read this roadmap
 
@@ -16,7 +16,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 5. Minecraft and Discord share services where useful, but every cross-platform action rechecks actor permissions, validates linked identity, respects rate limits and creates an audit record.
 6. Deliver usable end-to-end slices, not dead controls, placeholder commands or broad refactors without player/owner value.
 7. Keep the default one-plugin + embedded Discord bot installation. Optional integrations must not be required for core use.
-8. Be honest about limitations: MineCord does not replace advanced anticheat, full WorldEdit/FAWE, proxy orchestration or hosting infrastructure unless explicitly implemented.
+8. Be honest about limitations: Cubora does not replace advanced anticheat, full WorldEdit/FAWE, proxy orchestration or hosting infrastructure unless explicitly implemented.
 
 ---
 
@@ -24,7 +24,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 ## BETA-01 — Core platform, module toggles and setup foundation
 
-**Outcome:** Owners can install MineCord, understand what is enabled, configure a server profile, and reliably turn modules on or off without losing data.
+**Outcome:** Owners can install Cubora, understand what is enabled, configure a server profile, and reliably turn modules on or off without losing data.
 
 **Job scope:**
 - Consolidate the existing module registry/settings/lifecycle patterns; reuse current implementations rather than replacing them wholesale.
@@ -73,7 +73,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 ## MAJOR-I-01 — Full transactional economy and progression
 
-**Outcome:** MineCord provides a connected economy and rewarding progression loop for different server styles.
+**Outcome:** Cubora provides a connected economy and rewarding progression loop for different server styles.
 
 **Job scope:**
 - Economy ledger, configurable currencies, banks, optional interest, vouchers/notes and safe transfers.
@@ -211,7 +211,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 ## MAJOR-IX-01 — Compatibility, API, portability and production release
 
-**Outcome:** MineCord can coexist with popular server stacks, support extensions, and be released responsibly.
+**Outcome:** Cubora can coexist with popular server stacks, support extensions, and be released responsibly.
 
 **Job scope:**
 - Optional Vault, PlaceholderAPI, LuckPerms, Geyser/Floodgate, WorldEdit/FAWE and region-plugin adapters.
@@ -241,7 +241,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 ## Explicit non-goals unless the owner adds them
 
-Do not silently expand into a full anticheat engine, anti-xray engine, WorldEdit replacement, proxy/network orchestration, hosting control panel, mandatory hosted backend, paid MineCord tier, or invasive telemetry. Integrate with specialist tools where appropriate.
+Do not silently expand into a full anticheat engine, anti-xray engine, WorldEdit replacement, proxy/network orchestration, hosting control panel, mandatory hosted backend, paid Cubora tier, or invasive telemetry. Integrate with specialist tools where appropriate.
 
 ## When a job is done
 
