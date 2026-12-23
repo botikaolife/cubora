@@ -2,6 +2,15 @@
 
 MineCord currently ships as a Paper plugin with an embedded JDA Discord bot. The bot runs inside the Minecraft server process, so Discord features are available while that server process is online.
 
+## Which download do I need?
+
+| You want to | Download |
+|---|---|
+| Run the server and the bot on your own computer, without knowing how servers work | The **launcher** for [Windows](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Windows.exe), Mac ([Apple chip](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-macOS-arm64.dmg) or [Intel](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-macOS-x64.dmg)), [Ubuntu, Debian and Mint](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.deb) or [other Linux](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.AppImage). See [`docs/LAUNCHER.md`](docs/LAUNCHER.md) |
+| Use a hosting provider such as FalixNodes, or a Paper server you already have | Only the **plugin**, [`minecord.jar`](https://github.com/botikaolife/minecord/releases/latest/download/minecord.jar). Go on reading here |
+
+These links work from the first release on. Until then, build from source.
+
 ## Requirements
 
 - A Paper server, 1.20.1 or newer. Paper 26.4 is still alpha, so support there is best effort.
@@ -27,6 +36,8 @@ The packaged jar is `plugin/target/minecord.jar`.
 5. Place the bot's role above roles it must manage. Discord role hierarchy can prevent role assignment or nickname actions even when a permission is granted.
 
 ## Install on the server
+
+At a hosting provider you do the same in its panel: choose Paper as the software, upload the file to `plugins` in the file manager, restart. At FalixNodes the software is on the Console page, under **Change version or software**, in the group **Plugin servers**.
 
 1. Stop the Paper server.
 2. Copy `minecord.jar` into `plugins/`.

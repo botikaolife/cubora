@@ -16,6 +16,7 @@
 | [API.md](API.md) | For developers of other plugins |
 | [TRANSLATING.md](TRANSLATING.md) | Languages and your own wording |
 | [PERMISSIONS.md](PERMISSIONS.md) | Every permission |
+| [LAUNCHER.md](LAUNCHER.md) | The desktop app that runs a server on your own computer |
 | [UPGRADING.md](UPGRADING.md) | Updating, going back, moving from other plugins |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | What to do when something is wrong |
 | [RELEASING.md](RELEASING.md) | How the owner releases a version, with the test list |
