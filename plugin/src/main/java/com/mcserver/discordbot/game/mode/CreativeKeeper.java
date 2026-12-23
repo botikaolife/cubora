@@ -1,6 +1,5 @@
 package com.mcserver.discordbot.game.mode;
 
-import com.mcserver.discordbot.compat.ServerCompat;
 import com.mcserver.discordbot.db.Database;
 import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.game.util.Tasks;
@@ -8,7 +7,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
-import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
@@ -24,20 +22,11 @@ import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.util.io.BukkitObjectInputStream;
-import org.bukkit.util.io.BukkitObjectOutputStream;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Base64;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -59,15 +48,13 @@ import java.util.function.Predicate;
 public final class CreativeKeeper implements Listener {
 
     /** Modules whose commands could carry creative items out of the plot world. */
-    private static final Set<String> CLOSED_MODULES = Set.of("trade", "auction", "shop", "backpacks", "kits", "crates", "banknotes", "hearts", "islands", "mines");
-
-    private record Kept(ItemStack[] items, int level, float exp, int food, float saturation, double health, GameMode mode, List<PotionEffect> effects) { }
+    private static final Set<String> CLOSED_MODULES = Set.of("trade", "auction", "shop", "backpacks", "kits", "crates", "banknotes", "hearts", "islands", "mines", "arenas");
 
     private final Plugin plugin;
     private final Database db;
     private final NamespacedKey key;
     private final Predicate<World> creative;
-    private final Map<UUID, Kept> kept = new HashMap<>();
+    private final Map<UUID, KeptState> kept = new HashMap<>();
     /** Players whose items are being saved or fetched: they may not touch items until it is done. */
     private final Set<UUID> pending = new HashSet<>();
 
@@ -83,12 +70,21 @@ public final class CreativeKeeper implements Listener {
         return player.getPersistentDataContainer().has(key, PersistentDataType.BYTE);
     }
 
+    /** True while the player's items are kept aside, or are just being saved or fetched. */
+    public boolean busy(Player player) {
+        return holds(player) || pending.contains(player.getUniqueId());
+    }
+
     /** Why a command is refused while the player's survival items are kept aside, or null. */
     public String refusal(Player player, String command, String moduleId) {
-        if (!holds(player) && !pending.contains(player.getUniqueId())) return null;
+        if (!busy(player)) return null;
+        return handsOut(command, moduleId) ? "That is closed in the creative plot world. Leave it first." : null;
+    }
+
+    /** Commands that give, take or move items or money, or bring a player somewhere: closed while own items are kept aside. */
+    public static boolean handsOut(String command, String moduleId) {
         return command.equalsIgnoreCase("collect") || (moduleId != null && CLOSED_MODULES.contains(moduleId))
-                || List.of("invsee", "enderchest", "repair").contains(command.toLowerCase(java.util.Locale.ROOT))
-                ? "That is closed in the creative plot world. Leave it first." : null;
+                || List.of("invsee", "enderchest", "repair").contains(command.toLowerCase(java.util.Locale.ROOT));
     }
 
     /** Brings one player in line with the world they are in. */
@@ -104,17 +100,17 @@ public final class CreativeKeeper implements Listener {
     public void releaseAll() {
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (!holds(p)) continue;
-            Kept k = kept.remove(p.getUniqueId());
+            KeptState k = kept.remove(p.getUniqueId());
             if (k != null) restore(p, k); // without a copy in memory the mark stays, and joining again restores it
         }
     }
 
     private void enter(Player player, int attempt) {
         UUID uuid = player.getUniqueId();
-        Kept now = capture(player);
+        KeptState now = KeptState.of(player);
         String data;
         try {
-            data = encode(now);
+            data = now.encode();
         } catch (IOException e) {
             plugin.getLogger().warning("Could not save the inventory of " + player.getName() + ": " + e.getMessage());
             Msg.err(player, "Your items could not be put aside, so you stay in survival here.");
@@ -133,7 +129,7 @@ public final class CreativeKeeper implements Listener {
                 Msg.err(p, "Your items could not be put aside, so you stay in survival here.");
                 return;
             }
-            if (!Arrays.equals(now.items(), p.getInventory().getContents())) { // something changed meanwhile: save again
+            if (!now.sameItems(p)) { // something changed meanwhile: save again
                 if (attempt < 5) enter(p, attempt + 1);
                 else Msg.err(p, "Your items kept changing, so you stay in survival here. Come back in to try again.");
                 return;
@@ -141,7 +137,7 @@ public final class CreativeKeeper implements Listener {
             p.closeInventory();
             p.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
             kept.put(uuid, now);
-            clear(p);
+            KeptState.clear(p);
             p.setGameMode(GameMode.CREATIVE);
             p.saveData();
             Msg.info(p, "You are in creative here. Your survival items are kept and come back when you leave.");
@@ -149,27 +145,27 @@ public final class CreativeKeeper implements Listener {
     }
 
     private void leave(Player player) {
-        Kept k = kept.remove(player.getUniqueId());
+        KeptState k = kept.remove(player.getUniqueId());
         if (k != null) {
             restore(player, k);
             return;
         }
         player.closeInventory();
-        clear(player);
+        KeptState.clear(player);
         player.setGameMode(GameMode.SURVIVAL);
         fetch(player, loaded -> restore(player, loaded));
     }
 
-    private void fetch(Player player, java.util.function.Consumer<Kept> then) {
+    private void fetch(Player player, java.util.function.Consumer<KeptState> then) {
         UUID uuid = player.getUniqueId();
         pending.add(uuid);
         Tasks.db(plugin, db, () -> db.queryOne("SELECT data FROM mc_kept_inventories WHERE uuid = ?", r -> r.getString(1), uuid.toString()), data -> {
             pending.remove(uuid);
             Player p = Bukkit.getPlayer(uuid);
             if (p != player) return; // the mark is still on them: the next join tries again
-            Kept k = null;
+            KeptState k = null;
             try {
-                k = data == null ? null : decode(data);
+                k = data == null ? null : KeptState.decode(data);
             } catch (IOException | ClassNotFoundException | RuntimeException e) {
                 plugin.getLogger().warning("The kept inventory of " + p.getName() + " could not be read: " + e);
             }
@@ -182,68 +178,10 @@ public final class CreativeKeeper implements Listener {
         });
     }
 
-    private void restore(Player p, Kept k) {
-        p.closeInventory();
-        clear(p);
-        p.getInventory().setContents(k.items());
-        p.setGameMode(k.mode());
-        p.setLevel(k.level());
-        p.setExp(k.exp());
-        p.setFoodLevel(k.food());
-        p.setSaturation(k.saturation());
-        AttributeInstance max = p.getAttribute(ServerCompat.maxHealth());
-        if (!p.isDead()) p.setHealth(Math.max(1, Math.min(k.health(), max == null ? 20 : max.getValue())));
-        p.addPotionEffects(k.effects());
+    private void restore(Player p, KeptState k) {
+        k.restore(p);
         p.getPersistentDataContainer().remove(key);
         p.saveData(); // items and mark reach the disk together
-    }
-
-    private static void clear(Player p) {
-        p.getInventory().clear();
-        p.setItemOnCursor(null);
-        p.setLevel(0);
-        p.setExp(0);
-        for (PotionEffect e : new ArrayList<>(p.getActivePotionEffects())) p.removePotionEffect(e.getType());
-    }
-
-    private static Kept capture(Player p) {
-        ItemStack[] contents = p.getInventory().getContents();
-        ItemStack[] copy = new ItemStack[contents.length];
-        for (int i = 0; i < contents.length; i++) copy[i] = contents[i] == null ? null : contents[i].clone();
-        return new Kept(copy, p.getLevel(), p.getExp(), p.getFoodLevel(), p.getSaturation(), p.getHealth(), p.getGameMode(), new ArrayList<>(p.getActivePotionEffects()));
-    }
-
-    private static String encode(Kept k) throws IOException {
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try (BukkitObjectOutputStream out = new BukkitObjectOutputStream(bytes)) {
-            out.writeInt(k.items().length);
-            for (ItemStack i : k.items()) out.writeObject(i);
-            out.writeInt(k.level());
-            out.writeFloat(k.exp());
-            out.writeInt(k.food());
-            out.writeFloat(k.saturation());
-            out.writeDouble(k.health());
-            out.writeUTF(k.mode().name());
-            out.writeInt(k.effects().size());
-            for (PotionEffect e : k.effects()) out.writeObject(e);
-        }
-        return Base64.getEncoder().encodeToString(bytes.toByteArray());
-    }
-
-    private static Kept decode(String data) throws IOException, ClassNotFoundException {
-        try (BukkitObjectInputStream in = new BukkitObjectInputStream(new ByteArrayInputStream(Base64.getDecoder().decode(data)))) {
-            ItemStack[] items = new ItemStack[in.readInt()];
-            for (int i = 0; i < items.length; i++) items[i] = (ItemStack) in.readObject();
-            int level = in.readInt();
-            float exp = in.readFloat();
-            int food = in.readInt();
-            float saturation = in.readFloat();
-            double health = in.readDouble();
-            GameMode mode = GameMode.valueOf(in.readUTF());
-            List<PotionEffect> effects = new ArrayList<>();
-            for (int n = in.readInt(); n > 0; n--) effects.add((PotionEffect) in.readObject());
-            return new Kept(items, level, exp, food, saturation, health, mode, effects);
-        }
     }
 
     // ---- events

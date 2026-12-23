@@ -400,6 +400,15 @@ gameplay:
 
   clans:
     enabled: false             # /clan: lasting groups with roles, homes, bank, levels and leaderboards
+  arenas:
+    enabled: false             # /arena and /duel: minigames with queues, spectators and results
+    # What the winner of a match gets: "<game or any> <reward>". Rewards: MONEY <amount>, ITEM <MATERIAL> <count>,
+    # KEY <crate> <count>, XP <season xp>. Limits: /settings set arenas.rewards-per-day and arenas.reward-min-players.
+    win-rewards: []
+    #  - "any MONEY 50"
+    #  - "spleef KEY common 1"
+  gameevents:
+    enabled: false             # /gameevent: tournaments, treasure hunts, community goals, bosses and seasons
 
   # Per-world overrides: a module listed here keeps running, but its commands are refused to players in that world.
   # Example:

@@ -43,6 +43,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * The {@code hearts} module (Lifesteal). A kill moves hearts from the victim to the killer; at zero hearts a player is
@@ -61,6 +62,7 @@ public final class HeartsModule extends LifeModule {
 
     private final NamespacedKey key;
     private final Map<UUID, Fight> fights = new HashMap<>(); // main thread
+    private Predicate<Player> exempt = p -> false;
     private final Set<UUID> busy = new HashSet<>(); // main thread
     private final Confirm confirm = new Confirm();
 
@@ -112,12 +114,21 @@ public final class HeartsModule extends LifeModule {
         return f == null || f.until() < System.currentTimeMillis() ? null : f;
     }
 
+    /** Hits between these players are a game: they start no fight. */
+    public void exempt(Predicate<Player> rule) {
+        exempt = rule;
+    }
+
+    public boolean fighting(Player player) {
+        return fight(player) != null;
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onHit(EntityDamageByEntityEvent event) {
         if (!(event.getEntity() instanceof Player victim)) return;
         Player attacker = attacker(event.getDamager());
         int seconds = number("combat-seconds");
-        if (attacker == null || attacker == victim || seconds <= 0) return;
+        if (attacker == null || attacker == victim || seconds <= 0 || exempt.test(victim) || exempt.test(attacker)) return;
         long until = System.currentTimeMillis() + seconds * 1000L;
         if (fight(victim) == null) Msg.info(victim, "You are in a fight for " + seconds + " seconds. Don't leave.");
         if (fight(attacker) == null) Msg.info(attacker, "You are in a fight for " + seconds + " seconds. Don't leave.");

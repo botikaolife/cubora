@@ -21,6 +21,7 @@ Active product: `plugin/`. Package root: `plugin/src/main/java/com/mcserver/disc
 | `game/mode/` | Hearts, hardcore lives, world rules, and what the world-based modes share: `LandGuard` (protection events; plots, islands and factions extend it), `ModeWorlds` (generated worlds), `CreativeKeeper` (survival items kept aside), `BlockJobs` (large block changes over several ticks), `Grid` |
 | `game/plot/`, `game/island/`, `game/mine/`, `game/faction/`, `game/roleplay/` | One package per game mode |
 | `game/friend/`, `game/party/`, `game/clan/`, `game/group/` | MAJOR-V social modules, declared in `settings/SocialModules.java`. Each has a `Book` (memory, main thread) and, except parties, a `Store` (SQLite). `group/` holds what they share: `AskLimits` (invitations), `Privacy`, `GroupChat` and `GroupPvp`. The Discord side is `cross/ClanSync`, `ClanSyncStore` and `ClanCommand` |
+| `game/arena/`, `game/gameevent/` | MAJOR-VI, declared in `settings/PlayModules.java`. `ArenasModule` (commands, queues) runs `Match`es; `PlayerKeeper` is always on and keeps items safe, using `mode/KeptState`; `Standing`, `QueueBook`, `Blueprint` and `Arena` are pure. `EventsModule` keeps the clock and commands, with one `Runner` per event type; `EventRules` is pure. `PlayRewards` pays both, once. The Discord side is `cross/GameEventCommand`, `GameEventText` and `EventPostStore` |
 | `db/` | SQLite database, migrations and row mapping |
 | `resources/plugin.yml` | Bukkit/Paper commands and permissions |
 | `resources/config.yml` | Default plugin configuration |

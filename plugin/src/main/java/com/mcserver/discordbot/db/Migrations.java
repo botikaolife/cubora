@@ -854,6 +854,83 @@ final class Migrations {
                             + " clan_id INTEGER NOT NULL,"
                             + " discord_id TEXT NOT NULL,"
                             + " PRIMARY KEY (guild_id, clan_id, discord_id))"
+            ),
+            // v17: MAJOR-VI-01 arenas, matches and server events
+            List.of(
+                    "CREATE TABLE mc_arenas ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " name TEXT NOT NULL COLLATE NOCASE UNIQUE,"
+                            + " game TEXT NOT NULL,"
+                            + " open INTEGER NOT NULL DEFAULT 0,"
+                            + " data TEXT NOT NULL,"
+                            + " dirty INTEGER NOT NULL DEFAULT 0,"
+                            + " created_at INTEGER NOT NULL)",
+                    "CREATE TABLE mc_match_kept ("
+                            + " uuid TEXT PRIMARY KEY,"
+                            + " data TEXT NOT NULL,"
+                            + " place TEXT NOT NULL,"
+                            + " saved_at INTEGER NOT NULL)",
+                    "CREATE TABLE mc_matches ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " arena TEXT NOT NULL,"
+                            + " game TEXT NOT NULL,"
+                            + " winners TEXT NOT NULL,"
+                            + " players INTEGER NOT NULL,"
+                            + " seconds INTEGER NOT NULL,"
+                            + " event_id INTEGER,"
+                            + " created_at INTEGER NOT NULL)",
+                    "CREATE TABLE mc_match_players ("
+                            + " match_id INTEGER NOT NULL,"
+                            + " uuid TEXT NOT NULL,"
+                            + " name TEXT NOT NULL,"
+                            + " place INTEGER NOT NULL,"
+                            + " PRIMARY KEY (match_id, uuid))",
+                    "CREATE INDEX idx_match_players ON mc_match_players(uuid)",
+                    "CREATE TABLE mc_game_stats ("
+                            + " uuid TEXT NOT NULL,"
+                            + " game TEXT NOT NULL,"
+                            + " played INTEGER NOT NULL DEFAULT 0,"
+                            + " won INTEGER NOT NULL DEFAULT 0,"
+                            + " best INTEGER NOT NULL DEFAULT 0,"
+                            + " PRIMARY KEY (uuid, game))",
+                    "CREATE TABLE mc_game_events ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " type TEXT NOT NULL,"
+                            + " title TEXT NOT NULL,"
+                            + " status TEXT NOT NULL,"
+                            + " starts_at INTEGER NOT NULL,"
+                            + " minutes INTEGER NOT NULL,"
+                            + " repeat TEXT NOT NULL DEFAULT 'NONE',"
+                            + " options TEXT NOT NULL DEFAULT '',"
+                            + " prizes TEXT NOT NULL DEFAULT '',"
+                            + " created_by TEXT NOT NULL,"
+                            + " created_at INTEGER NOT NULL,"
+                            + " ended_at INTEGER NOT NULL DEFAULT 0,"
+                            + " result TEXT NOT NULL DEFAULT '')",
+                    "CREATE INDEX idx_game_events ON mc_game_events(status)",
+                    "CREATE TABLE mc_game_event_entries ("
+                            + " event_id INTEGER NOT NULL,"
+                            + " uuid TEXT NOT NULL,"
+                            + " name TEXT NOT NULL,"
+                            + " score INTEGER NOT NULL DEFAULT 0,"
+                            + " joined_at INTEGER NOT NULL,"
+                            + " PRIMARY KEY (event_id, uuid))",
+                    "CREATE TABLE mc_play_rewards ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " source TEXT NOT NULL,"
+                            + " uuid TEXT NOT NULL,"
+                            + " label TEXT NOT NULL,"
+                            + " reward TEXT NOT NULL,"
+                            + " created_at INTEGER NOT NULL,"
+                            + " UNIQUE (source, uuid, label, reward))",
+                    "CREATE INDEX idx_play_rewards ON mc_play_rewards(uuid, created_at)",
+                    "CREATE TABLE dc_event_posts ("
+                            + " guild_id TEXT NOT NULL,"
+                            + " event_id INTEGER NOT NULL,"
+                            + " channel_id TEXT NOT NULL,"
+                            + " message_id TEXT NOT NULL,"
+                            + " shown TEXT NOT NULL,"
+                            + " PRIMARY KEY (guild_id, event_id))"
             )
     );
 

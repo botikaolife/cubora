@@ -147,7 +147,8 @@ public final class GameplayModule {
 
     public record Services(GameConfig config, SettingsService settings, EconomyService economy, RankManager ranks, ModService mod,
                            SanctionStore sanctions, com.mcserver.discordbot.game.mod.AppealDesk appeals, AuditLog audit,
-                           PlayerDirectory directory, StatsStore stats, StaffModule staff, WhitelistStore whitelist, ClansModule clans) { }
+                           PlayerDirectory directory, StatsStore stats, StaffModule staff, WhitelistStore whitelist, ClansModule clans,
+                           com.mcserver.discordbot.game.gameevent.EventsModule gameEvents) { }
 
     private final boolean recordNames;
     private final SettingsService settings;
@@ -420,7 +421,11 @@ public final class GameplayModule {
         CreativeKeeper keeper = new CreativeKeeper(plugin, db, plots::creativeIn);
         plots.keeper(keeper);
         plugin.getServer().getPluginManager().registerEvents(keeper, plugin);
-        commandGate.playerRule(keeper::refusal);
+        // The arena keeper is always on too: whoever left the server mid-match gets their things back on joining.
+        com.mcserver.discordbot.game.arena.PlayerKeeper matchKeeper = new com.mcserver.discordbot.game.arena.PlayerKeeper(plugin, db);
+        plugin.getServer().getPluginManager().registerEvents(matchKeeper, plugin);
+        commandGate.playerRule((player, command, moduleId) -> matchKeeper.busy(player) && !"arenas".equals(moduleId) && CreativeKeeper.handsOut(command, moduleId)
+                ? "That is closed during a match. /arena leave ends it for you." : keeper.refusal(player, command, moduleId));
         modules.bind("plots", listenerModule(plots, plots::start, plots::stop));
         bind("plot", "plots", plots);
 
@@ -459,6 +464,28 @@ public final class GameplayModule {
         bind("clan", "clans", clans);
         chat.clanTag(clans::chatTag);
 
+        // ---- MAJOR-VI: arenas, minigames and server events. Both work alone and ship switched off. ---------------
+        com.mcserver.discordbot.game.arena.PlayRewards playRewards = new com.mcserver.discordbot.game.arena.PlayRewards(
+                db, progression, config::currencySymbol, () -> running("economy"));
+        com.mcserver.discordbot.game.arena.ArenasModule arenas = new com.mcserver.discordbot.game.arena.ArenasModule(plugin, db, config, settings,
+                new com.mcserver.discordbot.game.arena.ArenaStore(db), matchKeeper, playRewards, progression, audit, p -> {
+            if (keeper.busy(p)) return "Leave the creative world first.";
+            if (elimination.isOut(p)) return "You are out of the game at the moment.";
+            if (running("hearts") && hearts.fighting(p)) return "Finish your fight first.";
+            if (running("moderation") && modService.isFrozen(p.getUniqueId())) return "You are frozen by staff.";
+            if (running("trade") && trades.isTrading(p.getUniqueId())) return "Finish your trade first.";
+            if (running("staff") && staff.isVanished(p.getUniqueId())) return "You are vanished. Use /vanish first.";
+            return null;
+        });
+        hearts.exempt(matchKeeper::busy);
+        modules.bind("arenas", listenerModule(arenas.listeners(), arenas::start, arenas::stop));
+        for (String name : List.of("arena", "duel")) bind(name, "arenas", arenas);
+        com.mcserver.discordbot.game.gameevent.EventsModule gameEvents = new com.mcserver.discordbot.game.gameevent.EventsModule(plugin, db, config, settings,
+                new com.mcserver.discordbot.game.gameevent.EventStore(db, com.mcserver.discordbot.game.gameevent.EventsModule::isItem), arenas, playRewards, progression, audit, this::running);
+        arenas.onResult(gameEvents::arenaResult);
+        modules.bind("gameevents", listenerModule(gameEvents, gameEvents::start, gameEvents::stop));
+        bind("gameevent", "gameevents", gameEvents);
+
         bind("minecord", null, new AdminCommand());
         bind("help", null, new HelpMenuCommand(plugin, settings));
         SettingsAdmin settingsAdmin = new SettingsAdmin(settings, modules, msg -> plugin.getLogger().warning(msg));
@@ -470,7 +497,7 @@ public final class GameplayModule {
         ProfileService profiles = new ProfileService(settingsAdmin, settings, new ProfileStore(db), () -> java.time.Instant.now().getEpochSecond());
         bind("profiles", null, new ProfileCommand(profiles, audit, plugin.getDataFolder(), plugin.getLogger()));
         services = new Services(config, settings, economy, ranks, modService, sanctionStore, appealDesk, audit,
-                directory, statsStore, staff, whitelistStore, clans);
+                directory, statsStore, staff, whitelistStore, clans, gameEvents);
         plugin.getLogger().info("Gameplay systems ready (" + settings.registry().modules().stream()
                 .filter(m -> m.side() == com.mcserver.discordbot.settings.ModuleSide.MINECRAFT).count() + " Minecraft modules).");
     }
