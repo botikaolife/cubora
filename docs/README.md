@@ -16,8 +16,12 @@
 | [API.md](API.md) | For developers of other plugins |
 | [TRANSLATING.md](TRANSLATING.md) | Languages and your own wording |
 | [PERMISSIONS.md](PERMISSIONS.md) | Every permission |
+| [LAUNCHER.md](LAUNCHER.md) | The desktop app that runs a server on your own computer |
 | [UPGRADING.md](UPGRADING.md) | Updating, going back, moving from other plugins |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | What to do when something is wrong |
+| [FIRST_CONTRIBUTION.md](FIRST_CONTRIBUTION.md) | How to send your first change, step by step |
+| [FIRST_TASKS.md](FIRST_TASKS.md) | Small tasks for new contributors |
+| [listings/](listings/) | Draft pages for Modrinth, Hangar and SpigotMC |
 | [RELEASING.md](RELEASING.md) | How the owner releases a version, with the test list |
 | [decisions/](decisions/) | Architecture decisions |
 

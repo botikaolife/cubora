@@ -1,0 +1,102 @@
+{
+  "name": "minecord-launcher",
+  "productName": "MineCord Launcher",
+  "version": "1.0.0-SNAPSHOT",
+  "private": true,
+  "description": "Set up and run a MineCord Minecraft server with its Discord bot, on your own computer.",
+  "license": "MIT",
+  "author": "MineCord contributors",
+  "homepage": "https://github.com/botikaolife/minecord",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "plugin": "node tools/copy-plugin.js",
+    "dist": "node tools/copy-plugin.js && electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "build": {
+    "appId": "io.github.botikaolife.minecord",
+    "productName": "MineCord Launcher",
+    "copyright": "MIT License, MineCord contributors",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/minecord.jar",
+        "to": "minecord.jar"
+      }
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "MineCord-Launcher-Windows.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.games",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "MineCord-Launcher-macOS-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Game",
+      "synopsis": "Run a Minecraft server with a Discord bot",
+      "maintainer": "MineCord contributors <noreply@github.com>",
+      "artifactName": "MineCord-Launcher-Linux.${ext}",
+      "syncDesktopName": true
+    },
+    "publish": null
+  },
+  "desktopName": "minecord-launcher.desktop"
+}

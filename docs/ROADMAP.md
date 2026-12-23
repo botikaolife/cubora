@@ -233,6 +233,10 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 **Status:** IMPLEMENTED IN SOURCE (2026-12-23). Module `hub`: a ready-made lobby world, clickable figures for the game modes, and an endless parkour. Migration v21. Played with test players on Paper 1.20.1 and 1.21.11. Not built: figures with a player's skin before Minecraft 1.21.9 (there the look `mannequin` works), money rewards for the parkour.
 
+## Follow-up: launcher
+
+**Status:** IMPLEMENTED IN SOURCE (2026-12-23), not released. A desktop app in `launcher/` that sets up and runs a server on the owner's computer, and hands out the plugin for hosting providers. Run on Linux with real Paper servers; the Windows and macOS builds still need a try. Not built: signed installers, more than one server, controlling a server at a provider.
+
 ---
 
 ## Explicit non-goals unless the owner adds them
