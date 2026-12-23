@@ -43,4 +43,6 @@ If a release turns out to be broken, don't replace its jar. Mark it as a pre-rel
 
 ## Listing it on plugin sites
 
+Draft pages are in [listings/](listings/).
+
 A listing needs: the name and the summary from `plugin.yml`, the supported versions from [COMPATIBILITY.md](COMPATIBILITY.md), the licence (MIT), a link to the source, and a note that the jar connects to Discord when a token is set. Minecord sends no statistics anywhere.

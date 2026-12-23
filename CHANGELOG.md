@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased: guides for new contributors (documents only)
+### Added
+- A step-by-step guide for a first contribution, a list of first tasks, and draft pages for plugin sites.
+### Changed
+- The README starts with what MineCord does and how to run it.
+### Fixed
+- The link for reporting security problems in the issue chooser.
+
 ## Unreleased: launcher (run on Linux with a real server; Windows and macOS not tried yet)
 ### Added
 - MineCord Launcher, a desktop app for Windows, macOS and Linux that sets up and runs a server on your own computer. It downloads Java and Paper, installs MineCord, and asks which kind of server you want, who may join and whether you want the Discord bot. After that: start and stop, players, every MineCord feature with its settings, console, backups, server settings, updates and help for letting friends join. See `docs/LAUNCHER.md`.
