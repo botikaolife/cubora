@@ -1,6 +1,10 @@
 # Changelog
 
-> **Documentation notice (current workflow):** Entries below are historical records and may describe superseded roadmaps or Claude workflows. The active product plan and development rules are in `docs/ROADMAP.md`, `CLAUDE.md`, `docs/NEXT.md`, and `docs/SESSION_PROMPT.md`. Current GitHub release controls are documented in `docs/GITHUB_WORKFLOW.md`. Do not use older changelog instructions as active project rules.
+## Unreleased: BETA (not live-tested)
+### Added
+- Module dependencies: modules declare what they need. `/settings` and `/setup` refuse or warn about unsafe switches and show why a module is not running. Commands can be turned off per world.
+- New Minecraft modules: `adminutils`, `social`, `mail`, `chat`, `chatfilter`, `visuals`, `staff`, `reports`, `appeals`, `claims`, `blocklog`. Moderation gained `/kick`, `/ban`, `/tempban`, `/unban` and `/modhistory`, with staff hierarchy. There is a shared audit trail (`/audit`) and migration v10.
+- Before release, test on a server: module toggles hide their commands, `appeals` is refused while moderation is off, ban and rejoin, vanish, maintenance, claims, and blocklog rollback preview then confirm.
 
 ## Unreleased: roadmap reset
 ### Changed

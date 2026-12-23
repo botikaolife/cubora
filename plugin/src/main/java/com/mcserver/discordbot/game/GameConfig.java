@@ -144,6 +144,17 @@ public final class GameConfig {
         return Math.max(0, integer("teleport.cooldowns." + kind, def));
     }
 
+    /**
+     * True when {@code gameplay.worlds.<world>.disabled-modules} lists the module: its commands are refused for
+     * players standing in that world. Per-world override only; the module keeps running elsewhere.
+     */
+    public boolean moduleOffInWorld(String world, String moduleId) {
+        for (String id : c().getStringList(G + "worlds." + world + ".disabled-modules")) {
+            if (id.equalsIgnoreCase(moduleId)) return true;
+        }
+        return false;
+    }
+
     // --- money
     public String currencySymbol() { return string("economy.currency-symbol", "$"); }
 }

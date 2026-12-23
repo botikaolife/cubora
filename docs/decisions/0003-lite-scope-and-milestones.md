@@ -1,6 +1,6 @@
 # ADR 0003: Previous lite scope and milestone plan
 
-**Status:** superseded by the all-in-one product direction in `VISION.md`, the 12-job plan in `ROADMAP.md`, and ADRs 0004–0005.
+**Status:** superseded by the all-in-one product direction in `VISION.md`, the 12-job plan in `ROADMAP.md`, and ADR 0005.
 
 ## Historical context
 

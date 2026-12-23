@@ -105,6 +105,8 @@ gameplay:
       tpa: 10
       back: 10
       rtp: 300
+    # No player teleport (home, warp, spawn, tpa, back, rtp) may end in these worlds. minecord.teleport.bypass-worlds skips this.
+    blocked-worlds: []
 
   homes:
     enabled: true
@@ -203,3 +205,46 @@ gameplay:
     # What a player without minecord.protection.bypass is stopped from: break, place and/or interact (doors, chests, buttons).
     # An empty list protects nothing. Explosions, pistons, fluids, mobs and PvP are not covered.
     actions: [break, place]
+
+  # ---- BETA-02 and BETA-03 modules. Each module's other settings (and every switch) can also be changed in game with
+  # /settings; a value set there wins over this file. Data is always kept when a module is turned off.
+  adminutils:
+    enabled: true              # /fly /gamemode /heal /feed /god /speed /repair /hat /workbench /anvil /enderchest /invsee /near /tpto /tphere
+
+  social:
+    enabled: true              # /msg /reply /ignore /nick /socialspy /msgtoggle
+
+  mail:
+    enabled: true
+
+  chat:
+    enabled: false             # chat format with ranks, colours and /channel local (see /settings list chat)
+
+  chatfilter:
+    enabled: false
+    # Words the filter stars out (any case, also inside other words). Used while chatfilter.words is on.
+    blocked-words: []
+
+  visuals:
+    enabled: false             # MOTD and tab list header/footer (set them with /settings set visuals.motd <text>)
+
+  staff:
+    enabled: true              # /vanish /staffchat /maintenance /restartwarn /wlrequests
+
+  reports:
+    enabled: true
+
+  appeals:
+    enabled: true              # needs moderation
+
+  claims:
+    enabled: false             # chunk claims: /claim /trust /claimflag
+
+  blocklog:
+    enabled: false             # block history and rollbacks: /blocklog
+
+  # Per-world overrides: a module listed here keeps running, but its commands are refused to players in that world.
+  # Example:
+  #   world_nether:
+  #     disabled-modules: [homes, rtp]
+  worlds: {}

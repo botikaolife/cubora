@@ -22,6 +22,16 @@ public final class ModuleManager {
     private final Consumer<String> warn;
     private final Map<String, ModuleLifecycle> lifecycles = new LinkedHashMap<>();
     private final Map<String, State> states = new LinkedHashMap<>();
+    private final Map<String, String> reasons = new LinkedHashMap<>();
+    private final List<java.util.function.BiConsumer<String, State>> listeners = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /**
+     * Called with (module id, new state) whenever a module's state actually changes, on the thread that changed it.
+     * Used to refresh what players can see (command lists). A listener that throws is logged and ignored.
+     */
+    public void onStateChange(java.util.function.BiConsumer<String, State> listener) {
+        listeners.add(listener);
+    }
 
     public ModuleManager(ModuleRegistry registry, SettingsService settings, Consumer<String> warn) {
         this.registry = registry;
@@ -65,14 +75,30 @@ public final class ModuleManager {
      * legacy {@code gameplay.<x>.enabled} paths may have changed. A module that fails to start is tried again.
      */
     public synchronized void reconcile() {
+        // Stops first, dependents before what they need; then starts, needed modules before their dependents.
+        List<ModuleDefinition> reversed = new ArrayList<>(registry.modules());
+        java.util.Collections.reverse(reversed);
+        for (ModuleDefinition module : reversed) {
+            String id = module.id();
+            if (!lifecycles.containsKey(id) || states.get(id) != State.RUNNING) continue;
+            boolean wanted = settings.isModuleEnabled(id);
+            boolean needsStopping = !wanted || !requirementsWanted(id);
+            if (needsStopping) {
+                tryDisable(id);
+                String missing = missingRequirement(id);
+                if (wanted && missing != null) blocked(id, missing);
+            }
+        }
         for (ModuleDefinition module : registry.modules()) {
             String id = module.id();
             if (!lifecycles.containsKey(id)) continue;
-            boolean want = settings.isModuleEnabled(id);
-            State now = states.get(id);
-            if (want && now != State.RUNNING) tryEnable(id);
-            else if (!want && now == State.RUNNING) tryDisable(id);
+            if (settings.isModuleEnabled(id) && states.get(id) != State.RUNNING) tryEnable(id);
         }
+    }
+
+    private boolean requirementsWanted(String id) {
+        for (String need : registry.requirements(id)) if (!settings.isModuleEnabled(need)) return false;
+        return true;
     }
 
     /** Disables every running module in reverse registration order. Errors are logged, never thrown. */
@@ -97,6 +123,21 @@ public final class ModuleManager {
         if (!enabled && now != State.RUNNING && !settings.isModuleEnabled(moduleId)) {
             return new Result(true, module.displayName() + " is already off.");
         }
+        if (enabled) {
+            String missing = missingRequirement(moduleId);
+            if (missing != null) {
+                ModuleDefinition need = registry.module(missing);
+                return new Result(false, module.displayName() + " needs " + need.displayName() + ", which is off. Turn it on first with /settings set "
+                        + need.enabledKey() + " on. Nothing was changed.");
+            }
+        } else {
+            List<String> blocking = runningDependents(moduleId);
+            if (!blocking.isEmpty()) {
+                List<String> names = blocking.stream().map(id -> registry.module(id).displayName()).toList();
+                return new Result(false, String.join(", ", names) + (names.size() == 1 ? " needs " : " need ") + module.displayName()
+                        + ". Turn " + (names.size() == 1 ? "it" : "them") + " off first. Nothing was changed.");
+            }
+        }
 
         String key = module.enabledKey();
         String previous = settings.stored(key);
@@ -109,7 +150,10 @@ public final class ModuleManager {
             return new Result(true, module.displayName() + " is now on. Its data was kept.");
         }
         if (now == State.RUNNING) tryDisable(moduleId);
-        else states.put(moduleId, State.DISABLED);
+        else {
+            reasons.remove(moduleId);
+            setState(moduleId, State.DISABLED);
+        }
         return new Result(true, module.displayName() + " is now off. Its data was kept.");
     }
 
@@ -123,30 +167,80 @@ public final class ModuleManager {
         return s == null ? State.DISABLED : s;
     }
 
+    /**
+     * Why a module is not running although it is switched on (a needed module is off, or it threw while starting);
+     * null when there is nothing to explain. Safe to show to staff.
+     */
+    public synchronized String reason(String moduleId) {
+        return reasons.get(moduleId);
+    }
+
+    /** The first required module that is not running, or null when every requirement is met. */
+    public synchronized String missingRequirement(String moduleId) {
+        for (String need : registry.requirements(moduleId)) {
+            if (states.get(need) != State.RUNNING) return need;
+        }
+        return null;
+    }
+
+    /** Running modules that require {@code moduleId}. */
+    public synchronized List<String> runningDependents(String moduleId) {
+        List<String> out = new ArrayList<>();
+        for (String dependent : registry.dependents(moduleId)) if (states.get(dependent) == State.RUNNING) out.add(dependent);
+        return out;
+    }
+
     public synchronized boolean isRunning(String moduleId) {
         return state(moduleId) == State.RUNNING;
     }
 
     private boolean tryEnable(String id) {
+        String missing = missingRequirement(id);
+        if (missing != null) {
+            blocked(id, missing);
+            return false;
+        }
         try {
             lifecycles.get(id).enable();
-            states.put(id, State.RUNNING);
+            reasons.remove(id);
+            setState(id, State.RUNNING);
             return true;
         } catch (Exception | LinkageError e) {
-            states.put(id, State.FAILED);
+            reasons.put(id, "it failed to start (" + e.getClass().getSimpleName() + ")");
+            setState(id, State.FAILED);
             warn.accept("Module " + id + " failed to start: " + e);
             return false;
         }
     }
 
+    private void blocked(String id, String missing) {
+        ModuleDefinition need = registry.module(missing);
+        reasons.put(id, "it needs " + (need == null ? missing : need.displayName()) + ", which is not running");
+        setState(id, State.FAILED);
+        warn.accept("Module " + id + " was not started: it needs " + missing + ", which is not running.");
+    }
+
     private void tryDisable(String id) {
         try {
             lifecycles.get(id).disable();
-            states.put(id, State.DISABLED);
+            reasons.remove(id);
+            setState(id, State.DISABLED);
         } catch (Exception | LinkageError e) {
             // Treated as off: the module was asked to stop, and keeping it "running" would hide the problem.
-            states.put(id, State.FAILED);
+            setState(id, State.FAILED);
             warn.accept("Module " + id + " failed to stop cleanly: " + e);
+        }
+    }
+
+    private void setState(String id, State next) {
+        State previous = states.put(id, next);
+        if (previous == next) return;
+        for (java.util.function.BiConsumer<String, State> listener : listeners) {
+            try {
+                listener.accept(id, next);
+            } catch (RuntimeException e) {
+                warn.accept("Module state listener failed for " + id + ": " + e);
+            }
         }
     }
 }

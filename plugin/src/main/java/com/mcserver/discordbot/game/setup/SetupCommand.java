@@ -76,6 +76,7 @@ public final class SetupCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage("§c" + e.getMessage());
             return;
         }
+        for (String problem : setup.dependencyProblems(draft)) sender.sendMessage("§e" + problem);
         MinecraftSetup.Outcome outcome = setup.apply(draft, actor);
         for (String line : outcome.changed()) sender.sendMessage("§a" + line);
         for (String line : outcome.failed()) sender.sendMessage("§c" + line);

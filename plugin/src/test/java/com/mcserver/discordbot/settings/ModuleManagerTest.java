@@ -258,4 +258,25 @@ class ModuleManagerTest {
         manager.start(ModuleSide.BOTH); // c is off by default
         assertTrue(log.isEmpty());
     }
+
+    @Test
+    void stateListenersHearRealChangesOnlyAndCannotBreakTheManager() {
+        List<String> changes = new ArrayList<>();
+        manager.onStateChange((id, state) -> changes.add(id + "=" + state));
+        manager.onStateChange((id, state) -> { throw new IllegalStateException("boom"); });
+        bindAll();
+        assertTrue(changes.isEmpty(), "binding is not a state change");
+
+        manager.start();
+        assertEquals(List.of("a=RUNNING", "b=RUNNING"), changes);
+
+        changes.clear();
+        assertTrue(manager.setEnabled("a", true, "Alex").ok()); // already on: no change, no event
+        assertTrue(changes.isEmpty());
+
+        assertTrue(manager.setEnabled("a", false, "Alex").ok());
+        assertEquals(List.of("a=DISABLED"), changes);
+        assertFalse(manager.isRunning("a"), "a throwing listener must not undo the switch");
+        assertTrue(warnings.stream().anyMatch(w -> w.contains("listener failed")), warnings.toString());
+    }
 }

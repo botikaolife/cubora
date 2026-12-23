@@ -16,12 +16,11 @@
 - Database migration and retained-data impact:
 - Optional integrations/dependencies:
 
-## Verification evidence
+## Testing
 
-- Local Maven: `not run — owner controlled` / owner-reported result:
-- GitHub Actions: not dispatched / run URL and result:
-- Live Paper/Discord: not verified / owner-reported details:
-- Focused tests added or updated (not executed by Claude):
+- `mvn -B -q verify`: passed / not run
+- Tested on a Paper server: yes (what you tried) / no
+- Tests added or updated:
 
 ## Safety and release review
 
@@ -30,7 +29,6 @@
 - [ ] Permissions are re-checked when actions execute.
 - [ ] Cross-platform actions validate linked identity and create audit records.
 - [ ] No secrets, tokens, private databases or personal data are in the diff.
-- [ ] No release tag, package or deployment was created.
 
 ## Known limitations
 

@@ -1,48 +1,37 @@
 # Contributing to MineCord
 
-Thanks for helping build an open-source Minecraft server platform and Discord bot. The active runtime is `plugin/`; the product plan and module contract live in `docs/`.
+Thanks for helping. The plugin lives in `plugin/`. Planned work is in [`docs/ROADMAP.md`](docs/ROADMAP.md), and source locations are in [`docs/CODE_MAP.md`](docs/CODE_MAP.md).
 
-## Before changing code
+## Build and test
 
-- Read `docs/NEXT.md` and the matching job in `docs/ROADMAP.md` for planned work.
-- Keep changes inside one coherent feature, fix or job slice.
-- Preserve owner work and existing data. Do not do broad refactors without a concrete requirement.
-- Do not claim a roadmap capability is implemented until its user-visible path is complete.
-- Make user-facing modules and meaningful subfeatures independently toggleable.
-
-## Build and tests
-
-The canonical local plugin check is:
+You need JDK 17 or newer, and Maven.
 
 ```bash
 cd plugin && mvn -B -q verify
 ```
 
-For the project-owner Claude Code workflow, **the owner alone runs Maven and tests** whenever they choose. Claude Code must not run them. The owner may report `BUILD GREEN` or paste `BUILD FAILED` output; the result is recorded in `docs/BUILD_LOG.md` without a rebuild.
+This runs the unit tests and produces `plugin/target/minecord.jar`. Before opening a PR, try your change on a Paper 1.20.4 server when you can.
 
-GitHub Actions are manual-only by default. Do not dispatch CI or release workflows without explicit owner instruction. A GitHub Actions result and a local owner-reported Maven result are separate evidence.
+## Rules for code
 
-## Code and safety rules
+- **Every user-facing feature is a module with its own switch.** Meaningful subfeatures get switches too. A disabled module registers no commands, listeners, tasks or Discord handlers. Disabling never deletes data. Declare module dependencies in `ModuleCatalog`.
+- **Migrations are append-only** (`db/Migrations`). Never edit a migration that may have shipped. Use transactions for balances, escrow and items.
+- **Threads:** Bukkit calls stay on the main thread, and blocking database work goes through `Tasks.db`. Respect JDA's threads.
+- **Permissions:** check them when the action runs, including GUI callbacks and Discord interactions.
+- **Shared services:** reuse the existing ones (economy, audit, settings) instead of duplicating them.
+- **Tests:** add focused tests for rules and risky state changes.
+- **Secrets:** never commit tokens, `.env` files, databases or player data.
 
-- Follow the versions declared in the active Maven project.
-- Respect Paper/Bukkit main-thread requirements and JDA thread boundaries.
-- Disabled modules must not register commands, listeners, tasks, Discord handlers or outward behavior; disabling must not delete data.
-- Reuse shared services for identity, permissions, economy, notifications, event delivery and audit history.
-- Add database migrations forward-only; never edit a migration that may have shipped.
-- Use transactions for balances, escrow, inventory state and other coupled data changes.
-- Check permissions when the action executes, including GUI callbacks and Discord interactions.
-- Never commit tokens, credentials, local databases, `.env` files or private player data.
-- Add focused tests for meaningful rules and risky state transitions; do not add expensive redundant test cycles.
+## Pull requests
 
-## GitHub branches and pull requests
-
-- Work on a dedicated feature branch; never develop directly on the default branch.
-- Keep commits scoped to the feature/job and preserve unrelated changes.
-- Use draft PRs for work that is not yet approved for merge.
-- PR descriptions must state user-visible behavior, affected modules/toggles, config/database migration impact, permission changes, risks, and the verification actually performed.
-- Never merge, force-push, delete owner branches or change repository settings without maintainer approval.
-- Never publish a release, package, tag or deployment without explicit version-specific approval.
+- Use one feature branch per change, and keep commits scoped to it.
+- In the PR description, say:
+  - what players or admins will see,
+  - which modules, settings and permissions it touches,
+  - what changes in the config or database,
+  - how you tested it.
+- Add a line to `CHANGELOG.md` under "Unreleased".
 
 ## Scope
 
-Do not add a required hosted backend or dashboard as an incidental dependency. `backend/` and `supabase/` are parked. Optional compatibility adapters must not be required for core MineCord behavior.
+`backend/` and `supabase/` are a parked experiment. Don't make the plugin depend on a hosted service. Optional integrations must not be required for core features.

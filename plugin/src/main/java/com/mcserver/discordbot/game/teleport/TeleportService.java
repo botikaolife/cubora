@@ -84,6 +84,10 @@ public final class TeleportService implements Listener {
             Msg.err(player, "You can't teleport while you are dead.");
             return;
         }
+        if (blockedWorld(destination.getWorld().getName()) && !player.hasPermission(PERM_BYPASS_WORLDS)) {
+            Msg.err(player, "Teleporting into " + destination.getWorld().getName() + " is not allowed on this server.");
+            return;
+        }
         if (!checkCooldown(player, kind)) return;
 
         Location target = destination;
@@ -148,6 +152,14 @@ public final class TeleportService implements Listener {
     public Location lastLocation(UUID uuid) {
         Location l = lastLocation.get(uuid);
         return l == null ? null : l.clone();
+    }
+
+    /** Worlds listed under {@code gameplay.teleport.blocked-worlds}: no player teleport may end there. */
+    public static final String PERM_BYPASS_WORLDS = "minecord.teleport.bypass-worlds";
+
+    private boolean blockedWorld(String world) {
+        for (String w : config.strings("teleport.blocked-worlds")) if (w.equalsIgnoreCase(world)) return true;
+        return false;
     }
 
     public boolean hasPending(UUID uuid) {

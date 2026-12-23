@@ -32,9 +32,25 @@ public final class HelpTopics {
                     of("stats", "profile", "stats", "playtime", "seen")),
             new Topic("account", "Discord and PvP", "IRON_SWORD",
                     of(null, "link", "unlink", "pvp")),
+            new Topic("social", "Messages and chat", "WRITABLE_BOOK", join(
+                    of("social", "msg", "reply", "ignore", "nick", "msgtoggle", "socialspy"),
+                    of("mail", "mail"),
+                    of("chat", "channel"))),
+            new Topic("land", "Land claims", "GRASS_BLOCK",
+                    of("claims", "claim", "unclaim", "trust", "untrust", "claims", "claimflag")),
+            new Topic("reports", "Reports and appeals", "BELL", join(
+                    of("reports", "report", "reports"),
+                    of("appeals", "appeal", "appeals"))),
+            new Topic("tools", "Admin tools", "DIAMOND_PICKAXE",
+                    of("adminutils", "fly", "gamemode", "heal", "feed", "god", "speed", "repair", "hat", "workbench", "anvil",
+                            "enderchest", "invsee", "near", "tpto", "tphere")),
+            new Topic("staff", "Staff", "SHIELD", join(
+                    of("staff", "vanish", "staffchat", "maintenance", "restartwarn", "wlrequests"),
+                    of("blocklog", "blocklog"),
+                    of(null, "audit"))),
             new Topic("admin", "Administration", "COMMAND_BLOCK", join(
                     of(null, "minecord", "settings", "setup"),
-                    of("moderation", "mute", "unmute", "warn", "punishments", "freeze", "unfreeze"),
+                    of("moderation", "mute", "unmute", "warn", "punishments", "freeze", "unfreeze", "kick", "ban", "tempban", "unban", "modhistory"),
                     of("activity", "activity"),
                     of("announcements", "announcements"),
                     of("protection", "protection"))));

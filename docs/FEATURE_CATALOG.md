@@ -25,12 +25,20 @@ Every row below represents an independently toggleable user-facing module or a m
 | Profiles and logs | Player profile/stats/playtime/seen and activity log | Present in source; verification unknown |
 | Announcements/protection | Rotating announcements and spawn protection | Present in source; verification unknown |
 | Settings/setup | Module registry/settings, setup presets and GUIs | Present in source; verification unknown |
+| Command gate | Each Minecraft module command is owned by one module (`CommandOwners`). While that module is off or failed to start, its commands (and aliases, incl. `minecord:` forms) are refused with one message, offer no tab completion and are hidden from players' command lists; lists refresh when a module is toggled. Managers are told the exact `/settings set <id>.enabled on`. Unowned: `/settings`, `/setup`, `/help`, `/minecord`, `/back`, `/ranks` | BETA-01; Maven green 2026-12-21; not live-tested |
+| Module dependencies | `requires`/`suggests` in `ModuleCatalog`; switching on without a requirement or off under a running dependent is refused with the exact `/settings` command; blocked modules show "Not running: why". `/settings` lists needs, works-better-with, needed-by and commands. `/setup` warns and orders switches. Per-world command overrides via `gameplay.worlds.<world>.disabled-modules` | BETA-01; Maven green; not live-tested |
+| Admin utilities (`adminutils`) | fly, gamemode, heal, feed, god, speed, repair, hat, workbench, anvil, enderchest, invsee (read-only without `.modify`), near, tpto, tphere; each command has its own switch and `.others` permission | BETA-02; Maven green; not live-tested |
+| Social (`social`), mail (`mail`) | msg, reply, msgtoggle, ignore (also hides chat), nick (colours by permission), socialspy, each switchable; offline mail with unread notice, cap and expiry | BETA-02; Maven green; not live-tested |
+| Chat (`chat`, `chatfilter`, `visuals`) | Rank-aware chat format, colours, local channel; filter for words, capitals, links and spam; MOTD and tab header/footer. All off by default | BETA-02; Maven green; not live-tested |
+| Staff (`staff`) | Vanish, staff chat, maintenance (audited), restart countdown, whitelist request queue | BETA-03; Maven green; not live-tested |
+| Bans and cases | `/kick`, `/ban`, `/tempban`, `/unban`, `/modhistory` in `moderation`; staff-level hierarchy checked at execution; bans enforced at pre-login; `reports` and `appeals` (needs moderation) modules; everything audited (`/audit`) | BETA-03; Maven green; not live-tested |
+| Land and history (`claims`, `blocklog`) | Chunk claims with trust and pvp/explosions/containers flags; block break/place/container-open history with inspector, lookup and preview-then-confirm rollback that never overwrites later changes; retention. Both off by default | BETA-03; Maven green; not live-tested |
 | Discord bot | Moderation, utility, leveling, community, tickets, automod and setup commands | Present in source; verification unknown |
 | Account linking | Minecraft/Discord link and unlink flow | Present in source; verification unknown |
 | Chat bridge | Minecraft/Discord bridge with event switches | Present in source; verification unknown |
 | Storage | SQLite and forward-only migrations | Present in source; migration/live status unknown |
 
-Use `FEATURE_AUDIT.md` for inherited implementation evidence and caveats. Do not mark an item verified merely because it appears here.
+Statuses say what is in source and what was tested; nothing here is live-verified unless it says so.
 
 ## Target Minecraft modules
 

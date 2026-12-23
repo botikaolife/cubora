@@ -18,4 +18,4 @@ MineCord aims to reduce the number of separate Minecraft plugins and Discord bot
 
 ## Consequences
 
-The product is broad, so implementation is organized into 12 meaningful roadmap jobs (ADR 0004 supersedes the earlier small-packet planning). Specialist products such as advanced anticheat and full WorldEdit remain integration points unless explicitly promoted by the owner.
+The product is broad, so implementation is organized into 12 meaningful roadmap jobs. Specialist products such as advanced anticheat and full WorldEdit remain integration points unless explicitly promoted by the owner.

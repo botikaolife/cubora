@@ -34,6 +34,10 @@ class MinecraftSetupTest {
         @Override public void delete(String key) { rows.remove(key); }
     }
 
+    /** Minecraft modules in the catalog, and how many of them ship switched on. */
+    private static final int MC_MODULES = 24;
+    private static final int ON_BY_DEFAULT = 19;
+
     private SettingsAdminTest.MapConfig config;
     private SettingsAdminTest.MemStore store;
     private MemState state;
@@ -73,7 +77,7 @@ class MinecraftSetupTest {
     @Test
     void builtInPresetsOnlyNameKnownMinecraftModules() {
         assertEquals(List.of(), MinecraftSetup.validatePresets(ModuleCatalog.defaults()));
-        assertEquals(List.of("keep", "full", "essentials", "minimal"),
+        assertEquals(List.of("keep", "full", "essentials", "protected", "minimal"),
                 SetupPresets.all().stream().map(SetupPresets.Preset::id).toList());
     }
 
@@ -88,7 +92,7 @@ class MinecraftSetupTest {
     @Test
     void previewCoversOnlyMinecraftModules() {
         List<MinecraftSetup.Line> lines = setup.preview(setup.newDraft());
-        assertEquals(13, lines.size());
+        assertEquals(MC_MODULES, lines.size());
         assertTrue(lines.stream().noneMatch(l -> l.module().id().equals("leveling") || l.module().id().equals("automod")));
         assertTrue(lines.stream().noneMatch(MinecraftSetup.Line::changes), "a new draft keeps what exists");
     }
@@ -119,8 +123,8 @@ class MinecraftSetupTest {
         setup.choose(draft, "minimal");
         MinecraftSetup.Outcome out = setup.apply(draft, "Alex");
         assertTrue(out.completed(), out.toString());
-        assertEquals(11, out.changed().size());
-        assertEquals(2, out.unchanged());
+        assertEquals(ON_BY_DEFAULT - 2, out.changed().size());
+        assertEquals(MC_MODULES - (ON_BY_DEFAULT - 2), out.unchanged());
         assertEquals(List.of(), out.failed());
         assertFalse(on("economy"));
         assertEquals(1, fakes.get("economy").disabled);
@@ -131,7 +135,7 @@ class MinecraftSetupTest {
         setup.choose(again, "full");
         MinecraftSetup.Outcome back = setup.apply(again, "Alex");
         assertTrue(back.completed());
-        assertEquals(11, back.changed().size());
+        assertEquals(MC_MODULES - 2, back.changed().size());
         assertTrue(on("economy"));
         assertEquals(2, fakes.get("economy").enabled, "started once at boot, once more by setup");
     }
@@ -143,7 +147,7 @@ class MinecraftSetupTest {
         assertEquals(4, setup.apply(draft, "Alex").changed().size());
         MinecraftSetup.Outcome second = setup.apply(draft, "Alex");
         assertEquals(0, second.changed().size());
-        assertEquals(13, second.unchanged());
+        assertEquals(MC_MODULES, second.unchanged());
         assertTrue(second.completed());
     }
 
@@ -215,7 +219,7 @@ class MinecraftSetupTest {
         assertFalse(out.completed());
         assertEquals(1, out.failed().size());
         assertTrue(out.failed().get(0).startsWith("Economy:"), out.failed().toString());
-        assertEquals(10, out.changed().size(), "the other modules still switched");
+        assertEquals(MC_MODULES - 3, out.changed().size(), "the other modules still switched");
         assertFalse(on("economy"), "the failed module keeps its old state");
         assertFalse(setup.status().completed());
     }
@@ -227,7 +231,7 @@ class MinecraftSetupTest {
         setup.choose(draft, "minimal");
         MinecraftSetup.Outcome out = setup.apply(draft, "Alex");
         assertFalse(out.completed());
-        assertEquals(11, out.changed().size());
+        assertEquals(ON_BY_DEFAULT - 2, out.changed().size());
         assertTrue(out.warning().contains("could not remember"));
         assertFalse(on("economy"));
         assertTrue(warnings.stream().anyMatch(w -> w.contains("/setup marker")));
@@ -255,7 +259,7 @@ class MinecraftSetupTest {
     void keepPresetFinishesWithoutChanges() {
         MinecraftSetup.Outcome out = setup.apply(setup.newDraft(), "console");
         assertEquals(0, out.changed().size());
-        assertEquals(13, out.unchanged());
+        assertEquals(MC_MODULES, out.unchanged());
         assertTrue(out.completed());
         assertEquals("keep", setup.status().preset());
     }
@@ -301,8 +305,28 @@ class MinecraftSetupTest {
     }
 
     @Test
-    void moduleIdListHasTheThirteenMinecraftModulesInOrder() {
-        assertEquals(List.of("homes", "warps", "spawn", "tpa", "rtp", "economy", "trade", "kits", "stats", "moderation", "activity", "announcements", "protection"), setup.moduleIdList());
+    void moduleIdListHasTheMinecraftModulesInOrder() {
+        assertEquals(List.of("homes", "warps", "spawn", "tpa", "rtp", "economy", "trade", "kits", "stats", "moderation", "activity", "announcements", "protection",
+                "adminutils", "social", "mail", "chat", "chatfilter", "visuals", "staff", "reports", "appeals", "claims", "blocklog"), setup.moduleIdList());
+    }
+
+    @Test
+    void applyTurnsOffADependentBeforeWhatItNeedsAndWarnsAboutAMissingNeed() {
+        MinecraftSetup.Draft draft = setup.newDraft();
+        setup.choose(draft, "minimal"); // moderation and appeals both go off: appeals must stop first
+        MinecraftSetup.Outcome out = setup.apply(draft, "Alex");
+        assertEquals(List.of(), out.failed());
+        assertFalse(manager.isRunning("appeals"));
+        assertFalse(manager.isRunning("moderation"));
+
+        MinecraftSetup.Draft custom = setup.newDraft();
+        setup.choose(custom, "minimal");
+        setup.toggle(custom, "appeals"); // appeals on, moderation still off
+        assertEquals(List.of("Appeals needs Moderation, which would be off."), setup.dependencyProblems(custom));
+        MinecraftSetup.Outcome refused = setup.apply(custom, "Alex");
+        assertEquals(1, refused.failed().size());
+        assertTrue(refused.failed().get(0).contains("needs Moderation"), refused.failed().toString());
+        assertFalse(on("appeals"), "a refused switch is not stored");
     }
 
     @Test

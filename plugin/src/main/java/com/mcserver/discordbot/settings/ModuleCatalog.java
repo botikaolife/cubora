@@ -25,6 +25,60 @@ public final class ModuleCatalog {
         gameplay(r, "activity", "Activity log", "Staff log of joins, quits, deaths and optionally commands, read with /activity.");
         gameplay(r, "announcements", "Announcements", "Rotating chat messages on a timer, set in config.yml and managed with /announcements.");
         gameplay(r, "protection", "Spawn protection", "Stops players without the bypass permission from building near a world spawn.");
+        r.suggests("trade", "economy");
+        r.suggests("kits", "economy");
+        r.suggests("rtp", "economy");
+
+        // BETA-02: everyday player and admin tools
+        gameplay(r, "adminutils", "Admin utilities", "Fly, gamemode, heal, feed, god, speed, repair, hat, workbench, invsee and staff teleports.");
+        for (String command : com.mcserver.discordbot.game.admin.AdminRules.COMMANDS) {
+            r.define(SettingDefinition.bool("adminutils." + command, "adminutils", true, null, "Allows /" + command + " (still needs its permission)."));
+        }
+        r.define(SettingDefinition.integer("adminutils.near-radius", "adminutils", 100, 1, 1000, null, "Blocks /near looks around."));
+        gameplay(r, "social", "Social", "Private messages, reply, ignore, nicknames and social spy.");
+        r.define(SettingDefinition.bool("social.msg", "social", true, null, "Private messages: /msg, /reply and /msgtoggle."));
+        r.define(SettingDefinition.bool("social.ignore", "social", true, null, "/ignore hides a player's messages and chat."));
+        r.define(SettingDefinition.bool("social.nick", "social", true, null, "/nick sets a display name."));
+        r.define(SettingDefinition.bool("social.socialspy", "social", true, null, "/socialspy lets staff read private messages."));
+        r.define(SettingDefinition.integer("social.nick-max-length", "social", 16, 3, 32, null, "Longest nickname, without colour codes."));
+        gameplay(r, "mail", "Mail", "Offline mail with an inbox and unread notices on join.");
+        r.define(SettingDefinition.integer("mail.expiry-days", "mail", 30, 1, 365, null, "Mail older than this is removed when the module starts."));
+        r.define(SettingDefinition.integer("mail.max-inbox", "mail", 50, 1, 500, null, "Most messages one mailbox holds."));
+        gameplay(r, "chat", "Chat format", "Chat format with ranks, colours and an optional local channel.", false);
+        r.define(SettingDefinition.string("chat.format", "chat", com.mcserver.discordbot.game.chat.ChatFormat.DEFAULT, 200, null,
+                "Chat line: {rank}, {name}, {world}, {message}; & colours."));
+        r.define(SettingDefinition.integer("chat.local-radius", "chat", 0, 0, 10000, null, "Blocks local chat reaches (0 = no local channel)."));
+        r.define(SettingDefinition.bool("chat.colours", "chat", true, null, "Players with minecord.chat.colour may use & colours."));
+        gameplay(r, "chatfilter", "Chat filter", "Blocked words, capitals, links and spam in Minecraft chat.", false);
+        r.define(SettingDefinition.bool("chatfilter.words", "chatfilter", true, null, "Stars out gameplay.chatfilter.blocked-words."));
+        r.define(SettingDefinition.bool("chatfilter.caps", "chatfilter", true, null, "Lowers messages that are mostly capitals."));
+        r.define(SettingDefinition.integer("chatfilter.caps-percent", "chatfilter", 70, 10, 100, null, "Percent of capitals that counts as shouting."));
+        r.define(SettingDefinition.bool("chatfilter.links", "chatfilter", true, null, "Blocks messages with links."));
+        r.define(SettingDefinition.bool("chatfilter.spam", "chatfilter", true, null, "Blocks repeated and very fast messages."));
+        r.define(SettingDefinition.integer("chatfilter.repeat-seconds", "chatfilter", 10, 0, 600, null, "Seconds in which the same message counts as a repeat."));
+        gameplay(r, "visuals", "Visuals", "Server list MOTD and tab list header and footer.", false);
+        r.define(SettingDefinition.string("visuals.motd", "visuals", "", 200, null, "Server list MOTD; & colours, | new line. Empty = server.properties."));
+        r.define(SettingDefinition.string("visuals.tab-header", "visuals", "", 200, null, "Tab list header; {online}, {max}, {player}."));
+        r.define(SettingDefinition.string("visuals.tab-footer", "visuals", "", 200, null, "Tab list footer; {online}, {max}, {player}."));
+
+        // BETA-03: administration, moderation and protection
+        gameplay(r, "staff", "Staff tools", "Vanish, staff chat, maintenance, restart warnings and whitelist requests.");
+        r.define(SettingDefinition.bool("staff.vanish", "staff", true, null, "/vanish hides staff from players."));
+        r.define(SettingDefinition.bool("staff.staffchat", "staff", true, null, "/staffchat sends messages only staff see."));
+        r.define(SettingDefinition.bool("staff.whitelist-requests", "staff", true, null, "Records players refused by the whitelist for /wlrequests."));
+        r.define(SettingDefinition.bool("staff.maintenance-mode", "staff", false, null, "Maintenance: only minecord.staff.maintenance.bypass may join."));
+        r.define(SettingDefinition.bool("staff.restart-shutdown", "staff", true, null, "/restartwarn stops the server at zero (off = warn only)."));
+        gameplay(r, "reports", "Player reports", "/report for players; /reports to claim, view and close them for staff.");
+        r.define(SettingDefinition.integer("reports.cooldown-seconds", "reports", 60, 0, 3600, null, "Seconds a player waits between reports."));
+        r.suggests("reports", "moderation");
+        gameplay(r, "appeals", "Appeals", "Players appeal a punishment with /appeal; staff decide with /appeals.");
+        r.requires("appeals", "moderation");
+        gameplay(r, "claims", "Land claims", "Chunk claims with trust and flags that protect builds and containers.", false);
+        r.define(SettingDefinition.integer("claims.max-chunks", "claims", 16, -1, 100000, null, "Most chunks one player may claim (-1 = no limit)."));
+        r.define(SettingDefinition.string("claims.blocked-worlds", "claims", "", 200, null, "Worlds where land cannot be claimed, comma separated."));
+        gameplay(r, "blocklog", "Block history", "Who broke, placed or opened what, with lookups and previewed rollbacks.", false);
+        r.define(SettingDefinition.integer("blocklog.retention-days", "blocklog", 30, 1, 3650, null, "Days block history is kept."));
+        r.define(SettingDefinition.bool("blocklog.containers", "blocklog", true, null, "Also records who opened containers."));
         r.register(new ModuleDefinition("leveling", "Leveling", "Chat XP, levels, /rank and /leaderboard on Discord.",
                 ModuleSide.DISCORD, true, "features.leveling"));
         r.define(SettingDefinition.integer("leveling.xp-per-message", "leveling", 15, 1, 1000, "leveling.xp-per-message",
@@ -43,6 +97,10 @@ public final class ModuleCatalog {
     }
 
     private static void gameplay(ModuleRegistry r, String id, String name, String description) {
-        r.register(new ModuleDefinition(id, name, description, ModuleSide.MINECRAFT, true, "gameplay." + id + ".enabled"));
+        gameplay(r, id, name, description, true);
+    }
+
+    private static void gameplay(ModuleRegistry r, String id, String name, String description, boolean on) {
+        r.register(new ModuleDefinition(id, name, description, ModuleSide.MINECRAFT, on, "gameplay." + id + ".enabled"));
     }
 }

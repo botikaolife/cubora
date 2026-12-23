@@ -208,6 +208,116 @@ final class Migrations {
                             + " CHECK ((world IS NULL) = (z IS NULL)))",
                     "CREATE INDEX idx_activity_player ON mc_activity(player_uuid, created_at, id)",
                     "CREATE INDEX idx_activity_created ON mc_activity(created_at)"
+            ),
+            // v10: BETA-02/03 - social (ignores, nicknames), mail, bans and kicks, appeals, reports, whitelist requests,
+            // land claims and trust, block history and the staff audit trail. Rows are never deleted by a module being
+            // switched off; only mail and block history are pruned by age (their own retention settings).
+            List.of(
+                    "CREATE TABLE mc_ignores ("
+                            + " owner_uuid TEXT NOT NULL,"
+                            + " ignored_uuid TEXT NOT NULL,"
+                            + " ignored_name TEXT NOT NULL,"
+                            + " created_at INTEGER NOT NULL,"
+                            + " PRIMARY KEY (owner_uuid, ignored_uuid))",
+                    "CREATE TABLE mc_nicknames ("
+                            + " uuid TEXT PRIMARY KEY,"
+                            + " nickname TEXT NOT NULL CHECK (length(nickname) BETWEEN 1 AND 64),"
+                            + " updated_at INTEGER NOT NULL)",
+                    "CREATE TABLE mc_mail ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " to_uuid TEXT NOT NULL,"
+                            + " from_uuid TEXT,"
+                            + " from_name TEXT NOT NULL CHECK (length(from_name) > 0),"
+                            + " body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 256),"
+                            + " created_at INTEGER NOT NULL,"
+                            + " read_at INTEGER)",
+                    "CREATE INDEX idx_mail_to ON mc_mail(to_uuid, id)",
+                    "CREATE TABLE mc_sanctions ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " target_uuid TEXT NOT NULL,"
+                            + " target_name TEXT NOT NULL CHECK (length(target_name) > 0),"
+                            + " actor_uuid TEXT,"
+                            + " actor_name TEXT NOT NULL CHECK (length(actor_name) > 0),"
+                            + " kind TEXT NOT NULL CHECK (kind IN ('BAN','KICK')),"
+                            + " reason TEXT NOT NULL CHECK (length(reason) > 0),"
+                            + " created_at INTEGER NOT NULL,"
+                            + " expires_at INTEGER,"
+                            + " revoked_at INTEGER,"
+                            + " revoked_by TEXT,"
+                            + " CHECK (kind = 'BAN' OR expires_at IS NULL),"
+                            + " CHECK ((revoked_at IS NULL) = (revoked_by IS NULL)))",
+                    "CREATE INDEX idx_sanctions_target ON mc_sanctions(target_uuid, id)",
+                    "CREATE TABLE mc_appeals ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " player_uuid TEXT NOT NULL,"
+                            + " player_name TEXT NOT NULL,"
+                            + " case_ref TEXT NOT NULL,"
+                            + " body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 256),"
+                            + " status TEXT NOT NULL CHECK (status IN ('OPEN','ACCEPTED','DENIED')),"
+                            + " created_at INTEGER NOT NULL,"
+                            + " decided_by TEXT,"
+                            + " decided_at INTEGER,"
+                            + " note TEXT)",
+                    "CREATE INDEX idx_appeals_status ON mc_appeals(status, id)",
+                    "CREATE TABLE mc_reports ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " reporter_uuid TEXT NOT NULL,"
+                            + " reporter_name TEXT NOT NULL,"
+                            + " target_uuid TEXT NOT NULL,"
+                            + " target_name TEXT NOT NULL,"
+                            + " reason TEXT NOT NULL CHECK (length(reason) BETWEEN 1 AND 200),"
+                            + " world TEXT, x INTEGER, y INTEGER, z INTEGER,"
+                            + " status TEXT NOT NULL CHECK (status IN ('OPEN','CLAIMED','CLOSED')),"
+                            + " assignee TEXT,"
+                            + " resolution TEXT,"
+                            + " created_at INTEGER NOT NULL,"
+                            + " updated_at INTEGER NOT NULL)",
+                    "CREATE INDEX idx_reports_status ON mc_reports(status, id)",
+                    "CREATE INDEX idx_reports_target ON mc_reports(target_uuid, id)",
+                    "CREATE TABLE mc_whitelist_requests ("
+                            + " uuid TEXT PRIMARY KEY,"
+                            + " name TEXT NOT NULL,"
+                            + " requested_at INTEGER NOT NULL,"
+                            + " status TEXT NOT NULL CHECK (status IN ('PENDING','APPROVED','DENIED')),"
+                            + " decided_by TEXT,"
+                            + " decided_at INTEGER)",
+                    "CREATE TABLE mc_claims ("
+                            + " world TEXT NOT NULL,"
+                            + " cx INTEGER NOT NULL,"
+                            + " cz INTEGER NOT NULL,"
+                            + " owner_uuid TEXT NOT NULL,"
+                            + " owner_name TEXT NOT NULL,"
+                            + " flags TEXT NOT NULL DEFAULT '',"
+                            + " created_at INTEGER NOT NULL,"
+                            + " PRIMARY KEY (world, cx, cz))",
+                    "CREATE INDEX idx_claims_owner ON mc_claims(owner_uuid)",
+                    "CREATE TABLE mc_claim_trust ("
+                            + " owner_uuid TEXT NOT NULL,"
+                            + " trusted_uuid TEXT NOT NULL,"
+                            + " trusted_name TEXT NOT NULL,"
+                            + " PRIMARY KEY (owner_uuid, trusted_uuid))",
+                    "CREATE TABLE mc_blocklog ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " world TEXT NOT NULL,"
+                            + " x INTEGER NOT NULL, y INTEGER NOT NULL, z INTEGER NOT NULL,"
+                            + " player_uuid TEXT,"
+                            + " player_name TEXT NOT NULL,"
+                            + " action TEXT NOT NULL CHECK (action IN ('BREAK','PLACE','CONTAINER')),"
+                            + " block_data TEXT NOT NULL,"
+                            + " created_at INTEGER NOT NULL,"
+                            + " rolled_back INTEGER NOT NULL DEFAULT 0)",
+                    "CREATE INDEX idx_blocklog_pos ON mc_blocklog(world, x, y, z, id)",
+                    "CREATE INDEX idx_blocklog_player ON mc_blocklog(player_uuid, created_at)",
+                    "CREATE INDEX idx_blocklog_created ON mc_blocklog(created_at)",
+                    "CREATE TABLE mc_audit ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " actor TEXT NOT NULL,"
+                            + " action TEXT NOT NULL,"
+                            + " target TEXT NOT NULL DEFAULT '',"
+                            + " detail TEXT NOT NULL DEFAULT '',"
+                            + " created_at INTEGER NOT NULL)",
+                    "CREATE INDEX idx_audit_created ON mc_audit(created_at)",
+                    "CREATE INDEX idx_audit_target ON mc_audit(target, id)"
             )
     );
 

@@ -46,10 +46,6 @@ Every user-facing module is independently toggleable. Meaningful subfeatures, co
 - Use forward-only migrations and support portable local data.
 - Keep optional integrations decoupled.
 
-## Usage-efficient development
-
-The roadmap has 12 meaningful jobs. Claude works on one active job per Pro 5-hour rolling window, preserving usage for correction and handoff. Free usage is limited to one small subtask per rolling window. The owner runs Maven whenever they choose. Claude never performs local builds or tests. GitHub MCP updates use feature branches and draft PRs; merges and releases remain owner-controlled.
-
 ## Scope boundaries
 
 MineCord should cover common needs comprehensively, but must not pretend to be a full anticheat, WorldEdit replacement, proxy/network orchestrator or hosting panel. Integrate specialist products where appropriate. Avoid collecting player message content by default and keep telemetry opt-in.

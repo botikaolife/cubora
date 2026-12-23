@@ -209,6 +209,197 @@ commands:
     usage: "/protection [status]"
     permission: minecord.protection
 
+  fly:
+    description: "Toggle flying for yourself or another player"
+    usage: "/fly [player]"
+    permission: minecord.adminutils.fly
+  gamemode:
+    description: "Change game mode"
+    usage: "/gamemode <survival|creative|adventure|spectator> [player]"
+    aliases: [gm]
+    permission: minecord.adminutils.gamemode
+  heal:
+    description: "Restore health, hunger and put out fire"
+    usage: "/heal [player]"
+    permission: minecord.adminutils.heal
+  feed:
+    description: "Fill hunger"
+    usage: "/feed [player]"
+    permission: minecord.adminutils.feed
+  god:
+    description: "Toggle invulnerability"
+    usage: "/god [player]"
+    permission: minecord.adminutils.god
+  speed:
+    description: "Set walking or flying speed (1-10)"
+    usage: "/speed <1-10> [walk|fly] [player]"
+    permission: minecord.adminutils.speed
+  repair:
+    description: "Repair the item in your hand, or everything"
+    usage: "/repair [all]"
+    permission: minecord.adminutils.repair
+  hat:
+    description: "Wear the item in your hand"
+    usage: "/hat"
+    permission: minecord.adminutils.hat
+  workbench:
+    description: "Open a crafting table"
+    usage: "/workbench"
+    aliases: [craft, wb]
+    permission: minecord.adminutils.workbench
+  anvil:
+    description: "Open an anvil"
+    usage: "/anvil"
+    permission: minecord.adminutils.anvil
+  enderchest:
+    description: "Open your ender chest, or another player's"
+    usage: "/enderchest [player]"
+    aliases: [ec]
+    permission: minecord.adminutils.enderchest
+  invsee:
+    description: "Look into an online player's inventory"
+    usage: "/invsee <player>"
+    permission: minecord.adminutils.invsee
+  near:
+    description: "List players near you"
+    usage: "/near"
+    permission: minecord.adminutils.near
+  tpto:
+    description: "Teleport straight to a player (staff)"
+    usage: "/tpto <player>"
+    permission: minecord.adminutils.tpto
+  tphere:
+    description: "Bring a player to you (staff)"
+    usage: "/tphere <player>"
+    permission: minecord.adminutils.tphere
+  msg:
+    description: "Send a private message"
+    usage: "/msg <player> <message>"
+    aliases: [m, tell, w, whisper, pm]
+    permission: minecord.social.msg
+  reply:
+    description: "Reply to your last private message"
+    usage: "/reply <message>"
+    aliases: [r]
+    permission: minecord.social.msg
+  ignore:
+    description: "Ignore a player, or list who you ignore"
+    usage: "/ignore [player|list]"
+    permission: minecord.social.ignore
+  nick:
+    description: "Set or remove a nickname"
+    usage: "/nick <nickname|off> [player]"
+    permission: minecord.social.nick
+  socialspy:
+    description: "See private messages between other players"
+    usage: "/socialspy"
+    permission: minecord.social.socialspy
+  msgtoggle:
+    description: "Stop or start receiving private messages"
+    usage: "/msgtoggle"
+    permission: minecord.social.msg
+  mail:
+    description: "Send and read offline mail"
+    usage: "/mail send <player> <text> | /mail read | /mail clear"
+    permission: minecord.mail
+  channel:
+    description: "Switch between global and local chat"
+    usage: "/channel [global|local]"
+    aliases: [ch]
+    permission: minecord.chat.channel
+  vanish:
+    description: "Hide from players who cannot see vanished staff"
+    usage: "/vanish"
+    aliases: [v]
+    permission: minecord.staff.vanish
+  staffchat:
+    description: "Talk to staff only, or toggle staff chat mode"
+    usage: "/staffchat [message]"
+    aliases: [sc]
+    permission: minecord.staff.chat
+  maintenance:
+    description: "Turn maintenance mode on or off"
+    usage: "/maintenance [on|off]"
+    permission: minecord.staff.maintenance
+  restartwarn:
+    description: "Warn players and restart after a countdown"
+    usage: "/restartwarn <time> [reason] | cancel"
+    permission: minecord.staff.restart
+  wlrequests:
+    description: "Review whitelist requests"
+    usage: "/wlrequests [list] | approve <name> | deny <name>"
+    permission: minecord.staff.whitelist
+  kick:
+    description: "Kick an online player"
+    usage: "/kick <player> [reason...]"
+    permission: minecord.kick
+  ban:
+    description: "Ban a player permanently"
+    usage: "/ban <player> [reason...]"
+    permission: minecord.ban
+  tempban:
+    description: "Ban a player for a time"
+    usage: "/tempban <player> <length> [reason...]"
+    permission: minecord.ban
+  unban:
+    description: "Lift a ban"
+    usage: "/unban <player>"
+    permission: minecord.unban
+  modhistory:
+    description: "Show a player's mutes, warnings, bans and kicks"
+    usage: "/modhistory <player>"
+    aliases: [mh]
+    permission: minecord.punishments
+  report:
+    description: "Report a player to staff"
+    usage: "/report <player> <what happened>"
+    permission: minecord.report
+  reports:
+    description: "Review player reports"
+    usage: "/reports [list] | view <id> | claim <id> | close <id> <resolution> | tp <id>"
+    permission: minecord.reports.staff
+  appeal:
+    description: "Appeal one of your punishments"
+    usage: "/appeal <case> <text>"
+    permission: minecord.appeal
+  appeals:
+    description: "Review appeals"
+    usage: "/appeals [list] | accept <id> [note] | deny <id> [note]"
+    permission: minecord.appeals.review
+  claim:
+    description: "Claim the chunk you stand in"
+    usage: "/claim"
+    permission: minecord.claims
+  unclaim:
+    description: "Give up the chunk you stand in"
+    usage: "/unclaim"
+    permission: minecord.claims
+  trust:
+    description: "Let a player build on all your claims"
+    usage: "/trust <player>"
+    permission: minecord.claims
+  untrust:
+    description: "Take back a player's access to your claims"
+    usage: "/untrust <player>"
+    permission: minecord.claims
+  claims:
+    description: "Show who owns this chunk and your claims"
+    usage: "/claims"
+    permission: minecord.claims
+  claimflag:
+    description: "Allow pvp, explosions or public containers on your claims"
+    usage: "/claimflag <pvp|explosions|containers> <on|off>"
+    permission: minecord.claims
+  blocklog:
+    description: "Block history: inspect, lookup and rollback"
+    usage: "/blocklog inspect | lookup <player> [time] | rollback <player> <time> [radius] | confirm"
+    aliases: [bl]
+    permission: minecord.blocklog
+  audit:
+    description: "Show the staff audit trail"
+    usage: "/audit [player]"
+    permission: minecord.audit
+
 permissions:
   minecord.*:
     description: "Everything Minecord offers"
@@ -266,6 +457,64 @@ permissions:
       minecord.announcements: true
       minecord.protection: true
       minecord.protection.bypass: true
+      minecord.adminutils.fly: true
+      minecord.adminutils.gamemode: true
+      minecord.adminutils.heal: true
+      minecord.adminutils.feed: true
+      minecord.adminutils.god: true
+      minecord.adminutils.speed: true
+      minecord.adminutils.repair: true
+      minecord.adminutils.hat: true
+      minecord.adminutils.workbench: true
+      minecord.adminutils.anvil: true
+      minecord.adminutils.enderchest: true
+      minecord.adminutils.invsee: true
+      minecord.adminutils.near: true
+      minecord.adminutils.tpto: true
+      minecord.adminutils.tphere: true
+      minecord.adminutils.fly.others: true
+      minecord.adminutils.gamemode.others: true
+      minecord.adminutils.heal.others: true
+      minecord.adminutils.feed.others: true
+      minecord.adminutils.god.others: true
+      minecord.adminutils.speed.others: true
+      minecord.adminutils.enderchest.others: true
+      minecord.adminutils.invsee.modify: true
+      minecord.social.msg: true
+      minecord.social.msg.bypass: true
+      minecord.social.ignore: true
+      minecord.social.ignore.exempt: true
+      minecord.social.nick: true
+      minecord.social.nick.colour: true
+      minecord.social.nick.others: true
+      minecord.social.socialspy: true
+      minecord.mail: true
+      minecord.mail.send: true
+      minecord.chat.channel: true
+      minecord.chat.colour: true
+      minecord.chatfilter.bypass: true
+      minecord.staff.vanish: true
+      minecord.staff.vanish.see: true
+      minecord.staff.chat: true
+      minecord.staff.maintenance: true
+      minecord.staff.maintenance.bypass: true
+      minecord.staff.restart: true
+      minecord.staff.whitelist: true
+      minecord.kick: true
+      minecord.ban: true
+      minecord.unban: true
+      minecord.report: true
+      minecord.reports.staff: true
+      minecord.appeal: true
+      minecord.appeals.review: true
+      minecord.claims: true
+      minecord.claims.unlimited: true
+      minecord.claims.bypass: true
+      minecord.claims.admin: true
+      minecord.blocklog: true
+      minecord.blocklog.rollback: true
+      minecord.audit: true
+      minecord.teleport.bypass-worlds: true
   minecord.help:
     description: "Use /help"
     default: true
@@ -423,4 +672,180 @@ permissions:
     default: op
   minecord.protection.bypass:
     description: "Build, break and use blocks inside the spawn protection zone"
+    default: op
+
+  # --- BETA-02 / BETA-03
+  minecord.adminutils.fly:
+    description: "Use /fly"
+    default: op
+  minecord.adminutils.gamemode:
+    description: "Use /gamemode"
+    default: op
+  minecord.adminutils.heal:
+    description: "Use /heal"
+    default: op
+  minecord.adminutils.feed:
+    description: "Use /feed"
+    default: op
+  minecord.adminutils.god:
+    description: "Use /god"
+    default: op
+  minecord.adminutils.speed:
+    description: "Use /speed"
+    default: op
+  minecord.adminutils.repair:
+    description: "Use /repair"
+    default: op
+  minecord.adminutils.hat:
+    description: "Use /hat"
+    default: op
+  minecord.adminutils.workbench:
+    description: "Use /workbench"
+    default: op
+  minecord.adminutils.anvil:
+    description: "Use /anvil"
+    default: op
+  minecord.adminutils.enderchest:
+    description: "Use /enderchest"
+    default: op
+  minecord.adminutils.invsee:
+    description: "Use /invsee"
+    default: op
+  minecord.adminutils.near:
+    description: "Use /near"
+    default: op
+  minecord.adminutils.tpto:
+    description: "Use /tpto"
+    default: op
+  minecord.adminutils.tphere:
+    description: "Use /tphere"
+    default: op
+  minecord.adminutils.fly.others:
+    description: "Use /fly on other players"
+    default: op
+  minecord.adminutils.gamemode.others:
+    description: "Use /gamemode on other players"
+    default: op
+  minecord.adminutils.heal.others:
+    description: "Use /heal on other players"
+    default: op
+  minecord.adminutils.feed.others:
+    description: "Use /feed on other players"
+    default: op
+  minecord.adminutils.god.others:
+    description: "Use /god on other players"
+    default: op
+  minecord.adminutils.speed.others:
+    description: "Use /speed on other players"
+    default: op
+  minecord.adminutils.enderchest.others:
+    description: "Use /enderchest on other players"
+    default: op
+  minecord.adminutils.invsee.modify:
+    description: "Change items in inventories and ender chests opened with /invsee or /enderchest <player>"
+    default: op
+  minecord.social.msg:
+    description: "Send private messages and use /reply and /msgtoggle"
+    default: true
+  minecord.social.msg.bypass:
+    description: "Message players who turned messages off or ignore you"
+    default: op
+  minecord.social.ignore:
+    description: "Use /ignore"
+    default: true
+  minecord.social.ignore.exempt:
+    description: "Cannot be ignored (staff)"
+    default: op
+  minecord.social.nick:
+    description: "Set your own nickname"
+    default: op
+  minecord.social.nick.colour:
+    description: "Use & colours in nicknames"
+    default: op
+  minecord.social.nick.others:
+    description: "Set other players' nicknames"
+    default: op
+  minecord.social.socialspy:
+    description: "Use /socialspy"
+    default: op
+  minecord.mail:
+    description: "Read your mail"
+    default: true
+  minecord.mail.send:
+    description: "Send mail"
+    default: true
+  minecord.chat.channel:
+    description: "Switch between global and local chat"
+    default: true
+  minecord.chat.colour:
+    description: "Use & colours in chat"
+    default: op
+  minecord.chatfilter.bypass:
+    description: "Chat is not filtered"
+    default: op
+  minecord.staff.vanish:
+    description: "Use /vanish"
+    default: op
+  minecord.staff.vanish.see:
+    description: "See vanished staff"
+    default: op
+  minecord.staff.chat:
+    description: "Read and write staff chat"
+    default: op
+  minecord.staff.maintenance:
+    description: "Use /maintenance"
+    default: op
+  minecord.staff.maintenance.bypass:
+    description: "Join while maintenance is on"
+    default: op
+  minecord.staff.restart:
+    description: "Use /restartwarn"
+    default: op
+  minecord.staff.whitelist:
+    description: "Review whitelist requests and be told about new ones"
+    default: op
+  minecord.kick:
+    description: "Use /kick"
+    default: op
+  minecord.ban:
+    description: "Use /ban and /tempban and see ban notices"
+    default: op
+  minecord.unban:
+    description: "Use /unban"
+    default: op
+  minecord.report:
+    description: "Use /report"
+    default: true
+  minecord.reports.staff:
+    description: "Review reports and be told about new ones"
+    default: op
+  minecord.appeal:
+    description: "Use /appeal"
+    default: true
+  minecord.appeals.review:
+    description: "Review appeals and be told about new ones"
+    default: op
+  minecord.claims:
+    description: "Claim land and manage your claims"
+    default: true
+  minecord.claims.unlimited:
+    description: "No limit on claimed chunks"
+    default: op
+  minecord.claims.bypass:
+    description: "Build and open containers in anyone's claim"
+    default: op
+  minecord.claims.admin:
+    description: "Remove anyone's claim with /unclaim (audited)"
+    default: op
+  minecord.blocklog:
+    description: "Inspect and look up block history"
+    default: op
+  minecord.blocklog.rollback:
+    description: "Roll back a player's block changes (preview, then confirm)"
+    default: op
+  minecord.audit:
+    description: "Read the staff audit trail"
+    default: op
+  minecord.teleport.bypass-worlds:
+    description: "Teleport into worlds listed under gameplay.teleport.blocked-worlds"
     default: op

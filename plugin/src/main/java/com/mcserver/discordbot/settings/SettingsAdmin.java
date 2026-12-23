@@ -26,6 +26,16 @@ public final class SettingsAdmin {
     private final ModuleManager modules;
     private final ModuleRegistry registry;
     private final Consumer<String> warn;
+    private volatile java.util.function.Function<String, List<String>> commandsOf = id -> List.of();
+
+    /** Lets the overview name each module's commands (set by the Minecraft side, which owns them). */
+    public void commandLookup(java.util.function.Function<String, List<String>> lookup) {
+        this.commandsOf = lookup == null ? id -> List.of() : lookup;
+    }
+
+    public ModuleRegistry registry() {
+        return registry;
+    }
 
     public SettingsAdmin(SettingsService settings, ModuleManager modules, Consumer<String> warn) {
         this.settings = settings;
@@ -109,6 +119,7 @@ public final class SettingsAdmin {
         for (ModuleRow row : rows) {
             lines.add(row.module().displayName() + " (" + row.module().id() + "): " + statusText(row.status())
                     + " [" + sourceLabel(row.source()) + "] - " + row.module().description());
+            lines.addAll(relations(row.module().id(), row.status()));
             for (SettingRow s : settingsOf(row.module().id())) {
                 lines.add("  " + s.def().key() + " = " + displayValue(s.def(), s.value()) + " [" + sourceLabel(s.source())
                         + "; default " + displayValue(s.def(), s.def().defaultValue()) + "; " + rangeText(s.def()) + "] - "
@@ -116,6 +127,38 @@ public final class SettingsAdmin {
             }
         }
         return lines;
+    }
+
+    /**
+     * Extra overview lines for one module: why it is not running, what it needs, what it works better with and its
+     * commands. Empty lines are left out.
+     */
+    public List<String> relations(String moduleId, Status status) {
+        List<String> lines = new ArrayList<>();
+        if (status == Status.FAILED || status == Status.PENDING) {
+            String reason = modules.reason(moduleId);
+            if (reason != null) lines.add("  Not running: " + reason + ".");
+        }
+        List<String> needs = registry.requirements(moduleId);
+        if (!needs.isEmpty()) lines.add("  Needs: " + names(needs) + ".");
+        List<String> better = registry.suggestions(moduleId);
+        if (!better.isEmpty()) lines.add("  Works better with: " + names(better) + ".");
+        List<String> dependents = registry.dependents(moduleId);
+        if (!dependents.isEmpty()) lines.add("  Needed by: " + names(dependents) + ".");
+        List<String> commands = commandsOf.apply(moduleId);
+        if (commands != null && !commands.isEmpty()) {
+            lines.add("  Commands: /" + String.join(", /", commands) + ".");
+        }
+        return lines;
+    }
+
+    private String names(List<String> ids) {
+        List<String> out = new ArrayList<>();
+        for (String id : ids) {
+            ModuleDefinition m = registry.module(id);
+            out.add(m == null ? id : m.displayName() + " (" + id + ")");
+        }
+        return String.join(", ", out);
     }
 
     // ---- changing ------------------------------------------------------------------------------------
