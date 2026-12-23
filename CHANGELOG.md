@@ -8,6 +8,12 @@
 ### Fixed
 - The link for reporting security problems in the issue chooser.
 
+## Unreleased: launcher (run on Linux with a real server; Windows and macOS not tried yet)
+### Added
+- MineCord Launcher, a desktop app for Windows, macOS and Linux that sets up and runs a server on your own computer. It downloads Java and Paper, installs MineCord, and asks which kind of server you want, who may join and whether you want the Discord bot. After that: start and stop, players, every MineCord feature with its settings, console, backups, server settings, updates and help for letting friends join. See `docs/LAUNCHER.md`.
+- For servers at a hosting provider, the launcher saves the plugin file and shows the steps, also for FalixNodes.
+- The workflow **Launcher installers** builds it for each system by hand, and **Manual Release** publishes the launcher and the plugin together.
+
 ## Unreleased: permission groups, chest shops, click menus and team games (Minecraft side checked with test players; no Discord changes)
 ### Added
 - `groups`: permission groups without another plugin. `/group` makes groups, decides what they allow or refuse, in all worlds or in one, and gives them to players for good or for a time such as `30d`. Giving a timed group again adds the time. Groups can build on other groups and have a prefix and suffix for chat. A group also counts as the rank of the same name in `ranks.yml`. `/group history` shows who gave what, and `/group menu` does the daily work by clicking.

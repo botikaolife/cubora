@@ -36,6 +36,12 @@ One task for each: Paper 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.8, 26.1.1 and 26.2
 
 Done when: the version's line in [COMPATIBILITY.md](COMPATIBILITY.md) says what you tried and what happened. Open a bug report for each problem you find.
 
+### Try the launcher on Windows or macOS
+
+One task each for Windows 10, Windows 11, a Mac with an Apple chip and a Mac with Intel. It has only been run on Linux so far. You need an installer, so this task opens with the first release or when the maintainer shares one.
+
+Done when: you followed [LAUNCHER.md](LAUNCHER.md) from the download to joining your own server, and wrote in the issue what worked, what did not and which step was unclear.
+
 ## Write, no Java needed
 
 ### Add screenshots to the README

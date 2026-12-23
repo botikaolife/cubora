@@ -4,23 +4,27 @@
 
 Free and open source, for Paper 1.20.1 and newer.
 
-> **Not released yet.** There is no finished download so far. You can build the plugin yourself and try it on a test server. The Minecraft side was tried with scripted test players. The Discord side has not been tried with a real bot yet.
+> **Not released yet.** The download links below start working with the first release. Until then you can build the plugin or the launcher yourself. The Minecraft side was tried with scripted test players. The Discord side has not been tried with a real bot yet.
 
-## Choose how to run it
+## Choose your download
 
-| | Launcher on your own computer | Only the plugin |
+| | On your own computer | At a hosting provider, or on a Paper server you already have |
 |---|---|---|
-| **Status** | Coming, not ready to download | Works today, built from source |
-| **Good for** | Playing with friends, without setting up a server by hand | A server at a hosting provider, or a Paper server you already have |
-| **What you get** | An app that sets up the server, the plugin and the bot | One file, `minecord.jar`, for the `plugins` folder |
-| **Who runs the server** | Your computer, so it must stay on while people play | Your provider, or the computer your server is on |
-| **How to start** | Not yet possible | [Install the plugin](#install-the-plugin) |
+| **What you need** | The **launcher**, an app that sets up everything | Only the **plugin**, one file |
+| **Download** | [Windows](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Windows.exe)<br>Mac with [Apple chip](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-macOS-arm64.dmg) or [Intel](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-macOS-x64.dmg)<br>[Ubuntu, Debian, Mint](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.deb)<br>[Other Linux](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.AppImage) | [minecord.jar](https://github.com/botikaolife/minecord/releases/latest/download/minecord.jar) |
+| **Good for** | Playing with friends without knowing how servers work | A server that stays on all day |
+| **The server is on** | While the launcher is open | As long as your provider runs it |
+| **Guide** | [Launcher guide](docs/LAUNCHER.md) | [Install the plugin](#install-the-plugin) |
 
 Both use the same plugin. The Discord bot runs inside the Minecraft server, so it is online only while the server is.
 
+![The launcher's home page: the server is on, with buttons to restart and stop it](docs/images/launcher-home.png)
+
+The launcher is in English. So far it has only been run on Linux, not on Windows or macOS. It is not signed with a paid certificate, so Windows and macOS show a warning when you open it. The [guide](docs/LAUNCHER.md) says what to do.
+
 ## Install the plugin
 
-You need a Paper server, and Java 17 or newer and Maven to build. [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) says which Java your Minecraft version needs.
+You need a Paper server. Until the first release you also build the file yourself, with JDK 17 or newer and Maven. [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) says which Java your Minecraft version needs.
 
 1. Build it. This runs the tests and makes `plugin/target/minecord.jar`:
    ```bash
@@ -67,7 +71,7 @@ You don't have to know Java. Translating, testing a Minecraft version and improv
 - **What is done and planned:** [`docs/ROADMAP.md`](docs/ROADMAP.md) and [`CHANGELOG.md`](CHANGELOG.md)
 - **Security problems:** report them privately, see [`SECURITY.md`](SECURITY.md)
 
-The code is in [`plugin/`](plugin/). [`backend/`](backend/) and [`supabase/`](supabase/) are a paused experiment that you don't need.
+The plugin's code is in [`plugin/`](plugin/), the launcher's in [`launcher/`](launcher/). [`backend/`](backend/) and [`supabase/`](supabase/) are a paused experiment that you don't need.
 
 MIT licence, see [`LICENSE`](LICENSE).
 
