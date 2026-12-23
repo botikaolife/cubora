@@ -1,0 +1,53 @@
+{
+  "id": "cozy",
+  "name": "Cozy Cottage",
+  "emoji": "🌻",
+  "description": "Warm and calm, like a village in a flower forest. Made for friends.",
+  "color": "#f4a261",
+  "text": "{emoji}・{name}",
+  "voice": "{emoji}・{name}",
+  "category": "🌿 {name} 🌿",
+  "emojis": {
+    "welcome": "🌻",
+    "rules": "📖",
+    "announcements": "🔔",
+    "how-to-join": "🗺️",
+    "chat": "☕",
+    "media": "🖼️",
+    "off-topic": "🍪",
+    "coordinates": "🏡",
+    "market": "🧺",
+    "suggestions": "🌱",
+    "help": "🐝",
+    "lounge": "🔥",
+    "mining": "🪨",
+    "building": "🪵",
+    "adventure": "🦊",
+    "afk": "🌙",
+    "staff-chat": "🫖",
+    "logs": "🍂",
+    "mod-logs": "🧹"
+  },
+  "names": {
+    "info": "Garden gate",
+    "talk": "Living room",
+    "game": "Village",
+    "support": "Helping hands",
+    "voice-rooms": "By the fire",
+    "staff": "Attic",
+    "chat": "living-room",
+    "media": "photo-wall",
+    "lounge": "Campfire"
+  },
+  "colors": {
+    "owner": "#e9a03b",
+    "admin": "#d9694f",
+    "moderator": "#6a9fb5",
+    "helper": "#8ab17d",
+    "vip": "#f6c453",
+    "linked": "#7fb069",
+    "member": "#c9b79c",
+    "bot": "#b08bbb"
+  },
+  "welcome": "🌻 {mention} just walked in. Welcome to **{server}**, take a seat by the fire!"
+}

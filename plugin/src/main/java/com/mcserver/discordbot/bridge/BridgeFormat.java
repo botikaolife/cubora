@@ -17,6 +17,13 @@ public final class BridgeFormat {
         return "**" + escapeMarkdown(playerName) + "** " + bounded(escapeMarkdown(oneLine(message)));
     }
 
+    /** The words of a chat line alone, for a message that already carries the player's name. */
+    public static String message(String message) {
+        String text = bounded(escapeMarkdown(oneLine(message)));
+        // At the start of a message these would make a quote or a list.
+        return text.startsWith(">") || text.startsWith("-") ? "\\" + text : text;
+    }
+
     public static String joined(String playerName) {
         return "**" + escapeMarkdown(playerName) + "** joined the game";
     }

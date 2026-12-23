@@ -14,6 +14,7 @@
 | [COMPATIBILITY.md](COMPATIBILITY.md) | Which versions and plugins were tried |
 | [INTEGRATIONS.md](INTEGRATIONS.md) | Vault, PlaceholderAPI, LuckPerms, Geyser, WorldEdit, WorldGuard |
 | [API.md](API.md) | For developers of other plugins |
+| [DISCORD_THEMES.md](DISCORD_THEMES.md) | Making your own theme for the Discord server that `/setup` builds |
 | [TRANSLATING.md](TRANSLATING.md) | Languages and your own wording |
 | [PERMISSIONS.md](PERMISSIONS.md) | Every permission |
 | [LAUNCHER.md](LAUNCHER.md) | The desktop app that runs a server on your own computer |

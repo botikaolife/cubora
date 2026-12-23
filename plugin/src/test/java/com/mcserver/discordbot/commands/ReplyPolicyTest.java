@@ -13,9 +13,9 @@ import org.junit.jupiter.api.Test;
 class ReplyPolicyTest {
 
     private static final Set<Surface> SHARED = EnumSet.of(
-            Surface.COMMAND_OUTPUT, Surface.TICKET_CLOSE, Surface.INFO_PANEL, Surface.CONFIRM_PROMPT);
+            Surface.COMMAND_OUTPUT, Surface.TICKET_CLOSE, Surface.INFO_PANEL, Surface.CONFIRM_PROMPT, Surface.SETUP_WIZARD);
     private static final Set<Surface> PRIVATE = EnumSet.of(
-            Surface.COMMAND_PLACEHOLDER, Surface.ERROR, Surface.PERSONAL_RESULT, Surface.SETUP_WIZARD,
+            Surface.COMMAND_PLACEHOLDER, Surface.ERROR, Surface.PERSONAL_RESULT,
             Surface.TICKET_OPEN, Surface.BUTTON_REJECTION);
 
     @Test
@@ -55,7 +55,6 @@ class ReplyPolicyTest {
     void refusalsAndOnePersonSessionsArePrivate() {
         assertTrue(ReplyPolicy.isPrivate(Surface.ERROR));
         assertTrue(ReplyPolicy.isPrivate(Surface.BUTTON_REJECTION));
-        assertTrue(ReplyPolicy.isPrivate(Surface.SETUP_WIZARD));
         assertTrue(ReplyPolicy.isPrivate(Surface.PERSONAL_RESULT));
         assertTrue(ReplyPolicy.isPrivate(Surface.COMMAND_PLACEHOLDER));
     }

@@ -68,9 +68,9 @@ class SummaryViewTest {
     @Test
     void worstCaseWholeEmbedFitsDiscordsSixThousand() {
         List<String> big = items(500, 3000);
-        List<SummaryView.Field> fields = SummaryView.fields(big, big, big, big, big);
-        assertEquals(5, fields.size());
-        int total = SummaryView.title(false, "T".repeat(5000)).length() + SummaryView.FOOTER.length();
+        List<SummaryView.Field> fields = SummaryView.fields(big, big, big);
+        assertEquals(3, fields.size());
+        int total = SummaryView.title(false, "T".repeat(5000)).length() + SummaryView.FOOTER.length() + SummaryView.counts(9999, 9999, 9999).length();
         for (SummaryView.Field f : fields) {
             assertTrue(f.value().length() <= 1024, f.name() + " is " + f.value().length());
             assertTrue(f.name().length() <= 256);
@@ -81,32 +81,23 @@ class SummaryViewTest {
     }
 
     @Test
-    void notTriedFieldIsShownOnlyWhenSomethingWasNotTriedAndIsAlsoBounded() {
-        List<SummaryView.Field> none = SummaryView.fields(List.of("a"), List.of(), List.of(), List.of(), List.of());
-        assertEquals(3, none.size());
-        List<SummaryView.Field> some = SummaryView.fields(List.of("a"), List.of(), List.of(), List.of(), items(300, 500));
-        assertEquals(4, some.size());
-        SummaryView.Field notTried = some.get(3);
-        assertEquals("Not tried (300)", notTried.name());
-        assertTrue(notTried.value().length() <= 1024);
+    void onlyWhatHappenedGetsAField() {
+        assertEquals(List.of(), SummaryView.fields(List.of(), List.of(), List.of()));
+        List<SummaryView.Field> f = SummaryView.fields(List.of("a"), List.of("r: x"), items(300, 500));
+        assertEquals(List.of("Switched on for you", "Problems (1)", "Not tried (300)"), f.stream().map(SummaryView.Field::name).toList());
+        assertTrue(f.get(2).value().length() <= 1024);
     }
 
     @Test
-    void problemsFieldComesBeforeNotTriedAndCarriesTheCount() {
-        List<SummaryView.Field> f = SummaryView.fields(List.of(), List.of(), List.of(), List.of("r: x"), List.of("c: y"));
-        assertEquals("Problems (1)", f.get(3).name());
-        assertEquals("Not tried (1)", f.get(4).name());
-    }
-
-    @Test
-    void configuredSaysKeptWhenNothingWasConfigured() {
-        List<SummaryView.Field> f = SummaryView.fields(List.of(), List.of(), List.of(), List.of(), List.of());
-        assertEquals("Nothing new: your existing settings were kept.", f.get(2).value());
+    void theCountsLeaveOutZeros() {
+        assertEquals("**12** made.", SummaryView.counts(12, 0, 0));
+        assertEquals("**1** made, **2** got the new look, **3** kept as they were.", SummaryView.counts(1, 2, 3));
+        assertEquals("Nothing had to be changed.", SummaryView.counts(0, 0, 0));
     }
 
     @Test
     void titleTellsCleanFromProblems() {
-        assertTrue(SummaryView.title(true, "Survival").startsWith("✅ Setup complete"));
+        assertTrue(SummaryView.title(true, "Survival").startsWith("✨ Your server is ready"));
         assertTrue(SummaryView.title(false, "Survival").startsWith("⚠️ Setup finished with problems"));
         assertTrue(SummaryView.title(true, null).length() > 0);
     }
