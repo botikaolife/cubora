@@ -170,7 +170,7 @@ public final class GameEventCommand implements CrossCommand, SlashCapable, Inter
         List<GameEvent> open = null;
         for (Guild guild : jda.getGuilds()) {
             String channelId = ctx.config.id(guild.getId(), CHANNEL);
-            if (channelId == null || !ctx.modules.isOn(guild.getId(), CrossModules.EVENTCAST)) continue;
+            if (channelId.isEmpty() || !ctx.modules.isOn(guild.getId(), CrossModules.EVENTCAST)) continue;
             if (open == null) open = events.open();
             TextChannel channel = guild.getTextChannelById(channelId);
             if (problem(channel) != null) continue;

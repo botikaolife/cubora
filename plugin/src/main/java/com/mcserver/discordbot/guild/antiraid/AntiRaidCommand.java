@@ -171,7 +171,7 @@ public class AntiRaidCommand extends ListenerAdapter implements BotCommand, Slas
     }
 
     private void alert(Guild guild, String text) {
-        TextChannel channel = guild.getTextChannelById(config.id(guild.getId(), CHANNEL));
+        TextChannel channel = config.channel(guild, CHANNEL);
         if (channel == null || !channel.canTalk()) return;
         channel.sendMessageEmbeds(EmbedUtil.base().setTitle("Anti-raid").setDescription(text).build()).queue(ok -> { }, err -> { });
     }

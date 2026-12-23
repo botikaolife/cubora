@@ -37,10 +37,14 @@ public final class ChatFilterRules {
             }
             if (gap < 500) return Verdict.block("You are sending messages too fast.");
         }
-        if (checks.links() && LINK.matcher(text).find()) return Verdict.block("Links are not allowed in chat.");
+        if (checks.links() && hasLink(text)) return Verdict.block("Links are not allowed in chat.");
         if (checks.words()) text = censor(text, checks.blocked());
         if (checks.caps() && tooLoud(text, checks.capsPercent())) text = text.toLowerCase(Locale.ROOT);
         return Verdict.pass(text);
+    }
+
+    public static boolean hasLink(String text) {
+        return LINK.matcher(text).find();
     }
 
     /** Replaces each blocked word (any case, inside other words too) with asterisks. */

@@ -2,6 +2,11 @@ package com.mcserver.discordbot.guild;
 
 import com.mcserver.discordbot.support.SettingsAccess;
 
+import net.dv8tion.jda.api.entities.Guild;
+import net.dv8tion.jda.api.entities.Role;
+import net.dv8tion.jda.api.entities.channel.concrete.Category;
+import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -9,7 +14,7 @@ import java.util.regex.Pattern;
 
 /**
  * Typed per-server settings for the Discord modules, over the settings table. Every value is keyed by server, so
- * one bot can serve several servers with different channels, roles and limits. Pure apart from the store.
+ * one bot can serve several servers with different channels, roles and limits.
  */
 public final class GuildConfig {
 
@@ -50,6 +55,24 @@ public final class GuildConfig {
     public String id(String guildId, String key) {
         String value = raw(guildId, key);
         return value != null && SNOWFLAKE.matcher(value).matches() ? value : "";
+    }
+
+    /** The text channel stored under {@code key}, or null when none is set or it is gone. JDA refuses an empty id. */
+    public TextChannel channel(Guild guild, String key) {
+        String id = id(guild.getId(), key);
+        return id.isEmpty() ? null : guild.getTextChannelById(id);
+    }
+
+    /** The role stored under {@code key}, or null when none is set or it is gone. */
+    public Role role(Guild guild, String key) {
+        String id = id(guild.getId(), key);
+        return id.isEmpty() ? null : guild.getRoleById(id);
+    }
+
+    /** The category stored under {@code key}, or null when none is set or it is gone. */
+    public Category category(Guild guild, String key) {
+        String id = id(guild.getId(), key);
+        return id.isEmpty() ? null : guild.getCategoryById(id);
     }
 
     public long number(String guildId, String key, long fallback, long min, long max) {

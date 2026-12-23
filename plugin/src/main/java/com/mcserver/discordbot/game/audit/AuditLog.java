@@ -8,7 +8,8 @@ import java.util.function.LongSupplier;
 /**
  * The staff audit trail: one row per sensitive action (bans, kicks, rollbacks, maintenance, whitelist decisions,
  * claim removals by staff ...). Shared by every module; it is not a module itself, so a module being switched off
- * never hides what was done while it was on. Rows are never deleted by Minecord.
+ * never hides what was done while it was on. Rows stay unless the owner sets a
+ * limit in the privacy module ({@code privacy.keep-audit-days}).
  */
 public class AuditLog {
 

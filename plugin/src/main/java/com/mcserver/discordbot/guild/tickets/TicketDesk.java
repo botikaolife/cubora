@@ -333,7 +333,7 @@ public class TicketDesk implements Interactions.Handler {
     }
 
     private void postTranscript(Guild guild, TicketStore.Ticket t, String transcript, Member closer) {
-        TextChannel channel = guild.getTextChannelById(config.id(guild.getId(), TRANSCRIPT_CHANNEL));
+        TextChannel channel = config.channel(guild, TRANSCRIPT_CHANNEL);
         if (channel == null || !channel.canTalk()) return;
         String rating = config.flag(guild.getId(), RATINGS, true) ? " The opener was asked for a rating." : "";
         channel.sendMessageEmbeds(EmbedUtil.base().setTitle("Ticket #" + t.id() + " closed: " + t.topic())

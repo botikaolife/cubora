@@ -142,6 +142,7 @@ public final class GameplayModule {
     private IslandsModule islands;
     private MinesModule mines;
     private com.mcserver.discordbot.game.custom.CustomWiring custom;
+    private com.mcserver.discordbot.game.ops.OpsWiring ops;
 
     /** What the cross-platform modules (Discord side) use of the gameplay systems. Null until {@link #enable} finished. */
     private Services services;
@@ -150,7 +151,8 @@ public final class GameplayModule {
                            SanctionStore sanctions, com.mcserver.discordbot.game.mod.AppealDesk appeals, AuditLog audit,
                            PlayerDirectory directory, StatsStore stats, StaffModule staff, WhitelistStore whitelist, ClansModule clans,
                            com.mcserver.discordbot.game.gameevent.EventsModule gameEvents,
-                           com.mcserver.discordbot.game.custom.CustomWiring custom) { }
+                           com.mcserver.discordbot.game.custom.CustomWiring custom,
+                           com.mcserver.discordbot.game.ops.OpsWiring ops) { }
 
     private final boolean recordNames;
     private final SettingsService settings;
@@ -505,6 +507,20 @@ public final class GameplayModule {
             custom.automation.matchPlayed(result);
         });
 
+        // ---- MAJOR-VIII: health, backups, security review, join protection and personal data. Each works alone and ships switched off.
+        ops = new com.mcserver.discordbot.game.ops.OpsWiring(plugin, db, config, settings, directory, audit);
+        modules.bind("health", listenerModule(ops.health, ops.health::start, ops.health::stop));
+        bind("health", "health", ops.health);
+        modules.bind("backups", lifecycle(ops.backups::start, ops.backups::stop));
+        bind("backup", "backups", ops.backups);
+        modules.bind("security", listenerModule(ops.security, ops.security::start, ops.security::stop));
+        bind("security", "security", ops.security);
+        modules.bind("joinguard", listenerModule(ops.joinGuard, ops.joinGuard::start, ops.joinGuard::stop));
+        bind("joinguard", "joinguard", ops.joinGuard);
+        modules.bind("privacy", lifecycle(ops.privacy::start, ops.privacy::stop));
+        bind("mydata", "privacy", ops.privacy);
+        bind("datarequests", "privacy", ops.privacy);
+
         bind("minecord", null, new AdminCommand());
         bind("help", null, new HelpMenuCommand(plugin, settings));
         SettingsAdmin settingsAdmin = new SettingsAdmin(settings, modules, msg -> plugin.getLogger().warning(msg));
@@ -516,7 +532,7 @@ public final class GameplayModule {
         ProfileService profiles = new ProfileService(settingsAdmin, settings, new ProfileStore(db), () -> java.time.Instant.now().getEpochSecond());
         bind("profiles", null, new ProfileCommand(profiles, audit, plugin.getDataFolder(), plugin.getLogger()));
         services = new Services(config, settings, economy, ranks, modService, sanctionStore, appealDesk, audit,
-                directory, statsStore, staff, whitelistStore, clans, gameEvents, custom);
+                directory, statsStore, staff, whitelistStore, clans, gameEvents, custom, ops);
         plugin.getLogger().info("Gameplay systems ready (" + settings.registry().modules().stream()
                 .filter(m -> m.side() == com.mcserver.discordbot.settings.ModuleSide.MINECRAFT).count() + " Minecraft modules).");
     }

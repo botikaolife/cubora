@@ -38,6 +38,8 @@ public record PluginConfig(
         boolean firstRunDm) {
 
     public static final String TOKEN_PLACEHOLDER = "YOUR_BOT_TOKEN_HERE";
+    /** An environment variable for the token, so it need not be in a file. It wins over config.yml. */
+    public static final String TOKEN_VARIABLE = "MINECORD_TOKEN";
     public static final long DEFAULT_XP_PER_MESSAGE = 15;
     public static final long DEFAULT_XP_COOLDOWN_SECONDS = 60;
     public static final long DEFAULT_PVP_COOLDOWN_SECONDS = 30;
@@ -52,7 +54,11 @@ public record PluginConfig(
     }
 
     public static PluginConfig from(ConfigSource src, Consumer<String> warn) {
-        String token = src.getString("token", "").trim();
+        return from(src, System.getenv(TOKEN_VARIABLE), warn);
+    }
+
+    static PluginConfig from(ConfigSource src, String environmentToken, Consumer<String> warn) {
+        String token = environmentToken != null && !environmentToken.isBlank() ? environmentToken.trim() : src.getString("token", "").trim();
 
         String prefix = src.getString("prefix", "!");
         if (!ConfigValidator.isValidPrefix(prefix)) {

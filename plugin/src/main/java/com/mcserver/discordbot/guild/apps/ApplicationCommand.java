@@ -302,7 +302,7 @@ public class ApplicationCommand implements BotCommand, SlashCapable, Interaction
             }
             long id = store.create(guild.getId(), member.getId(), form, TicketForm.answers(qs, answers));
             ApplicationStore.Application a = store.find(guild.getId(), id);
-            TextChannel review = guild.getTextChannelById(config.id(guild.getId(), REVIEW_CHANNEL));
+            TextChannel review = config.channel(guild, REVIEW_CHANNEL);
             if (review != null && review.canTalk()) {
                 review.sendMessageEmbeds(card(a).build()).setActionRow(reviewButtons(id))
                         .setAllowedMentions(EnumSet.noneOf(Message.MentionType.class)).queue(ok -> { }, err -> { });
@@ -349,7 +349,7 @@ public class ApplicationCommand implements BotCommand, SlashCapable, Interaction
         Member applicant = guild.getMemberById(a.userId());
         String note = "";
         if (to == ApplicationStore.Status.ACCEPTED && applicant != null) {
-            Role role = guild.getRoleById(config.id(guild.getId(), "applications.role." + a.form()));
+            Role role = config.role(guild, "applications.role." + a.form());
             if (role != null) {
                 String problem = RoleSafety.problem(role);
                 if (problem == null) guild.addRoleToMember(applicant, role).reason("Application #" + a.id() + " accepted").queue(ok -> { }, err -> { });

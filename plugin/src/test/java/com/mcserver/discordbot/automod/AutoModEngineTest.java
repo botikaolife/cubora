@@ -40,6 +40,34 @@ class AutoModEngineTest {
     }
 
     @Test
+    void theSameMessageFromSeveralMembersIsAWave() {
+        AutoModEngine e = new AutoModEngine();
+        AutoModConfig on = config("automod.rule.wave.enabled", "true");
+        assertTrue(hit3(e, on, "one", "FREE coins at my cool server 1!"));
+        assertFalse(hit(e.check(on, new AutoModEngine.Msg("g", "a", "c", "another thing to talk about", 0), T), Rule.WAVE));
+        assertFalse(hit3(new AutoModEngine(), config(), "two", "FREE coins at my cool server 1!"), "off by default");
+        assertFalse(hit3(new AutoModEngine(), on, "three", "good game"), "short ones are really said at once");
+        AutoModEngine servers = new AutoModEngine();
+        for (String g : List.of("g1", "g2", "g3")) {
+            assertFalse(hit(servers.check(on, new AutoModEngine.Msg(g, "u" + g, "c", "FREE coins at my cool server", 0), T), Rule.WAVE), "not across servers");
+        }
+    }
+
+    private static boolean hit3(AutoModEngine e, AutoModConfig c, String prefix, String text) {
+        assertFalse(hit(e.check(c, new AutoModEngine.Msg("g", prefix + 1, "c", text, 0), T), Rule.WAVE));
+        assertFalse(hit(e.check(c, new AutoModEngine.Msg("g", prefix + 2, "c", text + " 77", 0), T), Rule.WAVE));
+        return hit(e.check(c, new AutoModEngine.Msg("g", prefix + 3, "c", text.toLowerCase(), 0), T), Rule.WAVE);
+    }
+
+    @Test
+    void linksOnlyWhenSwitchedOn() {
+        assertFalse(hit(new AutoModEngine().check(config(), msg("see https://example.com", 0), T), Rule.LINKS));
+        AutoModConfig on = config("automod.rule.links.enabled", "true");
+        assertTrue(hit(new AutoModEngine().check(on, msg("see https://example.com", 0), T), Rule.LINKS));
+        assertFalse(hit(new AutoModEngine().check(on, msg("e.g. this", 0), T), Rule.LINKS));
+    }
+
+    @Test
     void invitesAreCaught() {
         assertTrue(hit(new AutoModEngine().check(config(), msg("join discord.gg/abc123 now", 0), T), Rule.INVITES));
         assertTrue(hit(new AutoModEngine().check(config(), msg("https://discord.com/invite/xyz", 0), T), Rule.INVITES));

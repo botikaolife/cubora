@@ -6,6 +6,9 @@ import com.mcserver.discordbot.bridge.ChatBridge;
 import com.mcserver.discordbot.settings.ModuleLifecycle;
 import org.bukkit.event.HandlerList;
 import com.mcserver.discordbot.game.GameplayModule;
+import com.mcserver.discordbot.game.audit.AuditLog;
+import com.mcserver.discordbot.game.ops.Erasures;
+import com.mcserver.discordbot.game.ops.RestoreStep;
 import com.mcserver.discordbot.settings.ModuleCatalog;
 import com.mcserver.discordbot.settings.ModuleManager;
 import com.mcserver.discordbot.settings.ModuleRegistry;
@@ -137,6 +140,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.io.IOException;
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -168,7 +172,16 @@ public class DiscordBotPlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        // A restore that staff confirmed goes first: it replaces the files that are read below.
+        RestoreStep.Done restored = null;
+        try {
+            restored = RestoreStep.apply(getDataFolder().toPath(), Instant.now().getEpochSecond());
+            if (restored != null) getLogger().warning("Backup " + restored.id() + " was restored. What was there before is in " + restored.aside() + ".");
+        } catch (IOException | RuntimeException e) {
+            getLogger().severe("The backup could not be restored, so everything stays as it was: " + e.getMessage());
+        }
         saveDefaultConfig();
+        reloadConfig();
 
         PluginConfig config = PluginConfig.from(new BukkitConfigSource(getConfig()), msg -> getLogger().warning(msg));
 
@@ -194,6 +207,15 @@ public class DiscordBotPlugin extends JavaPlugin {
             return;
         }
 
+        // Before any module has loaded data about the people it deletes.
+        try {
+            AuditLog audit = new AuditLog(database);
+            if (restored != null) audit.write(restored.by(), "backup.restored", restored.id(), "", Instant.now().getEpochSecond());
+            Erasures.run(database, getDataFolder().toPath(), audit, sharedSettings.isModuleEnabled("privacy"), restored, Instant.now().getEpochSecond(), getLogger()::info);
+        } catch (IOException | RuntimeException e) {
+            getLogger().severe("Approved data deletions could not be carried out and will be tried again at the next start: " + e.getMessage());
+        }
+
         // The Minecraft-side gameplay needs only the database, so it runs with or without a Discord token.
         try {
             gameplay = new GameplayModule(this, database, !config.hasToken(), sharedSettings, moduleManager);
@@ -205,7 +227,7 @@ public class DiscordBotPlugin extends JavaPlugin {
         }
 
         if (!config.hasToken()) {
-            getLogger().severe("No Discord bot token set in config.yml - the Discord bot will not start (gameplay features still work).");
+            getLogger().severe("No Discord bot token set in config.yml or in the environment variable MINECORD_TOKEN - the Discord bot will not start (gameplay features still work).");
             return;
         }
 

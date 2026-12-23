@@ -65,6 +65,12 @@ class PluginConfigTest {
     }
 
     @Test
+    void aTokenFromTheEnvironmentWins() {
+        assertEquals("env.token", PluginConfig.from(new MapSource().with("token", "file.token"), " env.token ", w -> { }).token());
+        assertEquals("file.token", PluginConfig.from(new MapSource().with("token", "file.token"), " ", w -> { }).token());
+    }
+
+    @Test
     void badValuesFallBackAndWarn() {
         List<String> warnings = new ArrayList<>();
         PluginConfig c = PluginConfig.from(new MapSource()

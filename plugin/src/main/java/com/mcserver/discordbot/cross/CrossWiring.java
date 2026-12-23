@@ -119,22 +119,26 @@ public final class CrossWiring {
         bind(CrossModules.EVENTCAST, ctx.tasks.repeating("Game events on Discord", 15, gameEvents::tick), gameEvents);
 
         automation(prefix, builtIn);
+
+        OpsCommand ops = new OpsCommand(ctx);
+        interactions.register(OpsCommand.KEY, CrossModules.OPSCAST, ops);
+        bind(CrossModules.OPSCAST, hook(() -> ctx.game.ops().alerts.discord(ops::post), () -> ctx.game.ops().alerts.discord(null)), ops);
+        MyDataCommand myData = new MyDataCommand(ctx);
+        bind(CrossModules.MYDATA, hook(() -> ctx.game.ops().privacy.courier(myData), () -> ctx.game.ops().privacy.courier(null)), myData);
+    }
+
+    private static ModuleLifecycle hook(Runnable on, Runnable off) {
+        return new ModuleLifecycle() {
+            @Override public void enable() { on.run(); }
+            @Override public void disable() { off.run(); }
+        };
     }
 
     private void automation(String prefix, java.util.function.Predicate<String> builtIn) {
         AutomationOnDiscord automation = new AutomationOnDiscord(ctx, prefix, builtIn);
         listeners.add(automation);
         ctx.game.custom().automation.alerts(automation::alert);
-        ModuleLifecycle posts = new ModuleLifecycle() {
-            @Override public void enable() {
-                ctx.game.custom().runner.discord(automation);
-            }
-
-            @Override public void disable() {
-                ctx.game.custom().runner.discord(null);
-            }
-        };
-        bind(CrossModules.AUTOCAST, posts, automation);
+        bind(CrossModules.AUTOCAST, hook(() -> ctx.game.custom().runner.discord(automation), () -> ctx.game.custom().runner.discord(null)), automation);
     }
 
     private void bind(String moduleId, ModuleLifecycle extra, BotCommand... commands) {

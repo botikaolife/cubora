@@ -127,7 +127,7 @@ public class LogsCommand extends ListenerAdapter implements BotCommand, SlashCap
 
     private TextChannel target(Guild guild, LogType type) {
         if (guild == null || !modules.isOn(guild.getId(), MODULE) || !config.flag(guild.getId(), type.settingKey(), true)) return null;
-        TextChannel channel = guild.getTextChannelById(config.id(guild.getId(), CHANNEL));
+        TextChannel channel = config.channel(guild, CHANNEL);
         return channel != null && channel.canTalk() ? channel : null;
     }
 

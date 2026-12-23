@@ -1,5 +1,7 @@
 package com.mcserver.discordbot.automod;
 
+import com.mcserver.discordbot.game.ops.WaveDetector;
+
 import java.text.Normalizer;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -29,6 +31,7 @@ public final class AutoModEngine {
 
     private static final Pattern INVITE = Pattern.compile(
             "(?i)(?:https?://)?(?:www\\.)?(?:discord(?:app)?\\.com/invite|discord\\.gg|discord\\.me|dsc\\.gg|invite\\.gg)/[a-z0-9-]+");
+    private static final Pattern LINK = Pattern.compile("(?i)\\bhttps?://\\S");
     private static final Pattern ZERO_WIDTH = Pattern.compile("[\\u200B-\\u200D\\u2060\\uFEFF]");
     private static final int MAX_USERS_TRACKED = 5000;
     private static final long KEEP_MILLIS = 5 * 60_000L;
@@ -38,6 +41,8 @@ public final class AutoModEngine {
     private record Seen(long at, String text) { }
 
     private final Map<String, Deque<Seen>> history = new HashMap<>();
+    /** One per server: the same message in two servers is no wave. */
+    private final Map<String, WaveDetector> waves = new HashMap<>();
 
     /** Cheap exemption test, so exempt people never even get tracked. */
     public static boolean isExempt(AutoModConfig config, String channelId, Set<String> memberRoleIds, boolean hasStaffPermission) {
@@ -73,13 +78,17 @@ public final class AutoModEngine {
                 found.add(new Violation(Rule.DUPLICATE, "the same message " + count + " times"));
             }
         }
+        if (on(config, Rule.WAVE)) {
+            int people = waves.computeIfAbsent(msg.guildId(), g -> new WaveDetector()).see(text, LINK.matcher(text).find(), msg.userId(), nowMillis / 1000, config.waveSeconds());
+            if (people >= config.waveMembers()) found.add(new Violation(Rule.WAVE, "the same message from " + people + " members"));
+        }
         addContentViolations(config, msg, text, found);
         return found;
     }
 
     /**
      * The rules an edited message breaks. An edit is not a new message, so it is not remembered and the
-     * spam and duplicate rules do not apply.
+     * spam, duplicate and wave rules do not apply.
      */
     public List<Violation> checkEdit(AutoModConfig config, Msg msg) {
         List<Violation> found = new ArrayList<>();
@@ -98,6 +107,9 @@ public final class AutoModEngine {
     private static void addContentViolations(AutoModConfig config, Msg msg, String text, List<Violation> found) {
         if (on(config, Rule.INVITES) && INVITE.matcher(text).find()) {
             found.add(new Violation(Rule.INVITES, "a Discord invite link"));
+        }
+        if (on(config, Rule.LINKS) && LINK.matcher(text).find()) {
+            found.add(new Violation(Rule.LINKS, "a link"));
         }
         if (on(config, Rule.MENTIONS) && msg.mentionCount() >= config.maxMentions()) {
             found.add(new Violation(Rule.MENTIONS, msg.mentionCount() + " mentions in one message"));

@@ -153,7 +153,7 @@ public class VerifyCommand extends net.dv8tion.jda.api.hooks.ListenerAdapter imp
         Member member = event.getMember();
         Guild guild = event.getGuild();
         if (member == null || guild == null) return;
-        Role role = guild.getRoleById(config.id(guild.getId(), VerifyRules.ROLE));
+        Role role = config.role(guild, VerifyRules.ROLE);
         String problem = RoleSafety.problem(role);
         if (problem != null) {
             Interactions.reply(event, "Verification isn't working right now. Please tell the staff: " + problem);
@@ -197,7 +197,7 @@ public class VerifyCommand extends net.dv8tion.jda.api.hooks.ListenerAdapter imp
             Interactions.reply(event, "That's not right. Please press Verify and try again.");
             return;
         }
-        Role role = guild.getRoleById(config.id(guild.getId(), VerifyRules.ROLE));
+        Role role = config.role(guild, VerifyRules.ROLE);
         String problem = RoleSafety.problem(role);
         if (problem != null) {
             Interactions.reply(event, "Verification isn't working right now. Please tell the staff: " + problem);
@@ -209,7 +209,7 @@ public class VerifyCommand extends net.dv8tion.jda.api.hooks.ListenerAdapter imp
     private void grant(Guild guild, Member member, Role role, net.dv8tion.jda.api.interactions.callbacks.IReplyCallback event) {
         event.deferReply(true).queue();
         guild.addRoleToMember(member, role).reason("Verified").queue(ok -> {
-            Role un = guild.getRoleById(config.id(guild.getId(), VerifyRules.UNVERIFIED_ROLE));
+            Role un = config.role(guild, VerifyRules.UNVERIFIED_ROLE);
             if (un != null && RoleSafety.problem(un) == null && member.getRoles().contains(un)) {
                 guild.removeRoleFromMember(member, un).reason("Verified").queue(x -> { }, e -> { });
             }
@@ -222,7 +222,7 @@ public class VerifyCommand extends net.dv8tion.jda.api.hooks.ListenerAdapter imp
     public void onGuildMemberJoin(net.dv8tion.jda.api.events.guild.member.GuildMemberJoinEvent event) {
         Guild guild = event.getGuild();
         if (event.getUser().isBot() || !modules.isOn(guild.getId(), KEY)) return;
-        Role un = guild.getRoleById(config.id(guild.getId(), VerifyRules.UNVERIFIED_ROLE));
+        Role un = config.role(guild, VerifyRules.UNVERIFIED_ROLE);
         if (un == null || RoleSafety.problem(un) != null) return;
         guild.addRoleToMember(event.getMember(), un).reason("Not verified yet").queue(ok -> { }, err -> { });
     }

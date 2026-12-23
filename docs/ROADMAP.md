@@ -205,7 +205,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 **Done when:** monitoring is configurable and rate-limited, personal data is minimized, and destructive/security-sensitive actions require authorized review.
 
-**Status:** planned
+**Status:** IMPLEMENTED IN SOURCE (2026-12-22). `health`, `backups`, `security`, `joinguard` and `privacy` in Minecraft, all off by default, and `opscast` and `mydata` on Discord, plus two AutoMod rules. Migration v19. Played with test players on Paper 1.20.1 and 1.21.11 and started on 26.3 and 26.4.1; Discord is not live-tested. The bot runs inside the server, so "server offline" is reported while it hangs or at the next start after a crash; an alert while it is off needs a watcher outside it. Worlds are backed up but only unpacked, not swapped in. Minecraft's own player files are not part of a data copy or deletion.
 
 # MAJOR IX — Integrations, developer platform and release readiness
 

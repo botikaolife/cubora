@@ -572,6 +572,32 @@ commands:
     usage: "/bundle [list | create|add <name> <reward> | give <name> <player> | delete <name>]"
     aliases: [bundles]
     permission: minecord.bundles.admin
+  health:
+    description: "How the server is doing: lag, memory, players, trends and alerts"
+    usage: "/health [trend [6h|24h|7d] | days | alerts]"
+    aliases: [serverhealth]
+    permission: minecord.health
+  backup:
+    description: "Make, check and put back copies of Minecord's data and the worlds"
+    usage: "/backup [list | create [note] | worlds [note] | info|verify|delete|restore|unpack <name> | cancel]"
+    aliases: [backups]
+    permission: minecord.backups
+  security:
+    description: "Look at staff access, sensitive staff actions and warnings"
+    usage: "/security [signals | handled|dismiss <number> | actions | ok <number> | access [player [ok]] | check]"
+    permission: minecord.security
+  joinguard:
+    description: "Keep new players out for a while, for example during a bot attack"
+    usage: "/joinguard [status | lock [time] | unlock]"
+    permission: minecord.joinguard
+  mydata:
+    description: "See, copy or ask to delete what Minecord stores about you"
+    usage: "/mydata [show | export | delete | cancel]"
+    permission: minecord.mydata
+  datarequests:
+    description: "Decide what players asked about their personal data"
+    usage: "/datarequests [list | approve|deny|done <number> | export <player> | retention]"
+    permission: minecord.privacy.admin
 
 permissions:
   minecord.*:
@@ -749,6 +775,14 @@ permissions:
       minecord.menus: true
       minecord.menus.admin: true
       minecord.bundles.admin: true
+      minecord.health: true
+      minecord.ops.alerts: true
+      minecord.backups: true
+      minecord.backups.restore: true
+      minecord.security: true
+      minecord.joinguard: true
+      minecord.mydata: true
+      minecord.privacy.admin: true
   minecord.help:
     description: "Use /help"
     default: true
@@ -1265,4 +1299,28 @@ permissions:
     default: op
   minecord.bundles.admin:
     description: "Make reward bundles and give them to players"
+    default: op
+  minecord.health:
+    description: "See how the server is doing with /health"
+    default: op
+  minecord.ops.alerts:
+    description: "Get warnings about lag, backups and security in the game"
+    default: op
+  minecord.backups:
+    description: "Make, list and check backups"
+    default: op
+  minecord.backups.restore:
+    description: "Delete backups and put one back. Whoever has this can replace all of Minecord's data"
+    default: op
+  minecord.security:
+    description: "Look at staff access, staff actions and warnings, and tick them off"
+    default: op
+  minecord.joinguard:
+    description: "Close the server for players who were never here, and open it again"
+    default: op
+  minecord.mydata:
+    description: "See, copy or ask to delete your own data"
+    default: true
+  minecord.privacy.admin:
+    description: "Decide requests about personal data and write copies of it"
     default: op
