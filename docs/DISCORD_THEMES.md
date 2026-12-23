@@ -28,7 +28,7 @@ One theme is one JSON file.
 | `emojis` | | Another emoji for a part |
 | `names` | | Another name for a part, such as `"chat": "tavern"` |
 | `colors` | | Role colours |
-| `welcome` | | The welcome message. `{mention}`, `{user}`, `{server}` and `{count}` are filled in |
+| `welcome` | | The welcome message. `{mention}`, `{name}`, `{server}` and `{count}` are filled in |
 
 Everything you leave out keeps its usual look.
 

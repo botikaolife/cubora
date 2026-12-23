@@ -71,6 +71,7 @@ The page **How friends join** in the launcher shows how others reach your server
 | **Money and goals** | Shops, chest shops, auctions, trading, jobs, daily quests, crates, seasons |
 | **Playing together** | Friends, parties, clans, duels, capture the flag, spleef, treasure hunts, world bosses |
 | **Hub** | A ready-built village, figures that take players to the game modes, an endless parkour |
+| **Worlds** | Survival, Lifesteal, creative and Skyblock on one server, each with its own features and items ([guide](docs/WORLDS.md)) |
 | **Server types** | Friends SMP, Creator SMP, Lifesteal, Survival, Hardcore, Creative, Factions, Skyblock, Prison, Minigames, Events, Roleplay, or your own mix |
 | **Running a server** | Bans and reports, block history with rollback, permission groups, backups, health checks, automations without code |
 | **Discord** | Chat bridge, account linking, moderation, tickets, giveaways, role menus, logs, voice rooms |

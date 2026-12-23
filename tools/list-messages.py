@@ -11,7 +11,8 @@ ROOT = "plugin/src/main/"
 # Calls whose arguments are shown to someone, and the first argument that is a text.
 CALLS = {r"\bMsg\.(?:ok|err|info|raw|tr)\(": 1, r"\bItems\.make\(": 1, r"\bLoreWrap\.wrap\(": 0, r"\bwrap\(": 0,
          r"\bMenu\(": 0, r"\bMenuManager\.paged\(": 0, r"\bMenuManager\.openPaged\(": 1,
-         r"\bGroupMenus\.ask\(": 1, r"\bGroupMenus\.head\(": 1, r"\bGroupMenus\.confirm\(": 0}
+         r"\bGroupMenus\.ask\(": 1, r"\bGroupMenus\.head\(": 1, r"\bGroupMenus\.confirm\(": 0,
+         r"\bAnswer\.(?:done|failed)\(": 0}
 
 # Texts that are put together where the tool can't see it.
 MORE = ["{1} is turned off on this server.", "{1} could not start, so this command is unavailable. Please tell a staff member.",
@@ -23,7 +24,9 @@ MORE = ["{1} is turned off on this server.", "{1} could not start, so this comma
         "Build in creative mode", "Mines", "Dig, sell and rank up", "Factions", "Land, power and allies", "The way never ends. How far can you get?",
         "That is closed right now.", "There is no hub yet.", "The hub is protected.", "The hub is protected. /hub edit lets you build here.", "The endless parkour is closed right now.",
         "You are already on the parkour.", "The parkour is full right now. Try again in a moment.", "You can't start the parkour right now.",
-        "The parkour is only for players who can't fly right now.", "Get off first.", "You are too fast for the parkour right now.", "Wait until your potion effects are over."]
+        "The parkour is only for players who can't fly right now.", "Get off first.", "Your items are on their way. Try again in a moment.", "Not in this world. What waits for you stays safe.",
+        "An ordinary Minecraft world with its own Nether and End", "Survival where every kill takes a heart", "Survival with only a few lives", "Flat land where everyone builds freely",
+        "Creative building on a plot of your own", "Every team grows its own island in the sky", "You are too fast for the parkour right now.", "Wait until your potion effects are over."]
 
 
 def split_top(s,sep):

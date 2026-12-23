@@ -92,6 +92,7 @@ to everyone, whatever they may do.
 | `minecord.trade` | Use /trade | `/trade` |
 | `minecord.unlink` | Use /unlink to remove your Discord link | `/unlink` |
 | `minecord.warp` | Use /warp and /warps | `/warp` `/warps` |
+| `minecord.worlds` | Go to the worlds of the server | `/worlds` |
 
 ## Operators
 
@@ -220,6 +221,7 @@ to everyone, whatever they may do.
 | `minecord.warp.*` | Use every warp when warps ask for their own permission, minecord.warp.<name> |  |
 | `minecord.warp.set` | Create, move and delete warps | `/setwarp` `/delwarp` |
 | `minecord.worldrules` | See the rules of each world | `/worldrules` |
+| `minecord.worlds.admin` | Make, change and remove worlds |  |
 
 ## Nobody, until you give it
 
