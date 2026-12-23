@@ -931,6 +931,34 @@ final class Migrations {
                             + " message_id TEXT NOT NULL,"
                             + " shown TEXT NOT NULL,"
                             + " PRIMARY KEY (guild_id, event_id))"
+            ),
+            // v18: MAJOR-VII-01 automations, custom commands, menus and bundles (their definitions are in files)
+            List.of(
+                    "CREATE TABLE mc_auto_rules ("
+                            + " rule TEXT PRIMARY KEY,"
+                            + " paused TEXT NOT NULL DEFAULT '',"
+                            + " spec TEXT NOT NULL DEFAULT '',"
+                            + " next_at INTEGER NOT NULL DEFAULT 0,"
+                            + " last_at INTEGER NOT NULL DEFAULT 0,"
+                            + " fails INTEGER NOT NULL DEFAULT 0)",
+                    "CREATE TABLE mc_auto_players ("
+                            + " source TEXT NOT NULL,"
+                            + " uuid TEXT NOT NULL,"
+                            + " last_at INTEGER NOT NULL,"
+                            + " PRIMARY KEY (source, uuid))",
+                    "CREATE TABLE mc_auto_runs ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " source TEXT NOT NULL,"
+                            + " cause TEXT NOT NULL,"
+                            + " player TEXT NOT NULL,"
+                            + " result TEXT NOT NULL,"
+                            + " detail TEXT NOT NULL,"
+                            + " created_at INTEGER NOT NULL)",
+                    "CREATE INDEX idx_auto_runs ON mc_auto_runs(source, id)",
+                    "CREATE INDEX idx_auto_runs_time ON mc_auto_runs(created_at)",
+                    "CREATE TABLE mc_auto_values ("
+                            + " key TEXT PRIMARY KEY,"
+                            + " value TEXT NOT NULL)"
             )
     );
 

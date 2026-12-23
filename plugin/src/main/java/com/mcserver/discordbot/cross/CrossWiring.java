@@ -46,7 +46,8 @@ public final class CrossWiring {
     }
 
     /** Builds and binds everything. {@code link} and {@code unlink} belong to the accounts module. */
-    public void start(GameplayModule gameplay, EventCommand events, BotCommand link, BotCommand unlink) {
+    public void start(GameplayModule gameplay, EventCommand events, BotCommand link, BotCommand unlink, String prefix,
+                      java.util.function.Predicate<String> builtIn) {
         ctx.links.setPolicy(linkPolicy(ctx));
         AccountStore accounts = new AccountStore(ctx.db);
         Cursors cursors = new Cursors(ctx.db);
@@ -58,7 +59,11 @@ public final class CrossWiring {
         RankGrants grants = new RankGrants(ctx.plugin);
         RankSync ranks = new RankSync(ctx, rankStore, grants);
         listeners.add(ranks);
-        ctx.effects.onChange(ranks::linkChanged);
+        ctx.effects.onChange(discordId -> {
+            ranks.linkChanged(discordId);
+            java.util.UUID player = ctx.links.getUuidByDiscordId(discordId); // null after an unlink
+            if (player != null) ctx.game.custom().automation.linked(player);
+        });
         ModuleLifecycle rankListeners = new ModuleLifecycle() {
             @Override public void enable() {
                 Bukkit.getPluginManager().registerEvents(ranks, ctx.plugin);
@@ -112,6 +117,24 @@ public final class CrossWiring {
         GameEventCommand gameEvents = new GameEventCommand(ctx, new EventPostStore(ctx.db), ctx.game.gameEvents().store());
         interactions.register(GameEventCommand.KEY, CrossModules.EVENTCAST, gameEvents);
         bind(CrossModules.EVENTCAST, ctx.tasks.repeating("Game events on Discord", 15, gameEvents::tick), gameEvents);
+
+        automation(prefix, builtIn);
+    }
+
+    private void automation(String prefix, java.util.function.Predicate<String> builtIn) {
+        AutomationOnDiscord automation = new AutomationOnDiscord(ctx, prefix, builtIn);
+        listeners.add(automation);
+        ctx.game.custom().automation.alerts(automation::alert);
+        ModuleLifecycle posts = new ModuleLifecycle() {
+            @Override public void enable() {
+                ctx.game.custom().runner.discord(automation);
+            }
+
+            @Override public void disable() {
+                ctx.game.custom().runner.discord(null);
+            }
+        };
+        bind(CrossModules.AUTOCAST, posts, automation);
     }
 
     private void bind(String moduleId, ModuleLifecycle extra, BotCommand... commands) {

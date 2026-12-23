@@ -409,6 +409,15 @@ gameplay:
     #  - "spleef KEY common 1"
   gameevents:
     enabled: false             # /gameevent: tournaments, treasure hunts, community goals, bosses and seasons
+  # What these four do is kept in plugins/Minecord/custom/. Their options are in /settings.
+  bundles:
+    enabled: false             # /bundle: named sets of rewards
+  menus:
+    enabled: false             # /menu: your own click menus
+  automation:
+    enabled: false             # /automation: when this happens, do that; also at set times
+  customcommands:
+    enabled: false             # /customcommand: your own commands and short names
 
   # Per-world overrides: a module listed here keeps running, but its commands are refused to players in that world.
   # Example:

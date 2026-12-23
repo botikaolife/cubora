@@ -59,6 +59,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /**
@@ -84,6 +85,8 @@ public final class EventsModule implements CommandExecutor, TabCompleter, Listen
     private final AuditLog audit;
     private final Predicate<String> running;
     private final NamespacedKey spawnerKey;
+    private Consumer<GameEvent> onStart = e -> { };
+    private Consumer<GameEvent> onEnd = e -> { };
     private final Map<Long, GameEvent> open = new LinkedHashMap<>();
     private final Map<Long, Runner> runners = new HashMap<>();
     /** Arena wins that gave season points today. */
@@ -121,6 +124,12 @@ public final class EventsModule implements CommandExecutor, TabCompleter, Listen
 
     private static long now() {
         return Instant.now().getEpochSecond();
+    }
+
+    /** Told when an event starts, and when one ends with a result. */
+    public void listen(Consumer<GameEvent> started, Consumer<GameEvent> ended) {
+        this.onStart = started;
+        this.onEnd = ended;
     }
 
     public void start() {
@@ -233,6 +242,7 @@ public final class EventsModule implements CommandExecutor, TabCompleter, Listen
         if (e.type == EventType.GOAL) tellAll("Goal: " + e.goal() + ".");
         for (UUID u : e.entries.keySet()) ping(u);
         run(e);
+        if (e.status == Status.RUNNING) onStart.accept(e);
     }
 
     private void run(GameEvent e) {
@@ -272,6 +282,7 @@ public final class EventsModule implements CommandExecutor, TabCompleter, Listen
         if (result.isEmpty()) result = "Nobody took part";
         close(e, Status.DONE, result);
         tellAll("§6" + e.title + "§7 is over. " + result + ".");
+        onEnd.accept(e);
         if (!reached || ranking.isEmpty()) return;
         List<Prize> prizes = List.copyOf(e.prizes);
         db.async(() -> {

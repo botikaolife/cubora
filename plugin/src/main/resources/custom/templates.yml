@@ -1,0 +1,122 @@
+# Ready-made rules, commands, menus and bundles. Using one makes a copy, so nothing here runs by itself.
+# /automation template, /customcommand template, /menu template and /bundle template list and use them;
+# "template save <name>" there keeps one of your own.
+rules:
+  welcome:
+    about: "Greets a player who is here for the first time, and tells everyone"
+    when: first-join
+    do:
+      - "title &6Welcome, {player}! | &7Have a look around"
+      - "broadcast &e{player} &7is here for the first time. Say hi!"
+  join-reward:
+    about: "Gives items to a new player"
+    when: first-join
+    do:
+      - "wait 5s"
+      - "reward ITEM BREAD 16"
+      - "message &aThere is food waiting for you: /collect"
+  daily-visit:
+    about: "A small thank-you for joining, once every 20 hours"
+    when: join
+    cooldown: 20h
+    do:
+      - "reward MONEY 25"
+  veteran:
+    about: "A reward and a message to everyone after 24 hours of play"
+    when: playtime 24h
+    do:
+      - "reward ITEM DIAMOND 5"
+      - "broadcast &6{player} &ehas played here for a whole day!"
+  rank-up:
+    about: "Congratulates a player whose rank changed"
+    when: rank-change
+    if:
+      - "not rank default"
+    do:
+      - "broadcast &e{player} &7is now &f{rank}&7!"
+      - "sound entity.player.levelup"
+  report-alert:
+    about: "Posts new reports in the Discord channel for alerts"
+    when: report
+    do:
+      - "alert {player} reported {target}: {reason}"
+  crash-alert:
+    about: "Tells Discord when the server is back after a crash"
+    when: server-crash
+    do:
+      - "alert The server is back. It stopped without a proper shutdown, about {downtime} ago."
+  event-news:
+    about: "Posts on Discord when a server event starts"
+    when: event-start
+    do:
+      - "discord **{event}** has started. Join us!"
+  tips:
+    about: "Tells everyone a tip every 30 minutes, if someone is online"
+    when: every 30m
+    if:
+      - "players 1"
+    do:
+      - "broadcast &bTip: &7/help shows everything you can do here."
+  weekend-bonus:
+    about: "Gives everyone online money on Saturday evening"
+    when: weekly sat 20:00
+    do:
+      - "broadcast &6Weekend bonus!"
+      - "reward MONEY 100"
+commands:
+  rules:
+    about: "Shows the server rules"
+    description: "The rules of this server"
+    do:
+      - "message &6Server rules"
+      - "message &e1. &7Be kind."
+      - "message &e2. &7Do not cheat or grief."
+      - "message &e3. &7Listen to staff."
+  website:
+    about: "Tells players an address, also on Discord with !website"
+    description: "Our website"
+    do:
+      - "message &7Our website: &bhttps://example.com"
+    discord: "Our website: https://example.com"
+  thanks:
+    about: "Thanks another player in front of everyone"
+    description: "Thank another player"
+    usage: "<player>"
+    args: 1
+    cooldown: 5m
+    do:
+      - "broadcast &d{player} &7says thank you to &d{arg1}&7!"
+menus:
+  server:
+    about: "A main menu with spawn, warps, kits and help"
+    title: "&8Server menu"
+    rows: 3
+    items:
+      11:
+        icon: COMPASS
+        name: "&bSpawn"
+        lore: ["&7Back to the start"]
+        do: ["command spawn"]
+      13:
+        icon: ENDER_PEARL
+        name: "&dWarps"
+        lore: ["&7Places to visit"]
+        do: ["command warps"]
+      15:
+        icon: CHEST
+        name: "&eKits"
+        lore: ["&7Tools and food"]
+        do: ["command kits"]
+      17:
+        icon: BOOK
+        name: "&aHelp"
+        lore: ["&7You are {player}, {online} are online"]
+        do: ["command help"]
+bundles:
+  starter:
+    about: "Money, food and tools for a new player"
+    name: "Starter pack"
+    rewards:
+      - "MONEY 100"
+      - "ITEM BREAD 16"
+      - "ITEM STONE_PICKAXE 1"

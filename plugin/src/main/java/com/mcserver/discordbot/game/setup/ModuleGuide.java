@@ -366,7 +366,32 @@ public final class ModuleGuide {
                     List.of("minecord.gameevents", "minecord.gameevents.admin"),
                     List.of(),
                     List.of(new Data("mc_game_events", "events, their settings and results"), new Data("mc_game_event_entries", "who takes part and their score"), new Data("mc_play_rewards", "every reward paid")),
-                    "Tournaments also need the arenas module and an open arena. Goals and seasons go on after a restart; a hunt, boss or tournament that is cut off is called off without rewards. Showing events on Discord is the separate eventcast module.")));
+                    "Tournaments also need the arenas module and an open arena. Goals and seasons go on after a restart; a hunt, boss or tournament that is cut off is called off without rewards. Showing events on Discord is the separate eventcast module.")),
+            Map.entry("bundles", new Guide("bundles",
+                    List.of(),
+                    List.of("minecord.bundles.admin"),
+                    List.of(),
+                    List.of(new Data("mc_play_rewards", "every reward paid")),
+                    "Bundles are kept in custom/bundles.yml. Rules, custom commands and menus give one with the step \"bundle <name>\"; /bundle give does it by hand.")),
+            Map.entry("menus", new Guide("menus",
+                    List.of(),
+                    List.of("minecord.menus", "minecord.menus.admin", "minecord.automation.commands"),
+                    List.of(),
+                    List.of(new Data("mc_auto_players", "who used an item with a cooldown or a once-only limit")),
+                    "Menus are kept in custom/menus.yml. /menu template makes a ready one and /menu edit changes it by clicking.")),
+            Map.entry("automation", new Guide("automation",
+                    List.of(),
+                    List.of("minecord.automation.admin", "minecord.automation.commands", "minecord.automation.notify"),
+                    List.of(),
+                    List.of(new Data("mc_auto_rules", "pauses and next times"), new Data("mc_auto_players", "who already had a once-only rule"), new Data("mc_auto_runs", "the history"),
+                            new Data("mc_auto_values", "last known ranks and whether the server stopped properly")),
+                    "Rules are kept in custom/automations.yml. /automation template makes a ready one. Console commands stay off until automation.console is on. Posting on Discord is the separate autocast module.")),
+            Map.entry("customcommands", new Guide("customcommands",
+                    List.of(),
+                    List.of("minecord.customcommands.admin", "minecord.automation.commands"),
+                    List.of(),
+                    List.of(new Data("mc_auto_players", "who used a command with a cooldown or a once-only limit"), new Data("mc_auto_runs", "the history")),
+                    "Commands are kept in custom/commands.yml. A name that another plugin already uses is never taken over.")));
 
     private ModuleGuide() { }
 

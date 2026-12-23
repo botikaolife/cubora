@@ -32,7 +32,9 @@ public final class SlashText {
             // MAJOR-V
             "clan",
             // MAJOR-VI
-            "gameevent");
+            "gameevent",
+            // MAJOR-VII
+            "automation");
 
     private SlashText() { }
 

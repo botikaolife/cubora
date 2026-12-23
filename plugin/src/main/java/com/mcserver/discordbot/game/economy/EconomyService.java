@@ -95,6 +95,11 @@ public final class EconomyService implements Listener {
         topCachedAt = 0; // next /baltop re-reads
     }
 
+    /** Reads a balance again after another part of the plugin paid into it. Blocking: database thread. */
+    public void refreshNow(UUID uuid) {
+        refresh(uuid);
+    }
+
     // ---- async operations (callbacks run on the main thread; a null result means a database failure)
 
     public void balanceAsync(UUID uuid, Consumer<Long> then) {

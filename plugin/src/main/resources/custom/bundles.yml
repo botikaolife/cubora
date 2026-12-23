@@ -1,0 +1,12 @@
+# Reward bundles: rewards that are given together. Switch them on with /settings set bundles.enabled on.
+#
+# Make them in the game with /bundle, or here. After a change here use /bundle reload.
+# Give one with the step "bundle starter" in a rule, custom command or menu, or with /bundle give starter <player>.
+#
+# bundles:
+#   starter:
+#     name: "Starter pack"        what players see
+#     rewards:                    MONEY <amount>, ITEM <item> <count>, KEY <crate> <count> or XP <season xp>
+#       - "MONEY 100"
+#       - "ITEM BREAD 16"
+bundles: {}

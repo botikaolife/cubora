@@ -34,6 +34,12 @@ public class Progression {
     private final EconomyStore economy;
     private final DeliveryStore deliveries;
     private final Supplier<String> currency;
+    private volatile java.util.function.BiConsumer<UUID, Achievements.Achievement> onUnlock = (player, a) -> { };
+
+    /** Told about each unlocked achievement, on the database thread. */
+    public void onUnlock(java.util.function.BiConsumer<UUID, Achievements.Achievement> to) {
+        this.onUnlock = to;
+    }
 
     public Progression(Plugin plugin, Database db, SettingsService settings, EconomyStore economy, DeliveryStore deliveries,
                        Supplier<String> currency) {
@@ -88,6 +94,7 @@ public class Progression {
                 }
             });
             if (unlocked[0]) {
+                onUnlock.accept(uuid, a);
                 tell(uuid, "§6Achievement unlocked: §e" + a.name() + "§7 - " + a.description()
                         + (reward > 0 ? " §a+" + Money.format(reward, currency.get()) : ""));
             }
