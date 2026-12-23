@@ -229,6 +229,10 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 **Status:** IMPLEMENTED IN SOURCE (2026-12-22). What earlier jobs left out: modules `groups` (permission groups, timed members) and `chestshops`, click menus for friends, parties and clans, and three team games in `arenas`. Migration v20. Played with test players on Paper 1.20.1 and 1.21.11 and started on 26.3 and 26.4.1. Not built: `groups` does not offer itself to other plugins as a Vault permission provider, and prefixes show in chat, not above heads or in the player list.
 
+## Follow-up: hub
+
+**Status:** IMPLEMENTED IN SOURCE (2026-12-23). Module `hub`: a ready-made lobby world, clickable figures for the game modes, and an endless parkour. Migration v21. Played with test players on Paper 1.20.1 and 1.21.11. Not built: figures with a player's skin before Minecraft 1.21.9 (there the look `mannequin` works), money rewards for the parkour.
+
 ---
 
 ## Explicit non-goals unless the owner adds them

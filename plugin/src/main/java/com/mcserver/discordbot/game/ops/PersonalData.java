@@ -163,6 +163,8 @@ public final class PersonalData {
             ghost("mc_group_log", "Permission groups you had").mc("uuid", "name").hide("actor"),
             delete("mc_chest_shops", "Chest shops").mc("owner_uuid").hide("item"),
             ghost("mc_chest_sales", "Chest shop sales").mc("owner_uuid").mc("other_uuid", "other_name"),
+            delete("mc_hub_places", "Where you were before the hub").mc("uuid"),
+            delete("mc_hub_runs", "Endless parkour").mc("uuid"),
             delete("mc_shop_holds", "Items on their way from a chest shop").mc("uuid").hide("item"),
             // Arenas and events
             keep("mc_match_kept", "Things kept during a match").mc("uuid").hide("data"),
@@ -212,7 +214,7 @@ public final class PersonalData {
     static final Set<String> NOTHING = Set.of("settings", "warps", "server_locations", "module_settings", "setup_state", "mc_audit", "dc_starboard", "dc_role_menus", "dc_rank_links",
             "dc_role_permissions", "mc_cursors", "dc_feeds", "mc_profiles", "mc_profile_revisions", "mc_profile_applies", "mc_profile_changes", "mc_mode_worlds", "mc_island_challenges",
             "mc_mines", "mc_factions", "mc_faction_land", "mc_faction_relations", "mc_clan_homes", "mc_clan_log", "dc_clan_links", "mc_arenas", "mc_game_events", "dc_event_posts",
-            "mc_auto_rules", "mc_auto_runs", "mc_groups", "mc_group_rules", "mc_health", "mc_health_days", "mc_ops_values", "mc_signals", "mc_action_reviews");
+            "mc_auto_rules", "mc_auto_runs", "mc_groups", "mc_group_rules", "mc_hub", "mc_hub_npcs", "mc_hub_blocks", "mc_health", "mc_health_days", "mc_ops_values", "mc_signals", "mc_action_reviews");
 
     private PersonalData() { }
 

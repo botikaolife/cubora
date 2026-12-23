@@ -42,6 +42,7 @@ to everyone, whatever they may do.
 | `minecord.bounty.claim` | Collect bounties by killing their target |  |
 | `minecord.bounty.set` | Place and cancel bounties |  |
 | `minecord.chat.channel` | Switch between global and local chat | `/channel` |
+| `minecord.hub` | Go to the hub and use its figures and parkour | `/hub` |
 | `minecord.chestshops` | Buy from and sell to chest shops | `/chestshop` |
 | `minecord.chestshops.create` | Make chest shops |  |
 | `minecord.claims` | Claim land and manage your claims | `/claim` `/unclaim` `/trust` `/untrust` `/claims` `/claimflag` |
@@ -139,6 +140,7 @@ to everyone, whatever they may do.
 | `minecord.bundles.admin` | Make reward bundles and give them to players | `/bundle` |
 | `minecord.chat.colour` | Use & colours in chat |  |
 | `minecord.chatfilter.bypass` | Chat is not filtered |  |
+| `minecord.hub.admin` | Build and change the hub and its figures |  |
 | `minecord.chestshops.admin` | Open, change and remove anyone's chest shop |  |
 | `minecord.chestshops.unlimited` | No limit and no price for making chest shops |  |
 | `minecord.claims.admin` | Remove anyone's claim with /unclaim (audited) |  |

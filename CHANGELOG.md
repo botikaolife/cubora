@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased: hub (Minecraft side checked with test players; no Discord changes)
+### Added
+- `hub`: a lobby for the server. `/hub build` makes a ready floating island in a world of its own, with a plaza, twelve alcoves, a garden and a bridge to a parkour island. `/hub` (or `/lobby`) goes there, `/hub back` returns to where you were, and `/hub menu` shows the game modes as a click menu.
+- Figures you click to join a game mode. Every mode that is switched on gets one by itself, with how many play and wait. `/hub npc` adds, moves, renames and removes figures anywhere, also for a command or a world of your own.
+- An endless parkour: step on the golden plate and the next block appears each time you land, a little harder the further you get. Everyone has their own course. The best runs are on a board and in `/hub top`.
+- `/hub games` builds an arena for every game that has none yet, in the hub's world.
+- `/hub setspawn` and `/hub setparkour` use the same things in a lobby you built yourself.
+- Migration v21 adds the hub, its figures, where players came from, and parkour records. New permissions: `minecord.hub` for everyone and `minecord.hub.admin` for operators.
+### Changed
+- Full survival and the minigames profile turn on `hub`. Nothing changes for players until `/hub build` or `/hub setspawn` was used. After that players arrive at the hub when they join; `hub.on-join` switches that off.
+- Land can't be claimed in the hub's world.
+
 ## Unreleased: permission groups, chest shops, click menus and team games (Minecraft side checked with test players; no Discord changes)
 ### Added
 - `groups`: permission groups without another plugin. `/group` makes groups, decides what they allow or refuse, in all worlds or in one, and gives them to players for good or for a time such as `30d`. Giving a timed group again adds the time. Groups can build on other groups and have a prefix and suffix for chat. A group also counts as the rank of the same name in `ranks.yml`. `/group history` shows who gave what, and `/group menu` does the daily work by clicking.

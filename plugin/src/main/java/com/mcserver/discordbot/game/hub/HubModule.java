@@ -1,0 +1,823 @@
+package com.mcserver.discordbot.game.hub;
+
+import com.mcserver.discordbot.db.Database;
+import com.mcserver.discordbot.game.SavedLocation;
+import com.mcserver.discordbot.game.arena.ArenasModule;
+import com.mcserver.discordbot.game.arena.GameKind;
+import com.mcserver.discordbot.game.audit.AuditLog;
+import com.mcserver.discordbot.game.gui.Items;
+import com.mcserver.discordbot.game.gui.MenuManager;
+import com.mcserver.discordbot.game.mode.BlockJobs;
+import com.mcserver.discordbot.game.mode.ModeWorlds;
+import com.mcserver.discordbot.game.teleport.SafeLocation;
+import com.mcserver.discordbot.game.teleport.TeleportService;
+import com.mcserver.discordbot.game.util.Confirm;
+import com.mcserver.discordbot.game.util.Lookup;
+import com.mcserver.discordbot.game.util.Msg;
+import com.mcserver.discordbot.game.util.Names;
+import com.mcserver.discordbot.game.util.Places;
+import com.mcserver.discordbot.game.util.Tasks;
+import com.mcserver.discordbot.settings.SettingsService;
+import org.bukkit.Bukkit;
+import org.bukkit.GameRule;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabCompleter;
+import org.bukkit.entity.Player;
+import org.bukkit.event.Listener;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.scheduler.BukkitTask;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+
+/**
+ * The {@code hub} module: a ready-made lobby island, figures that take players to the game modes, and an endless
+ * parkour. {@code /hub}. Players' items stay as they are; the hub only remembers where they came from, and "Survival"
+ * takes them back there. Main thread, except where a store is used.
+ */
+public final class HubModule implements CommandExecutor, TabCompleter {
+
+    public static final String USE = "minecord.hub";
+    public static final String ADMIN = "minecord.hub.admin";
+
+    /** Arenas that {@code /hub games} builds stand in the hub's world, this far away from the hub. */
+    private static final int ARENAS_Z = 500;
+    private static final int BLOCKS_PER_TICK = 3000;
+    private static final long CLICK_MILLIS = 600;
+    private static final String PARKOUR = "parkour";
+    private static final List<String> STAFF = List.of("build", "rebuild", "games", "edit", "setspawn", "setparkour", "npc");
+    private static final List<String> NPC = List.of("list", "create", "move", "look", "name", "about", "action", "delete");
+    private static final Map<String, String> CHAT = Map.ofEntries(Map.entry("lime", "§a"), Map.entry("light_blue", "§b"), Map.entry("cyan", "§3"), Map.entry("yellow", "§e"),
+            Map.entry("orange", "§6"), Map.entry("red", "§c"), Map.entry("magenta", "§d"), Map.entry("purple", "§5"), Map.entry("blue", "§9"), Map.entry("pink", "§d"),
+            Map.entry("white", "§f"), Map.entry("green", "§2"));
+
+    /** A game mode the hub can add a figure for by itself. {@code module} is null when it is always there. */
+    private record Mode(String id, String module, String action, String look, String icon, String name, String about) { }
+
+    private static final List<Mode> MODES = modes();
+
+    private final Plugin plugin;
+    private final Database db;
+    private final SettingsService settings;
+    private final HubStore store;
+    private final TeleportService teleports;
+    private final ArenasModule arenas;
+    private final AuditLog audit;
+    private final Predicate<String> running;
+    private final Predicate<Player> inMatch;
+    private final Function<Player, String> busy;
+    private final Supplier<Location> spawn;
+    private final BlockJobs blocks;
+    private final HubFigures figures = new HubFigures();
+    private final EndlessParkour parkour;
+    private final Confirm confirm = new Confirm();
+    private final Map<String, HubNpc> npcs = new TreeMap<>();
+    private final Map<UUID, Long> clicked = new HashMap<>();
+    private final Set<UUID> editing = new HashSet<>();
+    private final List<BukkitTask> tasks = new ArrayList<>();
+    private SavedLocation hub;
+    private SavedLocation plate;
+    private boolean built;
+    private boolean building;
+
+    /**
+     * @param inMatch the player's own items are kept aside because they are in an arena
+     * @param busy    why a player can't go to the hub right now, or null
+     * @param spawn   where players without a place to go back to land
+     */
+    public HubModule(Plugin plugin, Database db, SettingsService settings, HubStore store, TeleportService teleports, ArenasModule arenas, AuditLog audit,
+                     Predicate<String> running, Predicate<Player> inMatch, Function<Player, String> busy, Supplier<Location> spawn) {
+        this.plugin = plugin;
+        this.db = db;
+        this.settings = settings;
+        this.store = store;
+        this.teleports = teleports;
+        this.arenas = arenas;
+        this.audit = audit;
+        this.running = running;
+        this.inMatch = inMatch;
+        this.busy = busy;
+        this.spawn = spawn;
+        this.blocks = new BlockJobs(plugin);
+        this.parkour = new EndlessParkour(plugin, db, store, settings, () -> plate == null ? null : plate.toLocation());
+    }
+
+    private static List<Mode> modes() {
+        List<Mode> out = new ArrayList<>(List.of(
+                new Mode("survival", null, "survival", "villager", "GRASS_BLOCK", "Survival", "Back to where you were"),
+                new Mode("games", "arenas", "games", "allay", "NETHER_STAR", "All games", "Choose from everything that is open"),
+                new Mode("islands", "islands", "command island", "turtle", "OAK_SAPLING", "Islands", "Your own island in the sky"),
+                new Mode("plots", "plots", "command plot home", "sheep", "BRICKS", "Plots", "Build in creative mode"),
+                new Mode("mines", "mines", "command mine", "donkey", "IRON_PICKAXE", "Mines", "Dig, sell and rank up"),
+                new Mode("factions", "factions", "command faction", "horse", "SHIELD", "Factions", "Land, power and allies")));
+        Map<GameKind, String> looks = Map.of(GameKind.DUEL, "iron_golem", GameKind.FFA, "wolf", GameKind.SUMO, "panda", GameKind.SPLEEF, "snow_golem", GameKind.TNTRUN, "goat",
+                GameKind.PARKOUR, "ocelot", GameKind.HIDESEEK, "fox", GameKind.TEAMFIGHT, "polar_bear", GameKind.TDM, "llama", GameKind.CTF, "camel");
+        for (GameKind g : GameKind.values()) out.add(new Mode("game_" + g.id(), "arenas", "game " + g.id(), looks.getOrDefault(g, "villager"), g.icon, g.label, g.how));
+        return List.copyOf(out);
+    }
+
+    private static Mode mode(String id) {
+        for (Mode m : MODES) if (m.id().equals(id)) return m;
+        return null;
+    }
+
+    public List<Listener> listeners() {
+        return List.of(new HubListener(this), new HubGuard(this), parkour);
+    }
+
+    public void start() {
+        // Whoever deleted the world can build it again.
+        built = store.get("built") != null && ModeWorlds.folderExists(ModeWorlds.HUB);
+        if (built && prepareWorld() == null) throw new IllegalStateException("the hub world could not be loaded");
+        hub = Places.read(store.get("spawn"));
+        plate = Places.read(store.get(PARKOUR));
+        npcs.clear();
+        for (HubNpc n : store.npcs()) npcs.put(n.id(), n);
+        parkour.load();
+        tasks.add(Bukkit.getScheduler().runTaskTimer(plugin, parkour::tick, 1, 1));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(plugin, figures::look, 20, 3));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(plugin, this::rescue, 20, 5));
+        // Not at once: the modules the figures lead to may still be starting.
+        tasks.add(Bukkit.getScheduler().runTaskTimer(plugin, this::second, 40, 20));
+    }
+
+    public void stop() {
+        for (BukkitTask t : tasks) t.cancel();
+        tasks.clear();
+        parkour.stop();
+        blocks.stop();
+        figures.clear();
+        building = false;
+        editing.clear();
+        clicked.clear();
+        confirm.clear();
+        World world = Bukkit.getWorld(ModeWorlds.HUB);
+        if (world != null) world.removePluginChunkTickets(plugin);
+        // Nobody can do anything here while the hub is off.
+        if (world != null && !Bukkit.isStopping()) for (Player p : world.getPlayers()) if (!inMatch.test(p)) p.teleport(way(store.place(p.getUniqueId())));
+    }
+
+    // ---- what the listeners ask
+
+    boolean protects(World world) {
+        return world.getName().equals(ModeWorlds.HUB) && settings.getBoolean("hub.protect");
+    }
+
+    boolean mayBuild(Player p) {
+        return inMatch.test(p) || editing.contains(p.getUniqueId()) && p.hasPermission(ADMIN);
+    }
+
+    boolean inMatch(Player p) {
+        return inMatch.test(p);
+    }
+
+    /** At the hub itself, not in an arena of the same world. */
+    boolean atHub(Location at) {
+        if (at.getWorld() == null) return false;
+        if (at.getWorld().getName().equals(ModeWorlds.HUB)) return at.getZ() < ARENAS_Z - 200;
+        return hub != null && at.getWorld().getName().equals(hub.world()) && Math.hypot(at.getX() - hub.x(), at.getZ() - hub.z()) < 64;
+    }
+
+    /** In the ready-made hub nobody is hurt or hungry. An own lobby keeps its own rules. */
+    boolean safe(Player p) {
+        return p.getWorld().getName().equals(ModeWorlds.HUB) && atHub(p.getLocation()) && !inMatch.test(p);
+    }
+
+    HubFigures figures() {
+        return figures;
+    }
+
+    boolean isPlate(Location block) {
+        return plate != null && block.getWorld().getName().equals(plate.world()) && block.getBlockX() == (int) Math.floor(plate.x())
+                && block.getBlockY() == (int) Math.floor(plate.y()) && block.getBlockZ() == (int) Math.floor(plate.z());
+    }
+
+    void plate(Player p) {
+        if (!inMatch.test(p) && once(p)) startParkour(p);
+    }
+
+    void click(Player p, String key) {
+        HubNpc n = npcs.get(key);
+        if (n != null && !inMatch.test(p) && once(p)) act(p, n);
+    }
+
+    private boolean once(Player p) {
+        long now = System.currentTimeMillis();
+        Long last = clicked.get(p.getUniqueId());
+        if (last != null && now - last < CLICK_MILLIS) return false;
+        clicked.put(p.getUniqueId(), now);
+        return true;
+    }
+
+    void gone(Player p) {
+        clicked.remove(p.getUniqueId());
+        editing.remove(p.getUniqueId());
+    }
+
+    void joined(Player p) {
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            Location to = hub == null || building ? null : hub.toLocation();
+            if (!p.isOnline() || to == null || p.isDead() || busy.apply(p) != null || inMatch.test(p)) return;
+            boolean here = p.getWorld().getName().equals(ModeWorlds.HUB) && atHub(p.getLocation());
+            if (here || settings.getBoolean("hub.on-join") && p.hasPermission(USE)) {
+                remember(p, p.getLocation());
+                p.teleport(to);
+            }
+        }, 5L); // after the first-join teleport to spawn
+    }
+
+    /** Keeps the place a player comes from, unless they are at the hub already. */
+    void remember(Player p, Location from) {
+        if (atHub(from) || inMatch.test(p) || from.getWorld().getName().equals(ModeWorlds.HUB)) return;
+        SavedLocation at = SavedLocation.of(from);
+        UUID u = p.getUniqueId();
+        db.async(() -> store.place(u, at));
+    }
+
+    // ---- every few ticks
+
+    private void rescue() {
+        World world = Bukkit.getWorld(ModeWorlds.HUB);
+        Location to = hub == null ? null : hub.toLocation();
+        if (world == null || to == null) return;
+        for (Player p : world.getPlayers()) {
+            if (p.getLocation().getY() < HubPlan.MIN_Y && safe(p) && !p.isFlying()) {
+                p.setFallDistance(0);
+                p.teleport(to);
+            }
+        }
+    }
+
+    private void second() {
+        if (building) return;
+        fillPads();
+        List<HubFigures.Wanted> wanted = new ArrayList<>();
+        for (HubNpc n : npcs.values()) {
+            Location at = n.hidden() ? null : n.place().toLocation();
+            if (at != null) wanted.add(new HubFigures.Wanted(n.id(), at, n.look(), label(n)));
+        }
+        Location board = plate == null || !settings.getBoolean("hub.parkour") ? null : plate.toLocation();
+        if (board != null) wanted.add(new HubFigures.Wanted(" board", board.add(0.5, 2.2, -5.5), null, board()));
+        String welcome = settings.get("hub.welcome").strip();
+        if (built && !welcome.isEmpty()) {
+            wanted.add(new HubFigures.Wanted(" welcome", new Location(Bukkit.getWorld(ModeWorlds.HUB), 0.5, HubPlan.GROUND + 4.2, 7.5), null,
+                    colours(welcome) + "\n§7" + Msg.tr(null, "Click a figure to play")));
+        }
+        figures.show(wanted);
+    }
+
+    private String label(HubNpc n) {
+        return n.name() + (n.about().isEmpty() ? "" : "\n§7" + Msg.tr(null, n.about())) + "\n" + state(n);
+    }
+
+    /** What is going on behind a figure. */
+    private String state(HubNpc n) {
+        if (closed(n)) return "§c" + Msg.tr(null, "Closed right now");
+        int playing = 0;
+        int waiting = 0;
+        switch (n.action().kind()) {
+            case GAME -> {
+                GameKind g = GameKind.find(n.action().value());
+                playing = arenas.playing(g);
+                waiting = arenas.waiting(g);
+            }
+            case GAMES -> {
+                for (GameKind g : GameKind.values()) {
+                    playing += arenas.playing(g);
+                    waiting += arenas.waiting(g);
+                }
+            }
+            case SURVIVAL -> {
+                for (Player p : Bukkit.getOnlinePlayers()) if (!p.getWorld().getName().equals(ModeWorlds.HUB) && !inMatch.test(p)) playing++;
+            }
+            case WORLD -> {
+                World w = Bukkit.getWorld(n.action().value());
+                playing = w == null ? 0 : w.getPlayers().size();
+            }
+            default -> { }
+        }
+        if (playing + waiting == 0) return "§e" + Msg.tr(null, "Click to play");
+        return "§e" + Msg.tr(null, playing + " playing") + (waiting > 0 ? "§7, §a" + Msg.tr(null, waiting + " waiting") : "");
+    }
+
+    private boolean closed(HubNpc n) {
+        Mode m = mode(n.id());
+        if (m != null && m.module() != null && !running.test(m.module())) return true;
+        return switch (n.action().kind()) {
+            case GAME -> !running.test("arenas") || arenas.openFor(GameKind.find(n.action().value())).isEmpty();
+            case GAMES -> !running.test("arenas") || !anyGame();
+            case WORLD -> Bukkit.getWorld(n.action().value()) == null;
+            case PARKOUR -> plate == null || !settings.getBoolean("hub.parkour");
+            default -> false;
+        };
+    }
+
+    private boolean anyGame() {
+        for (GameKind g : GameKind.values()) if (!arenas.openFor(g).isEmpty()) return true;
+        return false;
+    }
+
+    private String board() {
+        StringBuilder out = new StringBuilder("§b§l" + Msg.tr(null, "Endless parkour") + "\n§7" + Msg.tr(null, "Step on the golden plate"));
+        int n = 0;
+        for (HubStore.Best b : parkour.top()) {
+            if (++n > 5) break;
+            out.append("\n").append(n == 1 ? "§6" : n == 2 ? "§f" : n == 3 ? "§c" : "§7").append(n).append(". ").append(b.name()).append(" §b").append(b.jumps());
+        }
+        return out.toString();
+    }
+
+    /** Gives every game mode that can be played a figure in a free alcove, once. */
+    private void fillPads() {
+        if (!built || !settings.getBoolean("hub.auto-npcs")) return;
+        List<HubPlan.Pad> pads = HubPlan.get().pads();
+        Set<Integer> taken = new HashSet<>();
+        for (HubNpc n : npcs.values()) taken.add(n.pad());
+        for (Mode m : MODES) {
+            if (npcs.containsKey(m.id()) || m.module() != null && !running.test(m.module())) continue;
+            HubAction action = HubAction.parse(m.action());
+            if (action.kind() == HubAction.Kind.GAMES && !anyGame() || action.kind() == HubAction.Kind.GAME && arenas.openFor(GameKind.find(action.value())).isEmpty()) continue;
+            int pad = 0;
+            while (taken.contains(pad)) pad++;
+            if (pad >= pads.size()) return; // "All games" still leads to the rest
+            taken.add(pad);
+            HubPlan.Pad at = pads.get(pad);
+            keep(new HubNpc(m.id(), m.look(), action, CHAT.get(at.colour()) + "§l" + Msg.tr(null, m.name()), m.about(),
+                    new SavedLocation(ModeWorlds.HUB, at.x(), at.y(), at.z(), at.yaw(), 0), pad, false));
+        }
+        if (!npcs.containsKey(PARKOUR) && settings.getBoolean("hub.parkour")) {
+            keep(new HubNpc(PARKOUR, "frog", HubAction.parse(PARKOUR), "§b§l" + Msg.tr(null, "Endless parkour"), "The way never ends. How far can you get?",
+                    new SavedLocation(ModeWorlds.HUB, 5.5, HubPlan.GROUND + 1, -15.5, 0, 0), -1, false));
+        }
+    }
+
+    private void keep(HubNpc n) {
+        npcs.put(n.id(), n);
+        db.async(() -> store.save(n));
+    }
+
+    static String colours(String text) {
+        return text.replaceAll("&([0-9a-fk-orA-FK-OR])", "§$1");
+    }
+
+    // ---- where a click leads
+
+    private void act(Player p, HubNpc n) {
+        if (!p.hasPermission(USE)) {
+            Msg.err(p, "You don't have permission.");
+            return;
+        }
+        if (closed(n)) {
+            Msg.err(p, "That is closed right now.");
+            return;
+        }
+        switch (n.action().kind()) {
+            case SURVIVAL -> back(p);
+            case WORLD -> {
+                World w = Bukkit.getWorld(n.action().value());
+                String no = busy.apply(p);
+                if (no != null) Msg.err(p, no);
+                else teleports.teleport(p, w.getSpawnLocation().add(0.5, 0, 0.5), "hub", w.getName(), true, null);
+            }
+            case GAME -> p.performCommand("arena join " + n.action().value());
+            case GAMES -> p.performCommand("arena menu");
+            case PARKOUR -> startParkour(p);
+            case COMMAND -> p.performCommand(n.action().value());
+        }
+    }
+
+    private void startParkour(Player p) {
+        if (!atHub(p.getLocation())) {
+            Msg.err(p, "Go to the hub first: /hub");
+            return;
+        }
+        String no = busy.apply(p);
+        if (no == null) no = parkour.start(p);
+        if (no != null) Msg.err(p, no);
+    }
+
+    /** Where a player goes from the hub: their last place, or the server's spawn. */
+    private Location way(SavedLocation last) {
+        Location to = last == null || last.world().equals(ModeWorlds.HUB) ? null : last.toLocation();
+        to = to == null ? null : ground(to);
+        if (to == null) to = spawn.get();
+        return to.getWorld() != null && !atHub(to) ? to : Bukkit.getWorlds().get(0).getSpawnLocation().add(0.5, 0, 0.5);
+    }
+
+    /** Whoever left in mid-air comes back on the ground below; null when only the void or lava is there. Swimmers go on swimming. */
+    private static Location ground(Location at) {
+        Location safe = SafeLocation.adjust(at);
+        if (safe != null) return safe;
+        Block b = at.getBlock();
+        if (!b.isPassable() || b.isLiquid()) return b.getType() == Material.LAVA ? null : at;
+        while (b.isPassable() && !b.isLiquid()) {
+            if (b.getY() <= at.getWorld().getMinHeight()) return null;
+            b = b.getRelative(0, -1, 0);
+        }
+        if (b.getType() == Material.LAVA) return null;
+        Location to = at.clone();
+        to.setY(b.getY() + 1);
+        return to;
+    }
+
+    private void back(Player p) {
+        if (!atHub(p.getLocation())) {
+            Msg.info(p, "You are not at the hub.");
+            return;
+        }
+        Tasks.db(plugin, db, () -> store.place(p.getUniqueId()), last -> {
+            if (!p.isOnline() || inMatch.test(p) || !atHub(p.getLocation())) return;
+            String no = busy.apply(p);
+            if (no != null) {
+                Msg.err(p, no);
+                return;
+            }
+            teleports.cancel(p, null);
+            p.setFallDistance(0);
+            p.teleportAsync(way(last)).thenAccept(ok -> Tasks.sync(plugin, () -> {
+                if (!Boolean.TRUE.equals(ok)) Msg.err(p, "The teleport was blocked.");
+            }));
+        });
+    }
+
+    private void go(Player p) {
+        Location to = hub == null || building ? null : hub.toLocation();
+        if (to == null) {
+            Msg.err(p, building ? "The hub is being built. Try again in a moment." : "There is no hub yet." + (p.hasPermission(ADMIN) ? " /hub build makes one." : ""));
+            return;
+        }
+        String no = inMatch.test(p) ? "Not during a match. /arena leave takes you out." : busy.apply(p);
+        if (no != null) Msg.err(p, no);
+        else {
+            remember(p, p.getLocation());
+            teleports.teleport(p, to, "hub", "the hub", false, null);
+        }
+    }
+
+    private void menu(Player p) {
+        MenuManager.open(p, MenuManager.paged("Hub", () -> {
+            List<MenuManager.Entry> entries = new ArrayList<>();
+            for (HubNpc n : npcs.values()) {
+                if (n.hidden()) continue;
+                Mode m = mode(n.id());
+                Material icon = m == null ? null : Material.matchMaterial(m.icon());
+                entries.add(new MenuManager.Entry(Items.make(icon != null ? icon : n.id().equals(PARKOUR) ? Material.FEATHER : Material.COMPASS, 1, n.name(),
+                        List.of("§7" + n.about(), state(n))), e -> {
+                    MenuManager.close(p);
+                    HubNpc now = npcs.get(n.id());
+                    if (now != null && !now.hidden()) act(p, now);
+                }));
+            }
+            return entries;
+        }));
+    }
+
+    // ---- /hub
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
+        if (STAFF.contains(sub)) {
+            if (sender.hasPermission(ADMIN)) staff(sender, sub, args);
+            else Msg.err(sender, "You don't have permission.");
+            return true;
+        }
+        if (sub.equals("top")) {
+            if (parkour.top().isEmpty()) Msg.info(sender, "Nobody has jumped yet.");
+            int n = 0;
+            for (HubStore.Best b : parkour.top()) Msg.info(sender, ++n + ". §f" + b.name() + " §7" + b.jumps());
+            return true;
+        }
+        if (sub.equals("help") || !(sender instanceof Player p)) {
+            Msg.info(sender, "/hub takes you to the hub, /hub back to where you were. Also: /hub menu, /hub parkour, /hub top");
+            if (sender.hasPermission(ADMIN)) {
+                Msg.info(sender, "Staff: /hub build makes a ready hub, /hub games builds arenas for it, /hub edit lets you build there. /hub setspawn and /hub setparkour use your own lobby. /hub npc changes the figures.");
+            }
+            return true;
+        }
+        switch (sub) {
+            case "" -> go(p);
+            case "back", "leave" -> back(p);
+            case "menu" -> menu(p);
+            case PARKOUR -> {
+                if (!inMatch.test(p)) startParkour(p);
+            }
+            default -> Msg.info(p, "/hub takes you to the hub, /hub back to where you were. Also: /hub menu, /hub parkour, /hub top");
+        }
+        return true;
+    }
+
+    private void log(CommandSender by, String action, String detail) {
+        audit.record(by.getName(), "hub." + action, "", detail);
+    }
+
+    private void staff(CommandSender by, String sub, String[] args) {
+        if (building) {
+            Msg.err(by, "The hub is being built. Try again in a moment.");
+            return;
+        }
+        switch (sub) {
+            case "build" -> {
+                if (built) Msg.err(by, "The hub stands already: /hub takes you there. /hub rebuild puts it back as it was at first.");
+                else if (store.get("world") == null && ModeWorlds.folderExists(ModeWorlds.HUB)) Msg.err(by, "There is already a folder called " + ModeWorlds.HUB + " on the server that Minecord did not make. Move it away first.");
+                else build(by, false);
+            }
+            case "rebuild" -> {
+                if (!built) Msg.err(by, "There is no hub yet. /hub build makes one.");
+                else if (!confirm.check(by.getName(), sub)) Msg.info(by, "This puts every block of the hub back as it was at first. What you built there is lost. Figures and records stay. Type it again within 30 seconds to confirm.");
+                else build(by, true);
+            }
+            case "games" -> games(by);
+            case "npc" -> npc(by, args);
+            default -> {
+                if (by instanceof Player p) place(p, sub);
+                else Msg.err(by, "Only players can do that: it uses the place where you stand.");
+            }
+        }
+    }
+
+    private void place(Player p, String sub) {
+        switch (sub) {
+            case "edit" -> {
+                if (editing.remove(p.getUniqueId())) Msg.ok(p, "The hub is protected from you again.");
+                else {
+                    editing.add(p.getUniqueId());
+                    Msg.ok(p, "You can build in the hub now. /hub edit again ends it.");
+                }
+            }
+            case "setspawn" -> {
+                hub = SavedLocation.of(p.getLocation());
+                SavedLocation now = hub;
+                db.async(() -> store.put("spawn", Places.write(now)));
+                log(p, sub, now.describe());
+                Msg.ok(p, "/hub leads here now." + (now.world().equals(ModeWorlds.HUB) ? "" : " This is not the ready-made hub, so protect the place yourself."));
+            }
+            default -> {
+                Location at = p.getLocation().getBlock().getLocation();
+                if (!at.getBlock().getType().isAir() && at.getBlock().getType() != Material.LIGHT_WEIGHTED_PRESSURE_PLATE || !at.getBlock().getRelative(0, -1, 0).getType().isSolid()) {
+                    Msg.err(p, "Stand on a full block, with nothing where your feet are.");
+                    return;
+                }
+                parkour.stop();
+                at.getBlock().setType(Material.LIGHT_WEIGHTED_PRESSURE_PLATE);
+                plate = SavedLocation.of(at);
+                SavedLocation now = plate;
+                db.async(() -> store.put(PARKOUR, Places.write(now)));
+                log(p, sub, now.describe());
+                Msg.ok(p, "The parkour starts on this plate now. It uses the air from " + JumpCourse.LOW + " to " + (JumpCourse.HIGH + 4) + " blocks above, " + JumpCourse.RADIUS + " blocks to each side.");
+            }
+        }
+    }
+
+    // ---- building
+
+    private World prepareWorld() {
+        World world = ModeWorlds.hubWorld();
+        if (world == null) return null;
+        world.setGameRule(GameRule.DO_MOB_SPAWNING, false);
+        world.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
+        world.setGameRule(GameRule.DO_WEATHER_CYCLE, false);
+        world.setGameRule(GameRule.DO_FIRE_TICK, false);
+        world.setGameRule(GameRule.MOB_GRIEFING, false);
+        world.setGameRule(GameRule.RANDOM_TICK_SPEED, 0);
+        return world;
+    }
+
+    private void build(CommandSender by, boolean again) {
+        store.put("world", ModeWorlds.HUB);
+        World world = prepareWorld();
+        if (world == null) {
+            Msg.err(by, "The world could not be created (see the server log).");
+            return;
+        }
+        building = true;
+        parkour.stop();
+        figures.clear();
+        Msg.info(by, "Building the hub. This takes about a minute; the server keeps running.");
+        HubPlan plan = HubPlan.get();
+        if (!again) {
+            world.setTime(6000);
+            world.setStorm(false);
+            world.setSpawnLocation(0, HubPlan.GROUND + 1, 15);
+        }
+        ready(world, () -> {
+            Runnable put = () -> put(world, plan, () -> built(by, world));
+            if (!again) put.run();
+            else blocks.box(world, HubPlan.MIN_X, HubPlan.MIN_Y, HubPlan.MIN_Z, HubPlan.MAX_X, HubPlan.MAX_Y, HubPlan.MAX_Z,
+                    (x, y, z) -> plan.at(x, y, z) == null ? Material.AIR : null, put);
+        });
+    }
+
+    /** Makes the land under the hub in the background, so the server does not wait for it, and keeps it loaded until the hub stands. */
+    private void ready(World world, Runnable then) {
+        List<java.util.concurrent.CompletableFuture<?>> chunks = new ArrayList<>();
+        for (int x = HubPlan.MIN_X >> 4; x <= HubPlan.MAX_X >> 4; x++) {
+            for (int z = HubPlan.MIN_Z >> 4; z <= HubPlan.MAX_Z >> 4; z++) chunks.add(world.getChunkAtAsync(x, z).thenAccept(c -> c.addPluginChunkTicket(plugin)));
+        }
+        java.util.concurrent.CompletableFuture.allOf(chunks.toArray(new java.util.concurrent.CompletableFuture<?>[0])).whenComplete((ok, error) -> Tasks.sync(plugin, () -> {
+            if (building) then.run(); // not when the module was switched off meanwhile
+        }));
+    }
+
+    private void put(World world, HubPlan plan, Runnable done) {
+        List<HubPlan.Spot> spots = plan.spots();
+        Map<String, BlockData> known = new HashMap<>();
+        BukkitTask[] task = new BukkitTask[1];
+        task[0] = Bukkit.getScheduler().runTaskTimer(plugin, new Runnable() {
+            private int next;
+
+            @Override
+            public void run() {
+                for (int i = 0; i < BLOCKS_PER_TICK && next < spots.size(); i++) {
+                    HubPlan.Spot s = spots.get(next++);
+                    BlockData data = known.computeIfAbsent(s.block(), HubModule.this::block);
+                    if (!world.getBlockAt(s.x(), s.y(), s.z()).getBlockData().equals(data)) world.getBlockAt(s.x(), s.y(), s.z()).setBlockData(data, false);
+                }
+                if (next < spots.size()) return;
+                task[0].cancel();
+                tasks.remove(task[0]);
+                done.run();
+            }
+        }, 1, 1);
+        tasks.add(task[0]);
+    }
+
+    /** Air for a block this Minecraft version does not know, so one name can't stop the whole hub. */
+    private BlockData block(String text) {
+        try {
+            return Bukkit.createBlockData("minecraft:" + text);
+        } catch (IllegalArgumentException e) {
+            plugin.getLogger().warning("The hub uses a block this server does not know: " + text);
+            return Material.AIR.createBlockData();
+        }
+    }
+
+    private void built(CommandSender by, World world) {
+        building = false;
+        world.removePluginChunkTickets(plugin);
+        boolean first = !built;
+        built = true;
+        if (first || hub == null) hub = new SavedLocation(world.getName(), 0.5, HubPlan.GROUND + 1, 15.5, 180, 0);
+        if (first || plate == null) plate = new SavedLocation(world.getName(), 0, HubPlan.GROUND + 1, HubPlan.PARKOUR_Z, 0, 0);
+        SavedLocation spawnNow = hub;
+        SavedLocation plateNow = plate;
+        db.async(() -> {
+            store.put("spawn", Places.write(spawnNow));
+            store.put(PARKOUR, Places.write(plateNow));
+            store.put("built", "1");
+        });
+        log(by, first ? "build" : "rebuild", world.getName());
+        Msg.ok(by, "The hub is ready. Every game mode that is switched on gets a figure by itself.");
+        if (running.test("arenas") && !arenas.buildable().isEmpty()) Msg.info(by, "/hub games builds an arena for each game that has none yet.");
+        if (by instanceof Player p && p.isOnline() && !atHub(p.getLocation())) go(p);
+    }
+
+    /** One arena for every game that can be made without a map, one after the other. */
+    private void games(CommandSender by) {
+        if (!running.test("arenas")) {
+            Msg.err(by, "Arenas are switched off: /settings set arenas.enabled on");
+            return;
+        }
+        if (!built) {
+            Msg.err(by, "There is no hub yet. /hub build makes one.");
+            return;
+        }
+        List<GameKind> todo = new ArrayList<>(arenas.buildable());
+        if (todo.isEmpty()) {
+            Msg.info(by, "Every game that can be built by itself has an arena.");
+            return;
+        }
+        log(by, "games", String.join(", ", todo.stream().map(GameKind::id).toList()));
+        nextGame(by, todo);
+    }
+
+    private void nextGame(CommandSender by, List<GameKind> todo) {
+        if (todo.isEmpty()) {
+            Msg.ok(by, "The arenas are ready. Their figures appear in the hub.");
+            return;
+        }
+        GameKind game = todo.remove(0);
+        // Every game has its own place, so one that was deleted can be built again there only when its blocks are gone.
+        arenas.buildFor(by, Bukkit.getWorld(ModeWorlds.HUB), game.ordinal() * 80, HubPlan.GROUND, ARENAS_Z, game, () -> nextGame(by, todo));
+    }
+
+    // ---- figures
+
+    private void npc(CommandSender by, String[] args) {
+        String what = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "";
+        String id = args.length > 2 ? args[2].toLowerCase(Locale.ROOT) : "";
+        String text = Lookup.rest(args, 3);
+        HubNpc n = npcs.get(id);
+        if (n != null && n.hidden()) n = null;
+        if (what.equals("list")) {
+            if (npcs.values().stream().allMatch(HubNpc::hidden)) Msg.info(by, "There are no figures.");
+            for (HubNpc one : npcs.values()) if (!one.hidden()) Msg.info(by, "§f" + one.id() + "§7: " + one.look() + ", " + one.action().text() + ", " + one.place().describe());
+            return;
+        }
+        if (!NPC.contains(what) || id.isEmpty() || !Names.isValid(id) || text.isEmpty() && !what.equals("move") && !what.equals("delete") && !what.equals("about")) {
+            Msg.info(by, "/hub npc create <name> <mob> <action> puts a figure where you stand. Also: list, move <name>, look <name> <mob>, name <name> <text>, about <name> <text>, action <name> <action>, delete <name>.");
+            Msg.info(by, "Actions: survival, world <world>, game <game>, games, parkour, command <command>. Players run a command themselves, with their own permissions.");
+            return;
+        }
+        if (n == null && !what.equals("create")) {
+            Msg.err(by, "There is no figure called " + id + ". See /hub npc list.");
+            return;
+        }
+        HubNpc now;
+        switch (what) {
+            case "create" -> {
+                HubAction action = HubAction.parse(Lookup.rest(args, 4));
+                if (n != null) {
+                    Msg.err(by, "There is already a figure called " + id + ".");
+                    return;
+                }
+                if (!(by instanceof Player p)) {
+                    Msg.err(by, "Only players can do that: it uses the place where you stand.");
+                    return;
+                }
+                if (HubFigures.look(args[3]) == null || action == null) {
+                    Msg.err(by, HubFigures.look(args[3]) == null ? "There is no mob called " + args[3] + " that can stand here." : "Write what a click does: " + String.join(", ", HubAction.WORDS) + ".");
+                    return;
+                }
+                now = new HubNpc(id, args[3].toLowerCase(Locale.ROOT), action, "§b§l" + args[2], "", SavedLocation.of(p.getLocation()), -1, false);
+            }
+            case "move" -> {
+                if (!(by instanceof Player p)) {
+                    Msg.err(by, "Only players can do that: it uses the place where you stand.");
+                    return;
+                }
+                now = n.place(SavedLocation.of(p.getLocation()));
+            }
+            case "look" -> {
+                if (HubFigures.look(text) == null) {
+                    Msg.err(by, "There is no mob called " + text + " that can stand here.");
+                    return;
+                }
+                now = n.look(text.toLowerCase(Locale.ROOT));
+            }
+            case "name" -> now = n.name(colours(text));
+            case "about" -> now = n.about(colours(text));
+            case "action" -> {
+                HubAction action = HubAction.parse(text);
+                if (action == null) {
+                    Msg.err(by, "Write what a click does: " + String.join(", ", HubAction.WORDS) + ".");
+                    return;
+                }
+                now = n.action(action);
+            }
+            default -> {
+                log(by, "npc.delete", id);
+                // One that the hub made itself would come back, so it is only hidden.
+                if (mode(id) != null || id.equals(PARKOUR)) keep(n.hide());
+                else {
+                    npcs.remove(id);
+                    db.async(() -> store.delete(id));
+                }
+                Msg.ok(by, "Removed " + id + ".");
+                return;
+            }
+        }
+        keep(now);
+        log(by, "npc." + what, id + " " + text);
+        Msg.ok(by, "Saved " + id + ".");
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        boolean staff = sender.hasPermission(ADMIN);
+        if (args.length == 1) {
+            List<String> out = new ArrayList<>(List.of("back", "menu", PARKOUR, "top", "help"));
+            if (staff) out.addAll(STAFF);
+            return Lookup.matching(out, args);
+        }
+        if (!staff || !args[0].equalsIgnoreCase("npc")) return List.of();
+        String what = args[1].toLowerCase(Locale.ROOT);
+        if (args.length == 2) return Lookup.matching(NPC, args);
+        if (args.length == 3) return what.equals("create") || what.equals("list") ? List.of() : Lookup.matching(npcs.values().stream().filter(n -> !n.hidden()).map(HubNpc::id).toList(), args);
+        if (args.length == 4 && (what.equals("create") || what.equals("look"))) return Lookup.matching(HubFigures.looks(), args);
+        int action = what.equals("create") ? 5 : what.equals("action") ? 4 : 0;
+        if (args.length == action) return Lookup.matching(HubAction.WORDS, args);
+        if (action > 0 && args.length == action + 1) {
+            if (args[action - 1].equalsIgnoreCase("game")) return Lookup.matching(java.util.Arrays.stream(GameKind.values()).map(GameKind::id).toList(), args);
+            if (args[action - 1].equalsIgnoreCase("world")) return Lookup.matching(Bukkit.getWorlds().stream().map(World::getName).toList(), args);
+        }
+        return List.of();
+    }
+}
