@@ -85,6 +85,9 @@ jobs:
 
   publish:
     needs: [check, build]
+    # GitHub does not always have a free Mac. Then the rest is published without the macOS files;
+    # "Re-run failed jobs" on the same run adds them later.
+    if: ${{ !cancelled() && needs.check.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -110,6 +113,8 @@ jobs:
         working-directory: files
         run: |
           set -euo pipefail
+          # Each file is only there when its build and its try-out passed.
+          ls minecord.jar MineCord-Launcher-Windows.exe MineCord-Launcher-Linux.deb MineCord-Launcher-Linux.AppImage
           sha256sum minecord.jar > minecord.jar.sha256
           sha256sum MineCord-Launcher-* > launcher-checksums.txt
 
