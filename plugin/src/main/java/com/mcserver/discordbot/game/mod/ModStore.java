@@ -19,8 +19,15 @@ public class ModStore {
 
     private final Database db;
 
+    private volatile java.util.function.Consumer<Punishment> listener = p -> { };
+
     public ModStore(Database db) {
         this.db = db;
+    }
+
+    /** Told about each new mute and warning, on the thread that stored it. */
+    public void onAdd(java.util.function.Consumer<Punishment> to) {
+        this.listener = to;
     }
 
     /** Stores a new punishment (its {@code id} is ignored) and returns it with the id the database gave it. */
@@ -34,8 +41,10 @@ public class ModStore {
             Long rowId = db.queryOne("SELECT last_insert_rowid()", r -> r.getLong(1));
             id[0] = rowId == null ? 0 : rowId;
         });
-        return new Punishment(id[0], p.target(), p.targetName(), p.actor(), p.actorName(), p.kind(), p.reason(),
+        Punishment stored = new Punishment(id[0], p.target(), p.targetName(), p.actor(), p.actorName(), p.kind(), p.reason(),
                 p.createdAt(), p.expiresAt(), p.revokedAt(), p.revokedBy());
+        listener.accept(stored);
+        return stored;
     }
 
     public Punishment get(long id) {

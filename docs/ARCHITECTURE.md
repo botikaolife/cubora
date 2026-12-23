@@ -89,6 +89,6 @@ Vault, PlaceholderAPI, LuckPerms, Geyser/Floodgate, WorldEdit/FAWE and region to
 
 ## Packaging and CI
 
-Avoid automatic polling, scheduled builds and repeated test loops. No build is run by Claude Code.
+Avoid automatic polling, scheduled builds and repeated test loops. Build once when a change is done. The same source gives the same jar, byte for byte (`project.build.outputTimestamp`).
 
-The owner controls local Maven runs. Claude Code does not execute Maven or tests automatically. GitHub Actions are manual-only by default. The owner may dispatch `.github/workflows/ci.yml` when a remote checkpoint is wanted; Claude must not dispatch it without explicit instruction. The release workflow is also manual and confirmation-gated. A local owner-reported Maven success, a GitHub CI result and live-server verification are separate evidence levels.
+GitHub Actions are manual-only by default. The owner may dispatch `.github/workflows/ci.yml` when a remote checkpoint is wanted; Claude must not dispatch it without explicit instruction. The release workflow is also manual and confirmation-gated. A local owner-reported Maven success, a GitHub CI result and live-server verification are separate evidence levels.

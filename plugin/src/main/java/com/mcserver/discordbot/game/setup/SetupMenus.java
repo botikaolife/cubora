@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.game.setup;
 
+import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.game.gui.Items;
 import com.mcserver.discordbot.game.gui.LoreWrap;
 import com.mcserver.discordbot.game.gui.MenuManager;
@@ -98,7 +99,7 @@ public final class SetupMenus {
                     try {
                         setup.choose(draft, preset.id());
                     } catch (SettingException ex) {
-                        player.sendMessage("§c" + ex.getMessage());
+                        Msg.raw(player, "§c" + ex.getMessage());
                         return;
                     }
                     MenuManager.push(player, review(draft));
@@ -137,7 +138,7 @@ public final class SetupMenus {
                     try {
                         setup.toggle(draft, line.module().id());
                     } catch (SettingException ex) {
-                        player.sendMessage("§c" + ex.getMessage());
+                        Msg.raw(player, "§c" + ex.getMessage());
                     }
                     MenuManager.refresh(player);
                 });
@@ -218,7 +219,7 @@ public final class SetupMenus {
                     try {
                         setup.toggle(draft, moduleId);
                     } catch (SettingException ex) {
-                        player.sendMessage("§c" + ex.getMessage());
+                        Msg.raw(player, "§c" + ex.getMessage());
                     }
                     MenuManager.refresh(player);
                 });
@@ -291,7 +292,7 @@ public final class SetupMenus {
     private static boolean allowed(Player player) {
         if (player.hasPermission(PERMISSION)) return true;
         MenuManager.close(player);
-        player.sendMessage("§cYou no longer have permission to run setup.");
+        Msg.raw(player, "§cYou no longer have permission to run setup.");
         return false;
     }
 

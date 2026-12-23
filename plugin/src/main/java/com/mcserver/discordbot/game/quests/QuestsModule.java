@@ -159,12 +159,12 @@ public final class QuestsModule implements CommandExecutor, TabCompleter, Listen
                 Msg.err(sender, "Could not load your quests.");
                 return;
             }
-            sender.sendMessage("§8§m      §r §bToday's quests §7(new at midnight UTC) §8§m      ");
+            Msg.raw(sender, "§8§m      §r §bToday's quests §7(new at midnight UTC) §8§m      ");
             for (QuestCatalog.Quest q : quests) {
                 QuestStore.State s = states.getOrDefault(q.id(), new QuestStore.State(0, false));
                 String reward = (q.cents() > 0 ? Money.format(q.cents(), config.currencySymbol()) : "")
                         + (q.seasonXp() > 0 ? (q.cents() > 0 ? " + " : "") + q.seasonXp() + " season XP" : "");
-                sender.sendMessage((s.completed() ? "§a✔ " : "§7• ") + "§f" + q.describe() + " §8(" + Math.min(s.progress(), q.count()) + "/" + q.count() + ")"
+                Msg.raw(sender, (s.completed() ? "§a✔ " : "§7• ") + "§f" + q.describe() + " §8(" + Math.min(s.progress(), q.count()) + "/" + q.count() + ")"
                         + (reward.isEmpty() ? "" : " §7- " + reward));
             }
         });

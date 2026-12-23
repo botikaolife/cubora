@@ -37,13 +37,17 @@ The packaged jar is `plugin/target/minecord.jar`.
 
 ## Data and backups
 
-MineCord's current local database is stored under `plugins/Minecord/`. Back up the entire MineCord data directory before upgrades or migrations. When the server is running, SQLite may also have WAL/SHM sidecar files; stop the server or use a consistent backup procedure before copying the database.
+MineCord's current local database is stored under `plugins/Minecord/`. Back up the entire MineCord data directory before upgrades ([`docs/UPGRADING.md`](docs/UPGRADING.md)). When the server is running, SQLite may also have WAL/SHM sidecar files; stop the server or use a consistent backup procedure before copying the database.
 
 Disabling a module should retain its data. Do not manually delete tables or configuration keys to turn a feature off.
 
 ## Profiles and modules
 
 The target product includes editable presets for Friends SMP, Creator/YouTuber SMP, Lifesteal, Survival, Hardcore, Creative/Building, Factions, Skyblock, Prison, Minigames, Roleplay and Custom. Not every preset or module is available in the current early-stage build. Check `docs/ROADMAP.md` and `docs/FEATURE_CATALOG.md` before planning a production setup.
+
+## Before you open the server
+
+Run `/minecord check`. It looks at Java, the Paper version, the bot, accounts, backups, the database, disk space and other plugins, and says what to do. More help is in [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md).
 
 ## Troubleshooting
 

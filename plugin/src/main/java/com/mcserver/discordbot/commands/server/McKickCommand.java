@@ -17,7 +17,8 @@ import java.util.regex.Pattern;
 /** {@code !mckick <name> [reason]}: kicks an online Minecraft player (the plain {@code kick} is for Discord members). */
 public class McKickCommand implements BotCommand {
 
-    static final Pattern NAME = Pattern.compile("^[A-Za-z0-9_]{3,16}$");
+    /** The dot is what Floodgate puts in front of Bedrock names. */
+    static final Pattern NAME = Pattern.compile("^(?:[A-Za-z0-9_]{3,16}|\\.[A-Za-z0-9_]{1,16})$");
 
     private final AdminGuard guard;
     private final ServerBridge bridge;

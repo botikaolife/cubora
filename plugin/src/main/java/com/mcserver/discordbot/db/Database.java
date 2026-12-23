@@ -33,7 +33,7 @@ public final class Database implements AutoCloseable {
         return thread;
     });
 
-    private Database(String url) {
+    private Database(String url, File file) {
         try {
             // Instantiated directly (not via DriverManager) so it works regardless of
             // which classloader the server's own copy of the driver lives in.
@@ -46,6 +46,7 @@ public final class Database implements AutoCloseable {
                 st.execute("PRAGMA foreign_keys = ON");
                 st.execute("PRAGMA busy_timeout = 5000");
             }
+            if (file != null) keepCopy(file);
             migrate();
         } catch (SQLException e) {
             throw new DatabaseException("Could not open the SQLite database", e);
@@ -56,12 +57,26 @@ public final class Database implements AutoCloseable {
     public static Database open(File file) {
         File parent = file.getAbsoluteFile().getParentFile();
         if (parent != null && !parent.exists()) parent.mkdirs();
-        return new Database("jdbc:sqlite:" + file.getAbsolutePath());
+        return new Database("jdbc:sqlite:" + file.getAbsolutePath(), file.getAbsoluteFile());
     }
 
     /** A throwaway in-memory database, for tests. */
     public static Database openInMemory() {
-        return new Database("jdbc:sqlite::memory:");
+        return new Database("jdbc:sqlite::memory:", null);
+    }
+
+    /** Writes a complete copy to a file that does not exist yet. */
+    public synchronized void copyTo(File target) {
+        update("VACUUM INTO ?", target.getAbsolutePath());
+    }
+
+    /** Before an existing database is upgraded, a copy is kept next to it: an older version can't read an upgraded one. */
+    private void keepCopy(File file) {
+        int version = schemaVersion();
+        if (version == 0 || version >= Migrations.latestVersion()) return;
+        String name = file.getName().replaceFirst("\\.db$", "");
+        File copy = new File(file.getParentFile(), name + "-before-upgrade-v" + version + ".db");
+        if (!copy.exists()) copyTo(copy);
     }
 
     public synchronized int schemaVersion() {

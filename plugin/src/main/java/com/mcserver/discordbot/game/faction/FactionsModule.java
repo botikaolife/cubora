@@ -19,6 +19,7 @@ import com.mcserver.discordbot.game.util.Confirm;
 import com.mcserver.discordbot.game.util.Invites;
 import com.mcserver.discordbot.game.util.Lookup;
 import com.mcserver.discordbot.game.util.Money;
+import com.mcserver.discordbot.game.hook.Outside;
 import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.game.util.Names;
 import com.mcserver.discordbot.game.util.Places;
@@ -56,6 +57,9 @@ public final class FactionsModule extends LandGuard implements CommandExecutor, 
     public static final String BYPASS = "minecord.factions.bypass";
 
     private final Plugin plugin;
+    private final Outside outside;
+    /** Asks other plugins through the API's claim event. */
+    private volatile java.util.function.BiPredicate<Player, org.bukkit.Chunk> mayClaim = (player, chunk) -> true;
     private final Database db;
     private final GameConfig config;
     private final SettingsService settings;
@@ -70,7 +74,8 @@ public final class FactionsModule extends LandGuard implements CommandExecutor, 
     private boolean loaded;
 
     public FactionsModule(Plugin plugin, Database db, GameConfig config, SettingsService settings, FactionStore store, TeleportService teleports,
-                          ModService mod, PlayerDirectory directory, AuditLog audit) {
+                          ModService mod, PlayerDirectory directory, AuditLog audit, Outside outside) {
+        this.outside = outside;
         this.plugin = plugin;
         this.db = db;
         this.config = config;
@@ -359,10 +364,18 @@ public final class FactionsModule extends LandGuard implements CommandExecutor, 
         }
     }
 
+    public void mayClaim(java.util.function.BiPredicate<Player, org.bukkit.Chunk> asked) {
+        this.mayClaim = asked;
+    }
+
     private void claim(Player p, Faction f) {
         String world = p.getWorld().getName();
         if (ModeWorlds.reserved(world) || WorldList.contains(settings.get("factions.blocked-worlds"), world)) {
             Msg.err(p, "Factions cannot claim land in this world.");
+            return;
+        }
+        if (!outside.allows(p, p.getLocation(), com.mcserver.discordbot.api.LandGuard.Use.CLAIM) || !mayClaim.test(p, p.getLocation().getChunk())) {
+            Msg.err(p, "This land is protected and cannot be claimed.");
             return;
         }
         Chunk c = chunk(p.getLocation());

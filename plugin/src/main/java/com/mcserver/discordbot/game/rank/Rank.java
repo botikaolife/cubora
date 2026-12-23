@@ -19,6 +19,7 @@ public record Rank(String id, int weight, String display, boolean isDefault, Map
     public static final String RTP_COST = "rtp-cost";
     /** Prefix of the per-kind cooldown keys: {@code cooldown.home}, {@code cooldown.rtp}, ... */
     public static final String COOLDOWN = "cooldown.";
+    static final String PERMISSION_PREFIX = "minecord.rank.";
     /** The value stored for "no limit" (homes only). */
     public static final long UNLIMITED = -1;
 
@@ -35,7 +36,7 @@ public record Rank(String id, int weight, String display, boolean isDefault, Map
 
     /** The permission that puts a player in this rank. */
     public String permission() {
-        return "minecord.rank." + id.toLowerCase(Locale.ROOT);
+        return PERMISSION_PREFIX + id.toLowerCase(Locale.ROOT);
     }
 
     /** The value this rank sets for {@code key}, or empty when it leaves it to {@code config.yml}. */

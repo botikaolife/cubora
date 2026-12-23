@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.linking;
 
+import com.mcserver.discordbot.game.util.Msg;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -28,7 +29,7 @@ public class DiscordUnlinkCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage("Only players can unlink a Discord account.");
+            Msg.raw(sender, "Only players can unlink a Discord account.");
             return true;
         }
         UUID uuid = player.getUniqueId();
@@ -48,7 +49,7 @@ public class DiscordUnlinkCommand implements CommandExecutor {
 
     private void tell(Player player, String message) {
         try {
-            plugin.getServer().getScheduler().runTask(plugin, () -> player.sendMessage(message));
+            plugin.getServer().getScheduler().runTask(plugin, () -> Msg.raw(player, message));
         } catch (IllegalStateException ignored) {
             // plugin is shutting down
         }

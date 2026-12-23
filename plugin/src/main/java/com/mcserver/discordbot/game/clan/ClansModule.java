@@ -179,6 +179,11 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
         db.async(() -> store.log(c.id, actor, action, detail, at));
     }
 
+    /** The clan of a player, or null. */
+    public Clan clanOf(UUID player) {
+        return book.of(player);
+    }
+
     /** What chat formats show for {@code {clan}}, or "". Any thread. */
     public String chatTag(UUID player) {
         return settings.getBoolean("clans.chat-tag") ? book.tagOf(player) : "";

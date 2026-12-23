@@ -333,7 +333,7 @@ public final class AuctionModule implements CommandExecutor, TabCompleter {
                 return;
             }
             for (AuctionStore.Listing l : rows) {
-                player.sendMessage("§7#" + l.id() + " §f" + l.summary() + " §8- " + (l.bidding()
+                Msg.raw(player, "§7#" + l.id() + " §f" + l.summary() + " §8- " + (l.bidding()
                         ? "§ebid " + fmt(l.bid() == null ? l.price() : l.bid()) : "§a" + fmt(l.price())));
             }
         });

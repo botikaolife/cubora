@@ -2,12 +2,8 @@ package com.mcserver.discordbot.game.teleport;
 
 import com.mcserver.discordbot.game.GameConfig;
 import com.mcserver.discordbot.game.util.Durations;
+import com.mcserver.discordbot.game.group.Clickable;
 import com.mcserver.discordbot.game.util.Msg;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.event.HoverEvent;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -76,17 +72,8 @@ public final class TpaService implements Listener {
         }, timeout * 20L));
 
         Msg.ok(sender, "Request sent to " + target.getName() + ". It expires in " + timeout + "s. Cancel with /tpcancel.");
-        String what = type == TpaRegistry.Type.TPA ? " wants to teleport to you." : " wants you to teleport to them.";
-        target.sendMessage(Component.text("[Minecord] ", NamedTextColor.AQUA)
-                .append(Component.text(sender.getName() + what, NamedTextColor.GRAY)));
-        target.sendMessage(Component.text("            ")
-                .append(Component.text("[Accept]", NamedTextColor.GREEN, TextDecoration.BOLD)
-                        .clickEvent(ClickEvent.runCommand("/tpaccept " + sender.getName()))
-                        .hoverEvent(HoverEvent.showText(Component.text("Click to accept"))))
-                .append(Component.text("  "))
-                .append(Component.text("[Deny]", NamedTextColor.RED, TextDecoration.BOLD)
-                        .clickEvent(ClickEvent.runCommand("/tpdeny " + sender.getName()))
-                        .hoverEvent(HoverEvent.showText(Component.text("Click to deny")))));
+        Msg.info(target, type == TpaRegistry.Type.TPA ? sender.getName() + " wants to teleport to you." : sender.getName() + " wants you to teleport to them.");
+        Clickable.answer(target, "/tpaccept " + sender.getName(), "/tpdeny " + sender.getName());
     }
 
     /** The request to answer: the named sender's, or the most recent one when no name is given. Null (with a message) if none. */
@@ -124,8 +111,8 @@ public final class TpaService implements Listener {
         long wait = teleports.cooldownRemaining(mover, "tpa");
         if (wait > 0) {
             // keep the request: it can still be accepted once the cooldown is over (until it expires)
-            Msg.err(target, (mover == target ? "You can" : sender.getName() + " can") + " use /tpa again in "
-                    + Durations.format(wait) + ".");
+            Msg.err(target, mover == target ? "You can use /tpa again in " + Durations.format(wait) + "."
+                    : sender.getName() + " can use /tpa again in " + Durations.format(wait) + ".");
             return;
         }
         drop(request);

@@ -23,6 +23,9 @@ public final class RankManager {
     private final Plugin plugin;
     private volatile RankSet ranks = RankSet.EMPTY;
 
+    /** Groups of a permission plugin: one with the name of a rank gives that rank. */
+    private volatile java.util.function.Function<java.util.UUID, java.util.Set<String>> groups = player -> java.util.Set.of();
+
     public RankManager(Plugin plugin) {
         this.plugin = plugin;
     }
@@ -52,7 +55,14 @@ public final class RankManager {
     public Optional<Rank> rankOf(Player player) {
         RankSet current = ranks;
         if (current.isEmpty()) return Optional.empty();
-        return current.resolve(RankLimits.holder(player::isPermissionSet, player::hasPermission));
+        java.util.Set<String> in = groups.apply(player.getUniqueId());
+        java.util.function.Predicate<String> holds = RankLimits.holder(player::isPermissionSet, player::hasPermission);
+        return current.resolve(node -> holds.test(node) || in.contains(node.substring(Rank.PERMISSION_PREFIX.length())));
+    }
+
+    /** Lower-case group names per online player. */
+    public void groups(java.util.function.Function<java.util.UUID, java.util.Set<String>> of) {
+        this.groups = of;
     }
 
     public RankSet all() {

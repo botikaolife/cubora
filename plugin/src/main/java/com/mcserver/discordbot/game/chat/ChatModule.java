@@ -38,10 +38,13 @@ public final class ChatModule implements Listener, CommandExecutor, TabCompleter
 
     private final SettingsService settings;
     private final RankManager ranks;
+    /** Fills in what other plugins offer. Only the owner's format goes through it, never a player's words. */
+    private final java.util.function.BiFunction<Player, String, String> outsideText;
     private java.util.function.Function<UUID, String> clanTag = u -> "";
     private final Set<UUID> local = ConcurrentHashMap.newKeySet();
 
-    public ChatModule(SettingsService settings, RankManager ranks) {
+    public ChatModule(SettingsService settings, RankManager ranks, java.util.function.BiFunction<Player, String, String> outsideText) {
+        this.outsideText = outsideText;
         this.settings = settings;
         this.ranks = ranks;
     }
@@ -74,7 +77,7 @@ public final class ChatModule implements Listener, CommandExecutor, TabCompleter
         boolean colours = settings.getBoolean("chat.colours") && player.hasPermission(COLOUR);
         String rank = rankName(player);
         String clan = clanTag.apply(player.getUniqueId());
-        String format = settings.get("chat.format");
+        String format = outsideText.apply(player, settings.get("chat.format"));
         String world = player.getWorld().getName();
         String name = player.getDisplayName();
         boolean isLocal = radius > 0 && local.contains(player.getUniqueId()) && !ChatFormat.shout(

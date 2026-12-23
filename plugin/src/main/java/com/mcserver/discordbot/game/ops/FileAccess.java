@@ -21,7 +21,7 @@ public final class FileAccess {
         }
     }
 
-    static void ownerOnly(Path file) {
+    public static void ownerOnly(Path file) {
         try {
             Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("rw-------"));
         } catch (IOException | UnsupportedOperationException e) {

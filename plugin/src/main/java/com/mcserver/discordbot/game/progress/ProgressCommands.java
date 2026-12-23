@@ -72,10 +72,10 @@ public final class ProgressCommands implements CommandExecutor, TabCompleter {
                 Msg.err(sender, "Could not load your achievements.");
                 return;
             }
-            sender.sendMessage("§8§m      §r §6Achievements §7(" + have.size() + "/" + Achievements.ALL.size() + ") §8§m      ");
+            Msg.raw(sender, "§8§m      §r §6Achievements §7(" + have.size() + "/" + Achievements.ALL.size() + ") §8§m      ");
             for (Achievements.Achievement a : Achievements.ALL) {
                 long reward = Achievements.reward(a, percent);
-                sender.sendMessage((have.contains(a.id()) ? "§a✔ §f" : "§8✘ §7") + a.name() + " §8- §7" + a.description()
+                Msg.raw(sender, (have.contains(a.id()) ? "§a✔ §f" : "§8✘ §7") + a.name() + " §8- §7" + a.description()
                         + (reward > 0 ? " §8(" + fmt(reward) + ")" : ""));
             }
         });
@@ -91,9 +91,9 @@ public final class ProgressCommands implements CommandExecutor, TabCompleter {
                     Msg.info(sender, "Nobody has season XP yet.");
                     return;
                 }
-                sender.sendMessage("§8§m      §r §bSeason " + season + " §8§m      ");
+                Msg.raw(sender, "§8§m      §r §bSeason " + season + " §8§m      ");
                 int rank = 0;
-                for (Progression.SeasonEntry e : rows) sender.sendMessage("§7" + (++rank) + ". §f" + e.name() + " §8- §e" + e.xp() + " XP");
+                for (Progression.SeasonEntry e : rows) Msg.raw(sender, "§7" + (++rank) + ". §f" + e.name() + " §8- §e" + e.xp() + " XP");
             });
             return;
         }
@@ -120,7 +120,7 @@ public final class ProgressCommands implements CommandExecutor, TabCompleter {
             }
             long xp = (Long) r[0];
             @SuppressWarnings("unchecked") Set<Integer> claimed = (Set<Integer>) r[1];
-            sender.sendMessage("§8§m      §r §bSeason " + season + " §7- " + xp + " XP §8§m      ");
+            Msg.raw(sender, "§8§m      §r §bSeason " + season + " §7- " + xp + " XP §8§m      ");
             for (SeasonTiers.Tier t : tiers) {
                 String mark = claimed.contains(t.number()) ? "§a✔" : xp >= t.xp() ? "§e!" : "§8•";
                 sender.sendMessage(mark + " §7Tier " + t.number() + " §8(" + t.xp() + " XP) §f" + t.reward().describe(config.currencySymbol()));

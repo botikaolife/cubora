@@ -143,6 +143,10 @@ public final class GameplayModule {
     private MinesModule mines;
     private com.mcserver.discordbot.game.custom.CustomWiring custom;
     private com.mcserver.discordbot.game.ops.OpsWiring ops;
+    /** What other plugins add. Without them it answers with nothing. */
+    private final com.mcserver.discordbot.game.hook.Outside outside = new com.mcserver.discordbot.game.hook.Outside();
+    private com.mcserver.discordbot.game.lang.LanguageModule language;
+    private com.mcserver.discordbot.game.doctor.Doctor doctor;
 
     /** What the cross-platform modules (Discord side) use of the gameplay systems. Null until {@link #enable} finished. */
     private Services services;
@@ -152,7 +156,9 @@ public final class GameplayModule {
                            PlayerDirectory directory, StatsStore stats, StaffModule staff, WhitelistStore whitelist, ClansModule clans,
                            com.mcserver.discordbot.game.gameevent.EventsModule gameEvents,
                            com.mcserver.discordbot.game.custom.CustomWiring custom,
-                           com.mcserver.discordbot.game.ops.OpsWiring ops) { }
+                           com.mcserver.discordbot.game.ops.OpsWiring ops,
+                           com.mcserver.discordbot.game.api.ApiModule api,
+                           com.mcserver.discordbot.game.doctor.Doctor doctor) { }
 
     private final boolean recordNames;
     private final SettingsService settings;
@@ -184,6 +190,8 @@ public final class GameplayModule {
 
         // Ranks: limit overrides read by homes, teleports and /rtp. Not a module: no ranks loaded = no change.
         ranks = new RankManager(plugin);
+        ranks.groups(outside::groups);
+        com.mcserver.discordbot.game.group.Clickable.typing(outside::mustType);
         ranks.reload();
 
         // Teleport core
@@ -200,7 +208,7 @@ public final class GameplayModule {
         EconomyCommands economyCommands = new EconomyCommands(plugin, db, config, economy, directory);
         for (String name : List.of("balance", "pay", "baltop", "eco", "transactions", "ecolog")) bind(name, "economy", economyCommands);
 
-        rtp = new RtpService(plugin, config, teleports, economy, ranks); // charges only while the economy module is on
+        rtp = new RtpService(plugin, config, teleports, economy, ranks, outside); // charges only while the economy module is on
         modules.bind("rtp", lifecycle(() -> { }, () -> rtp.shutdown()));
 
         // Homes
@@ -253,7 +261,8 @@ public final class GameplayModule {
 
         // Moderation: mutes, warnings and freezes. The listener is the whole module: switching
         // it off unregisters it, so nobody is muted or frozen, and the stored mutes stay for when it is switched on.
-        ModService modService = new ModService(new ModStore(db));
+        ModStore modStore = new ModStore(db);
+        ModService modService = new ModService(modStore);
         ModListener modListener = new ModListener(plugin, modService, config::mutedBlockedCommands, config::frozenAllowedCommands);
         ModCommands modCommands = new ModCommands(plugin, db, config, modService, directory);
         SanctionStore sanctionStore = new SanctionStore(db);
@@ -298,14 +307,14 @@ public final class GameplayModule {
         modules.bind("mail", listenerModule(mail, mail::start, () -> { }));
         bind("mail", "mail", mail);
 
-        ChatModule chat = new ChatModule(settings, ranks);
+        ChatModule chat = new ChatModule(settings, ranks, outside::fill);
         modules.bind("chat", listenerModule(chat, () -> { }, chat::clear));
         bind("channel", "chat", chat);
 
         ChatFilterListener chatFilter = new ChatFilterListener(settings, config);
         modules.bind("chatfilter", listenerModule(chatFilter, () -> { }, chatFilter::clear));
 
-        VisualsListener visuals = new VisualsListener(settings);
+        VisualsListener visuals = new VisualsListener(plugin, settings, outside::fill);
         modules.bind("visuals", listenerModule(visuals, visuals::start, visuals::stop));
 
         // ---- BETA-03 -----------------------------------------------------------------------------------------
@@ -326,7 +335,7 @@ public final class GameplayModule {
         bind("appeal", "appeals", appeals);
         bind("appeals", "appeals", appeals);
 
-        ClaimModule claims = new ClaimModule(plugin, db, settings, new ClaimStore(db), directory, audit);
+        ClaimModule claims = new ClaimModule(plugin, db, settings, new ClaimStore(db), directory, audit, outside);
         modules.bind("claims", listenerModule(claims, claims::start, claims::stop));
         for (String name : List.of("claim", "unclaim", "trust", "untrust", "claims", "claimflag")) bind(name, "claims", claims);
 
@@ -437,11 +446,11 @@ public final class GameplayModule {
         modules.bind("islands", listenerModule(islands, islands::start, islands::stop));
         bind("island", "islands", islands);
 
-        mines = new MinesModule(plugin, db, config, settings, new MineStore(db, economyStore), teleports, directory, audit);
+        mines = new MinesModule(plugin, db, config, settings, new MineStore(db, economyStore), teleports, directory, audit, outside);
         modules.bind("mines", listenerModule(mines, mines::start, mines::stop));
         for (String name : List.of("mine", "rankup", "prestige")) bind(name, "mines", mines);
 
-        FactionsModule factions = new FactionsModule(plugin, db, config, settings, new FactionStore(db, economyStore), teleports, modService, directory, audit);
+        FactionsModule factions = new FactionsModule(plugin, db, config, settings, new FactionStore(db, economyStore), teleports, modService, directory, audit, outside);
         modules.bind("factions", listenerModule(factions, factions::start, factions::stop));
         bind("faction", "factions", factions);
 
@@ -480,7 +489,7 @@ public final class GameplayModule {
             if (running("trade") && trades.isTrading(p.getUniqueId())) return "Finish your trade first.";
             if (running("staff") && staff.isVanished(p.getUniqueId())) return "You are vanished. Use /vanish first.";
             return null;
-        });
+        }, outside);
         hearts.exempt(matchKeeper::busy);
         modules.bind("arenas", listenerModule(arenas.listeners(), arenas::start, arenas::stop));
         for (String name : List.of("arena", "duel")) bind(name, "arenas", arenas);
@@ -500,11 +509,39 @@ public final class GameplayModule {
         modules.bind("customcommands", lifecycle(custom.commands::start, custom.commands::stop));
         bind("customcommand", "customcommands", custom.commands);
         reports.onReport(custom.automation::reported);
-        progression.onUnlock((player, a) -> custom.automation.achieved(player, a.id(), a.name()));
-        gameEvents.listen(custom.automation::eventStarted, custom.automation::eventEnded);
+
+        // ---- MAJOR-IX: other plugins, the developer API, languages and moving data. ---------------------------------
+        com.mcserver.discordbot.game.hook.PlayerFacts facts = new com.mcserver.discordbot.game.hook.PlayerFacts(db, config, economy, ranks, statsStore, clans::clanOf, outside, this::running);
+        com.mcserver.discordbot.game.hook.HooksWiring hooks = new com.mcserver.discordbot.game.hook.HooksWiring(plugin, settings, modules, config, economy, directory, outside, facts);
+        bind("integrations", null, hooks);
+        com.mcserver.discordbot.game.api.ApiModule api = new com.mcserver.discordbot.game.api.ApiModule(plugin, db, settings, modules, config, economy, ranks, clans::clanOf, claims::ownerAt, facts, outside);
+        modules.bind("api", listenerModule(api, api::start, api::stop));
+        claims.mayClaim(api::mayClaim);
+        factions.mayClaim(api::mayClaim);
+        sanctionStore.onAdd((target, name, by, kind, reason, expires) -> api.punished(target, name, kind, by, reason, expires));
+        modStore.onAdd(p -> api.punished(p.target(), p.targetName(), p.kind().name(), p.actorName(), p.reason(), p.expiresAt()));
+        language = new com.mcserver.discordbot.game.lang.LanguageModule(plugin, settings);
+        modules.bind("language", lifecycle(language::start, language::stop));
+        bind("messages", "language", language);
+        com.mcserver.discordbot.game.move.DataMoveModule dataMove = new com.mcserver.discordbot.game.move.DataMoveModule(plugin, db, config, economy, homes, warps, audit, this::running);
+        modules.bind("datamove", lifecycle(() -> { }, dataMove::stop));
+        bind("datamove", "datamove", dataMove);
+
+        progression.onUnlock((player, a) -> {
+            custom.automation.achieved(player, a.id(), a.name());
+            api.achieved(player, a.id(), a.name());
+        });
+        gameEvents.listen(e -> {
+            custom.automation.eventStarted(e);
+            api.gameEvent(e, true);
+        }, e -> {
+            custom.automation.eventEnded(e);
+            api.gameEvent(e, false);
+        });
         arenas.onResult(result -> {
             gameEvents.arenaResult(result);
             custom.automation.matchPlayed(result);
+            api.matchPlayed(result);
         });
 
         // ---- MAJOR-VIII: health, backups, security review, join protection and personal data. Each works alone and ships switched off.
@@ -529,10 +566,11 @@ public final class GameplayModule {
         MinecraftSetup minecraftSetup = new MinecraftSetup(settingsAdmin, new SetupStateStore(db), System::currentTimeMillis,
                 msg -> plugin.getLogger().warning(msg));
         bind("setup", null, new SetupCommand(minecraftSetup, new SetupMenus(minecraftSetup, config::describe), config::describe));
+        doctor = new com.mcserver.discordbot.game.doctor.Doctor(plugin, db, settings, modules, hooks, ops, () -> minecraftSetup.status().completed());
         ProfileService profiles = new ProfileService(settingsAdmin, settings, new ProfileStore(db), () -> java.time.Instant.now().getEpochSecond());
         bind("profiles", null, new ProfileCommand(profiles, audit, plugin.getDataFolder(), plugin.getLogger()));
         services = new Services(config, settings, economy, ranks, modService, sanctionStore, appealDesk, audit,
-                directory, statsStore, staff, whitelistStore, clans, gameEvents, custom, ops);
+                directory, statsStore, staff, whitelistStore, clans, gameEvents, custom, ops, api, doctor);
         plugin.getLogger().info("Gameplay systems ready (" + settings.registry().modules().stream()
                 .filter(m -> m.side() == com.mcserver.discordbot.settings.ModuleSide.MINECRAFT).count() + " Minecraft modules).");
     }
@@ -640,7 +678,7 @@ public final class GameplayModule {
         }
     }
 
-    /** /minecord reload - re-reads config.yml, kits.yml and ranks.yml. */
+    /** /minecord reload re-reads the files, check looks for things to fix and report writes a file for support. */
     private final class AdminCommand implements CommandExecutor, TabCompleter {
         @Override
         public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
@@ -662,6 +700,7 @@ public final class GameplayModule {
                 if (running("islands")) islands.reload();
                 if (running("mines")) mines.reload();
                 custom.reload();
+                if (running("language")) language.reload();
                 if (kitsRead && ranksRead) {
                     Msg.ok(sender, "Reloaded config.yml, kits.yml and ranks.yml. Limits, cooldowns, messages, kits, ranks and feature switches apply now.");
                 } else {
@@ -669,15 +708,19 @@ public final class GameplayModule {
                             + (!kitsRead && !ranksRead ? "kits.yml and ranks.yml" : !kitsRead ? "kits.yml" : "ranks.yml")
                             + " could not be read. What was loaded before stays in use; see the console.");
                 }
+            } else if (args.length == 1 && args[0].equalsIgnoreCase("check")) {
+                doctor.show(sender);
+            } else if (args.length == 1 && args[0].equalsIgnoreCase("report")) {
+                doctor.report(sender);
             } else {
-                Msg.info(sender, "Usage: /minecord reload");
+                Msg.info(sender, "Usage: /minecord <reload|check|report>");
             }
             return true;
         }
 
         @Override
         public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-            return args.length == 1 && "reload".startsWith(args[0].toLowerCase(Locale.ROOT)) ? List.of("reload") : List.of();
+            return args.length == 1 ? com.mcserver.discordbot.game.util.Lookup.matching(List.of("reload", "check", "report"), args) : List.of();
         }
     }
 }

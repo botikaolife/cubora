@@ -79,7 +79,7 @@ public final class BackupFiles {
     static final String READY = "READY";
     static final String BEFORE = "before-restore-";
     /** Never copied: secrets, other copies, and the list of people whose data was deleted. */
-    private static final Set<String> SKIP = Set.of("backups", RESTORE, "exports", AddressMarks.KEY_FILE, Erasures.FILE, DATABASE, DATABASE + "-wal", DATABASE + "-shm", DATABASE + "-journal");
+    private static final Set<String> SKIP = Set.of("backups", RESTORE, "exports", "datamove", AddressMarks.KEY_FILE, Erasures.FILE, DATABASE, DATABASE + "-wal", DATABASE + "-shm", DATABASE + "-journal");
     private static final Pattern ID = Pattern.compile("\\d{8}-\\d{6}");
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
     private static final Pattern TOKEN = Pattern.compile("(?m)^token[ \\t]*:.*$");
@@ -261,7 +261,7 @@ public final class BackupFiles {
     }
 
     private static boolean skipped(String name) {
-        return SKIP.contains(name) || name.startsWith(BEFORE);
+        return SKIP.contains(name) || name.startsWith(BEFORE) || name.startsWith("minecord-before-upgrade-");
     }
 
     private long size(Path root, boolean own) throws IOException {

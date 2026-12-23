@@ -263,7 +263,7 @@ public final class JobsModule implements CommandExecutor, TabCompleter, Listener
             Msg.info(sender, "No jobs are set up on this server.");
             return;
         }
-        sender.sendMessage("§8§m      §r §bJobs §7(join up to " + settings.getInt("jobs.max-jobs") + ") §8§m      ");
+        Msg.raw(sender, "§8§m      §r §bJobs §7(join up to " + settings.getInt("jobs.max-jobs") + ") §8§m      ");
         for (Map.Entry<String, List<JobCatalog.Entry>> job : catalog.jobs().entrySet()) {
             StringBuilder pays = new StringBuilder();
             for (JobCatalog.Entry e : job.getValue()) {
@@ -274,7 +274,7 @@ public final class JobsModule implements CommandExecutor, TabCompleter, Listener
                 if (pays.length() > 0) pays.append(", ");
                 pays.append(e.target().toLowerCase(Locale.ROOT)).append(" ").append(fmt(e.cents()));
             }
-            sender.sendMessage("§e" + job.getKey() + " §7- " + pays);
+            Msg.raw(sender, "§e" + job.getKey() + " §7- " + pays);
         }
         Msg.info(sender, "/jobs join <job> to start.");
     }
@@ -325,7 +325,7 @@ public final class JobsModule implements CommandExecutor, TabCompleter, Listener
             }
             for (Map.Entry<String, Long> j : jobs.entrySet()) {
                 int level = JobCatalog.level(j.getValue());
-                sender.sendMessage("§e" + j.getKey() + " §7level §f" + level + " §8(" + j.getValue() + "/" + JobCatalog.xpFor(level + 1) + " xp)");
+                Msg.raw(sender, "§e" + j.getKey() + " §7level §f" + level + " §8(" + j.getValue() + "/" + JobCatalog.xpFor(level + 1) + " xp)");
             }
         });
     }
@@ -341,9 +341,9 @@ public final class JobsModule implements CommandExecutor, TabCompleter, Listener
                 Msg.info(sender, "Nobody works as " + job + " yet.");
                 return;
             }
-            sender.sendMessage("§8§m      §r §bTop " + job + " §8§m      ");
+            Msg.raw(sender, "§8§m      §r §bTop " + job + " §8§m      ");
             int rank = 0;
-            for (JobStore.TopEntry e : rows) sender.sendMessage("§7" + (++rank) + ". §f" + e.name() + " §8- §elevel " + JobCatalog.level(e.xp()));
+            for (JobStore.TopEntry e : rows) Msg.raw(sender, "§7" + (++rank) + ". §f" + e.name() + " §8- §elevel " + JobCatalog.level(e.xp()));
         });
     }
 

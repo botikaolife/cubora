@@ -53,8 +53,8 @@ class ModuleGuideTest {
         Map<String, Object> declared = (Map<String, Object>) yaml("/plugin.yml").get("commands");
         for (String id : ModuleGuide.ids()) {
             List<String> commands = ModuleGuide.find(id).commands();
-            // The chat filter and the visuals work on their own, without commands of their own.
-            if (!id.equals("visuals") && !id.equals("chatfilter")) assertFalse(commands.isEmpty(), id + " lists no command");
+            // These work on their own, without commands of their own.
+            if (!Set.of("visuals", "chatfilter", "vault", "placeholders", "luckperms", "bedrock", "worldedit", "regions", "api").contains(id)) assertFalse(commands.isEmpty(), id + " lists no command");
             for (String c : commands) assertTrue(declared.containsKey(c.substring(1)), id + ": " + c + " is not in plugin.yml");
         }
         assertEquals(List.of("/sethome", "/home", "/homes", "/delhome", "/renamehome"), ModuleGuide.find("homes").commands());

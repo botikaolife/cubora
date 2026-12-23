@@ -1,5 +1,7 @@
 package com.mcserver.discordbot.linking;
 
+import com.mcserver.discordbot.game.group.Clickable;
+import com.mcserver.discordbot.game.util.Msg;
 import net.dv8tion.jda.api.JDA;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -59,7 +61,8 @@ public class PlayerJoinListener implements Listener {
         if (api == null || api.getStatus() != JDA.Status.CONNECTED) return; // no point offering a link the bot cannot complete
         Player player = Bukkit.getPlayer(uuid);
         if (player != null && player.isOnline()) {
-            player.sendMessage(LinkPrompt.message());
+            if (Clickable.mustType(player)) Msg.info(player, "Link your Discord account: type /link for a code, or /link skip to stop being asked.");
+            else player.sendMessage(LinkPrompt.message());
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.linking;
 
+import com.mcserver.discordbot.game.util.Msg;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -36,29 +37,29 @@ public class DiscordConnectCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage("Only players can link a Discord account.");
+            Msg.raw(sender, "Only players can link a Discord account.");
             return true;
         }
         LinkPrompt.Action action = LinkPrompt.parse(args);
         if (action != LinkPrompt.Action.SKIP && !linkStore.policy().open()) {
-            player.sendMessage("§cAccount linking is turned off on this server.");
+            Msg.raw(player, "§cAccount linking is turned off on this server.");
             return true;
         }
         if (action == LinkPrompt.Action.SKIP) {
             promptStore.skipAsync(player.getUniqueId());
-            player.sendMessage("§7Okay, I won't ask again. You can still link any time with §e/link§7.");
+            Msg.raw(player, "§7Okay, I won't ask again. You can still link any time with §e/link§7.");
             return true;
         }
         if (action == LinkPrompt.Action.START) {
             if (!linkStore.mayIssueCode(player.getUniqueId().toString())) {
-                player.sendMessage("§cYou asked for too many codes. Wait ten minutes and try again.");
+                Msg.raw(player, "§cYou asked for too many codes. Wait ten minutes and try again.");
                 return true;
             }
             promptStore.clearSkipAsync(player.getUniqueId());
             linkStore.recordPlayerAsync(player.getUniqueId(), player.getName());
             String code = linkStore.createLinkCode(player.getUniqueId());
-            player.sendMessage("§aYour link code is §e" + code + "§a. Send it to the Discord bot in a direct message within " + linkStore.policy().codeSeconds() / 60 + " minutes.");
-            player.sendMessage("§7Or run §e/link§7 in Discord and enter that code here with §e/link <code>§7.");
+            Msg.raw(player, "§aYour link code is §e" + code + "§a. Send it to the Discord bot in a direct message within " + linkStore.policy().codeSeconds() / 60 + " minutes.");
+            Msg.raw(player, "§7Or run §e/link§7 in Discord and enter that code here with §e/link <code>§7.");
             return true;
         }
         redeem(player, args[0].trim());
@@ -68,7 +69,7 @@ public class DiscordConnectCommand implements CommandExecutor {
     /** Redeems a code from Discord's /link. The database work stays off the main thread. */
     private void redeem(Player player, String code) {
         if (!CODE.matcher(code).matches()) {
-            player.sendMessage("§cThat isn't a 6-digit code. Run §e/link§c in Discord to get one.");
+            Msg.raw(player, "§cThat isn't a 6-digit code. Run §e/link§c in Discord to get one.");
             return;
         }
         UUID uuid = player.getUniqueId();
@@ -95,6 +96,6 @@ public class DiscordConnectCommand implements CommandExecutor {
     }
 
     private void tell(Player player, String message) {
-        plugin.getServer().getScheduler().runTask(plugin, () -> player.sendMessage(message));
+        plugin.getServer().getScheduler().runTask(plugin, () -> Msg.raw(player, message));
     }
 }

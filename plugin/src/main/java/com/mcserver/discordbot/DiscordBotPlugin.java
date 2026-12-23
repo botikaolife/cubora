@@ -7,6 +7,7 @@ import com.mcserver.discordbot.settings.ModuleLifecycle;
 import org.bukkit.event.HandlerList;
 import com.mcserver.discordbot.game.GameplayModule;
 import com.mcserver.discordbot.game.audit.AuditLog;
+import com.mcserver.discordbot.game.doctor.Checkup;
 import com.mcserver.discordbot.game.ops.Erasures;
 import com.mcserver.discordbot.game.ops.RestoreStep;
 import com.mcserver.discordbot.settings.ModuleCatalog;
@@ -342,6 +343,7 @@ public class DiscordBotPlugin extends JavaPlugin {
                 builder.addEventListeners(new FirstRunListener(settingsStore, setupService, msg -> getLogger().warning(msg)));
             }
             jda = builder.build();
+            if (gameplay != null && gameplay.services() != null) gameplay.services().doctor().bot(this::botState);
             chatBridge.setJda(jda);
             getLogger().info("Discord bot connecting...");
         } catch (Exception e) {
@@ -381,6 +383,12 @@ public class DiscordBotPlugin extends JavaPlugin {
         if (database != null) {
             database.close();
         }
+    }
+
+    private Checkup.Bot botState() {
+        JDA now = jda;
+        if (now == null || now.getStatus() != JDA.Status.CONNECTED) return Checkup.Bot.CONNECTING;
+        return now.getGuilds().isEmpty() ? Checkup.Bot.NO_SERVER : Checkup.Bot.CONNECTED;
     }
 
     /** Waits at most 3 s for Discord, so a slow or missing connection never holds up the shutdown. */
