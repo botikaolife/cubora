@@ -124,6 +124,7 @@ public final class IslandsModule extends LandGuard implements CommandExecutor, T
     private IslandRules.Config rules = new IslandRules.Config(Map.of(), Map.of(), List.of());
     private ModeWorlds.Layout layout;
     private boolean loaded;
+    private java.util.function.Predicate<Player> moneyOff = p -> false;
 
     public IslandsModule(Plugin plugin, Database db, GameConfig config, SettingsService settings, IslandStore store, ModeWorlds worlds,
                          TeleportService teleports, Progression progression, Deliveries deliveries, PlayerDirectory directory, AuditLog audit) {
@@ -272,6 +273,29 @@ public final class IslandsModule extends LandGuard implements CommandExecutor, T
 
     private World world() {
         return layout == null ? null : Bukkit.getWorld(layout.world());
+    }
+
+    public boolean has(UUID player) {
+        return byMember.containsKey(player);
+    }
+
+    /** Makes the island world unless there is one. Null when it stands, or the reason it does not. */
+    public String makeWorld(String actor) {
+        if (layout != null) return null;
+        String problem = worlds.create(ModeWorlds.Kind.ISLANDS, (int) settings.getInt("islands.size"), Grid.ISLAND_GAP, now());
+        if (problem != null) return problem;
+        layout = worlds.layout(ModeWorlds.Kind.ISLANDS);
+        audit.record(actor, "island-world", layout.world(), "");
+        return null;
+    }
+
+    /** Where money can't be used although the economy is on. */
+    public void moneyOff(java.util.function.Predicate<Player> rule) {
+        moneyOff = rule;
+    }
+
+    private boolean noMoney(Player player) {
+        return !settings.isModuleEnabled("economy") || moneyOff.test(player);
     }
 
     private Location home(Island i) {
@@ -552,8 +576,8 @@ public final class IslandsModule extends LandGuard implements CommandExecutor, T
             return;
         }
         long cents = IslandRules.upgradeCents(settings.getInt("islands.upgrade-cost"), i.upgrades);
-        if (cents > 0 && !settings.isModuleEnabled("economy")) {
-            Msg.err(player, "Upgrades cost money, and the economy is off on this server.");
+        if (cents > 0 && noMoney(player)) {
+            Msg.err(player, "Upgrades cost money, and the economy is off here.");
             return;
         }
         String price = Money.format(cents, config.currencySymbol());
@@ -672,8 +696,8 @@ public final class IslandsModule extends LandGuard implements CommandExecutor, T
             Msg.err(player, "Choose one from /island challenges.");
             return;
         }
-        if (c.reward().type() == RewardSpec.Type.MONEY && !settings.isModuleEnabled("economy")) {
-            Msg.err(player, "This challenge pays money, and the economy is off on this server.");
+        if (c.reward().type() == RewardSpec.Type.MONEY && noMoney(player)) {
+            Msg.err(player, "This challenge pays money, and the economy is off here.");
             return;
         }
         UUID uuid = player.getUniqueId();
@@ -713,13 +737,11 @@ public final class IslandsModule extends LandGuard implements CommandExecutor, T
                 Msg.info(sender, "This makes a new empty world for islands. The server pauses for a few seconds. Type it again within 30 seconds to confirm.");
                 return;
             }
-            String problem = worlds.create(ModeWorlds.Kind.ISLANDS, (int) settings.getInt("islands.size"), Grid.ISLAND_GAP, now());
+            String problem = layout != null ? "That world already exists." : makeWorld(sender.getName());
             if (problem != null) {
                 Msg.err(sender, problem);
                 return;
             }
-            layout = worlds.layout(ModeWorlds.Kind.ISLANDS);
-            audit.record(sender.getName(), "island-world", layout.world(), "");
             Msg.ok(sender, "The island world is ready. Players start with /island create.");
         } else if (sub.equals("delete") && args.length == 3 && loaded) {
             Lookup.player(plugin, db, directory, sender, args[2], who -> {

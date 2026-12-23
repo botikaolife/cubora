@@ -114,6 +114,18 @@ public final class PlotsModule extends LandGuard implements CommandExecutor, Tab
         loaded = false;
     }
 
+    /** Makes the plot world unless there is one. Null when it stands, or the reason it does not. */
+    public String makeWorld(String actor) {
+        if (layout != null) return null;
+        int size = (int) settings.getInt("plots.size");
+        int road = (int) settings.getInt("plots.road");
+        String problem = worlds.create(ModeWorlds.Kind.PLOTS, size, road, Instant.now().getEpochSecond());
+        if (problem != null) return problem;
+        layout = worlds.layout(ModeWorlds.Kind.PLOTS);
+        audit.record(actor, "plot-world", layout.world(), size + " + " + road);
+        return null;
+    }
+
     // ---- protection
 
     @Override
@@ -390,13 +402,11 @@ public final class PlotsModule extends LandGuard implements CommandExecutor, Tab
                         + ". The size cannot be changed later, and the server pauses for a few seconds. Type it again within 30 seconds to confirm.");
                 return;
             }
-            String problem = worlds.create(ModeWorlds.Kind.PLOTS, size, road, Instant.now().getEpochSecond());
+            String problem = layout != null ? "That world already exists." : makeWorld(sender.getName());
             if (problem != null) {
                 Msg.err(sender, problem);
                 return;
             }
-            layout = worlds.layout(ModeWorlds.Kind.PLOTS);
-            audit.record(sender.getName(), "plot-world", layout.world(), size + " + " + road);
             Msg.ok(sender, "The plot world is ready. Players start with /plot auto.");
         } else if (sub.equals("setowner") && args.length == 3 && sender instanceof Player player) {
             PlotStore.Plot p = here(player);

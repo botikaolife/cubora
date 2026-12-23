@@ -3,6 +3,7 @@ package com.mcserver.discordbot.game.mode;
 import com.mcserver.discordbot.game.util.Msg;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -33,6 +34,10 @@ public final class EliminationGuard implements Listener {
         return player.getPersistentDataContainer().has(key, PersistentDataType.STRING);
     }
 
+    boolean isOutBy(Player player, String moduleId) {
+        return moduleId.equals(player.getPersistentDataContainer().get(key, PersistentDataType.STRING));
+    }
+
     public void eliminate(Player player, String moduleId) {
         player.getPersistentDataContainer().set(key, PersistentDataType.STRING, moduleId);
         if (player.getGameMode() != GameMode.SPECTATOR) player.setGameMode(GameMode.SPECTATOR);
@@ -41,13 +46,27 @@ public final class EliminationGuard implements Listener {
     /** Back to the server's normal game mode at the main spawn. Does nothing for a player who was not eliminated. */
     public void release(Player player) {
         if (!isOut(player)) return;
+        letGo(player);
+        player.setFallDistance(0);
+        Location spawn = worldSpawn.apply(player);
+        player.teleport(spawn != null ? spawn : Bukkit.getWorlds().get(0).getSpawnLocation().add(0.5, 0, 0.5));
+        Msg.ok(player, "You are back in the game.");
+    }
+
+    /** For someone who went to a world where they are not out: they stay where they are. */
+    void letGo(Player player) {
+        if (!isOut(player)) return;
         player.getPersistentDataContainer().remove(key);
         GameMode normal = Bukkit.getDefaultGameMode();
         player.setGameMode(normal == GameMode.SPECTATOR ? GameMode.SURVIVAL : normal);
-        player.setFallDistance(0);
-        player.teleport(Bukkit.getWorlds().get(0).getSpawnLocation().add(0.5, 0, 0.5));
-        Msg.ok(player, "You are back in the game.");
     }
+
+    /** The spawn of the world a player is in, or null for the server's own. */
+    public void worldSpawn(java.util.function.Function<Player, Location> rule) {
+        worldSpawn = rule;
+    }
+
+    private java.util.function.Function<Player, Location> worldSpawn = p -> null;
 
     @EventHandler(priority = EventPriority.LOW)
     public void onJoin(PlayerJoinEvent event) {

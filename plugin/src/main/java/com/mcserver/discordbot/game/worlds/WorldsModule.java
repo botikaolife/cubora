@@ -1,0 +1,854 @@
+package com.mcserver.discordbot.game.worlds;
+
+import com.mcserver.discordbot.db.Database;
+import com.mcserver.discordbot.game.audit.AuditLog;
+import com.mcserver.discordbot.game.gui.Items;
+import com.mcserver.discordbot.game.gui.MenuManager;
+import com.mcserver.discordbot.game.hub.HubModule;
+import com.mcserver.discordbot.game.island.IslandsModule;
+import com.mcserver.discordbot.game.mode.ModeWorlds;
+import com.mcserver.discordbot.game.plot.PlotsModule;
+import com.mcserver.discordbot.game.teleport.SafeLocation;
+import com.mcserver.discordbot.game.teleport.TeleportService;
+import com.mcserver.discordbot.game.util.Confirm;
+import com.mcserver.discordbot.game.util.Lookup;
+import com.mcserver.discordbot.game.util.Msg;
+import com.mcserver.discordbot.game.util.Tasks;
+import com.mcserver.discordbot.settings.ModuleDefinition;
+import com.mcserver.discordbot.settings.ModuleManager;
+import com.mcserver.discordbot.settings.SettingsService;
+import net.dv8tion.jda.api.utils.data.DataArray;
+import net.dv8tion.jda.api.utils.data.DataObject;
+import org.bukkit.Bukkit;
+import org.bukkit.Difficulty;
+import org.bukkit.GameMode;
+import org.bukkit.GameRule;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.WorldCreator;
+import org.bukkit.WorldType;
+import org.bukkit.block.Block;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.ConsoleCommandSender;
+import org.bukkit.command.TabCompleter;
+import org.bukkit.entity.Enemy;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.event.entity.EntityPortalEvent;
+import org.bukkit.event.player.PlayerPortalEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.scheduler.BukkitTask;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.function.Predicate;
+
+/**
+ * The {@code worlds} module: several game worlds on one server, made by command, each with its own features, rules and
+ * items. {@code /worlds}. The features themselves know nothing of this: {@code WorldGate} and {@code CommandGate} ask
+ * {@link #off} before they let a command or an event through. Worlds are never deleted. Main thread only.
+ */
+public final class WorldsModule implements Listener, CommandExecutor, TabCompleter {
+
+    public static final String USE = "minecord.worlds";
+    public static final String ADMIN = "minecord.worlds.admin";
+
+    /** The launcher reads these; docs/WORLDS.md describes them. */
+    private static final String JSON_HEAD = "Cubora worlds: ";
+    private static final String JSON_WORLD = "Cubora world: ";
+    private static final String DONE = "Cubora worlds done: ";
+    private static final String FAILED = "Cubora worlds failed: ";
+
+    private static final String PREFIX = "cubora_";
+    private static final int DAY = 6000;
+    private static final List<String> STAFF = List.of("create", "set", "rename", "remove", "restore", "json");
+
+    /** What the hub needs to know of a world for its figure. */
+    public record Door(String id, String name, String about, String look, String icon, String kind, String world) { }
+
+    private record Answer(boolean ok, String text) {
+        static Answer done(String text) {
+            return new Answer(true, text);
+        }
+
+        static Answer failed(String text) {
+            return new Answer(false, text);
+        }
+    }
+
+    private final Plugin plugin;
+    private final Database db;
+    private final SettingsService settings;
+    private final ModuleManager modules;
+    private final WorldStore store;
+    private final WorldKeeper keeper;
+    private final PlotsModule plots;
+    private final IslandsModule islands;
+    private final TeleportService teleports;
+    private final AuditLog audit;
+    private final WorldBook book;
+    private final Confirm confirm = new Confirm();
+    private Function<Player, String> busy = p -> null;
+    private Predicate<Player> inMatch = p -> false;
+    private HubModule hub;
+    private BukkitTask sweeper;
+    private boolean running;
+
+    public WorldsModule(Plugin plugin, Database db, SettingsService settings, ModuleManager modules, WorldStore store, WorldKeeper keeper, PlotsModule plots, IslandsModule islands,
+                        TeleportService teleports, AuditLog audit) {
+        this.plugin = plugin;
+        this.db = db;
+        this.settings = settings;
+        this.modules = modules;
+        this.store = store;
+        this.keeper = keeper;
+        this.plots = plots;
+        this.islands = islands;
+        this.teleports = teleports;
+        this.audit = audit;
+        this.book = new WorldBook(settings.registry()::requirements);
+        keeper.rules(this::itemsOf, w -> running ? book.idOf(w) : WorldBook.MAIN, this::startMode);
+        modules.onStateChange((module, state) -> {
+            // Switched on for the whole server while it is off in every world: then it is meant to work again.
+            if (running && state == ModuleManager.State.RUNNING && WorldBook.FEATURES.contains(module) && book.offEverywhere(module)) {
+                for (WorldBook.Entry e : book.all()) if (book.switchedOff(e.id()).contains(module)) feature(e, module, true);
+            }
+        });
+    }
+
+    /** @param busy why a player can't change worlds now, or null @param inMatch their items are kept aside in an arena */
+    public void players(Function<Player, String> busy, Predicate<Player> inMatch) {
+        this.busy = busy;
+        this.inMatch = inMatch;
+    }
+
+    public void hub(HubModule hub) {
+        this.hub = hub;
+    }
+
+    public void start() {
+        store.load(book);
+        if (book.main() == null) {
+            WorldBook.Entry main = new WorldBook.Entry(WorldBook.MAIN, "Survival", WorldKind.SURVIVAL, Bukkit.getWorlds().get(0).getName(), false);
+            store.save(main, 0);
+            book.put(main);
+        } else if (!book.main().world().equals(Bukkit.getWorlds().get(0).getName())) { // the owner gave the server another world
+            WorldBook.Entry e = book.main();
+            book.put(new WorldBook.Entry(e.id(), e.name(), e.kind(), Bukkit.getWorlds().get(0).getName(), false));
+        }
+        for (WorldBook.Entry e : book.open()) {
+            if (!e.main() && !load(e)) plugin.getLogger().warning("The world " + e.name() + " could not be loaded.");
+            applyRules(e);
+        }
+        running = true;
+        // Whatever kept a change of items from happening (death, a match, the database), it is made up for soon.
+        sweeper = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            for (Player p : Bukkit.getOnlinePlayers()) keeper.check(p);
+        }, 20, 20);
+    }
+
+    public void stop() {
+        running = false;
+        if (sweeper != null) sweeper.cancel();
+        sweeper = null;
+        confirm.clear();
+        if (!Bukkit.isStopping()) for (Player p : Bukkit.getOnlinePlayers()) keeper.check(p); // everyone gets their own items back
+    }
+
+    // ---- what others ask
+
+    /** Can this module be on in one world and off in another? */
+    public static boolean perWorld(String module) {
+        return WorldBook.FEATURES.contains(module);
+    }
+
+    /** Is this module off in this world? Always false while the worlds module is off. */
+    public boolean off(String world, String module) {
+        return running && book.off(world, module);
+    }
+
+    /** More than one world, so losing in one is no reason to keep someone off the server. */
+    public boolean several() {
+        return running && book.open().size() > 1;
+    }
+
+    /** True when this module looks after the items in the plot world. */
+    public boolean keepsItems(World world) {
+        return running && book.of(world.getName()) != null && book.of(world.getName()).kind() == WorldKind.PLOTS;
+    }
+
+    public boolean apart(Player a, Player b) {
+        return running && !book.idOf(a.getWorld().getName()).equals(book.idOf(b.getWorld().getName()));
+    }
+
+    /** The spawn of the world the player is in, or null when that is the server's own. */
+    public Location spawnFor(Player p) {
+        WorldBook.Entry e = running ? book.of(p.getWorld().getName()) : null;
+        return e == null || e.main() ? null : spawn(e);
+    }
+
+    /** True when it was one of the made worlds, whose spawn is now here. */
+    public boolean setSpawn(Player p) {
+        if (spawnFor(p) == null) return false;
+        WorldBook.Entry e = book.of(p.getWorld().getName());
+        if (!p.getWorld().getName().equals(e.world())) return false;
+        p.getWorld().setSpawnLocation(p.getLocation());
+        return true;
+    }
+
+    /** Why a command is refused because it could carry items from one world to another, or null. */
+    public String refusal(Player p, String command, String module) {
+        boolean items = command.equalsIgnoreCase("collect") || module != null && (WorldKind.NOT_WITH_FREE_ITEMS.contains(module) || List.of("trade", "kits", "chestshops").contains(module));
+        if (!items) return null;
+        if (keeper.pending(p)) return "Your items are on their way. Try again in a moment.";
+        if (!running || !command.equalsIgnoreCase("collect")) return null;
+        WorldBook.Entry e = book.of(p.getWorld().getName());
+        return e == null || e.kind().creative ? "Not in this world. What waits for you stays safe." : null;
+    }
+
+    /** The worlds players can go to, for the hub's figures. Empty while there is only one. */
+    public List<Door> doors() {
+        if (!several()) return List.of();
+        return book.open().stream().map(e -> new Door(e.id(), e.name(), e.kind().about, e.kind().look, e.kind().icon, e.kind().id(), e.world())).toList();
+    }
+
+    public int online(String id) {
+        WorldBook.Entry e = book.get(id);
+        if (e == null) return 0;
+        int n = 0;
+        for (Player p : Bukkit.getOnlinePlayers()) if (!inMatch.test(p) && book.of(p.getWorld().getName()) == e) n++;
+        return n;
+    }
+
+    // ---- items
+
+    private String itemsOf(Player p) {
+        if (!running) return WorldBook.MAIN;
+        WorldBook.Entry e = book.of(p.getWorld().getName());
+        if (settings.getBoolean("worlds.separate-items")) return e == null ? WorldBook.LOBBY : e.id();
+        return e != null && e.kind().creative ? e.id() : WorldBook.MAIN; // free items never leave their world
+    }
+
+    private GameMode startMode(Player p) {
+        WorldBook.Entry e = running ? book.of(p.getWorld().getName()) : book.main();
+        boolean creative = e != null && (e.kind() == WorldKind.CREATIVE || e.kind() == WorldKind.PLOTS && settings.getBoolean("plots.creative"));
+        GameMode normal = Bukkit.getDefaultGameMode();
+        return creative ? GameMode.CREATIVE : e != null && !e.main() || normal == GameMode.SPECTATOR ? GameMode.SURVIVAL : normal;
+    }
+
+    // ---- the worlds themselves
+
+    private boolean load(WorldBook.Entry e) {
+        // Plots and islands load their own world while their module is on.
+        if (!e.kind().many()) return Bukkit.getWorld(e.world()) != null;
+        World over = world(e.world(), World.Environment.NORMAL, e.kind() == WorldKind.CREATIVE, null);
+        if (over == null) return false;
+        if (!e.kind().dimensions) return true;
+        return world(e.worlds().get(1), World.Environment.NETHER, false, over.getSeed()) != null
+                && world(e.worlds().get(2), World.Environment.THE_END, false, over.getSeed()) != null;
+    }
+
+    private World world(String name, World.Environment environment, boolean flat, Long seed) {
+        World loaded = Bukkit.getWorld(name);
+        if (loaded != null) return loaded;
+        WorldCreator how = new WorldCreator(name).environment(environment);
+        if (flat) how.type(WorldType.FLAT).generateStructures(false);
+        if (seed != null) how.seed(seed);
+        try {
+            how.keepSpawnLoaded(net.kyori.adventure.util.TriState.FALSE); // an empty world should cost no memory
+        } catch (LinkageError ignored) {
+            // Minecraft 1.21.9 and newer never keep it loaded.
+        }
+        return how.createWorld();
+    }
+
+    private Location spawn(WorldBook.Entry e) {
+        World w = Bukkit.getWorld(e.world());
+        if (w == null) return null;
+        Location at = w.getSpawnLocation().add(0.5, 0, 0.5);
+        Location safe = SafeLocation.adjust(at);
+        if (safe != null) return safe;
+        Block top = w.getHighestBlockAt(at);
+        return top.getType().isAir() ? at : top.getLocation().add(0.5, 1, 0.5);
+    }
+
+    private void applyRules(WorldBook.Entry e) {
+        for (WorldRule r : WorldRule.values()) {
+            String value = book.rule(e.id(), r.id());
+            if (value != null) apply(e, r, value);
+        }
+    }
+
+    private void apply(WorldBook.Entry e, WorldRule rule, String value) {
+        boolean on = value.equals("on");
+        for (String name : e.worlds()) {
+            World w = Bukkit.getWorld(name);
+            if (w == null) continue;
+            boolean sky = w.getEnvironment() == World.Environment.NORMAL;
+            switch (rule) {
+                case PVP -> w.setPVP(on);
+                case DIFFICULTY -> w.setDifficulty(Difficulty.valueOf(value.toUpperCase(Locale.ROOT)));
+                case KEEP_INVENTORY -> w.setGameRule(GameRule.KEEP_INVENTORY, on);
+                case MOB_DAMAGE -> w.setGameRule(GameRule.MOB_GRIEFING, on);
+                case FALL_DAMAGE -> w.setGameRule(GameRule.FALL_DAMAGE, on);
+                case ALWAYS_DAY -> {
+                    if (!sky) continue;
+                    w.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, !on);
+                    if (on) w.setTime(DAY);
+                }
+                case CLEAR_WEATHER -> {
+                    if (!sky) continue;
+                    w.setGameRule(GameRule.DO_WEATHER_CYCLE, !on);
+                    if (on) w.setStorm(false);
+                }
+                case MONSTERS -> { } // onSpawn
+            }
+        }
+    }
+
+    /** What holds right now, also when it was never set here. */
+    private String value(WorldBook.Entry e, WorldRule rule) {
+        String stored = book.rule(e.id(), rule.id());
+        World w = Bukkit.getWorld(e.world());
+        if (w == null || rule == WorldRule.MONSTERS) return stored != null ? stored : rule == WorldRule.DIFFICULTY ? "normal" : "on";
+        if (rule == WorldRule.DIFFICULTY) return w.getDifficulty().name().toLowerCase(Locale.ROOT);
+        boolean on = switch (rule) {
+            case PVP -> w.getPVP();
+            case KEEP_INVENTORY -> is(w, GameRule.KEEP_INVENTORY);
+            case MOB_DAMAGE -> is(w, GameRule.MOB_GRIEFING);
+            case FALL_DAMAGE -> is(w, GameRule.FALL_DAMAGE);
+            case ALWAYS_DAY -> !is(w, GameRule.DO_DAYLIGHT_CYCLE);
+            default -> !is(w, GameRule.DO_WEATHER_CYCLE);
+        };
+        return on ? "on" : "off";
+    }
+
+    private static boolean is(World w, GameRule<Boolean> rule) {
+        return Boolean.TRUE.equals(w.getGameRuleValue(rule));
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onSpawn(CreatureSpawnEvent e) {
+        boolean natural = switch (e.getSpawnReason()) {
+            case NATURAL, REINFORCEMENTS, PATROL, RAID, VILLAGE_INVASION, JOCKEY, MOUNT, TRAP -> true;
+            default -> false;
+        };
+        if (!natural || !(e.getEntity() instanceof Enemy)) return;
+        WorldBook.Entry at = book.of(e.getLocation().getWorld().getName());
+        if (at != null && "off".equals(book.rule(at.id(), WorldRule.MONSTERS.id()))) e.setCancelled(true);
+    }
+
+    // ---- portals and death stay inside a world
+
+    /** Where a portal leads in a made world. Null: nowhere, because the world has no such side. */
+    private static Location through(WorldBook.Entry e, Location from, boolean end) {
+        World.Environment side = from.getWorld().getEnvironment();
+        if (!e.kind().dimensions) return null;
+        World over = Bukkit.getWorld(e.world());
+        if (end) {
+            if (side == World.Environment.THE_END) return over == null ? null : over.getSpawnLocation();
+            World to = Bukkit.getWorld(e.worlds().get(2));
+            return to == null ? null : new Location(to, 100.5, 49, 0.5, 90, 0);
+        }
+        if (side == World.Environment.NETHER) return over == null ? null : new Location(over, from.getX() * 8, from.getY(), from.getZ() * 8, from.getYaw(), from.getPitch());
+        World to = Bukkit.getWorld(e.worlds().get(1));
+        return to == null ? null : new Location(to, from.getX() / 8, from.getY(), from.getZ() / 8, from.getYaw(), from.getPitch());
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onPortal(PlayerPortalEvent e) {
+        WorldBook.Entry at = book.of(e.getFrom().getWorld().getName());
+        if (at == null || at.main()) return;
+        boolean end = e.getCause() == PlayerPortalEvent.TeleportCause.END_PORTAL;
+        if (!end && e.getCause() != PlayerPortalEvent.TeleportCause.NETHER_PORTAL) return;
+        Location to = through(at, e.getFrom(), end);
+        if (to == null) {
+            e.setCancelled(true);
+            Msg.err(e.getPlayer(), "This world has no Nether and no End.");
+        } else e.setTo(to);
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onPortal(EntityPortalEvent e) {
+        WorldBook.Entry at = book.of(e.getFrom().getWorld().getName());
+        if (at == null || at.main()) return;
+        World goal = e.getTo() == null ? null : e.getTo().getWorld();
+        boolean end = e.getFrom().getWorld().getEnvironment() == World.Environment.THE_END || goal != null && goal.getEnvironment() == World.Environment.THE_END;
+        Location to = through(at, e.getFrom(), end);
+        if (to == null) e.setCancelled(true);
+        else e.setTo(to);
+    }
+
+    /** Also the way out of the End. */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onRespawn(PlayerRespawnEvent e) {
+        WorldBook.Entry at = book.of(e.getPlayer().getWorld().getName());
+        if (at == null || inMatch.test(e.getPlayer()) || book.of(e.getRespawnLocation().getWorld().getName()) == at) return;
+        Location to = spawn(at);
+        if (to != null) e.setRespawnLocation(to);
+    }
+
+    // ---- going somewhere
+
+    /** Brings a player into a world: to where they last were, or to its spawn. */
+    public void go(Player p, String id) {
+        WorldBook.Entry e = running ? book.get(id) : null;
+        if (e == null || e.removed()) {
+            Msg.err(p, "There is no world called " + id + ". See /worlds list.");
+            return;
+        }
+        String no = inMatch.test(p) ? "Not during a match. /arena leave takes you out." : keeper.pending(p) ? "Your items are on their way. Try again in a moment." : busy.apply(p);
+        if (no != null) {
+            Msg.err(p, no);
+            return;
+        }
+        if (Bukkit.getWorld(e.world()) == null) {
+            Msg.err(p, "That world is not open right now.");
+            return;
+        }
+        if (book.of(p.getWorld().getName()) == e) {
+            Msg.info(p, "You are in " + e.name() + " already.");
+            return;
+        }
+        if (e.kind() == WorldKind.SKYBLOCK && !islands.has(p.getUniqueId())) {
+            p.performCommand("island create");
+            return;
+        }
+        Tasks.db(plugin, db, () -> new WorldStore.Kept[] {store.kept(p.getUniqueId(), e.id())}, last -> {
+            if (!p.isOnline() || !running) return;
+            if (last == null) {
+                Msg.err(p, "That did not work (database error). Try again.");
+                return;
+            }
+            Location to = last[0] == null || last[0].place() == null ? null : last[0].place().toLocation();
+            if (to != null && book.of(to.getWorld().getName()) != e) to = null;
+            Location goal = to;
+            if (goal == null) arrive(p, e, null);
+            else goal.getWorld().getChunkAtAsync(goal).thenAccept(c -> Tasks.sync(plugin, () -> arrive(p, e, SafeLocation.adjust(goal))));
+        });
+    }
+
+    private void arrive(Player p, WorldBook.Entry e, Location place) {
+        if (!p.isOnline()) return;
+        Location to = place;
+        if (to == null && e.kind() == WorldKind.SKYBLOCK) {
+            p.performCommand("island home");
+            return;
+        }
+        if (to == null) to = e.main() ? Bukkit.getWorlds().get(0).getSpawnLocation().add(0.5, 0, 0.5) : spawn(e);
+        if (to == null) return;
+        if (book.of(p.getWorld().getName()) != null) {
+            teleports.teleport(p, to, "hub", e.name(), false, null);
+            return;
+        }
+        teleports.cancel(p, null); // from the hub there is nothing to run away from
+        p.teleportAsync(to).thenAccept(ok -> Tasks.sync(plugin, () -> {
+            if (!Boolean.TRUE.equals(ok)) Msg.err(p, "The teleport was blocked.");
+        }));
+    }
+
+    private void menu(Player p) {
+        MenuManager.open(p, MenuManager.paged("Worlds", () -> {
+            List<MenuManager.Entry> entries = new ArrayList<>();
+            for (WorldBook.Entry e : book.open()) {
+                Material icon = Material.matchMaterial(e.kind().icon);
+                entries.add(new MenuManager.Entry(Items.make(icon == null ? Material.GRASS_BLOCK : icon, 1, "§a" + e.name(), List.of("§7" + e.kind().about, "§e" + online(e.id()) + " playing")), click -> {
+                    MenuManager.close(p);
+                    go(p, e.id());
+                }));
+            }
+            return entries;
+        }));
+    }
+
+    // ---- changing things
+
+    /** Switches a feature for one world, in memory and on disk. */
+    private void feature(WorldBook.Entry e, String module, boolean on) {
+        book.set(e.id(), module, on);
+        db.async(() -> store.feature(e.id(), module, on));
+    }
+
+    private void rule(WorldBook.Entry e, WorldRule r, String value) {
+        book.rule(e.id(), r.id(), value);
+        db.async(() -> store.rule(e.id(), r.id(), value));
+        apply(e, r, value);
+    }
+
+    private void save(WorldBook.Entry e) {
+        book.put(e);
+        long now = Instant.now().getEpochSecond();
+        db.async(() -> store.save(e, now));
+    }
+
+    /** Commands and lives follow what is on in the world people stand in. */
+    private void refresh() {
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            p.updateCommands();
+            keeper.check(p);
+            modulesSeePlayer.accept(p);
+        }
+    }
+
+    private java.util.function.Consumer<Player> modulesSeePlayer = p -> { };
+
+    /** Called for everyone online after the features of a world changed. */
+    public void onChange(java.util.function.Consumer<Player> then) {
+        this.modulesSeePlayer = then;
+    }
+
+    /**
+     * Makes a feature work in a world. A module that was off on the whole server is switched on, and stays off in every
+     * other world.
+     */
+    private Answer switchOn(WorldBook.Entry e, String module, String actor) {
+        for (String one : book.withNeeds(module)) {
+            ModuleDefinition def = settings.registry().module(one);
+            if (WorldBook.FEATURES.contains(one) && e.kind().locked(one)) return Answer.failed(def.displayName() + " can't be on in " + e.name() + ": items are free there.");
+            if (modules.state(one) == ModuleManager.State.RUNNING) {
+                if (WorldBook.FEATURES.contains(one)) feature(e, one, true);
+                continue;
+            }
+            Map<String, Boolean> before = new HashMap<>();
+            if (WorldBook.FEATURES.contains(one)) {
+                for (WorldBook.Entry other : book.all()) {
+                    before.put(other.id(), !book.switchedOff(other.id()).contains(one));
+                    feature(other, one, other == e);
+                }
+            }
+            ModuleManager.Result r = modules.setEnabled(one, true, actor);
+            if (!r.ok()) {
+                before.forEach((id, on) -> feature(book.get(id), one, on));
+                return Answer.failed(r.message());
+            }
+        }
+        return Answer.done(settings.registry().module(module).displayName() + " is on in " + e.name() + ".");
+    }
+
+    private Answer set(WorldBook.Entry e, String what, String text, String actor) {
+        WorldRule rule = WorldRule.find(what);
+        if (rule != null) {
+            String value = rule.read(text);
+            if (value == null) return Answer.failed("Use one of: " + (rule.options.isEmpty() ? "on, off" : String.join(", ", rule.options)) + ".");
+            rule(e, rule, value);
+            audit.record(actor, "worlds.set", e.id(), rule.id() + " = " + value);
+            return Answer.done(rule.label + " in " + e.name() + ": " + value + ".");
+        }
+        String module = what.toLowerCase(Locale.ROOT).replaceFirst("\\.enabled$", "");
+        if (!WorldBook.FEATURES.contains(module)) {
+            return Answer.failed(settings.registry().module(module) != null ? "This feature is for the whole server: /settings set " + module + ".enabled " + text
+                    : "There is no feature or rule called " + what + ".");
+        }
+        Boolean on = WorldBook.onOff(text);
+        if (on == null) return Answer.failed("Use one of: on, off.");
+        Answer answer;
+        if (on) answer = switchOn(e, module, actor);
+        else {
+            if (module.equals(e.kind().needs)) return Answer.failed(e.name() + " is made for this feature. /worlds remove " + e.id() + " closes the whole world.");
+            feature(e, module, false);
+            if (book.offEverywhere(module) && modules.state(module) == ModuleManager.State.RUNNING) modules.setEnabled(module, false, actor);
+            answer = Answer.done(settings.registry().module(module).displayName() + " is off in " + e.name() + ".");
+        }
+        if (answer.ok()) audit.record(actor, "worlds.set", e.id(), module + " = " + (on ? "on" : "off"));
+        refresh();
+        return answer;
+    }
+
+    private Answer create(CommandSender by, String[] args) {
+        String word = args.length < 2 ? "" : args[1];
+        if (word.equalsIgnoreCase(WorldBook.LOBBY)) return lobby(by);
+        WorldKind kind = WorldKind.find(word);
+        if (kind == null) return Answer.failed("Choose a kind: " + String.join(", ", WorldKind.ids()) + ", lobby.");
+        String id = args.length > 2 ? args[2].toLowerCase(Locale.ROOT) : kind == WorldKind.SURVIVAL ? "survival2" : kind.id();
+        if (!WorldBook.validId(id)) return Answer.failed("Use 1 to 24 lower case letters, digits, - and _ for the world's id.");
+        WorldBook.Entry there = book.get(id);
+        if (there != null && there.kind() == kind) return there.removed() ? restore(there, by.getName()) : Answer.done(there.name() + " exists already.");
+        if (there != null) return Answer.failed("There is already a world called " + id + ".");
+        WorldBook.Entry single = kind.many() ? null : book.find(kind);
+        if (single != null) return Answer.failed("There can be only one world of this kind, and " + single.id() + " is it.");
+        String name = args.length > 3 ? name(Lookup.rest(args, 3)) : args.length > 2 ? Character.toUpperCase(id.charAt(0)) + id.substring(1) : kind.label;
+        if (name.isEmpty()) return Answer.failed("Use 1 to 32 characters for the name.");
+        String world = switch (kind) {
+            case PLOTS -> ModeWorlds.PLOTS;
+            case SKYBLOCK -> ModeWorlds.ISLANDS;
+            default -> PREFIX + id;
+        };
+        if (kind.many() && ModeWorlds.folderExists(world)) return Answer.failed("There is already a folder called " + world + " on the server. Choose another id, or move it away first.");
+        WorldBook.Entry e = new WorldBook.Entry(id, name, kind, world, false);
+        // The module first: when it can't run there is no world to clean up.
+        book.put(e);
+        if (kind.needs != null) {
+            Answer needed = switchOn(e, kind.needs, by.getName());
+            if (!needed.ok()) {
+                book.forget(id);
+                db.async(() -> store.forget(id));
+                return needed;
+            }
+        }
+        if (by instanceof Player) Msg.info(by, "Making the world. The server pauses for 5 to 20 seconds.");
+        String problem = kind == WorldKind.PLOTS ? plots.makeWorld(by.getName()) : kind == WorldKind.SKYBLOCK ? islands.makeWorld(by.getName()) : load(e) ? null : "The world could not be created (see the server log).";
+        if (problem != null) {
+            book.forget(id);
+            db.async(() -> store.forget(id));
+            return Answer.failed(problem);
+        }
+        save(e);
+        for (String module : WorldBook.FEATURES) {
+            if (module.equals(kind.needs)) continue;
+            if (kind.without.contains(module) || WorldKind.MODES.contains(module)) feature(e, module, false);
+        }
+        World main = Bukkit.getWorlds().get(0);
+        Map<String, String> rules = new HashMap<>(Map.of(WorldRule.DIFFICULTY.id(), main.getDifficulty().name().toLowerCase(Locale.ROOT)));
+        rules.putAll(kind.rules);
+        rules.forEach((rule, value) -> rule(e, WorldRule.find(rule), value));
+        audit.record(by.getName(), "worlds.create", id, kind.id());
+        if (settings.getBoolean("worlds.lobby")) {
+            Answer lobby = lobby(by);
+            if (!lobby.ok()) plugin.getLogger().warning("The lobby was not made: " + lobby.text());
+        }
+        refresh();
+        return Answer.done(name + " is ready.");
+    }
+
+    private static String name(String text) {
+        String name = text.replaceAll("[\\p{Cntrl}§&]", "").strip();
+        return name.length() > 32 ? "" : name;
+    }
+
+    private Answer lobby(CommandSender by) {
+        if (modules.state("hub") != ModuleManager.State.RUNNING) {
+            ModuleManager.Result r = modules.setEnabled("hub", true, by.getName());
+            if (!r.ok()) return Answer.failed(r.message());
+        }
+        String problem = hub.ensure(by);
+        return problem != null ? Answer.failed(problem) : Answer.done(hub.ready() ? "The lobby stands already." : "The lobby is being built. This takes about a minute.");
+    }
+
+    private Answer remove(WorldBook.Entry e, CommandSender by) {
+        if (e.main()) return Answer.failed("The server's first world can't be removed.");
+        if (e.removed()) return Answer.done(e.name() + " is removed already.");
+        if (by instanceof Player p && !confirm.check(p.getUniqueId(), "remove " + e.id())) {
+            return Answer.failed("Everyone in " + e.name() + " is taken out. Its files stay, and /worlds restore " + e.id() + " opens it again. Type it again within 30 seconds to confirm.");
+        }
+        Location out = Bukkit.getWorlds().get(0).getSpawnLocation().add(0.5, 0, 0.5);
+        for (String name : e.worlds()) {
+            World w = Bukkit.getWorld(name);
+            if (w != null) for (Player p : w.getPlayers()) p.teleport(out);
+        }
+        save(e.removed(true));
+        if (e.kind().many()) {
+            for (String name : e.worlds()) {
+                World w = Bukkit.getWorld(name);
+                if (w != null && !Bukkit.unloadWorld(w, true)) plugin.getLogger().warning("The world " + name + " stays loaded until the next restart.");
+            }
+        }
+        if (e.kind().needs != null && (!e.kind().many() || book.offEverywhere(e.kind().needs))) modules.setEnabled(e.kind().needs, false, by.getName());
+        audit.record(by.getName(), "worlds.remove", e.id(), e.world());
+        refresh();
+        return Answer.done(e.name() + " is removed. Its files stay on the disk.");
+    }
+
+    private Answer restore(WorldBook.Entry e, String actor) {
+        if (!e.removed()) return Answer.done(e.name() + " is open already.");
+        WorldBook.Entry now = e.removed(false);
+        book.put(now);
+        if (now.kind().needs != null) {
+            Answer needed = switchOn(now, now.kind().needs, actor);
+            if (!needed.ok()) {
+                book.put(e);
+                return needed;
+            }
+        }
+        if (!load(now)) {
+            book.put(e);
+            return Answer.failed("The world could not be loaded (see the server log).");
+        }
+        save(now);
+        applyRules(now);
+        audit.record(actor, "worlds.restore", e.id(), e.world());
+        refresh();
+        return Answer.done(e.name() + " is open again.");
+    }
+
+    // ---- /worlds
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
+        if (STAFF.contains(sub)) {
+            if (!sender.hasPermission(ADMIN)) Msg.err(sender, "You don't have permission.");
+            else if (sub.equals("json")) json(sender);
+            else answer(sender, staff(sender, sub, args));
+            return true;
+        }
+        if (sender instanceof Player p && sub.isEmpty()) menu(p);
+        else if (sub.isEmpty() || sub.equals("list")) list(sender);
+        else if (sub.equals("info") && args.length == 2 && sender.hasPermission(ADMIN)) info(sender, args[1]);
+        else if (sub.equals("go") && args.length == 2 && sender instanceof Player p) go(p, args[1]);
+        else if (args.length == 1 && sender instanceof Player p && book.get(sub) != null) go(p, sub);
+        else {
+            Msg.info(sender, "/worlds shows the worlds, /worlds go <world> takes you there.");
+            if (sender.hasPermission(ADMIN)) {
+                Msg.info(sender, "Staff: /worlds create <kind> [id] [name] | info <world> | set <world> <feature or rule> <value> | rename <world> <name> | remove <world> | restore <world>");
+            }
+        }
+        return true;
+    }
+
+    private Answer staff(CommandSender by, String sub, String[] args) {
+        if (sub.equals("create")) return create(by, args);
+        WorldBook.Entry e = args.length < 2 ? null : book.get(args[1]);
+        if (e == null) return Answer.failed(args.length < 2 ? "Name a world. See /worlds list." : "There is no world called " + args[1] + ". See /worlds list.");
+        return switch (sub) {
+            case "set" -> args.length != 4 ? Answer.failed("Usage: /worlds set <world> <feature or rule> <value>")
+                    : e.removed() ? Answer.failed("That world is removed. /worlds restore " + e.id() + " opens it again.") : set(e, args[2], args[3], by.getName());
+            case "rename" -> {
+                String name = name(Lookup.rest(args, 2));
+                if (name.isEmpty()) yield Answer.failed("Use 1 to 32 characters for the name.");
+                save(e.named(name));
+                hub.renamed(e.id(), name);
+                audit.record(by.getName(), "worlds.rename", e.id(), name);
+                yield Answer.done("The world is called " + name + " now.");
+            }
+            case "remove" -> remove(e, by);
+            default -> restore(e, by.getName());
+        };
+    }
+
+    /** One line the launcher understands on the console, an ordinary message in the game. */
+    private static void answer(CommandSender to, Answer a) {
+        if (to instanceof ConsoleCommandSender) to.sendMessage((a.ok() ? DONE : FAILED) + a.text());
+        else if (a.ok()) Msg.ok(to, a.text());
+        else Msg.err(to, a.text());
+    }
+
+    private void list(CommandSender to) {
+        for (WorldBook.Entry e : book.all()) {
+            if (e.removed() && !to.hasPermission(ADMIN)) continue;
+            Msg.info(to, "§f" + e.id() + "§7: " + e.name() + ", " + e.kind().label + ", " + (e.removed() ? "removed" : Bukkit.getWorld(e.world()) == null ? "not loaded" : online(e.id()) + " playing"));
+        }
+    }
+
+    private void info(CommandSender to, String id) {
+        WorldBook.Entry e = book.get(id);
+        if (e == null) {
+            Msg.err(to, "There is no world called " + id + ". See /worlds list.");
+            return;
+        }
+        List<String> on = new ArrayList<>();
+        List<String> off = new ArrayList<>();
+        for (String module : WorldBook.FEATURES) (works(e, module) ? on : off).add(module);
+        Msg.info(to, "§f" + e.name() + "§7 on: " + String.join(", ", on));
+        Msg.info(to, "Off: " + String.join(", ", off));
+        for (WorldRule r : WorldRule.values()) Msg.info(to, r.id() + ": §f" + value(e, r));
+    }
+
+    private boolean works(WorldBook.Entry e, String module) {
+        return modules.state(module) == ModuleManager.State.RUNNING && !book.offIn(e, module);
+    }
+
+    /** For the launcher. Every line is one complete JSON object after its heading. */
+    private void json(CommandSender to) {
+        DataObject head = DataObject.empty();
+        head.put("version", 1);
+        head.put(WorldBook.LOBBY, modules.state("hub") != ModuleManager.State.RUNNING ? "none" : hub.ready() ? "ready" : hub.building() ? "building" : "none");
+        head.put("count", book.all().size());
+        DataArray kinds = DataArray.empty();
+        for (WorldKind k : WorldKind.values()) {
+            DataObject o = DataObject.empty();
+            o.put("id", k.id());
+            o.put("name", k.label);
+            o.put("about", k.about);
+            o.put("many", k.many());
+            o.put("exists", book.find(k) != null);
+            kinds.add(o);
+        }
+        head.put("kinds", kinds);
+        to.sendMessage(JSON_HEAD + head);
+        for (WorldBook.Entry e : book.all()) to.sendMessage(JSON_WORLD + json(e));
+    }
+
+    private DataObject json(WorldBook.Entry e) {
+        World over = Bukkit.getWorld(e.world());
+        DataObject o = DataObject.empty();
+        o.put("id", e.id());
+        o.put("name", e.name());
+        o.put("kind", e.kind().id());
+        o.put("main", e.main());
+        o.put("loaded", over != null);
+        o.put("removed", e.removed());
+        o.put("online", online(e.id()));
+        o.put("key", over == null ? "" : over.getKey().toString());
+        DataArray worlds = DataArray.empty();
+        e.worlds().forEach(worlds::add);
+        o.put("worlds", worlds);
+        DataArray features = DataArray.empty();
+        for (String module : WorldBook.FEATURES) {
+            ModuleDefinition def = settings.registry().module(module);
+            DataObject f = DataObject.empty();
+            f.put("id", module);
+            f.put("name", def.displayName());
+            f.put("about", def.description());
+            f.put("on", works(e, module));
+            f.put("server", modules.state(module) == ModuleManager.State.RUNNING);
+            if (e.kind().locked(module) || module.equals(e.kind().needs)) f.put("locked", true);
+            features.add(f);
+        }
+        o.put("features", features);
+        DataArray rules = DataArray.empty();
+        for (WorldRule r : WorldRule.values()) {
+            DataObject f = DataObject.empty();
+            f.put("id", r.id());
+            f.put("name", r.label);
+            f.put("about", r.about);
+            f.put("type", r.options.isEmpty() ? "switch" : "choice");
+            if (!r.options.isEmpty()) {
+                DataArray options = DataArray.empty();
+                r.options.forEach(options::add);
+                f.put("options", options);
+            }
+            f.put("value", value(e, r));
+            rules.add(f);
+        }
+        o.put("rules", rules);
+        return o;
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        boolean staff = sender.hasPermission(ADMIN);
+        List<String> ids = book.all().stream().filter(e -> staff || !e.removed()).map(WorldBook.Entry::id).toList();
+        if (args.length == 1) {
+            List<String> out = new ArrayList<>(List.of("list", "go"));
+            if (staff) out.addAll(List.of("create", "info", "set", "rename", "remove", "restore"));
+            return Lookup.matching(out, args);
+        }
+        String sub = args[0].toLowerCase(Locale.ROOT);
+        if (args.length == 2 && staff && sub.equals("create")) {
+            List<String> out = new ArrayList<>(WorldKind.ids());
+            out.add(WorldBook.LOBBY);
+            return Lookup.matching(out, args);
+        }
+        if (args.length == 2 && (staff || sub.equals("go"))) return Lookup.matching(ids, args);
+        if (!staff || !sub.equals("set")) return List.of();
+        if (args.length == 3) {
+            List<String> out = new ArrayList<>(WorldBook.FEATURES);
+            for (WorldRule r : WorldRule.values()) out.add(r.id());
+            return Lookup.matching(out, args);
+        }
+        WorldRule rule = args.length == 4 ? WorldRule.find(args[2]) : null;
+        return args.length != 4 ? List.of() : Lookup.matching(rule == null || rule.options.isEmpty() ? List.of("on", "off") : rule.options, args);
+    }
+}

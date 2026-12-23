@@ -112,6 +112,13 @@ public final class TradeManager implements Listener {
         this.escrow = new TradeEscrowStore(db);
     }
 
+    /** Players whose items belong to different worlds. */
+    public void apart(java.util.function.BiPredicate<Player, Player> rule) {
+        apart = rule;
+    }
+
+    private java.util.function.BiPredicate<Player, Player> apart = (a, b) -> false;
+
     // ---- invitations
 
     public void invite(Player from, Player to) {
@@ -121,6 +128,10 @@ public final class TradeManager implements Listener {
         }
         if (sessions.containsKey(from.getUniqueId()) || sessions.containsKey(to.getUniqueId())) {
             Msg.err(from, "One of you is already in a trade.");
+            return;
+        }
+        if (apart.test(from, to)) {
+            Msg.err(from, "You and " + to.getName() + " are in different worlds, and every world has its own items.");
             return;
         }
         if (tooFar(from, to)) {
@@ -166,7 +177,7 @@ public final class TradeManager implements Listener {
         }
         cancelInvite(found.from());
         Player sender = Bukkit.getPlayer(found.from());
-        if (sender == null || sessions.containsKey(sender.getUniqueId()) || sessions.containsKey(receiver.getUniqueId())) {
+        if (sender == null || apart.test(sender, receiver) || sessions.containsKey(sender.getUniqueId()) || sessions.containsKey(receiver.getUniqueId())) {
             Msg.err(receiver, "That trade can't start right now.");
             return;
         }

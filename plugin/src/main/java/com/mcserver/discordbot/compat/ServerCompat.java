@@ -29,7 +29,28 @@ public final class ServerCompat {
     // 1.21 and newer identify modifiers by key instead of UUID.
     private static final Constructor<AttributeModifier> KEYED_MODIFIER = keyedModifier();
 
+    // Named after the bed before 1.21.
+    private static final Method RESPAWN = method(org.bukkit.entity.Player.class, "getPotentialRespawnLocation");
+    private static final Method BED = method(org.bukkit.entity.Player.class, "getPotentialBedLocation");
+
     private ServerCompat() { }
+
+    /** Where the player's bed or anchor is, without looking whether it still stands; null without one. */
+    public static com.mcserver.discordbot.game.SavedLocation bed(org.bukkit.entity.Player player) {
+        Method m = RESPAWN != null ? RESPAWN : BED;
+        try {
+            org.bukkit.Location at = m == null ? null : (org.bukkit.Location) m.invoke(player);
+            return at == null || at.getWorld() == null ? null : com.mcserver.discordbot.game.SavedLocation.of(at);
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
+    }
+
+    /** Puts back what {@link #bed(org.bukkit.entity.Player)} gave. */
+    @SuppressWarnings("deprecation") // the new name does not exist on 1.20.1
+    public static void bed(org.bukkit.entity.Player player, com.mcserver.discordbot.game.SavedLocation at) {
+        player.setBedSpawnLocation(at == null ? null : at.toLocation(), true);
+    }
 
     /** The maximum health attribute, which 1.21.2 renamed from {@code generic.max_health}. */
     public static Attribute maxHealth() {

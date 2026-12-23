@@ -17,6 +17,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.plugin.Plugin;
@@ -108,13 +109,43 @@ abstract class LifeModule implements Listener, CommandExecutor, TabCompleter {
         });
     }
 
+    /** @param off this module does not count in this world, by name @param several there are other worlds to play in */
+    public void worlds(java.util.function.Predicate<String> off, java.util.function.BooleanSupplier several) {
+        this.offIn = off;
+        this.several = several;
+    }
+
+    private java.util.function.Predicate<String> offIn = w -> false;
+    private java.util.function.BooleanSupplier several = () -> false;
+
+    /** Being out counts only in the worlds where this module is on. */
+    public void changedWorld(Player player) {
+        if (!running) return;
+        if (offIn.test(player.getWorld().getName())) leave(player);
+        else refresh(player);
+    }
+
+    private void leave(Player player) {
+        hide(player);
+        if (guard.isOutBy(player, id)) guard.letGo(player);
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onWorld(PlayerChangedWorldEvent event) {
+        changedWorld(event.getPlayer());
+    }
+
     void apply(Player player, LifeStore.Entry entry) {
         if (!running || player.isDead()) return; // a dead player is handled when they respawn
-        if (entry.out() && on("zero-ban")) {
+        if (offIn.test(player.getWorld().getName())) {
+            leave(player);
+            return;
+        }
+        if (entry.out() && on("zero-ban") && !several.getAsBoolean()) {
             player.kickPlayer(outMessage(entry));
             return;
         }
-        if (entry.out() && on("zero-spectate")) {
+        if (entry.out() && floor() == 0) {
             guard.eliminate(player, id);
             return;
         }
@@ -129,7 +160,7 @@ abstract class LifeModule implements Listener, CommandExecutor, TabCompleter {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onPreLogin(AsyncPlayerPreLoginEvent event) {
-        if (event.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED || !on("zero-ban")) return;
+        if (event.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED || !on("zero-ban") || several.getAsBoolean()) return;
         LifeStore.Entry e;
         try {
             e = store.peek(mode, season(), event.getUniqueId(), rules(), now());

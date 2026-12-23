@@ -72,6 +72,7 @@ Statuses say what is in source and what was tested; nothing here is live-verifie
 | `shops` | Admin shops, player shops, sell, worth, taxes, restock and shop analytics |
 | `auction` | Listings, bids, buy-now, fees, expiry, search, history and notifications |
 | `hub` | Ready-made lobby world, clickable figures for game modes, endless parkour with records (built) |
+| `worlds` | Several worlds on one server (survival, Lifesteal, hardcore, creative, plots, Skyblock), each with its own features, rules and items (built) |
 | `chestshops` | Player shops in chests and barrels: sell, buy, find, sales log (built) |
 | `bank` | Accounts, deposits, withdrawals, optional interest and notes |
 | `jobs` | Professions, tasks, reward rates, progression and anti-farm controls |

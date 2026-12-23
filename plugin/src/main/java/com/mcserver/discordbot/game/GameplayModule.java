@@ -90,6 +90,9 @@ import com.mcserver.discordbot.game.staff.StaffModule;
 import com.mcserver.discordbot.game.staff.WhitelistStore;
 import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.game.util.PlayerDirectory;
+import com.mcserver.discordbot.game.worlds.WorldKeeper;
+import com.mcserver.discordbot.game.worlds.WorldStore;
+import com.mcserver.discordbot.game.worlds.WorldsModule;
 import com.mcserver.discordbot.settings.CommandOwners;
 import com.mcserver.discordbot.settings.ModuleLifecycle;
 import com.mcserver.discordbot.settings.MinecraftSetup;
@@ -141,6 +144,7 @@ public final class GameplayModule {
     private com.mcserver.discordbot.game.quests.QuestsModule quests;
     private IslandsModule islands;
     private MinesModule mines;
+    private WorldsModule worlds;
     private com.mcserver.discordbot.game.custom.CustomWiring custom;
     private com.mcserver.discordbot.game.ops.OpsWiring ops;
     /** What other plugins add. Without them it answers with nothing. */
@@ -204,7 +208,7 @@ public final class GameplayModule {
         // Economy
         EconomyStore economyStore = new EconomyStore(db);
         EconomyService economy = new EconomyService(plugin, db, config, economyStore);
-        modules.bind("economy", listenerModule(economy, () -> economy.loadOnline(Bukkit.getOnlinePlayers()), economy::unloadAll));
+        modules.bind("economy", listenerModule("economy", economy, () -> economy.loadOnline(Bukkit.getOnlinePlayers()), economy::unloadAll));
         EconomyCommands economyCommands = new EconomyCommands(plugin, db, config, economy, directory);
         for (String name : List.of("balance", "pay", "baltop", "eco", "transactions", "ecolog")) bind(name, "economy", economyCommands);
 
@@ -213,7 +217,7 @@ public final class GameplayModule {
 
         // Homes
         HomeStore homes = new HomeStore(db);
-        modules.bind("homes", listenerModule(new HomeLifecycle(homes),
+        modules.bind("homes", listenerModule("homes", new HomeLifecycle(homes),
                 () -> { for (Player online : Bukkit.getOnlinePlayers()) homes.loadAsync(online.getUniqueId()); },
                 () -> { for (Player online : Bukkit.getOnlinePlayers()) homes.unload(online.getUniqueId()); }));
         HomeCommands homeCommands = new HomeCommands(config, homes, teleports, ranks);
@@ -239,14 +243,14 @@ public final class GameplayModule {
 
         // Trading
         trades = new TradeManager(plugin, db, config, economy);
-        modules.bind("trade", listenerModule(trades, () -> { }, () -> trades.shutdown("trading was turned off.")));
+        modules.bind("trade", listenerModule("trade", trades, () -> { }, () -> trades.shutdown("trading was turned off.")));
         bind("trade", "trade", new TradeCommand(config, trades));
 
         // Kits
         kits = new KitManager(plugin, ranks); // ranks are already loaded above: a kit's rank: is checked against them
         kits.reload();
         KitService kitService = new KitService(plugin, db, config, kits, new KitStore(db), economy, ranks);
-        modules.bind("kits", listenerModule(kitService, () -> { }, () -> { }));
+        modules.bind("kits", listenerModule("kits", kitService, () -> { }, () -> { }));
         KitCommands kitCommands = new KitCommands(config, kitService);
         bind("kit", "kits", kitCommands);
         bind("kits", "kits", kitCommands);
@@ -255,7 +259,7 @@ public final class GameplayModule {
         // Statistics and profiles
         StatsStore statsStore = new StatsStore(db);
         tracker = new StatsTracker(plugin, db, statsStore);
-        modules.bind("stats", listenerModule(tracker, tracker::start, tracker::shutdown));
+        modules.bind("stats", listenerModule("stats", tracker, tracker::start, tracker::shutdown));
         StatsCommands statsCommands = new StatsCommands(plugin, db, config, statsStore, tracker, directory, economyStore, homes);
         for (String name : List.of("profile", "stats", "playtime", "seen")) bind(name, "stats", statsCommands);
 
@@ -268,7 +272,7 @@ public final class GameplayModule {
         SanctionStore sanctionStore = new SanctionStore(db);
         SanctionCommands sanctionCommands = new SanctionCommands(plugin, db, sanctionStore, modService, directory, audit);
         // Bans are enforced by SanctionCommands as a login listener, registered and removed together with the mute listener.
-        modules.bind("moderation", listenerModule(List.of(modListener, sanctionCommands),
+        modules.bind("moderation", listenerModule("moderation", List.of(modListener, sanctionCommands),
                 () -> modListener.loadOnline(Bukkit.getOnlinePlayers()), modService::shutdown));
         for (String name : List.of("mute", "unmute", "warn", "punishments", "freeze", "unfreeze")) bind(name, "moderation", modCommands);
         for (String name : List.of("kick", "ban", "tempban", "unban", "modhistory")) bind(name, "moderation", sanctionCommands);
@@ -277,7 +281,7 @@ public final class GameplayModule {
         // is the module: switching it off unregisters it and stops the prune timer, and the stored rows stay.
         LogService logService = new LogService(new LogStore(db));
         activityRuntime = new LogRuntime(plugin, db::async, config, logService);
-        modules.bind("activity", listenerModule(new LogListener(plugin, db::async, logService), activityRuntime::start, activityRuntime::stop));
+        modules.bind("activity", listenerModule("activity", new LogListener(plugin, db::async, logService), activityRuntime::start, activityRuntime::stop));
         bind("activity", "activity", new ActivityCommand(plugin, db, config, logService, directory));
 
         // Announcements: a rotating chat message on a main-thread timer. The timer is the module: switching it off
@@ -291,36 +295,36 @@ public final class GameplayModule {
         // module: switching it off unregisters it. Nothing is stored in the database.
         ProtectService protectService = new ProtectService();
         protectRuntime = new ProtectRuntime(plugin, config, protectService);
-        modules.bind("protection", listenerModule(new ProtectListener(protectService), protectRuntime::start, protectRuntime::stop));
+        modules.bind("protection", listenerModule("protection", new ProtectListener(protectService), protectRuntime::start, protectRuntime::stop));
         bind("protection", "protection", new ProtectCommand(config, protectService));
 
         // ---- BETA-02 -----------------------------------------------------------------------------------------
         AdminUtilCommands adminUtils = new AdminUtilCommands(settings);
-        modules.bind("adminutils", listenerModule(adminUtils, () -> { }, adminUtils::shutdown));
+        modules.bind("adminutils", listenerModule("adminutils", adminUtils, () -> { }, adminUtils::shutdown));
         for (String name : com.mcserver.discordbot.game.admin.AdminRules.COMMANDS) bind(name, "adminutils", adminUtils);
 
         SocialModule social = new SocialModule(plugin, db, settings, new SocialStore(db), directory);
-        modules.bind("social", listenerModule(social, social::start, social::stop));
+        modules.bind("social", listenerModule("social", social, social::start, social::stop));
         for (String name : List.of("msg", "reply", "ignore", "nick", "socialspy", "msgtoggle")) bind(name, "social", social);
 
         MailCommand mail = new MailCommand(plugin, db, settings, new MailStore(db), directory);
-        modules.bind("mail", listenerModule(mail, mail::start, () -> { }));
+        modules.bind("mail", listenerModule("mail", mail, mail::start, () -> { }));
         bind("mail", "mail", mail);
 
         ChatModule chat = new ChatModule(settings, ranks, outside::fill);
-        modules.bind("chat", listenerModule(chat, () -> { }, chat::clear));
+        modules.bind("chat", listenerModule("chat", chat, () -> { }, chat::clear));
         bind("channel", "chat", chat);
 
         ChatFilterListener chatFilter = new ChatFilterListener(settings, config);
-        modules.bind("chatfilter", listenerModule(chatFilter, () -> { }, chatFilter::clear));
+        modules.bind("chatfilter", listenerModule("chatfilter", chatFilter, () -> { }, chatFilter::clear));
 
         VisualsListener visuals = new VisualsListener(plugin, settings, outside::fill);
-        modules.bind("visuals", listenerModule(visuals, visuals::start, visuals::stop));
+        modules.bind("visuals", listenerModule("visuals", visuals, visuals::start, visuals::stop));
 
         // ---- BETA-03 -----------------------------------------------------------------------------------------
         WhitelistStore whitelistStore = new WhitelistStore(db);
         StaffModule staff = new StaffModule(plugin, db, settings, whitelistStore, audit);
-        modules.bind("staff", listenerModule(staff, () -> { }, staff::stop));
+        modules.bind("staff", listenerModule("staff", staff, () -> { }, staff::stop));
         for (String name : List.of("vanish", "staffchat", "maintenance", "restartwarn", "wlrequests")) bind(name, "staff", staff);
 
         ReportCommands reports = new ReportCommands(plugin, db, settings, new ReportStore(db), directory, audit);
@@ -336,11 +340,11 @@ public final class GameplayModule {
         bind("appeals", "appeals", appeals);
 
         ClaimModule claims = new ClaimModule(plugin, db, settings, new ClaimStore(db), directory, audit, outside);
-        modules.bind("claims", listenerModule(claims, claims::start, claims::stop));
+        modules.bind("claims", listenerModule("claims", claims, claims::start, claims::stop));
         for (String name : List.of("claim", "unclaim", "trust", "untrust", "claims", "claimflag")) bind(name, "claims", claims);
 
         BlockLogModule blockLog = new BlockLogModule(plugin, db, settings, new BlockLogStore(db), directory, audit);
-        modules.bind("blocklog", listenerModule(blockLog, blockLog::start, blockLog::stop));
+        modules.bind("blocklog", listenerModule("blocklog", blockLog, blockLog::start, blockLog::stop));
         bind("blocklog", "blocklog", blockLog);
 
         bind("audit", null, new AuditCommand(plugin, db, audit));
@@ -356,12 +360,12 @@ public final class GameplayModule {
 
         com.mcserver.discordbot.game.rewards.DailyCommand daily = new com.mcserver.discordbot.game.rewards.DailyCommand(
                 plugin, db, config, settings, new com.mcserver.discordbot.game.rewards.DailyStore(db, economyStore), progression);
-        modules.bind("rewards", listenerModule(daily, () -> { }, daily::clear));
+        modules.bind("rewards", listenerModule("rewards", daily, () -> { }, daily::clear));
         bind("daily", "rewards", daily);
 
         com.mcserver.discordbot.game.banknote.BanknoteModule banknotes = new com.mcserver.discordbot.game.banknote.BanknoteModule(
                 plugin, db, config, settings, new com.mcserver.discordbot.game.banknote.BanknoteStore(db, economyStore));
-        modules.bind("banknotes", listenerModule(banknotes, () -> { }, banknotes::clear));
+        modules.bind("banknotes", listenerModule("banknotes", banknotes, () -> { }, banknotes::clear));
         bind("withdraw", "banknotes", banknotes);
 
         com.mcserver.discordbot.game.shop.ShopModule shop = new com.mcserver.discordbot.game.shop.ShopModule(plugin, config, settings, economy);
@@ -371,7 +375,7 @@ public final class GameplayModule {
 
         com.mcserver.discordbot.game.bounty.BountyModule bounties = new com.mcserver.discordbot.game.bounty.BountyModule(
                 plugin, db, config, settings, new com.mcserver.discordbot.game.bounty.BountyStore(db, economyStore), directory, progression);
-        modules.bind("bounties", listenerModule(bounties, () -> { }, () -> { }));
+        modules.bind("bounties", listenerModule("bounties", bounties, () -> { }, () -> { }));
         bind("bounty", "bounties", bounties);
 
         bind("bank", "bank", new com.mcserver.discordbot.game.bank.BankCommand(plugin, db, config, settings,
@@ -385,12 +389,12 @@ public final class GameplayModule {
 
         jobs = new com.mcserver.discordbot.game.jobs.JobsModule(plugin, db, config, settings,
                 new com.mcserver.discordbot.game.jobs.JobStore(db), economyStore, progression);
-        modules.bind("jobs", listenerModule(jobs, jobs::start, jobs::stop));
+        modules.bind("jobs", listenerModule("jobs", jobs, jobs::start, jobs::stop));
         bind("jobs", "jobs", jobs);
 
         quests = new com.mcserver.discordbot.game.quests.QuestsModule(plugin, db, config, settings,
                 new com.mcserver.discordbot.game.quests.QuestStore(db, economyStore), progression);
-        modules.bind("quests", listenerModule(quests, quests::start, quests::stop));
+        modules.bind("quests", listenerModule("quests", quests, quests::start, quests::stop));
         bind("quests", "quests", quests);
 
         com.mcserver.discordbot.game.progress.ProgressCommands progressCommands =
@@ -407,15 +411,15 @@ public final class GameplayModule {
 
         com.mcserver.discordbot.game.backpack.BackpackModule backpacks = new com.mcserver.discordbot.game.backpack.BackpackModule(
                 plugin, db, new com.mcserver.discordbot.game.backpack.BackpackStore(db));
-        modules.bind("backpacks", listenerModule(backpacks, () -> { }, backpacks::stop));
+        modules.bind("backpacks", listenerModule("backpacks", backpacks, () -> { }, backpacks::stop));
         bind("backpack", "backpacks", backpacks);
 
         // ---- MAJOR-IV: server modes. All ship switched off; /profiles or /settings turns them on. --------------
         WorldRulesModule worldRules = new WorldRulesModule(settings);
-        modules.bind("worldrules", listenerModule(worldRules, () -> { }, () -> { }));
+        modules.bind("worldrules", listenerModule("worldrules", worldRules, () -> { }, () -> { }));
         bind("worldrules", "worldrules", worldRules);
         java.util.function.BiPredicate<String, String> moneyOff = (world, moduleId) -> running("worldrules") && worldRules.moneyOff(world, moduleId);
-        commandGate.worldRules((world, moduleId) -> config.moduleOffInWorld(world, moduleId) || moneyOff.test(world, moduleId));
+        commandGate.worldRules((world, moduleId) -> config.moduleOffInWorld(world, moduleId) || moneyOff.test(world, moduleId) || worlds.off(world, moduleId));
         jobs.unpaidWorlds(world -> moneyOff.test(world, "jobs"));
 
         // Always on, so nobody stays a spectator, or in creative with items kept aside, when a module is switched off.
@@ -423,45 +427,69 @@ public final class GameplayModule {
         EliminationGuard elimination = new EliminationGuard(plugin, this::running);
         plugin.getServer().getPluginManager().registerEvents(elimination, plugin);
         HeartsModule hearts = new HeartsModule(plugin, db, settings, lifeStore, elimination, directory, audit);
-        modules.bind("hearts", listenerModule(hearts, hearts::start, hearts::stop));
+        modules.bind("hearts", listenerModule("hearts", hearts, hearts::start, hearts::stop));
         bind("hearts", "hearts", hearts);
         HardcoreModule hardcore = new HardcoreModule(plugin, db, settings, lifeStore, elimination, directory, audit);
-        modules.bind("hardcore", listenerModule(hardcore, hardcore::start, hardcore::stop));
+        modules.bind("hardcore", listenerModule("hardcore", hardcore, hardcore::start, hardcore::stop));
         bind("lives", "hardcore", hardcore);
 
         ModeWorlds modeWorlds = new ModeWorlds(plugin, db);
         PlotsModule plots = new PlotsModule(plugin, db, settings, new PlotStore(db), modeWorlds, teleports, directory, audit);
-        CreativeKeeper keeper = new CreativeKeeper(plugin, db, plots::creativeIn);
+        CreativeKeeper keeper = new CreativeKeeper(plugin, db, w -> plots.creativeIn(w) && !worlds.keepsItems(w));
         plots.keeper(keeper);
         plugin.getServer().getPluginManager().registerEvents(keeper, plugin);
         // The arena keeper is always on too: whoever left the server mid-match gets their things back on joining.
         com.mcserver.discordbot.game.arena.PlayerKeeper matchKeeper = new com.mcserver.discordbot.game.arena.PlayerKeeper(plugin, db);
         plugin.getServer().getPluginManager().registerEvents(matchKeeper, plugin);
         commandGate.playerRule((player, command, moduleId) -> matchKeeper.busy(player) && !"arenas".equals(moduleId) && CreativeKeeper.handsOut(command, moduleId)
-                ? "That is closed during a match. /arena leave ends it for you." : keeper.refusal(player, command, moduleId));
-        modules.bind("plots", listenerModule(plots, plots::start, plots::stop));
+                ? "That is closed during a match. /arena leave ends it for you."
+                : keeper.busy(player) ? keeper.refusal(player, command, moduleId) : worlds.refusal(player, command, moduleId));
+        modules.bind("plots", listenerModule("plots", plots, plots::start, plots::stop));
         bind("plot", "plots", plots);
 
         islands = new IslandsModule(plugin, db, config, settings, new IslandStore(db, economyStore), modeWorlds, teleports, progression, deliveries, directory, audit);
-        modules.bind("islands", listenerModule(islands, islands::start, islands::stop));
+        modules.bind("islands", listenerModule("islands", islands, islands::start, islands::stop));
         bind("island", "islands", islands);
 
+        // The keeper is always on, like the two above: items of another world must find their way back.
+        WorldStore worldStore = new WorldStore(db);
+        WorldKeeper worldKeeper = new WorldKeeper(plugin, db, worldStore);
+        plugin.getServer().getPluginManager().registerEvents(worldKeeper, plugin);
+        worlds = new WorldsModule(plugin, db, settings, modules, worldStore, worldKeeper, plots, islands, teleports, audit);
+        modules.bind("worlds", listenerModule("worlds", worlds, worlds::start, worlds::stop));
+        bind("worlds", "worlds", worlds);
+        hearts.worlds(w -> worlds.off(w, "hearts"), worlds::several);
+        hardcore.worlds(w -> worlds.off(w, "hardcore"), worlds::several);
+        worlds.onChange(p -> {
+            hearts.changedWorld(p);
+            hardcore.changedWorld(p);
+        });
+        worldKeeper.others(p -> keeper.busy(p) || matchKeeper.busy(p), p -> {
+            keeper.check(p);
+            hearts.changedWorld(p);
+            hardcore.changedWorld(p);
+        });
+        elimination.worldSpawn(worlds::spawnFor);
+        islands.moneyOff(p -> worlds.off(p.getWorld().getName(), "economy"));
+        trades.apart(worlds::apart);
+        warpCommands.worldSpawns(worlds::spawnFor, worlds::setSpawn);
+
         mines = new MinesModule(plugin, db, config, settings, new MineStore(db, economyStore), teleports, directory, audit, outside);
-        modules.bind("mines", listenerModule(mines, mines::start, mines::stop));
+        modules.bind("mines", listenerModule("mines", mines, mines::start, mines::stop));
         for (String name : List.of("mine", "rankup", "prestige")) bind(name, "mines", mines);
 
         FactionsModule factions = new FactionsModule(plugin, db, config, settings, new FactionStore(db, economyStore), teleports, modService, directory, audit, outside);
-        modules.bind("factions", listenerModule(factions, factions::start, factions::stop));
+        modules.bind("factions", listenerModule("factions", factions, factions::start, factions::stop));
         bind("faction", "factions", factions);
 
         RoleplayModule roleplay = new RoleplayModule(plugin, db, settings, new RoleplayStore(db), directory, audit);
-        modules.bind("roleplay", listenerModule(roleplay, roleplay::start, roleplay::stop));
+        modules.bind("roleplay", listenerModule("roleplay", roleplay, roleplay::start, roleplay::stop));
         for (String name : List.of("character", "ooc", "emote", "roll")) bind(name, "roleplay", roleplay);
 
         // ---- Permission groups and chest shops. Both ship switched off. -------------------------------------------
         com.mcserver.discordbot.game.perm.GroupsModule groups = new com.mcserver.discordbot.game.perm.GroupsModule(plugin, db, settings,
                 new com.mcserver.discordbot.game.perm.GroupStore(db), directory, audit, outside, name -> ranks.all().find(name).isPresent());
-        modules.bind("groups", listenerModule(groups, groups::start, groups::stop));
+        modules.bind("groups", listenerModule("groups", groups, groups::start, groups::stop));
         bind("group", "groups", groups);
         com.mcserver.discordbot.game.chestshop.ShopStore shopStore = new com.mcserver.discordbot.game.chestshop.ShopStore(db, economyStore, deliveries.store());
         // Also with the module off: items of a trade that a stopped server left half done belong to someone.
@@ -469,13 +497,13 @@ public final class GameplayModule {
         if (halfDone > 0) plugin.getLogger().info("Items of " + halfDone + " unfinished chest shop trade(s) wait in /collect.");
         com.mcserver.discordbot.game.chestshop.ChestShopsModule chestShops = new com.mcserver.discordbot.game.chestshop.ChestShopsModule(plugin, db, config, settings,
                 economy, shopStore, audit, p -> {
-            if (config.moduleOffInWorld(p.getWorld().getName(), "chestshops") || moneyOff.test(p.getWorld().getName(), "chestshops")) return "Chest shops are closed in this world.";
-            if (keeper.busy(p) || matchKeeper.busy(p)) return "Not with the items you have right now.";
+            if (worlds.off(p.getWorld().getName(), "chestshops") || config.moduleOffInWorld(p.getWorld().getName(), "chestshops") || moneyOff.test(p.getWorld().getName(), "chestshops")) return "Chest shops are closed in this world.";
+            if (keeper.busy(p) || matchKeeper.busy(p) || worldKeeper.pending(p)) return "Not with the items you have right now.";
             if (running("moderation") && modService.isFrozen(p.getUniqueId())) return "You are frozen by staff.";
             if (running("trade") && trades.isTrading(p.getUniqueId())) return "Finish your trade first.";
             return null;
         });
-        modules.bind("chestshops", listenerModule(chestShops.listener(), chestShops::start, chestShops::stop));
+        modules.bind("chestshops", listenerModule("chestshops", chestShops.listener(), chestShops::start, chestShops::stop));
         bind("chestshop", "chestshops", chestShops);
 
         // ---- MAJOR-V: friends, parties and clans. Each works without the others and ships switched off. ----------
@@ -484,16 +512,16 @@ public final class GameplayModule {
         com.mcserver.discordbot.game.friend.FriendsModule friends = new com.mcserver.discordbot.game.friend.FriendsModule(plugin, db, settings,
                 new com.mcserver.discordbot.game.friend.FriendStore(db), directory, privacy, social, teleports, tpa, () -> running("tpa"));
         privacy.friends(friends::areFriends);
-        modules.bind("friends", listenerModule(friends, friends::start, friends::stop));
+        modules.bind("friends", listenerModule("friends", friends, friends::start, friends::stop));
         bind("friend", "friends", friends);
 
         com.mcserver.discordbot.game.party.PartiesModule parties = new com.mcserver.discordbot.game.party.PartiesModule(plugin, settings, privacy,
                 social, teleports, focus, roleplay::speaking);
-        modules.bind("parties", listenerModule(parties.listeners(), parties::start, parties::stop));
+        modules.bind("parties", listenerModule("parties", parties.listeners(), parties::start, parties::stop));
         bind("party", "parties", parties);
 
         ClansModule clans = new ClansModule(plugin, db, config, settings, new ClanStore(db, economyStore), privacy, social, teleports, audit, focus, roleplay::speaking);
-        modules.bind("clans", listenerModule(clans.listeners(), clans::start, clans::stop));
+        modules.bind("clans", listenerModule("clans", clans.listeners(), clans::start, clans::stop));
         bind("clan", "clans", clans);
         chat.clanTag(clans::chatTag);
 
@@ -503,6 +531,7 @@ public final class GameplayModule {
         com.mcserver.discordbot.game.arena.ArenasModule arenas = new com.mcserver.discordbot.game.arena.ArenasModule(plugin, db, config, settings,
                 new com.mcserver.discordbot.game.arena.ArenaStore(db), matchKeeper, playRewards, progression, audit, p -> {
             if (keeper.busy(p)) return "Leave the creative world first.";
+            if (worldKeeper.pending(p)) return "Your items are on their way. Try again in a moment.";
             if (elimination.isOut(p)) return "You are out of the game at the moment.";
             if (running("hearts") && hearts.fighting(p)) return "Finish your fight first.";
             if (running("moderation") && modService.isFrozen(p.getUniqueId())) return "You are frozen by staff.";
@@ -512,22 +541,26 @@ public final class GameplayModule {
         }, outside);
         hearts.exempt(matchKeeper::busy);
         arenas.parties(u -> running("parties") ? parties.of(u) : null);
-        modules.bind("arenas", listenerModule(arenas.listeners(), arenas::start, arenas::stop));
+        modules.bind("arenas", listenerModule("arenas", arenas.listeners(), arenas::start, arenas::stop));
         for (String name : List.of("arena", "duel")) bind(name, "arenas", arenas);
-        com.mcserver.discordbot.game.hub.HubModule hub = new com.mcserver.discordbot.game.hub.HubModule(plugin, db, settings, new com.mcserver.discordbot.game.hub.HubStore(db),
-                teleports, arenas, audit, this::running, matchKeeper::busy, p -> {
+        java.util.function.Function<Player, String> stays = p -> {
             if (keeper.busy(p)) return "Leave the creative world first.";
-            if (elimination.isOut(p)) return "You are out of the game at the moment.";
+            if (elimination.isOut(p) && !worlds.several()) return "You are out of the game at the moment.";
             if (running("hearts") && hearts.fighting(p)) return "Finish your fight first.";
             if (running("moderation") && modService.isFrozen(p.getUniqueId())) return "You are frozen by staff.";
             if (running("trade") && trades.isTrading(p.getUniqueId())) return "Finish your trade first.";
             return null;
-        }, warpCommands::spawnLocation);
-        modules.bind("hub", listenerModule(hub.listeners(), hub::start, hub::stop));
+        };
+        com.mcserver.discordbot.game.hub.HubModule hub = new com.mcserver.discordbot.game.hub.HubModule(plugin, db, settings, new com.mcserver.discordbot.game.hub.HubStore(db),
+                teleports, arenas, audit, this::running, matchKeeper::busy, stays, warpCommands::spawnLocation);
+        hub.worlds(worlds);
+        worlds.hub(hub);
+        worlds.players(stays, matchKeeper::busy);
+        modules.bind("hub", listenerModule("hub", hub.listeners(), hub::start, hub::stop));
         bind("hub", "hub", hub);
         com.mcserver.discordbot.game.gameevent.EventsModule gameEvents = new com.mcserver.discordbot.game.gameevent.EventsModule(plugin, db, config, settings,
                 new com.mcserver.discordbot.game.gameevent.EventStore(db, com.mcserver.discordbot.game.gameevent.EventsModule::isItem), arenas, playRewards, progression, audit, this::running);
-        modules.bind("gameevents", listenerModule(gameEvents, gameEvents::start, gameEvents::stop));
+        modules.bind("gameevents", listenerModule("gameevents", gameEvents, gameEvents::start, gameEvents::stop));
         bind("gameevent", "gameevents", gameEvents);
 
         // ---- MAJOR-VII: automations, custom commands, menus and reward bundles. Each works alone and ships switched off.
@@ -536,7 +569,7 @@ public final class GameplayModule {
         bind("bundle", "bundles", custom.bundles);
         modules.bind("menus", lifecycle(custom.menus::start, custom.menus::stop));
         bind("menu", "menus", custom.menus);
-        modules.bind("automation", listenerModule(custom.automation, custom.automation::start, custom.automation::stop));
+        modules.bind("automation", listenerModule("automation", custom.automation, custom.automation::start, custom.automation::stop));
         bind("automation", "automation", custom.automationCommand);
         modules.bind("customcommands", lifecycle(custom.commands::start, custom.commands::stop));
         bind("customcommand", "customcommands", custom.commands);
@@ -548,7 +581,7 @@ public final class GameplayModule {
         com.mcserver.discordbot.game.hook.HooksWiring hooks = new com.mcserver.discordbot.game.hook.HooksWiring(plugin, settings, modules, config, economy, directory, outside, facts);
         bind("integrations", null, hooks);
         com.mcserver.discordbot.game.api.ApiModule api = new com.mcserver.discordbot.game.api.ApiModule(plugin, db, settings, modules, config, economy, ranks, clans::clanOf, claims::ownerAt, facts, outside);
-        modules.bind("api", listenerModule(api, api::start, api::stop));
+        modules.bind("api", listenerModule("api", api, api::start, api::stop));
         claims.mayClaim(api::mayClaim);
         factions.mayClaim(api::mayClaim);
         sanctionStore.onAdd((target, name, by, kind, reason, expires) -> api.punished(target, name, kind, by, reason, expires));
@@ -579,13 +612,13 @@ public final class GameplayModule {
 
         // ---- MAJOR-VIII: health, backups, security review, join protection and personal data. Each works alone and ships switched off.
         ops = new com.mcserver.discordbot.game.ops.OpsWiring(plugin, db, config, settings, directory, audit);
-        modules.bind("health", listenerModule(ops.health, ops.health::start, ops.health::stop));
+        modules.bind("health", listenerModule("health", ops.health, ops.health::start, ops.health::stop));
         bind("health", "health", ops.health);
         modules.bind("backups", lifecycle(ops.backups::start, ops.backups::stop));
         bind("backup", "backups", ops.backups);
-        modules.bind("security", listenerModule(ops.security, ops.security::start, ops.security::stop));
+        modules.bind("security", listenerModule("security", ops.security, ops.security::start, ops.security::stop));
         bind("security", "security", ops.security);
-        modules.bind("joinguard", listenerModule(ops.joinGuard, ops.joinGuard::start, ops.joinGuard::stop));
+        modules.bind("joinguard", listenerModule("joinguard", ops.joinGuard, ops.joinGuard::start, ops.joinGuard::stop));
         bind("joinguard", "joinguard", ops.joinGuard);
         modules.bind("privacy", lifecycle(ops.privacy::start, ops.privacy::stop));
         bind("mydata", "privacy", ops.privacy);
@@ -643,16 +676,20 @@ public final class GameplayModule {
 
     /**
      * A module whose behaviour is one listener: switching it on registers the listener and runs {@code onEnable};
-     * switching it off unregisters it and runs {@code onDisable}. Stored data is never touched.
+     * switching it off unregisters it and runs {@code onDisable}. Stored data is never touched. A feature that can differ
+     * per world does not hear what happens in worlds where it is off.
      */
-    private ModuleLifecycle listenerModule(Listener listener, Runnable onEnable, Runnable onDisable) {
-        return listenerModule(List.of(listener), onEnable, onDisable);
+    private ModuleLifecycle listenerModule(String id, Listener listener, Runnable onEnable, Runnable onDisable) {
+        return listenerModule(id, List.of(listener), onEnable, onDisable);
     }
 
-    private ModuleLifecycle listenerModule(List<Listener> listeners, Runnable onEnable, Runnable onDisable) {
+    private ModuleLifecycle listenerModule(String id, List<Listener> listeners, Runnable onEnable, Runnable onDisable) {
         return new ModuleLifecycle() {
             @Override public void enable() {
-                for (Listener listener : listeners) plugin.getServer().getPluginManager().registerEvents(listener, plugin);
+                for (Listener listener : listeners) {
+                    if (WorldsModule.perWorld(id)) WorldGate.register(plugin, listener, id, (world, module) -> worlds.off(world, module));
+                    else plugin.getServer().getPluginManager().registerEvents(listener, plugin);
+                }
                 try {
                     onEnable.run();
                 } catch (RuntimeException e) {

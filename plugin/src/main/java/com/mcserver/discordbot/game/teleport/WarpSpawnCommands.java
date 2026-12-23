@@ -76,13 +76,27 @@ public final class WarpSpawnCommands implements CommandExecutor, TabCompleter, L
         return Bukkit.getWorlds().get(0).getSpawnLocation().add(0.5, 0, 0.5);
     }
 
+    private java.util.function.Function<Player, Location> worldSpawn = p -> null;
+    private java.util.function.Predicate<Player> setWorldSpawn = p -> false;
+
+    /** For worlds with a spawn of their own: where it is, or null, and how to move it, false when it is not such a world. */
+    public void worldSpawns(java.util.function.Function<Player, Location> spawn, java.util.function.Predicate<Player> set) {
+        worldSpawn = spawn;
+        setWorldSpawn = set;
+    }
+
     private void spawn(Player player) {
-        teleports.teleport(player, spawnLocation(), "spawn", "spawn", true, null);
+        Location here = worldSpawn.apply(player);
+        teleports.teleport(player, here != null ? here : spawnLocation(), "spawn", "spawn", true, null);
     }
 
     private void setSpawn(Player player) {
         if (!player.hasPermission("minecord.setspawn")) {
             Msg.err(player, "You don't have permission.");
+            return;
+        }
+        if (setWorldSpawn.test(player)) {
+            Msg.ok(player, "The spawn of this world is here now.");
             return;
         }
         store.setSpawn(SavedLocation.of(player.getLocation()));
