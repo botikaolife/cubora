@@ -43,7 +43,7 @@ function archiveOf(backupDir, id) {
 
 /**
  * Packs worlds, plugins and settings. `live` means the server is running: the caller has switched world saving off, and
- * MineCord's database is copied through SQLite, because its files change at any moment.
+ * Cubora's database is copied through SQLite, because its files change at any moment.
  */
 async function create(serverDir, backupDir, { kind, paper, plugin, live = false }) {
   await fs.promises.mkdir(backupDir, { recursive: true });

@@ -37,7 +37,7 @@ public final class CrossModules {
 
     /** The modules with Discord commands; servers may switch each one off with {@code /modules}. */
     public static final List<CommunityModules.Def> ALL = List.of(
-            def(ACCOUNTS, "Accounts", "Linking a Discord and a Minecraft account, link history and privacy.", "account"),
+            def(ACCOUNTS, "Accounts", "Linking a Discord and a Minecraft account, link history and privacy.", "link"),
             def(CARDS, "Player cards", "One shared profile per linked player; staff lookup and unlink.", "player"),
             def(RANKSYNC, "Rank sync", "Keeps ranks, teams and roles in step and gives permissions to roles.", "ranksync",
                     Permission.MANAGE_ROLES),

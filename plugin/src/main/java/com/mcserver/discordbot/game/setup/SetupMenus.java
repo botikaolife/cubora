@@ -66,7 +66,7 @@ public final class SetupMenus {
 
     private MenuManager.Page welcome(MinecraftSetup.Draft draft) {
         return player -> {
-            MenuManager.Menu menu = new MenuManager.Menu("Minecord setup", 3);
+            MenuManager.Menu menu = new MenuManager.Menu("Cubora setup", 3);
             MinecraftSetup.Status status = setup.status();
             List<String> lore = new ArrayList<>();
             lore.addAll(LoreWrap.wrap("§7Choose which Minecraft features this server uses. You review everything before anything changes.", WRAP));

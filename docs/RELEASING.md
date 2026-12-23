@@ -16,8 +16,8 @@ Only the owner releases. Nothing here happens by itself: a pushed tag does not p
 
 Things that automatic tests can't show. Do them once with a real bot and at least two people.
 
-- [ ] A fresh Paper server: Minecord starts, `/setup` works, `/minecord check` has nothing to fix
-- [ ] A copy of a server with an older Minecord: it upgrades, homes and balances are still there
+- [ ] A fresh Paper server: Cubora starts, `/setup` works, `/minecord check` has nothing to fix
+- [ ] A copy of a server with an older Cubora: it upgrades, homes and balances are still there
 - [ ] The bot comes online, `/setup` on Discord works, slash commands appear
 - [ ] Link and unlink from both sides; chat goes both ways
 - [ ] A ticket, a giveaway, a warning and a timeout on Discord

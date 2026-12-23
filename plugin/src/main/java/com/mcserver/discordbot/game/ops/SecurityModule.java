@@ -310,7 +310,7 @@ public final class SecurityModule implements Listener, CommandExecutor, TabCompl
             case "access" -> access(sender, by, args);
             case "check" -> {
                 List<String> found = settingProblems();
-                if (found.isEmpty()) Msg.ok(sender, "Nothing risky was found in the settings Minecord knows.");
+                if (found.isEmpty()) Msg.ok(sender, "Nothing risky was found in the settings Cubora knows.");
                 for (String s : found) Msg.raw(sender, "§e- §f" + s);
             }
             default -> Msg.info(sender, "/security [signals | handled|dismiss <number> [note] | actions | ok <number> [note] | access [player [ok]] | check]");

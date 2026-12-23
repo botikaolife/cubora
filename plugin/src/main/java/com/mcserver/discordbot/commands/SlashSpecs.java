@@ -1,5 +1,7 @@
 package com.mcserver.discordbot.commands;
 
+import net.dv8tion.jda.api.Permission;
+import net.dv8tion.jda.api.interactions.commands.DefaultMemberPermissions;
 import net.dv8tion.jda.api.entities.channel.ChannelType;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
@@ -79,8 +81,6 @@ public final class SlashSpecs {
                 whole("number", "Rule number (edit, remove) or page (view)", false, 1, 999),
                 text("text", "Rule text (add, edit) or all rules separated by | (set)", false),
                 channel("channel", "Channel to post the rules in (post)", false));
-        put("unlink");
-        put("link");
         put("bridge", channel("channel", "Channel to bridge Minecraft chat with", false),
                 choice("event", "What to switch on or off", false, "chat", "join-quit", "deaths", "advancements", "server", "discord"),
                 choice("state", "off alone removes the channel; with an event, on or off", false, "on", "off"));
@@ -208,6 +208,10 @@ public final class SlashSpecs {
             options.add(option);
         }
         if (!options.isEmpty()) data.addOptions(options);
+        // Staff setup: members do not need it in their command list.
+        if (command.getName().equals("linkedrole")) {
+            data.setDefaultPermissions(DefaultMemberPermissions.enabledFor(Permission.MANAGE_SERVER));
+        }
         return data;
     }
 }

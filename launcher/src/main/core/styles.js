@@ -1,6 +1,6 @@
 'use strict';
 
-/** MineCord's built-in server profiles, in plain words for the setup screen. The ids are what /profiles understands. */
+/** Cubora's built-in server profiles, in plain words for the setup screen. The ids are what /profiles understands. */
 module.exports = [
   { id: 'friends', name: 'Friends', text: 'A small private server. Homes, teleports and trading, and nobody loses items on death.' },
   { id: 'survival', name: 'Survival', text: 'Public survival with money, shops, land claims, jobs and quests.' },

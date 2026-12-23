@@ -6,7 +6,7 @@ import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.plugin.Plugin;
 
-/** The {@code placeholders} module: gives PlaceholderAPI Minecord's values, and fills other plugins' values into the owner's texts. */
+/** The {@code placeholders} module: gives PlaceholderAPI Cubora's values, and fills other plugins' values into the owner's texts. */
 final class PlaceholdersHook extends Hook {
 
     private final Outside outside;
@@ -38,7 +38,7 @@ final class PlaceholdersHook extends Hook {
         private final PlaceholderExpansion ours = new Values(plugin.getDescription().getVersion(), (player, name) -> settings.getBoolean("placeholders.offer") ? facts.value(player, name) : null);
 
         void start() {
-            if (!ours.register()) throw new IllegalStateException("it refused Minecord's values");
+            if (!ours.register()) throw new IllegalStateException("it refused Cubora's values");
             outside.text = (player, text) -> settings.getBoolean("placeholders.use") ? PlaceholderAPI.setPlaceholders((OfflinePlayer) player, text) : text;
         }
 
@@ -58,7 +58,7 @@ final class PlaceholdersHook extends Hook {
         }
 
         @Override public String getIdentifier() { return "minecord"; }
-        @Override public String getAuthor() { return "Minecord contributors"; }
+        @Override public String getAuthor() { return "Cubora contributors"; }
         @Override public String getVersion() { return version; }
         /** Stays after {@code /papi reload}. */
         @Override public boolean persist() { return true; }

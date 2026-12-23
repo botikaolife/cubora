@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * A Discord server layout loaded from a JSON file: roles, categories, channels and which Minecord
+ * A Discord server layout loaded from a JSON file: roles, categories, channels and which Cubora
  * settings each of them should be wired to. Pure data - {@link SetupPlanner} and {@link ServerBuilder}
  * do the work.
  */

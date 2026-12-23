@@ -17,7 +17,7 @@ POWERFUL = {
     "minecord.setup": "switch many features at once",
     "minecord.eco": "create and remove money",
     "minecord.automation.commands": "make the console run commands",
-    "minecord.backups.restore": "replace all of Minecord's data",
+    "minecord.backups.restore": "replace all of Cubora's data",
     "minecord.datamove": "overwrite balances, homes and warps, and export everyone's",
     "minecord.privacy.admin": "read and delete a player's data",
 }

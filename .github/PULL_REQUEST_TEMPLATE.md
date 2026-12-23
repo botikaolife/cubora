@@ -8,7 +8,7 @@
 - Scope completed:
 - Remaining scope (if any):
 
-## MineCord module impact
+## Cubora module impact
 
 - Modules/subfeatures affected:
 - New or changed toggles/config keys:

@@ -49,11 +49,11 @@ public class FirstRunListener extends ListenerAdapter {
             settings.set(id, SetupService.DM_SENT_KEY, "pending");
 
             MessageEmbed embed = EmbedUtil.base()
-                    .setTitle("👋 Thanks for adding Minecord to " + guild.getName())
+                    .setTitle("👋 Thanks for adding Cubora to " + guild.getName())
                     .setDescription("Run **/setup** in your server and I can build it for you: roles, categories and channels,"
                             + " the Minecraft chat bridge, welcome messages, autorole, logs and tickets. You see a preview first,"
                             + " and nothing existing is ever deleted or renamed.\n\n"
-                            + "Before you start, make sure my role has **Manage Roles** and **Manage Channels** (not Administrator).")
+                            + "The easiest way is to give my role **Administrator**, which the invite link asks for.")
                     .build();
             guild.retrieveOwner().queue(
                     owner -> owner.getUser().openPrivateChannel().queue(

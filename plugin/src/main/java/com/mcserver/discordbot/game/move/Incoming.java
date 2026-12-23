@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
 
-/** What another plugin has that Minecord can take over. */
+/** What another plugin has that Cubora can take over. */
 final class Incoming {
 
     /** @param cents null when the other plugin has no money for them */
@@ -44,7 +44,7 @@ final class Incoming {
         return people.stream().filter(p -> p.cents != null).mapToLong(Person::cents).sum();
     }
 
-    /** A home or warp name as Minecord allows it; empty when nothing is left. */
+    /** A home or warp name as Cubora allows it; empty when nothing is left. */
     static String cleanName(String name) {
         String n = name.strip().replaceAll("[^A-Za-z0-9_-]", "_");
         return n.length() > MAX_NAME ? n.substring(0, MAX_NAME) : n;

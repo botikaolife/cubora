@@ -28,7 +28,7 @@ import org.bukkit.entity.Player;
 
 /**
  * {@code /player}: the shared profile of a player. {@code view} respects what the player chose in
- * {@code /account privacy} and {@code /profile}; {@code lookup} is for staff and shows the link and its history.
+ * {@code /link} and {@code /profile}; {@code lookup} is for staff and shows the link and its history.
  */
 public final class PlayerCommand implements CrossCommand, SlashCapable {
 
@@ -101,7 +101,7 @@ public final class PlayerCommand implements CrossCommand, SlashCapable {
         if (p == null) {
             if (user == null) return CrossContext.Reply.of("Pick a member or type the name of a player who has joined before.");
             return CrossContext.Reply.of(user.getAsMention() + " isn't linked.\nHistory:\n"
-                    + AccountCommand.historyText(ctx, ctx.links.historyOf(user.getId(), 10)));
+                    + AccountView.historyText(ctx, ctx.links.historyOf(user.getId(), 10)));
         }
         EmbedBuilder card = card(p, ctx.tier(member).atLeast(Tier.HELPER));
         card.addField("Discord", p.discordId() == null ? "not linked" : "<@" + p.discordId() + ">", true);
@@ -110,7 +110,7 @@ public final class PlayerCommand implements CrossCommand, SlashCapable {
             Sanction ban = ctx.game.sanctions().activeBan(p.uuid(), CrossContext.now());
             card.addField("Minecraft ban", ban == null ? "none" : CrossContext.clip("B" + ban.id() + ": " + BridgeFormat.escapeMarkdown(ban.reason()), 200), true);
         }
-        card.addField("Link history", CrossContext.clip(AccountCommand.historyText(ctx, ctx.links.history(p.uuid(), 8)), 1000), false);
+        card.addField("Link history", CrossContext.clip(AccountView.historyText(ctx, ctx.links.history(p.uuid(), 8)), 1000), false);
         return CrossContext.Reply.of(card.build());
     }
 

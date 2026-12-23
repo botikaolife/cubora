@@ -18,11 +18,11 @@ public final class ConnectModules {
     private ConnectModules() { }
 
     static void register(ModuleRegistry r) {
-        module(r, "vault", "Vault", "Other plugins can use Minecord's money through Vault.", false);
-        bool(r, "vault.prefer", false, "Minecord's money comes first when another money plugin is there too. Off = last.");
+        module(r, "vault", "Vault", "Other plugins can use Cubora's money through Vault.", false);
+        bool(r, "vault.prefer", false, "Cubora's money comes first when another money plugin is there too. Off = last.");
         r.requires("vault", "economy");
 
-        module(r, "placeholders", "PlaceholderAPI", "Minecord's values for other plugins, and theirs in Minecord's texts.", false);
+        module(r, "placeholders", "PlaceholderAPI", "Cubora's values for other plugins, and theirs in Cubora's texts.", false);
         bool(r, "placeholders.offer", true, "Other plugins may show %minecord_balance% and the like.");
         bool(r, "placeholders.use", true, "Fills %...% from other plugins in the chat format and the tab list.");
 
@@ -39,14 +39,14 @@ public final class ConnectModules {
         bool(r, "regions.claims", true, "Nobody claims land that a region covers, unless they may build there.");
         bool(r, "regions.random-teleport", true, "Random teleports never land in a region.");
 
-        module(r, "api", "Developer API", "Other plugins can ask Minecord things and hear about its events.", true);
+        module(r, "api", "Developer API", "Other plugins can ask Cubora things and hear about its events.", true);
         bool(r, "api.money-changes", true, "Other plugins may give and take money through the API.");
         bool(r, "api.events", true, "Tells other plugins about links, punishments, claims, matches and more.");
 
         module(r, "language", "Languages", "Texts in the language of each player's game, and your own wording: /messages.", false);
         text(r, "language.default", "en", 6, "Language for players whose own is missing, such as en, de, es or fr.");
         bool(r, "language.follow-client", true, "Uses the language each player chose in Minecraft. Off = the same for all.");
-        text(r, "language.prefix", "&8[&bMinecord&8] ", 40, "What stands before Minecord's messages; & colours.");
+        text(r, "language.prefix", "&8[&bMinecord&8] ", 40, "What stands before Cubora's messages; & colours.");
 
         module(r, "datamove", "Moving data", "Brings homes, warps and money over from other plugins, and exports: /datamove.", false);
     }

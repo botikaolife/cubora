@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.setup;
 
+import net.dv8tion.jda.api.components.label.Label;
 import com.mcserver.discordbot.commands.BotCommand;
 import com.mcserver.discordbot.commands.ReplyPolicy;
 import com.mcserver.discordbot.commands.CommandContext;
@@ -20,13 +21,13 @@ import net.dv8tion.jda.api.interactions.callbacks.IMessageEditCallback;
 import net.dv8tion.jda.api.interactions.callbacks.IReplyCallback;
 import net.dv8tion.jda.api.interactions.commands.build.CommandData;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
-import net.dv8tion.jda.api.interactions.components.ActionRow;
-import net.dv8tion.jda.api.interactions.components.buttons.Button;
-import net.dv8tion.jda.api.interactions.components.selections.SelectOption;
-import net.dv8tion.jda.api.interactions.components.selections.StringSelectMenu;
-import net.dv8tion.jda.api.interactions.components.text.TextInput;
-import net.dv8tion.jda.api.interactions.components.text.TextInputStyle;
-import net.dv8tion.jda.api.interactions.modals.Modal;
+import net.dv8tion.jda.api.components.actionrow.ActionRow;
+import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.components.selections.SelectOption;
+import net.dv8tion.jda.api.components.selections.StringSelectMenu;
+import net.dv8tion.jda.api.components.textinput.TextInput;
+import net.dv8tion.jda.api.components.textinput.TextInputStyle;
+import net.dv8tion.jda.api.modals.Modal;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -93,7 +94,7 @@ public class SetupCommand extends ListenerAdapter implements BotCommand, SlashCa
     }
 
     @Override public String getName() { return "setup"; }
-    @Override public String getDescription() { return "Build your Discord server from a theme and configure Minecord"; }
+    @Override public String getDescription() { return "Build your Discord server from a theme and configure Cubora"; }
     @Override public String getUsage() { return "/setup"; }
     @Override public String getExample() { return "/setup"; }
     @Override public String getCategory() { return "Moderation"; }
@@ -105,7 +106,7 @@ public class SetupCommand extends ListenerAdapter implements BotCommand, SlashCa
 
     @Override
     public CommandData getSlashData() {
-        return Commands.slash("setup", "Build your Discord server from a theme and configure Minecord");
+        return Commands.slash("setup", "Build your Discord server from a theme and configure Cubora");
     }
 
     // --- entry point -------------------------------------------------------------------------------
@@ -323,9 +324,9 @@ public class SetupCommand extends ListenerAdapter implements BotCommand, SlashCa
             }
             case "rename" -> {
                 if (key == null) break;
-                TextInput name = TextInput.create("name", "New name", TextInputStyle.SHORT)
+                TextInput name = TextInput.create("name", TextInputStyle.SHORT)
                         .setRequiredRange(1, 100).setValue(editor.item(key).name()).build();
-                event.replyModal(Modal.create(EDIT + "rename", "Rename").addComponents(ActionRow.of(name)).build()).queue();
+                event.replyModal(Modal.create(EDIT + "rename", "Rename").addComponents(Label.of("New name", name)).build()).queue();
                 return;
             }
             case "clearname" -> {
@@ -420,7 +421,7 @@ public class SetupCommand extends ListenerAdapter implements BotCommand, SlashCa
     // --- screens -----------------------------------------------------------------------------------
 
     private MessageEmbed home(Guild guild) {
-        EmbedBuilder embed = EmbedUtil.base().setTitle("🧙 Minecord setup");
+        EmbedBuilder embed = EmbedUtil.base().setTitle("🧙 Cubora setup");
         StringBuilder text = new StringBuilder();
         if (service.isConfigured(guild.getId())) {
             text.append("This server was already set up with the **").append(service.themeOf(guild.getId()))
@@ -443,11 +444,11 @@ public class SetupCommand extends ListenerAdapter implements BotCommand, SlashCa
         StringSelectMenu.Builder menu = StringSelectMenu.create(P + ":theme").setPlaceholder("Choose a theme");
         for (Theme theme : themes.get()) {
             menu.addOptions(SelectOption.of(theme.name(), theme.id())
-                    .withDescription(SlashText.fit("theme " + theme.id(), theme.description(), message -> System.err.println("[Minecord] " + message))));
+                    .withDescription(SlashText.fit("theme " + theme.id(), theme.description(), message -> System.err.println("[Cubora] " + message))));
         }
         if (service.customThemes().has(guild.getId())) {
             menu.addOptions(SelectOption.of("Custom layout", CustomTheme.ID)
-                    .withDescription(SlashText.fit("theme custom", "Your saved layout for this server", message -> System.err.println("[Minecord] " + message))));
+                    .withDescription(SlashText.fit("theme custom", "Your saved layout for this server", message -> System.err.println("[Cubora] " + message))));
         }
         return menu.build();
     }

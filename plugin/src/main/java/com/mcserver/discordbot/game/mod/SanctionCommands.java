@@ -210,7 +210,7 @@ public final class SanctionCommands implements CommandExecutor, TabCompleter, Li
         for (Player staff : Bukkit.getOnlinePlayers()) {
             if (staff != sender && staff.hasPermission("minecord.ban")) Msg.info(staff, line);
         }
-        if (sender instanceof Player) Bukkit.getLogger().info("[Minecord] " + line);
+        if (sender instanceof Player) Bukkit.getLogger().info("[Cubora] " + line);
     }
 
     /** Refuses a banned player before they load in. Runs on an async thread, so the blocking read is allowed. */

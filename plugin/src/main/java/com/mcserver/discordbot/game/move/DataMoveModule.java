@@ -40,7 +40,7 @@ import java.util.function.Supplier;
 
 /**
  * The {@code datamove} module: {@code /datamove} takes over homes, warps and money from EssentialsX, or money from any
- * plugin behind Vault, and exports Minecord's own data. Shows what would happen first; a copy of the database is made
+ * plugin behind Vault, and exports Cubora's own data. Shows what would happen first; a copy of the database is made
  * before anything is written.
  */
 public final class DataMoveModule implements CommandExecutor, TabCompleter {
@@ -116,7 +116,7 @@ public final class DataMoveModule implements CommandExecutor, TabCompleter {
         Msg.info(to, "/datamove essentials shows which homes, warps and money EssentialsX has" + (Files.isDirectory(essentials()) ? "." : " (not found on this server)."));
         OtherMoney other = OtherMoney.find(plugin);
         Msg.info(to, "/datamove vault shows the money in another money plugin" + (other == null ? " (none found)." : " (" + other.name + ")."));
-        Msg.info(to, "Add confirm to take it over. Add replace to also overwrite what Minecord already has.");
+        Msg.info(to, "Add confirm to take it over. Add replace to also overwrite what Cubora already has.");
         Msg.info(to, "/datamove export [csv|json] writes players, balances, homes, warps, claims and clans to files.");
     }
 
@@ -204,7 +204,7 @@ public final class DataMoveModule implements CommandExecutor, TabCompleter {
             busy = false;
             Msg.info(to, in.from + " has " + in.accounts() + " balances (" + Money.format(in.money(), config.currencySymbol()) + "), " + in.homes() + " homes and " + in.warps.size() + " warps.");
             if (have != null && have > 0) {
-                Msg.info(to, have + " of these players already have money in Minecord. " + (replace ? "It will be overwritten." : "They keep it, unless you add replace."));
+                Msg.info(to, have + " of these players already have money in Cubora. " + (replace ? "It will be overwritten." : "They keep it, unless you add replace."));
             }
             if (in.lostPlaces > 0) Msg.info(to, in.lostPlaces + " homes or warps are in worlds that are not loaded and will be left out.");
             problems(to, in);
@@ -248,7 +248,7 @@ public final class DataMoveModule implements CommandExecutor, TabCompleter {
             }
             if (running.test("homes")) for (Player p : Bukkit.getOnlinePlayers()) homes.loadAsync(p.getUniqueId());
             Msg.ok(to, "Taken over from " + in.from + ": " + d.accounts() + " balances, " + d.homes() + " homes and " + d.warps() + " warps.");
-            if (d.kept() > 0) Msg.info(to, d.kept() + " were already in Minecord and stayed as they are.");
+            if (d.kept() > 0) Msg.info(to, d.kept() + " were already in Cubora and stayed as they are.");
             Msg.info(to, "The database from before is in plugins/Minecord/datamove. Delete it when you are happy with the result.");
             problems(to, in);
         });

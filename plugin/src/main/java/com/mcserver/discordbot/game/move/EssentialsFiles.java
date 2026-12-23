@@ -39,7 +39,7 @@ final class EssentialsFiles {
             Map<String, SavedLocation> places = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
             if (homes != null) for (String name : homes.getKeys(false)) place(homes.getConfigurationSection(name), name, places, worlds, in);
             Long cents = y.contains("money") ? cents(y.getString("money")) : null;
-            if (y.contains("money") && cents == null) in.problem(f.getFileName() + ": its money \"" + y.getString("money") + "\" is not an amount Minecord can store");
+            if (y.contains("money") && cents == null) in.problem(f.getFileName() + ": its money \"" + y.getString("money") + "\" is not an amount Cubora can store");
             in.people.add(new Incoming.Person(id, y.getString("last-account-name", y.getString("lastAccountName", "")), cents, places));
         }
         for (Path f : yaml(folder.resolve("warps"))) {
@@ -90,7 +90,7 @@ final class EssentialsFiles {
         to.put(free, new SavedLocation(world, s.getDouble("x"), s.getDouble("y"), s.getDouble("z"), (float) s.getDouble("yaw"), (float) s.getDouble("pitch")));
     }
 
-    /** Cents, rounded down so nobody gets more than they had; null when it is no amount Minecord can store. */
+    /** Cents, rounded down so nobody gets more than they had; null when it is no amount Cubora can store. */
     static Long cents(String money) {
         try {
             BigDecimal c = new BigDecimal(money.strip()).movePointRight(2).setScale(0, RoundingMode.DOWN);

@@ -7,10 +7,13 @@ const path = require('node:path');
 const backups = require('./backups');
 const discord = require('./discord');
 const features = require('./features');
+const heads = require('./heads');
+const hosts = require('./hosts');
 const paper = require('./paper');
 const properties = require('./properties');
 const releases = require('./releases');
 const styles = require('./styles');
+const world = require('./world');
 const { ensureJava } = require('./java');
 const { UserError, download, sha256 } = require('./net');
 const { Server, portIsFree } = require('./server');
@@ -20,6 +23,12 @@ const DAY = 24 * 60 * 60 * 1000;
 const GB = 1024;
 const PLAYER = /^\.?[A-Za-z0-9_]{1,17}$/;
 const MAX_CRASHES = 3;
+
+// What each command does to the lists. Used to show what waits for the next start.
+const LIST_CHANGES = {
+  'whitelist add': ['whitelist', true], 'whitelist remove': ['whitelist', false],
+  op: ['operators', true], deop: ['operators', false], ban: ['banned', true], pardon: ['banned', false],
+};
 
 /** The settings of server.properties the launcher shows. Everything else in that file is left alone. */
 const SERVER_SETTINGS = {
@@ -70,7 +79,12 @@ class Launcher extends EventEmitter {
     this.busy = null;
     this.crashes = [];
     this.updates = null;
-    this.server.on('state', () => this.changed());
+    this.rules = {}; // game rule switches, as the running server last said
+    this.heads = new Map();
+    this.server.on('state', (state) => {
+      if (state !== 'running') this.rules = {};
+      this.changed();
+    });
     this.server.on('players', () => this.changed());
     this.server.on('line', (line) => this.emit('line', line));
     this.server.on('state', (state) => {
@@ -100,9 +114,10 @@ class Launcher extends EventEmitter {
       platform: process.platform,
       installed: data.installed,
       root: data.root,
-      suggestedRoot: path.join(os.homedir(), 'MineCord'),
+      suggestedRoot: path.join(os.homedir(), 'Cubora'),
       memory: { ...memoryLimits(), value: data.memoryMb },
       styles,
+      hosts,
       busy: this.busy,
       server: {
         state: this.server.state,
@@ -127,9 +142,8 @@ class Launcher extends EventEmitter {
       waiting: Object.keys(data.pendingSettings).length + data.pendingCommands.length + (data.pendingProfile ? 1 : 0),
       waitingSettings: data.pendingSettings,
       waitingProfile: data.pendingProfile,
-      whitelist: this.names('whitelist.json'),
-      operators: this.names('ops.json'),
-      banned: this.names('banned-players.json'),
+      ...this.people(),
+      rules: this.rules,
       addresses: { port: Number(values['server-port']) || 25565, lan: lanAddresses() },
       backups: backups.list(this.store.backupDir),
     };
@@ -139,12 +153,80 @@ class Launcher extends EventEmitter {
     return path.join(this.store.serverDir, ...parts);
   }
 
-  names(file) {
+  entries(file) {
     try {
-      return JSON.parse(fs.readFileSync(this.file(file), 'utf8')).map((entry) => String(entry.name)).filter(Boolean).sort((a, b) => a.localeCompare(b));
+      return JSON.parse(fs.readFileSync(this.file(file), 'utf8')).filter((entry) => typeof entry?.name === 'string' && entry.name);
     } catch {
       return [];
     }
+  }
+
+  /** The three lists, with what waits for the next start, and everyone this server has heard of. */
+  people() {
+    const byName = (list) => new Map(list.map((name) => [name.toLowerCase(), name]));
+    const names = (file) => byName(this.entries(file).map((entry) => entry.name));
+    const lists = { whitelist: names('whitelist.json'), operators: names('ops.json'), banned: names('banned-players.json') };
+    for (const command of this.store.data.pendingCommands) {
+      const space = command.lastIndexOf(' ');
+      const [list, add] = LIST_CHANGES[command.slice(0, space)] || [];
+      const name = command.slice(space + 1);
+      if (list && add) lists[list].set(name.toLowerCase(), name);
+      else if (list) lists[list].delete(name.toLowerCase());
+    }
+    const everyone = byName([
+      ...this.entries('usercache.json').map((entry) => entry.name),
+      ...Object.values(lists).flatMap((list) => [...list.values()]),
+      ...[...this.server.players.values()].map((player) => player.name),
+    ]);
+    const sorted = (map) => [...map.values()].sort((a, b) => a.localeCompare(b));
+    return { whitelist: sorted(lists.whitelist), operators: sorted(lists.operators), banned: sorted(lists.banned), everyone: sorted(everyone) };
+  }
+
+  /** A player's skin as a data: URL, or null. Looked up once per run. */
+  async head(name) {
+    this.needInstalled();
+    const key = String(name).toLowerCase();
+    const entry = ['usercache.json', 'whitelist.json', 'ops.json', 'banned-players.json']
+      .flatMap((file) => this.entries(file)).find((one) => one.name.toLowerCase() === key);
+    if (!entry?.uuid) return null;
+    if (!this.heads.has(entry.uuid)) {
+      const found = heads.skin(entry.uuid);
+      this.heads.set(entry.uuid, found);
+      found.catch(() => this.heads.delete(entry.uuid)); // asked again another time
+    }
+    return this.heads.get(entry.uuid).catch(() => null);
+  }
+
+  // ---- the world -----------------------------------------------------------------------------------
+
+  worldAction(action) {
+    this.needInstalled();
+    if (!Object.hasOwn(world.COMMANDS, action)) throw new UserError('Unknown action.');
+    this.server.command(world.COMMANDS[action]);
+  }
+
+  /** Asks the running server how its game rule switches stand. */
+  async readWorld() {
+    this.needInstalled();
+    if (this.server.state !== 'running') return;
+    const { version } = this.store.data.paper;
+    const entries = Object.entries(world.RULES).map(([id, rule]) => [id, rule, world.ruleName(rule, version)]);
+    const lines = await this.server.ask(entries.map(([, , name]) => `gamerule ${name}`), (text) => world.ANSWER.test(text));
+    const values = Object.fromEntries(lines.map((line) => world.ANSWER.exec(line).slice(1)));
+    for (const [id, rule, name] of entries) {
+      if (name in values) this.rules[id] = (values[name] === 'true') !== rule.reversed;
+    }
+    this.changed();
+  }
+
+  async setRule(id, on) {
+    this.needInstalled();
+    if (!Object.hasOwn(world.RULES, id)) throw new UserError('Unknown setting.');
+    const rule = world.RULES[id];
+    this.server.command(`gamerule ${world.ruleName(rule, this.store.data.paper.version)} ${Boolean(on) !== rule.reversed}`);
+    if (id === 'alwaysDay' && on) this.server.command(world.COMMANDS.noon);
+    if (id === 'sameWeather' && on) this.server.command(world.COMMANDS.clear);
+    await this.readWorld();
   }
 
   /** Runs one long job at a time and shows its progress. */
@@ -213,7 +295,7 @@ class Launcher extends EventEmitter {
       this.emit('progress', { step: 'plugin', done: 0, total: 0 });
       const plugin = await this.placeBundledPlugin();
       properties.write(this.file('server.properties'), { ...settings, 'enforce-whitelist': settings['white-list'], 'server-port': '25565' });
-      await fs.promises.writeFile(this.file('eula.txt'), '# Accepted by the owner in the MineCord Launcher. https://aka.ms/MinecraftEULA\neula=true\n');
+      await fs.promises.writeFile(this.file('eula.txt'), '# Accepted by the owner in the Cubora Launcher. https://aka.ms/MinecraftEULA\neula=true\n');
       const pendingCommands = player ? [`whitelist add ${player}`, `op ${player}`] : [];
       if (bot) this.keepToken(bot);
       this.store.set({ installed: true, paper: installed, plugin, javaPath, memoryMb: memory, pendingProfile: style || null, pendingCommands });
@@ -222,7 +304,7 @@ class Launcher extends EventEmitter {
 
   async placeBundledPlugin() {
     if (!fs.existsSync(this.bundledPlugin)) {
-      throw new UserError('This launcher was built without the MineCord plugin. Run "npm run plugin" first, or use a finished download.');
+      throw new UserError('This launcher was built without the Cubora plugin. Run "npm run plugin" first, or use a finished download.');
     }
     await this.putPlugin(this.bundledPlugin);
     return { version: this.version, sha256: await sha256(this.bundledPlugin) };
@@ -237,7 +319,7 @@ class Launcher extends EventEmitter {
 
   /** For hosting providers: just the plugin, saved where the user wants it. */
   async savePlugin(target) {
-    if (!fs.existsSync(this.bundledPlugin)) throw new UserError('This launcher was built without the MineCord plugin.');
+    if (!fs.existsSync(this.bundledPlugin)) throw new UserError('This launcher was built without the Cubora plugin.');
     await fs.promises.copyFile(this.bundledPlugin, target);
   }
 
@@ -310,7 +392,7 @@ class Launcher extends EventEmitter {
       const now = target.setting ? target.setting.value : target.module.status === 'off' ? 'off' : 'on';
       return now !== pendingSettings[key];
     });
-    if (missed.length) this.notice('warn', `MineCord did not accept: ${missed.join(', ')}. The console says why.`);
+    if (missed.length) this.notice('warn', `Cubora did not accept: ${missed.join(', ')}. The console says why.`);
   }
 
   afterExit({ code, expected, uptimeMs, ready }) {
@@ -408,7 +490,12 @@ class Launcher extends EventEmitter {
     if ('white-list' in checked) checked['enforce-whitelist'] = checked['white-list'];
     if (Object.keys(checked).length) properties.write(this.file('server.properties'), checked);
     this.store.set(own);
-    if (this.server.state === 'running' && 'white-list' in checked) this.server.command(`whitelist ${checked['white-list'] === 'true' ? 'on' : 'off'}`);
+    if (this.server.state === 'running') {
+      if ('white-list' in checked) this.server.command(`whitelist ${checked['white-list'] === 'true' ? 'on' : 'off'}`);
+      // These two can change at once; the rest is read at the next start.
+      if ('difficulty' in checked) this.server.command(`difficulty ${checked.difficulty}`);
+      if ('gamemode' in checked) this.server.command(`defaultgamemode ${checked.gamemode}`);
+    }
     this.changed();
   }
 
@@ -420,7 +507,7 @@ class Launcher extends EventEmitter {
     this.changed();
   }
 
-  /** Changes a module switch or setting of MineCord: now when the server is on, otherwise at its next start. */
+  /** Changes a module switch or setting of Cubora: now when the server is on, otherwise at its next start. */
   async setFeature(key, raw) {
     this.needInstalled();
     const target = features.find(this.store.data.features, key);
@@ -447,12 +534,12 @@ class Launcher extends EventEmitter {
     this.changed();
     const now = features.find(this.store.data.features, key);
     const effective = now.setting ? now.setting.value : now.module.status === 'off' ? 'off' : 'on';
-    return { ok: effective === value, text: answer || (effective === value ? 'Saved.' : 'MineCord did not accept this.') };
+    return { ok: effective === value, text: answer || (effective === value ? 'Saved.' : 'Cubora did not accept this.') };
   }
 
   async applyStyle(id) {
     if (!styles.some((one) => one.id === id)) throw new UserError('Unknown server style.');
-    // The first line only shows the plan; MineCord applies what it showed last.
+    // The first line only shows the plan; Cubora applies what it showed last.
     await this.server.ask([`profiles apply ${id}`, `profiles apply ${id} confirm`], () => false, { firstMs: 3000 });
   }
 
@@ -602,7 +689,7 @@ class Launcher extends EventEmitter {
       const release = await releases.latest();
       const { plugin } = this.store.data;
       const online = release?.jar && releases.compare(release.version, plugin.version) > 0 && releases.compare(release.version, this.version) >= 0;
-      if (!online && releases.compare(this.version, plugin.version) <= 0) throw new UserError('MineCord is up to date.');
+      if (!online && releases.compare(this.version, plugin.version) <= 0) throw new UserError('Cubora is up to date.');
       await this.backupBeforeUpdate();
       if (!online) {
         this.store.set({ plugin: await this.placeBundledPlugin() });

@@ -7,10 +7,9 @@ const { UserError, request } = require('./net');
 const SERVER_MEMBERS = (1 << 14) | (1 << 15);
 const MESSAGE_CONTENT = (1 << 18) | (1 << 19);
 
-// What MineCord's Discord features use. Never Administrator.
-const PERMISSIONS = [
-  1, 2, 4, 5, 6, 7, 10, 11, 13, 14, 15, 16, 18, 20, 22, 23, 24, 27, 28, 30, 33, 34, 35, 36, 38, 40,
-].reduce((sum, bit) => sum | (1n << BigInt(bit)), 0n);
+// Administrator: the bot can build and change the Discord server without a list of separate rights.
+// The other side of it: whoever gets the token can do anything on that Discord server.
+const PERMISSIONS = 8n;
 
 /** Asks Discord whose token this is. The token goes to Discord only. */
 async function check(raw) {

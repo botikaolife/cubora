@@ -7,9 +7,12 @@ const paper = require('../src/main/core/paper');
 const releases = require('../src/main/core/releases');
 const { majorVersion } = require('../src/main/core/java');
 const { inviteUrl } = require('../src/main/core/discord');
+const heads = require('../src/main/core/heads');
+const net = require('../src/main/core/net');
+const world = require('../src/main/core/world');
 
 const LIST = [
-  'Minecord settings',
+  'Cubora settings',
   'Jobs (jobs): on [set in-game] - Earn money: /jobs.',
   '  Needs: Economy (economy).',
   '  Commands: /jobs.',
@@ -30,7 +33,7 @@ test('the answer to /settings list becomes modules and settings', () => {
   assert.deepEqual(modules[0].notes[0], { label: 'Needs', text: 'Economy (economy).' });
 });
 
-test('values are checked before MineCord gets them', () => {
+test('values are checked before Cubora gets them', () => {
   const modules = features.parse(LIST);
   const check = (key, value) => features.check(features.find(modules, key), value);
   assert.equal(check('jobs.enabled', false).value, 'off');
@@ -61,8 +64,37 @@ test('versions compare the way people expect', () => {
   assert.equal(majorVersion('nothing'), 0);
 });
 
-test('the invitation never asks for Administrator', () => {
+test('the invitation asks for Administrator and only takes a real id', () => {
   const permissions = BigInt(new URL(inviteUrl('123456789012345678')).searchParams.get('permissions'));
-  assert.equal(permissions & 8n, 0n);
+  assert.equal(permissions, 8n);
   assert.throws(() => inviteUrl('1&permissions=8'));
+});
+
+test('game rules are read and named for every Minecraft version', () => {
+  assert.deepEqual(world.ANSWER.exec('Gamerule keepInventory is currently set to: false').slice(1), ['keepInventory', 'false']);
+  assert.deepEqual(world.ANSWER.exec('Game rule keep_inventory is now set to true').slice(1), ['keep_inventory', 'true']);
+  assert.ok(!world.ANSWER.test('<Alma> Gamerule keepInventory is currently set to: true'));
+  assert.equal(world.ruleName(world.RULES.alwaysDay, '1.21.10'), 'doDaylightCycle');
+  assert.equal(world.ruleName(world.RULES.alwaysDay, '1.21.11'), 'advance_time');
+  assert.equal(world.ruleName(world.RULES.alwaysDay, '26.3'), 'advance_time');
+});
+
+test('a head is only looked up at Mojang, for a real account', async () => {
+  const asked = [];
+  const skinUrl = `http://textures.minecraft.net/texture/${'a'.repeat(60)}`;
+  const textures = (url) => Buffer.from(JSON.stringify({ textures: { SKIN: { url } } })).toString('base64');
+  let address = skinUrl;
+  net.useFetch(async (url) => {
+    asked.push(new URL(url).host);
+    return url.includes('/profile/')
+      ? new Response(JSON.stringify({ properties: [{ name: 'textures', value: textures(address) }] }))
+      : new Response(Buffer.from('\x89PNG-and-so-on', 'latin1'));
+  });
+  assert.equal(await heads.skin('b50ad385-829d-3141-a216-7e7d7539ba7f'), null); // offline mode
+  assert.equal(asked.length, 0);
+  assert.match(await heads.skin('069a79f4-44e9-4726-a5be-fca90e38aaf5'), /^data:image\/png;base64,/);
+  assert.deepEqual(asked, ['sessionserver.mojang.com', 'textures.minecraft.net']);
+  address = 'https://example.com/texture/1';
+  assert.equal(await heads.skin('069a79f4-44e9-4726-a5be-fca90e38aaf5'), null);
+  assert.equal(asked.length, 3);
 });

@@ -1,4 +1,4 @@
-# Minecord kits. Edit, then run /minecord reload.
+# Cubora kits. Edit, then run /minecord reload.
 #
 # cooldown:             "once" (one claim ever), "none", or a time: 30m, 24h, 7d
 # permission-required:  true = players need minecord.kit.<name> (default); false = everyone may claim it

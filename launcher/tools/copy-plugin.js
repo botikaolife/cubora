@@ -1,6 +1,6 @@
 'use strict';
 
-// Puts the built MineCord plugin where the launcher packs it: node tools/copy-plugin.js [path to minecord.jar]
+// Puts the built Cubora plugin where the launcher packs it: node tools/copy-plugin.js [path to minecord.jar]
 const fs = require('node:fs');
 const path = require('node:path');
 

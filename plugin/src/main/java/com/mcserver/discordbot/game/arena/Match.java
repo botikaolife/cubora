@@ -242,7 +242,7 @@ public final class Match {
                 p.getInventory().setContents(KeptState.decode(arena.kit).items());
                 return;
             } catch (IOException | ClassNotFoundException | RuntimeException e) {
-                Bukkit.getLogger().warning("[Minecord] The kit of arena " + arena.name + " could not be read, so the built-in one is used: " + e);
+                Bukkit.getLogger().warning("[Cubora] The kit of arena " + arena.name + " could not be read, so the built-in one is used: " + e);
             }
         }
         Side side = sides.get(p.getUniqueId());

@@ -8,7 +8,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Which channels <b>Minecord</b> locked. {@code !unlock} and {@code !unlockdown} used to clear the
+ * Which channels <b>Cubora</b> locked. {@code !unlock} and {@code !unlockdown} used to clear the
  * "send messages" override of @everyone in every channel they touched, which also opened channels that
  * were read-only by design (rules, announcements, anything the /setup builder made read-only). Now only a
  * channel that this bot locked is unlocked again.

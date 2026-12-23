@@ -28,7 +28,7 @@ public final class SlashText {
             "modules", "verify", "rolemenu", "profile", "case", "antiraid", "logs", "tickets", "giveaway", "suggestion",
             "starboard", "event", "application", "voice", "statusboard",
             // MAJOR-III cross-platform modules
-            "account", "player", "ranksync", "modsync", "mcappeal", "notify", "mcfeeds", "money", "remote",
+            "link", "player", "ranksync", "modsync", "mcappeal", "notify", "mcfeeds", "money", "remote",
             // MAJOR-V
             "clan",
             // MAJOR-VI

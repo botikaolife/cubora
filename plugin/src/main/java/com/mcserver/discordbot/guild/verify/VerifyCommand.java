@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.guild.verify;
 
+import net.dv8tion.jda.api.components.label.Label;
 import com.mcserver.discordbot.commands.BotCommand;
 import com.mcserver.discordbot.commands.CommandContext;
 import com.mcserver.discordbot.commands.SlashCapable;
@@ -24,11 +25,11 @@ import net.dv8tion.jda.api.interactions.commands.build.CommandData;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import net.dv8tion.jda.api.interactions.commands.build.SubcommandData;
-import net.dv8tion.jda.api.interactions.components.ActionRow;
-import net.dv8tion.jda.api.interactions.components.buttons.Button;
-import net.dv8tion.jda.api.interactions.components.text.TextInput;
-import net.dv8tion.jda.api.interactions.components.text.TextInputStyle;
-import net.dv8tion.jda.api.interactions.modals.Modal;
+import net.dv8tion.jda.api.components.actionrow.ActionRow;
+import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.components.textinput.TextInput;
+import net.dv8tion.jda.api.components.textinput.TextInputStyle;
+import net.dv8tion.jda.api.modals.Modal;
 
 import java.security.SecureRandom;
 import java.time.Duration;
@@ -119,7 +120,7 @@ public class VerifyCommand extends net.dv8tion.jda.api.hooks.ListenerAdapter imp
         config.set(guild.getId(), VerifyRules.UNVERIFIED_ROLE, unverified == null ? "" : unverified.getId());
         channel.sendMessageEmbeds(EmbedUtil.base().setTitle("Verify to join " + guild.getName())
                         .setDescription("Press **Verify** to get access to the rest of the server.").build())
-                .setActionRow(Button.success(Interactions.id(KEY, "press"), "Verify"))
+                .setComponents(ActionRow.of(Button.success(Interactions.id(KEY, "press"), "Verify")))
                 .queue(ok -> {
                     audit.record(guild.getId(), event.getUser().getId(), "verify.setup", role.getId(), channel.getId());
                     Interactions.reply(event, "Verify panel posted in " + channel.getAsMention() + ".\n" + status(guild));
@@ -174,7 +175,7 @@ public class VerifyCommand extends net.dv8tion.jda.api.hooks.ListenerAdapter imp
             String token = Long.toString(random.nextLong() & Long.MAX_VALUE, 36);
             pending.put(token, new Pending(member.getId(), q.answer(), now + VerifyRules.QUESTION_SECONDS));
             event.replyModal(Modal.create(Interactions.id(KEY, "answer", token), "Verification")
-                    .addComponents(ActionRow.of(TextInput.create("answer", q.text(), TextInputStyle.SHORT)
+                    .addComponents(Label.of(q.text(), TextInput.create("answer", TextInputStyle.SHORT)
                             .setRequired(true).setMaxLength(5).build()))
                     .build()).queue();
             return;

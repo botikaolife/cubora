@@ -3,7 +3,7 @@ package com.mcserver.discordbot.game.hook;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-/** Vault counts money in fractions, Minecord in whole cents. Rounding never makes money. Pure. */
+/** Vault counts money in fractions, Cubora in whole cents. Rounding never makes money. Pure. */
 final class VaultMoney {
 
     private VaultMoney() { }

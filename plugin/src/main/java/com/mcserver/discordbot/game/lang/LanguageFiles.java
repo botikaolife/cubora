@@ -29,7 +29,7 @@ public final class LanguageFiles {
     public static final List<String> BUNDLED = List.of("de", "es", "fr");
     private static final Pattern CODE = Pattern.compile("[a-z]{2,3}(_[a-z]{2,4})?");
     private static final String README = """
-            # Your own wording. Left: the English text as Minecord has it. Right: what players see instead.
+            # Your own wording. Left: the English text as Cubora has it. Right: what players see instead.
             # {1}, {2} ... are the parts that change, such as names and numbers. & gives colours: &a is green.
             # Look up the exact English text with /messages find <word>. Then use /messages reload.
             # This file is for English. For another language make de.yml, es.yml, fr.yml, pt.yml and so on.

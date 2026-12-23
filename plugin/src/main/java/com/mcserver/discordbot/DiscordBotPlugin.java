@@ -23,7 +23,6 @@ import com.mcserver.discordbot.commands.BotCommand;
 import com.mcserver.discordbot.commands.ModuleCommands;
 import com.mcserver.discordbot.commands.leveling.LeaderboardCommand;
 import com.mcserver.discordbot.commands.leveling.RankCommand;
-import com.mcserver.discordbot.commands.linking.UnlinkCommand;
 import com.mcserver.discordbot.commands.fun.AvatarCommand;
 import com.mcserver.discordbot.commands.fun.BattleCommand;
 import com.mcserver.discordbot.commands.fun.CoinflipCommand;
@@ -189,7 +188,7 @@ public class DiscordBotPlugin extends JavaPlugin {
         try {
             database = Database.open(new File(getDataFolder(), "minecord.db"));
         } catch (RuntimeException e) {
-            getLogger().severe("Could not open plugins/Minecord/minecord.db - Minecord will not start: " + e.getMessage());
+            getLogger().severe("Could not open plugins/Minecord/minecord.db - Cubora will not start: " + e.getMessage());
             return;
         }
 
@@ -203,7 +202,7 @@ public class DiscordBotPlugin extends JavaPlugin {
             sharedSettings.load();
             moduleManager = new ModuleManager(registry, sharedSettings, msg -> getLogger().warning(msg));
         } catch (RuntimeException e) {
-            getLogger().severe("Shared settings failed to start - Minecord will not start: " + e.getMessage());
+            getLogger().severe("Shared settings failed to start - Cubora will not start: " + e.getMessage());
             e.printStackTrace();
             return;
         }
@@ -535,19 +534,17 @@ public class DiscordBotPlugin extends JavaPlugin {
         register(config, communityWiring.start());
 
         // MAJOR-III cross-platform modules use the gameplay services, so they need gameplay to have started.
-        LinkCommand link = new LinkCommand(linkStore);
-        UnlinkCommand unlink = new UnlinkCommand(linkStore, linkEffects);
+        LinkCommand link = new LinkCommand(linkStore, linkEffects);
         com.mcserver.discordbot.game.GameplayModule.Services game = gameplay == null ? null : gameplay.services();
         if (game == null) {
             getLogger().warning("Gameplay did not start, so the cross-platform Discord modules are unavailable; linking still works.");
             register(config, link);
-            register(config, unlink);
         } else {
             crossWiring = new com.mcserver.discordbot.cross.CrossWiring(new com.mcserver.discordbot.cross.CrossContext(this, database, game,
                     linkStore, linkEffects, adminGuard, serverBridge, moduleManager, communityWiring.modules(), communityWiring.config(),
                     communityWiring.audit(), communityWiring.tasks(), () -> jda, msg -> getLogger().warning(msg)),
                     moduleCommands, communityWiring.interactions(), moderationStore);
-            crossWiring.start(gameplay, communityWiring.events(), link, unlink, config.prefix(),
+            crossWiring.start(gameplay, communityWiring.events(), link, config.prefix(),
                     name -> config.prefixCommands() && commands.containsKey(name));
         }
 

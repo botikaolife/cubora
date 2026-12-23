@@ -1,11 +1,11 @@
 {
   "name": "minecord-launcher",
-  "productName": "MineCord Launcher",
+  "productName": "Cubora Launcher",
   "version": "1.0.0-beta.1",
   "private": true,
-  "description": "Set up and run a MineCord Minecraft server with its Discord bot, on your own computer.",
+  "description": "Run your own Minecraft server with friends in a few clicks.",
   "license": "MIT",
-  "author": "MineCord contributors",
+  "author": "Cubora contributors",
   "homepage": "https://github.com/botikaolife/minecord",
   "main": "src/main/main.js",
   "scripts": {
@@ -23,8 +23,8 @@
   },
   "build": {
     "appId": "io.github.botikaolife.minecord",
-    "productName": "MineCord Launcher",
-    "copyright": "MIT License, MineCord contributors",
+    "productName": "Cubora Launcher",
+    "copyright": "MIT License, Cubora contributors",
     "files": [
       "src/**/*",
       "package.json"
@@ -91,8 +91,8 @@
         }
       ],
       "category": "Game",
-      "synopsis": "Run a Minecraft server with a Discord bot",
-      "maintainer": "MineCord contributors <noreply@github.com>",
+      "synopsis": "Run your own Minecraft server with friends",
+      "maintainer": "Cubora contributors <noreply@github.com>",
       "artifactName": "MineCord-Launcher-Linux.${ext}",
       "syncDesktopName": true
     },

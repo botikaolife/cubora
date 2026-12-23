@@ -30,7 +30,7 @@ Done when: you have read the whole file in `plugin/src/main/resources/lang/` and
 
 One task for each: Paper 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.8, 26.1.1 and 26.2, and also Purpur and Pufferfish. Use a new test server.
 
-1. Start the server with only Minecord and run `/minecord check`.
+1. Start the server with only Cubora and run `/minecord check`.
 2. Try `/setup`, `/sethome`, `/home`, `/spawn` and `/settings`, then restart the server.
 3. Look for `ERROR` in the console.
 

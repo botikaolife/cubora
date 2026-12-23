@@ -3,7 +3,7 @@
 > This is a capability inventory, not a list of roadmap micro-tasks. The implementation sequence is the 12-job plan in `ROADMAP.md`. Keep the catalog concise and update it only when actual source behavior changes.
 
 
-This catalog describes MineCord's target module inventory and the current foundations visible in the supplied repository. It is not a guarantee that every listed system is implemented, compiled or live-tested.
+This catalog describes Cubora's target module inventory and the current foundations visible in the supplied repository. It is not a guarantee that every listed system is implemented, compiled or live-tested.
 
 **Evidence labels:**
 - `Present in source` — implementation appears in the current repository; build/live status may still be unknown.

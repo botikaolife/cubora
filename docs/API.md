@@ -1,10 +1,10 @@
 # Developer API
 
-For plugins that want to ask Minecord something or hear what happens. The classes are in `com.mcserver.discordbot.api` inside `minecord.jar`; everything outside that package can change at any time.
+For plugins that want to ask Cubora something or hear what happens. The classes are in `com.mcserver.discordbot.api` inside `minecord.jar`; everything outside that package can change at any time.
 
 ## Getting started
 
-Build Minecord once with `cd plugin && mvn -q install`, then add it as a dependency you don't ship:
+Build Cubora once with `cd plugin && mvn -q install`, then add it as a dependency you don't ship:
 
 ```xml
 <dependency>
@@ -15,7 +15,7 @@ Build Minecord once with `cd plugin && mvn -q install`, then add it as a depende
 </dependency>
 ```
 
-In your `plugin.yml`: `softdepend: [Minecord]`.
+In your `plugin.yml`: `softdepend: [Cubora]`.
 
 ```java
 MinecordApi minecord = Bukkit.getServicesManager().load(MinecordApi.class);
@@ -48,7 +48,7 @@ All are ordinary Bukkit events in `com.mcserver.discordbot.api.event`, sent on t
 
 There is no event for changed balances: money moves in too many places at once for a promise that none is missed. Ask for the balance instead.
 
-## Keeping Minecord out of places
+## Keeping Cubora out of places
 
 ```java
 minecord.guardLand(this, (player, at, use) -> !myPlugin.isProtected(at));

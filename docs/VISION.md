@@ -1,10 +1,10 @@
-# MineCord vision
+# Cubora vision
 
 ## Product statement
 
-**MineCord is the all-in-one Minecraft server platform and Discord bot.** One configurable ecosystem for gameplay, player experience, server operations and community management. Owners choose a server profile, enable only the modules they want, and manage connected features from Minecraft and Discord.
+**Cubora is the all-in-one Minecraft server platform and Discord bot.** One configurable ecosystem for gameplay, player experience, server operations and community management. Owners choose a server profile, enable only the modules they want, and manage connected features from Minecraft and Discord.
 
-The ambition is to make owners ask “Can MineCord do this?” before installing another general-purpose plugin or bot. It must deliver real, maintainable features—not a huge list of placeholder commands.
+The ambition is to make owners ask “Can Cubora do this?” before installing another general-purpose plugin or bot. It must deliver real, maintainable features—not a huge list of placeholder commands.
 
 ## One platform, two experiences
 
@@ -48,4 +48,4 @@ Every user-facing module is independently toggleable. Meaningful subfeatures, co
 
 ## Scope boundaries
 
-MineCord should cover common needs comprehensively, but must not pretend to be a full anticheat, WorldEdit replacement, proxy/network orchestrator or hosting panel. Integrate specialist products where appropriate. Avoid collecting player message content by default and keep telemetry opt-in.
+Cubora should cover common needs comprehensively, but must not pretend to be a full anticheat, WorldEdit replacement, proxy/network orchestrator or hosting panel. Integrate specialist products where appropriate. Avoid collecting player message content by default and keep telemetry opt-in.

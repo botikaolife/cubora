@@ -84,7 +84,7 @@ public final class SecurityStore {
 
     // ---- actions
 
-    /** Actions on the owner's list that nobody ticked off yet, newest first. What Minecord did by itself is left out. */
+    /** Actions on the owner's list that nobody ticked off yet, newest first. What Cubora did by itself is left out. */
     public List<AuditLog.Entry> waiting(String sensitive, long since) {
         List<AuditLog.Entry> out = new ArrayList<>();
         db.query("SELECT id, actor, action, target, detail, created_at FROM mc_audit a WHERE created_at >= ? AND actor <> 'minecord' AND NOT EXISTS (SELECT 1 FROM mc_action_reviews v WHERE v.audit_id = a.id)"

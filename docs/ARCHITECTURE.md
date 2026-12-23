@@ -14,7 +14,7 @@ The embedded bot starts and stops with the Minecraft server process. If Paper is
 
 ## Target architecture
 
-MineCord should stay modular internally while presenting one coherent product:
+Cubora should stay modular internally while presenting one coherent product:
 
 1. **Runtime adapters** — Paper commands/events/schedulers and JDA slash commands/buttons/select menus/modals.
 2. **Application services** — use cases such as transfer money, grant rank, create claim, open ticket, record punishment, send announcement.
@@ -76,7 +76,7 @@ Permissions must be checked at the point of action, not merely when opening a GU
 
 ## Optional integrations
 
-Vault, PlaceholderAPI, LuckPerms, Geyser/Floodgate, WorldEdit/FAWE and region tools are optional adapters. MineCord core must remain useful without them. An integration being present must not silently change behavior; its module must be visible and toggleable.
+Vault, PlaceholderAPI, LuckPerms, Geyser/Floodgate, WorldEdit/FAWE and region tools are optional adapters. Cubora core must remain useful without them. An integration being present must not silently change behavior; its module must be visible and toggleable.
 
 ## Performance principles
 

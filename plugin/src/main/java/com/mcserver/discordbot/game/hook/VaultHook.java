@@ -19,8 +19,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * The {@code vault} module: Minecord's money as a Vault economy. Vault's interface is filled in at runtime, so Vault is
- * not needed to build Minecord. Vault expects an answer at once, so a payment is one short database transaction on the
+ * The {@code vault} module: Cubora's money as a Vault economy. Vault's interface is filled in at runtime, so Vault is
+ * not needed to build Cubora. Vault expects an answer at once, so a payment is one short database transaction on the
  * calling thread; that is the only way to promise that the money is really there.
  */
 final class VaultHook extends Hook {
@@ -92,7 +92,7 @@ final class VaultHook extends Hook {
         switch (name) {
             case "equals" -> { return args[0] == self; }
             case "hashCode" -> { return System.identityHashCode(self); }
-            case "toString" -> { return "Minecord economy"; }
+            case "toString" -> { return "Cubora economy"; }
             case "isEnabled" -> { return provider != null; }
             case "getName" -> { return "Minecord"; }
             case "hasBankSupport" -> { return false; }
@@ -121,8 +121,8 @@ final class VaultHook extends Hook {
             case "withdrawPlayer" -> move(who, (Double) args[args.length - 1], false);
             case "depositPlayer" -> move(who, (Double) args[args.length - 1], true);
             default -> {
-                if (method.getReturnType() == response.getDeclaringClass()) yield respond(0, 0, missing, "Minecord has no shared banks for other plugins");
-                throw new UnsupportedOperationException("Vault asked Minecord for " + name);
+                if (method.getReturnType() == response.getDeclaringClass()) yield respond(0, 0, missing, "Cubora has no shared banks for other plugins");
+                throw new UnsupportedOperationException("Vault asked Cubora for " + name);
             }
         };
     }
@@ -152,7 +152,7 @@ final class VaultHook extends Hook {
 
     private Object move(UUID who, double amount, boolean give) throws ReflectiveOperationException {
         long cents = VaultMoney.cents(amount, !give);
-        if (who == null) return respond(0, 0, failure, "Minecord does not know that player");
+        if (who == null) return respond(0, 0, failure, "Cubora does not know that player");
         if (cents < 0) return respond(0, balance(who), failure, "That is not an amount that can be paid");
         if (cents == 0) return respond(0, balance(who), success, null);
         EconomyStore.Result r;

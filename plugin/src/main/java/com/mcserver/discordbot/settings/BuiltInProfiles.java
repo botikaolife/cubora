@@ -8,7 +8,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * The server profiles that ship with Minecord. Each names every Minecraft module (on or off) plus the few values that
+ * The server profiles that ship with Cubora. Each names every Minecraft module (on or off) plus the few values that
  * make the style work; {@code custom} names nothing and is the empty start for an owner's own profile. They are plain
  * settings over the shared modules: after applying one, anything can be changed.
  */

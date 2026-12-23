@@ -117,7 +117,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Minecord's Minecraft-side gameplay: homes, warps, spawn, teleport requests, /back, /rtp, economy, trading,
+ * Cubora's Minecraft-side gameplay: homes, warps, spawn, teleport requests, /back, /rtp, economy, trading,
  * kits, player statistics, staff mutes, an activity log, announcements and spawn protection. It needs only the database - no Discord token - so a server can use it on its own.
  * Each feature has an {@code enabled} switch under {@code gameplay:} in config.yml.
  */

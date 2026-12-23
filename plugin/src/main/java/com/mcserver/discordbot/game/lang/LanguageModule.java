@@ -22,7 +22,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The {@code language} module: players read Minecord in the language of their own game, and owners change any text in
+ * The {@code language} module: players read Cubora in the language of their own game, and owners change any text in
  * {@code plugins/Minecord/lang/}. Switched off, everything is the built-in English. {@code /messages} is for staff.
  */
 public final class LanguageModule implements CommandExecutor, TabCompleter, Msg.Wording {
@@ -139,7 +139,7 @@ public final class LanguageModule implements CommandExecutor, TabCompleter, Msg.
         String wanted = word.toLowerCase(Locale.ROOT);
         List<String> hits = LanguageFiles.known().stream().filter(t -> t.toLowerCase(Locale.ROOT).contains(wanted)).toList();
         if (hits.isEmpty()) {
-            Msg.info(sender, "No text has that in it. Texts from Minecraft and other plugins are not Minecord's.");
+            Msg.info(sender, "No text has that in it. Texts from Minecraft and other plugins are not Cubora's.");
             return;
         }
         for (String text : hits.subList(0, Math.min(SHOWN, hits.size()))) {

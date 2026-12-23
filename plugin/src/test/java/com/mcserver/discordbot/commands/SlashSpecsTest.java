@@ -16,13 +16,13 @@ class SlashSpecsTest {
 
     @Test
     void everyPrefixCommandIsCoveredExactlyOnce() {
-        assertEquals(63, SlashSpecs.names().size());
+        assertEquals(61, SlashSpecs.names().size());
         Set<String> overlap = new HashSet<>(SlashSpecs.names());
         overlap.retainAll(NATIVE);
         assertTrue(overlap.isEmpty(), "native commands must not also have a spec: " + overlap);
-        assertEquals(99, SlashSpecs.names().size() + NATIVE.size());
+        assertEquals(97, SlashSpecs.names().size() + NATIVE.size());
         assertTrue(SlashSpecs.names().size() + NATIVE.size() <= 100, "Discord allows 100 commands per server");
-        assertEquals(99, SlashSpecs.totalCommands());
+        assertEquals(97, SlashSpecs.totalCommands());
     }
 
     @Test

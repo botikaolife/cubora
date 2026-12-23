@@ -155,7 +155,7 @@ accepted; case {1} was lifted.
 Account linking is turned off on this server.
 Actions: survival, world <world>, game <game>, games, parkour, command <command>. Players run a command themselves, with their own permissions.
 Add a friend
-Add confirm to take it over. Add replace to also overwrite what Minecord already has.
+Add confirm to take it over. Add replace to also overwrite what Cubora already has.
 Add what it does with /automation do {1} add <step>, then try it
 Admin: a player's money history
 Admin: give, take, set or reset a balance
@@ -214,7 +214,7 @@ automations.yml could not be read. The rules from before stay in use; see the co
 Back
 Back to where you were
 Backup {1} is put back at the next start. /backup cancel calls that off.
-Backup §f{1}§7, made {2} ago {3} with Minecord {4}, {5}.
+Backup §f{1}§7, made {2} ago {3} with Cubora {4}, {5}.
 Balance: §a{1}
 Ban a player for a time
 Ban a player permanently
@@ -394,6 +394,11 @@ Counting your island...
 Crate keys, odds and opening
 Crates: {1}. /crate odds <crate>
 Create or move a warp
+Cubora administration
+Cubora command help
+Cubora settings
+Cubora setup
+Cubora {1} on Minecraft {2}:
 Daily reward: §a{1}§7. Streak: §e{2}{3}§7.
 Data
 day
@@ -440,16 +445,16 @@ Every game that can be built by itself has an arena.
 Every sensitive action was looked at.
 Every {1} per player.
 everyone
-Everyone is in it
 everyone is in it
+Everyone is in it
 Everyone is in it.
 Everyone is in {1} already.
 Everyone may visit your island.
 Everyone starts fresh in season {1}, and eliminated players return. Season {2} is kept. Type the command again within 30 seconds to confirm.
 Everyone who takes part
 everything (operator)
+Everything Cubora stored since then is replaced: money, homes, claims, clans, punishments, links and settings. The worlds and what players carry stay as they are now, so items that were sold, stored or cashed in since then can exist twice or be missing.
 Everything is kept. The limits are privacy.keep-... in /settings.
-Everything Minecord stored since then is replaced: money, homes, claims, clans, punishments, links and settings. The worlds and what players carry stay as they are now, so items that were sold, stored or cashed in since then can exist twice or be missing.
 Faction home set.
 Factions
 Factions cannot claim land in this world.
@@ -548,7 +553,7 @@ It cannot be applied until this is solved. Copy the profile and change it, or ch
 It could not be read. The console says why.
 It did not run: {1}.
 It happens at {1}; /gameevent here {2} changes that.
-It has Minecord's database and settings, without the bot token{1}
+It has Cubora's database and settings, without the bot token{1}
 It has no steps yet, so it does nothing.
 It has no steps yet: /automation do {1} add <step>
 It has not started. /gameevent cancel {1} removes it.
@@ -583,14 +588,14 @@ kits.yml and ranks.yml
 Land cannot be claimed in this world.
 Land, power and allies
 Languages and their texts: {1}. Everything else is shown in English.
-Languages and your own wording of Minecord's messages
+Languages and your own wording of Cubora's messages
 Last sales
 Last time it did not run: {1}.
 Leader
 Leader: promote, demote, leader <member> | set <open|friendlyfire|officerbank> <on|off> | tag <tag> | describe <text> | withdraw <amount> | disband
 Leaderboard
-leave
 Leave
+leave
 Leave or disband
 Leave the clan
 Leave the party
@@ -647,7 +652,7 @@ Make them a member
 Make them an officer
 Make them the leader
 Make your own commands and short names
-Make, check and put back copies of Minecord's data and the worlds
+Make, check and put back copies of Cubora's data and the worlds
 Making a backup{1}...
 Mark two corners in one world first: /mine pos1 and /mine pos2.
 Member
@@ -661,12 +666,9 @@ menus.yml could not be read. The menus from before stay in use; see the console.
 Menus: §f{1}§7. Open one with /menu <name>.
 Mine {1} is gone.
 Mine {1} was refilled.
-Minecord administration
-Minecord command help
 Minecord help
 Minecord settings
 Minecord setup
-Minecord {1} on Minecraft {2}:
 Mines
 Mines are marked by hand: /mine help.
 Mines §7- /mine <name> takes you there
@@ -722,7 +724,7 @@ No restart is planned.
 No shop in this world trades that.
 no special rules
 No statistics recorded yet.
-No text has that in it. Texts from Minecraft and other plugins are not Minecord's.
+No text has that in it. Texts from Minecraft and other plugins are not Cubora's.
 No transactions on page {1}.
 No waiting request from {1}.
 No warp called '{1}'.
@@ -773,7 +775,7 @@ Nothing in your inventory needed repairing.
 Nothing is for sale. List something with /ah sell <price>.
 Nothing on page {1}.
 Nothing recorded for {1}.
-Nothing risky was found in the settings Minecord knows.
+Nothing risky was found in the settings Cubora knows.
 Nothing to change.
 Nothing to claim yet. Earn season XP from quests, jobs and daily rewards.
 Nothing to roll back for {1} in that time{2}{3}
@@ -884,8 +886,8 @@ Open your ender chest, or another player's
 or disband
 or none>
 Or run §e/link§7 in Discord and enter that code here with §e/link <code>§7.
-Other plugins that Minecord works with:
-Other plugins use the money of {1} now. /settings set vault.prefer on puts Minecord first, after /settings set vault.enabled off and on.
+Other plugins that Cubora works with:
+Other plugins use the money of {1} now. /settings set vault.prefer on puts Cubora first, after /settings set vault.enabled off and on.
 Over time: /health trend, /health days, /health alerts.
 Paid {1} to {2}. You now have {3}.
 Party
@@ -923,8 +925,8 @@ Please wait {1} before sending another report.
 plot
 Plot {1},{2} belongs to {3}. Trusted: {4}.
 Plot {1},{2} is yours. /plot trust <player> lets friends build.
-plots
 Plots
+plots
 Plots are still loading; try again in a moment.
 Plots need a world, once: /plot admin createworld.
 Prefix "{1}", suffix "{2}"
@@ -1026,7 +1028,7 @@ Say how far back: 6h, 24h or 7d.
 Say whose: /party join <player>
 Season {1} has started.
 See private messages between other players
-See, copy or ask to delete what Minecord stores about you
+See, copy or ask to delete what Cubora stores about you
 seen {1} ago
 Select the mine in game.
 Select two corners in this world with WorldEdit first.
@@ -1147,7 +1149,7 @@ Switch: {1}{2}
 Take back a player's access to your claims
 Take out another amount
 Take out {1}
-Take over data from EssentialsX or another money plugin, and export Minecord's
+Take over data from EssentialsX or another money plugin, and export Cubora's
 Taken over from {1}: {2} balances, {3} homes and {4} warps.
 taking part
 Talk out of character to everyone
@@ -1314,7 +1316,7 @@ Their groups {1} it.
 Their money offer: §f{1}
 There are already {1} open events.
 There are no arenas yet.{1}
-There are no backups yet. /backup create makes one of Minecord's data, /backup worlds also of the worlds.
+There are no backups yet. /backup create makes one of Cubora's data, /backup worlds also of the worlds.
 There are no bundles yet. Make one: /bundle create starter MONEY 100
 There are no clans yet.
 There are no crates.
@@ -1334,7 +1336,7 @@ There are no warps yet.
 There are not that many left.
 There is a group called {1} already.
 There is already a figure called {1}.
-There is already a folder called {1} on the server that Minecord did not make. Move it away first.
+There is already a folder called {1} on the server that Cubora did not make. Move it away first.
 There is more: /collect again.
 There is no custom command called {1}. /customcommand list shows them.
 There is no event with that number.
@@ -1371,7 +1373,7 @@ This chunk is not claimed. /claim takes it.
 This chunk is not yours.
 This deletes backup {1} for good. Type the command again within 30 seconds to do it.
 This deletes the profile {1} and its {2} versions. The server's settings stay. Type it again within 30 seconds to confirm.
-This deletes your money, homes, ranks, statistics and everything else Minecord stores about you, and nobody can bring it back.
+This deletes your money, homes, ranks, statistics and everything else Cubora stores about you, and nobody can bring it back.
 This deletes {1} and takes it from {2} members. Type it again within 30 seconds to confirm.
 This deletes {1} for good. Type it again within 30 seconds to confirm.
 This ends the clan for all its members.
@@ -1392,7 +1394,7 @@ This mine opens at rank {1}. See /rankup.
 This plot belongs to {1}.
 This plot is already being reset.
 This plot is being reset.
-This puts back Minecord's data from {1} ago at the next start.
+This puts back Cubora's data from {1} ago at the next start.
 This puts every block of the hub back as it was at first. What you built there is lost. Figures and records stay. Type it again within 30 seconds to confirm.
 This removes everything built on plot {1},{2}{3}{4}. It cannot be undone. Type it again within 30 seconds to confirm.
 This removes the arena {1} (its blocks stay). Type it again within 30 seconds to confirm.
@@ -1421,8 +1423,8 @@ Trade with {1} complete.
 Trading is turned off on this server.
 trust
 Try it
+Turn Cubora features on or off and change their numbers
 Turn maintenance mode on or off
-Turn Minecord features on or off and change their numbers
 Turn money into a banknote
 Turn your PvP on or off (ops can also set it for another player)
 Type /blocklog confirm within {1} seconds to do it. Nothing has changed yet.
@@ -1633,7 +1635,7 @@ Where: §f{1} {2} {3} {4} §7(/reports tp {5})
 Which backup? /backup list shows their names.
 Which number? /datarequests shows them.
 Which number? It is in the list.
-Which other plugins Minecord works with, and whether they are connected
+Which other plugins Cubora works with, and whether they are connected
 Who do you want as a friend?
 Who do you want in your clan?
 Who do you want in your party?
@@ -2068,7 +2070,7 @@ Your wallet cannot hold that much.
 {1} now has {2}.
 {1} now leads {2}.
 {1} now runs when: {2}.
-{1} of these players already have money in Minecord. {2}
+{1} of these players already have money in Cubora. {2}
 {1} open friend request{2}: /friend requests
 {1} owns this plot.
 {1} paid you {2} from Discord.
@@ -2087,7 +2089,7 @@ Your wallet cannot hold that much.
 {1} was last seen §f{2} ago §7({3}).
 {1} was never in a group.
 {1} was not trusted here.
-{1} were already in Minecord and stayed as they are.
+{1} were already in Cubora and stayed as they are.
 {1} will lead the clan and you become an officer.
 {1} will lead the party.
 {1} will lead {2} and you become an officer. Type it again within 30 seconds to confirm.

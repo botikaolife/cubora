@@ -583,7 +583,7 @@ public final class ChestShopsModule implements CommandExecutor, TabCompleter {
             Msg.err(p, "You have " + max + " shops already. Remove one first.");
             return;
         }
-        // Whoever protects land here, Minecord or another plugin, gets asked in the usual way: may this player open the chest and place a sign?
+        // Whoever protects land here, Cubora or another plugin, gets asked in the usual way: may this player open the chest and place a sign?
         PlayerInteractEvent open = new PlayerInteractEvent(p, Action.RIGHT_CLICK_BLOCK, null, b, BlockFace.UP, EquipmentSlot.HAND);
         Bukkit.getPluginManager().callEvent(open);
         if (open.useInteractedBlock() == Event.Result.DENY) {

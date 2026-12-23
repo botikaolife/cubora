@@ -2,9 +2,11 @@
 
 <img src="launcher/build/icon.png" width="96" alt="">
 
-# MineCord Server Builder
+# Cubora
 
-**Your own Minecraft server, with its own Discord bot, in a few clicks.**
+**Run your own Minecraft server with friends, in a few clicks.**
+
+Formerly called MineCord.
 
 [![Release](https://img.shields.io/github/v/release/botikaolife/minecord?include_prereleases&label=release&color=6cc24a)](https://github.com/botikaolife/minecord/releases/latest)
 [![Paper 1.20.1+](https://img.shields.io/badge/Paper-1.20.1%20and%20newer-6cc24a)](docs/COMPATIBILITY.md)
@@ -14,11 +16,12 @@
 
 </div>
 
-![The hub village that MineCord builds: houses with market stalls around a big oak](docs/images/hub-village.jpg)
+![The hub village that Cubora builds: houses with market stalls around a big oak](docs/images/hub-village.jpg)
 
-Running a Minecraft server usually means a dozen plugins, a dozen config files and a Discord bot hosted somewhere else. MineCord is one download instead.
+Cubora is one download that sets up a Minecraft server on your own computer and lets your friends join it. Plugin features, game modes and a Discord bot are extras you add when you want them.
 
-- **Runs on your own computer.** The launcher gets Java, Paper and the plugin, asks what kind of server you want, and starts it. No command line and no config files.
+- **Runs on your own computer.** The launcher gets Java, Paper and the plugin, and starts the server. No command line and no config files.
+- **Manage it with buttons.** Who may join, operators, time of day, weather and a few game rules.
 - **The Discord bot lives inside the server.** Chat bridge, account linking, tickets, giveaways and moderation, without hosting a bot anywhere.
 - **More than 100 features, each with a switch.** Turn on homes, shops, clans or minigames, and leave off what you don't want. Turning one off keeps its data.
 - **Free and open source.** No account, no premium version, no statistics.
@@ -30,6 +33,8 @@ Running a Minecraft server usually means a dozen plugins, a dozen config files a
 | Windows | Mac | Linux |
 |---|---|---|
 | [**Download for Windows**](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Windows.exe) | Coming soon | [**Ubuntu, Debian, Mint**](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.deb) · [**Other**](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.AppImage) |
+
+The download files still carry the old MineCord name until the next release, and the released beta is the version from before the rename.
 
 **At a hosting provider, or on a Paper server you already have:** you only need the plugin, [**minecord.jar**](https://github.com/botikaolife/minecord/releases/latest/download/minecord.jar).
 
@@ -98,6 +103,6 @@ The plugin's code is in [`plugin/`](plugin/), the launcher's in [`launcher/`](la
 
 [Help](SUPPORT.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [All documents](docs/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/ROADMAP.md) · [Security](SECURITY.md) · [MIT licence](LICENSE)
 
-If you like MineCord, a star helps others find it.
+If you like Cubora, a star helps others find it.
 
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.

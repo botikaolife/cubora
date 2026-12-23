@@ -1,4 +1,4 @@
-# MineCord docs
+# Cubora docs
 
 | Document | What it covers |
 |---|---|

@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.guild.tickets;
 
+import net.dv8tion.jda.api.components.label.Label;
 import com.mcserver.discordbot.guild.DiscordAudit;
 import com.mcserver.discordbot.guild.GuildConfig;
 import com.mcserver.discordbot.guild.GuildModules;
@@ -18,11 +19,11 @@ import net.dv8tion.jda.api.entities.channel.concrete.Category;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.events.interaction.ModalInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
-import net.dv8tion.jda.api.interactions.components.ActionRow;
-import net.dv8tion.jda.api.interactions.components.buttons.Button;
-import net.dv8tion.jda.api.interactions.components.text.TextInput;
-import net.dv8tion.jda.api.interactions.components.text.TextInputStyle;
-import net.dv8tion.jda.api.interactions.modals.Modal;
+import net.dv8tion.jda.api.components.actionrow.ActionRow;
+import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.components.textinput.TextInput;
+import net.dv8tion.jda.api.components.textinput.TextInputStyle;
+import net.dv8tion.jda.api.modals.Modal;
 import net.dv8tion.jda.api.requests.restaction.ChannelAction;
 import net.dv8tion.jda.api.utils.FileUpload;
 
@@ -128,8 +129,8 @@ public class TicketDesk implements Interactions.Handler {
             var send = channel.sendMessage(pings).addEmbeds(embed.build())
                     .setAllowedMentions(EnumSet.of(Message.MentionType.USER, Message.MentionType.ROLE));
             if (deskOn(guild)) {
-                send = send.setActionRow(Button.primary(Interactions.id(KEY, "claim", ticketId), "Claim"),
-                        Button.danger(Interactions.id(KEY, "close", ticketId), "Close"));
+                send = send.setComponents(ActionRow.of(Button.primary(Interactions.id(KEY, "claim", ticketId), "Claim"),
+                        Button.danger(Interactions.id(KEY, "close", ticketId), "Close")));
             }
             send.queue(ok -> { }, err -> { });
             reply.accept("Opened your ticket: " + channel.getAsMention());
@@ -141,7 +142,7 @@ public class TicketDesk implements Interactions.Handler {
         List<String> questions = TicketForm.questions(config.list(guild.getId(), FORM));
         Modal.Builder modal = Modal.create(Interactions.id(KEY, "form", topicIndex(guild, topic)), "Open a ticket: " + cut(topic, 25));
         for (int i = 0; i < questions.size(); i++) {
-            modal.addComponents(ActionRow.of(TextInput.create("q" + i, questions.get(i), i == 0 ? TextInputStyle.PARAGRAPH : TextInputStyle.SHORT)
+            modal.addComponents(Label.of(questions.get(i), TextInput.create("q" + i, i == 0 ? TextInputStyle.PARAGRAPH : TextInputStyle.SHORT)
                     .setRequired(i == 0).setMaxLength(i == 0 ? 1000 : 300).build()));
         }
         return modal.build();
@@ -351,7 +352,7 @@ public class TicketDesk implements Interactions.Handler {
         List<Button> stars = new ArrayList<>();
         for (int i = 1; i <= 5; i++) stars.add(Button.secondary(Interactions.id(KEY, "rate", t.id(), i), i + " ⭐"));
         owner.getUser().openPrivateChannel().queue(dm -> dm.sendMessage("Your ticket #" + t.id() + " in **" + guild.getName()
-                        + "** was closed. How did we do?").setActionRow(stars).queue(ok -> { }, err -> { }),
+                        + "** was closed. How did we do?").setComponents(ActionRow.of(stars)).queue(ok -> { }, err -> { }),
                 err -> { });
     }
 

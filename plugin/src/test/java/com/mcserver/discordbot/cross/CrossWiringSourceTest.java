@@ -56,7 +56,8 @@ class CrossWiringSourceTest {
         int commands = 0;
         for (Path file : sources()) {
             String s = Files.readString(file);
-            if (!s.contains("public void executeSlash(")) continue;
+            // The accounts module's command is the core /link; here it only has the view behind it.
+            if (!s.contains("public void executeSlash(") && !s.contains("implements LinkCommand.Account")) continue;
             commands++;
             assertTrue(s.contains("ctx.guildOf(event, CrossModules."), file.getFileName().toString());
         }

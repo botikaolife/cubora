@@ -7,7 +7,7 @@ import com.mcserver.discordbot.game.economy.EconomyStore;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Writes another plugin's data into Minecord's tables, all or nothing. Blocking. */
+/** Writes another plugin's data into Cubora's tables, all or nothing. Blocking. */
 final class MoveStore {
 
     static final String LEDGER = "IMPORT";
@@ -23,7 +23,7 @@ final class MoveStore {
         this.money = money;
     }
 
-    /** @param replace also overwrite balances, homes and warps that Minecord already has */
+    /** @param replace also overwrite balances, homes and warps that Cubora already has */
     Done write(Incoming in, boolean replace, String by, long now) {
         int[] n = new int[4];
         db.transaction(() -> {

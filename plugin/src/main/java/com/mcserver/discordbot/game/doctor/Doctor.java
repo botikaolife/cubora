@@ -125,7 +125,7 @@ public final class Doctor {
                 Msg.err(to, "The check could not be done. The console says why.");
                 return;
             }
-            Msg.info(to, "Minecord " + version() + " on Minecraft " + Bukkit.getMinecraftVersion() + ":");
+            Msg.info(to, "Cubora " + version() + " on Minecraft " + Bukkit.getMinecraftVersion() + ":");
             for (Checkup.Finding f : all) {
                 Msg.raw(to, (f.level() == Checkup.Level.GOOD ? "§a✔ §7" : f.level() == Checkup.Level.NOTE ? "§e● §f" : "§c✖ §f") + f.text());
                 if (!f.fix().isEmpty()) Msg.raw(to, "   §8" + f.fix());
@@ -164,8 +164,8 @@ public final class Doctor {
     }
 
     private String head() {
-        StringBuilder sb = new StringBuilder("Minecord support report, ").append(Instant.now()).append('\n');
-        sb.append("Minecord ").append(version()).append(", database v").append(schema).append('\n');
+        StringBuilder sb = new StringBuilder("Cubora support report, ").append(Instant.now()).append('\n');
+        sb.append("Cubora ").append(version()).append(", database v").append(schema).append('\n');
         sb.append("Server ").append(Bukkit.getName()).append(' ').append(Bukkit.getVersion()).append('\n');
         sb.append("Java ").append(Runtime.version()).append(", ").append(System.getProperty("os.name")).append(' ').append(System.getProperty("os.arch")).append('\n');
         sb.append("Plugins: ").append(Arrays.stream(Bukkit.getPluginManager().getPlugins()).map(p -> label(p)).sorted().collect(Collectors.joining(", "))).append('\n');

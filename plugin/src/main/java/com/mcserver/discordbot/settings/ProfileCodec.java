@@ -81,7 +81,7 @@ public final class ProfileCodec {
             throw new SettingException("That file is not valid YAML.");
         }
         if (!(loaded instanceof Map<?, ?> root) || !(root.get("minecord-profile") instanceof Number format)) {
-            throw new SettingException("That file is not a Minecord profile (minecord-profile: 1 is missing).");
+            throw new SettingException("That file is not a Cubora profile (minecord-profile: 1 is missing).");
         }
         if (format.intValue() != FORMAT) {
             throw new SettingException("That profile uses format " + format + "; this version reads format " + FORMAT + ".");

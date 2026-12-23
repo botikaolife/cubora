@@ -1,6 +1,6 @@
-# Minecord ranks. Edit, then run /minecord reload.
+# Cubora ranks. Edit, then run /minecord reload.
 #
-# A rank changes a player's limits. It does NOT hand out anything and Minecord stores no rank: a player is in a
+# A rank changes a player's limits. It does NOT hand out anything and Cubora stores no rank: a player is in a
 # rank when they hold the permission  minecord.rank.<name>  (lower case). Give it with your permissions plugin, for
 # example a group, or:  /lp user Steve permission set minecord.rank.vip
 # Operators are not ranked automatically: give them the permission too.

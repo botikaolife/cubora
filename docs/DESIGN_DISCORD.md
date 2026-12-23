@@ -1,6 +1,6 @@
 # Discord UX and bot design
 
-MineCord's Discord bot is a first-class product. It should be useful even to a community member who never uses Minecraft, while cross-platform features remain available to linked players.
+Cubora's Discord bot is a first-class product. It should be useful even to a community member who never uses Minecraft, while cross-platform features remain available to linked players.
 
 ## Command design
 
@@ -23,7 +23,7 @@ MineCord's Discord bot is a first-class product. It should be useful even to a c
 
 ## Permission and safety model
 
-- Check both Discord permissions and MineCord's configured staff/role policy where relevant.
+- Check both Discord permissions and Cubora's configured staff/role policy where relevant.
 - Enforce bot role hierarchy and target hierarchy for role/member actions.
 - Never allow a button or modal to bypass the permission check used by the slash command.
 - Rate-limit expensive actions and public posting.
@@ -33,9 +33,9 @@ MineCord's Discord bot is a first-class product. It should be useful even to a c
 ## Guild isolation and setup
 
 - Store all guild-specific settings under the correct guild ID.
-- Server builder operations must be idempotent: a rerun should update known MineCord-managed resources, not duplicate everything.
+- Server builder operations must be idempotent: a rerun should update known Cubora-managed resources, not duplicate everything.
 - Preview changes before applying role/channel/category templates.
-- Do not edit or delete resources that MineCord does not own without explicit confirmation.
+- Do not edit or delete resources that Cubora does not own without explicit confirmation.
 - Permission presets must be least-privilege and visible in the preview.
 - Every Discord feature has its own module switch, with child switches for event types, channels, commands and scheduled messages where appropriate.
 

@@ -4,7 +4,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 /**
- * Calls into plugins that are not needed to build Minecord. Methods are looked up on public types, because the objects
+ * Calls into plugins that are not needed to build Cubora. Methods are looked up on public types, because the objects
  * behind them often belong to classes that are not public.
  */
 public final class Reflect {

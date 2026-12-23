@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.cross;
 
+import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import com.mcserver.discordbot.admin.AdminGuard;
 import com.mcserver.discordbot.admin.ServerBridge;
 import com.mcserver.discordbot.admin.Tier;
@@ -23,7 +24,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.exceptions.ErrorResponseException;
 import net.dv8tion.jda.api.interactions.callbacks.IReplyCallback;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
-import net.dv8tion.jda.api.interactions.components.buttons.Button;
+import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.requests.ErrorResponse;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -150,7 +151,7 @@ public final class CrossContext {
         String text = reply.text() == null ? null : clip(reply.text(), 1950);
         var action = reply.embed() != null ? event.getHook().sendMessageEmbeds(reply.embed()) : event.getHook().sendMessage(text);
         if (reply.embed() != null && text != null) action = action.setContent(text);
-        if (!reply.buttons().isEmpty()) action = action.addActionRow(reply.buttons());
+        if (!reply.buttons().isEmpty()) action = action.addComponents(ActionRow.of(reply.buttons()));
         action.setEphemeral(true).queue(ok -> { }, err -> { });
     }
 
