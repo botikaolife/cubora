@@ -405,6 +405,8 @@ gameplay:
     enabled: false             # /group: permission groups, also for a limited time. Not needed with LuckPerms
   chestshops:
     enabled: false             # /chestshop: players sell and buy from a chest with a sign. Needs economy
+  hub:
+    enabled: false             # /hub: a lobby world with figures for the game modes and an endless parkour. /hub build makes it
   arenas:
     enabled: false             # /arena and /duel: minigames with queues, spectators and results
     # What the winner of a match gets: "<game or any> <reward>". Rewards: MONEY <amount>, ITEM <MATERIAL> <count>,

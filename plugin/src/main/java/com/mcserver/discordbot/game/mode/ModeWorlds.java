@@ -48,8 +48,12 @@ public final class ModeWorlds {
         this.db = db;
     }
 
+    /** The world of the hub module. It is empty; what stands there comes from {@code HubPlan}. */
+    public static final String HUB = "minecord_hub";
+
     /** True for a world made by one of the modes, whether or not it is switched on. */
     public static boolean reserved(String world) {
+        if (HUB.equalsIgnoreCase(world)) return true;
         for (Kind k : Kind.values()) if (k.world.equalsIgnoreCase(world)) return true;
         return false;
     }
@@ -93,8 +97,14 @@ public final class ModeWorlds {
         return null;
     }
 
+    /** Loads or makes the hub's world; null when Bukkit refuses. */
+    public static World hubWorld() {
+        World loaded = Bukkit.getWorld(HUB);
+        return loaded != null ? loaded : new WorldCreator(HUB).generator(new VoidGenerator()).generateStructures(false).createWorld();
+    }
+
     /** Paper 26.1 moved worlds from the server folder into the main world's {@code dimensions/minecraft} folder. */
-    private static boolean folderExists(String world) {
+    public static boolean folderExists(String world) {
         File container = Bukkit.getWorldContainer();
         String main = Bukkit.getWorlds().get(0).getName();
         return new File(container, world).exists()

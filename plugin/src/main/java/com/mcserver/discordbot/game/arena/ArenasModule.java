@@ -638,9 +638,9 @@ public final class ArenasModule implements CommandExecutor, TabCompleter {
             if (!(sender instanceof Player p)) Msg.err(sender, "Only players can do that: the arena is made where you are.");
             else if (!Names.isValid(name) || game == null) Msg.info(p, "Usage: /arena " + sub + " <name> <" + String.join("|", Arrays.stream(GameKind.values()).map(GameKind::id).toList()) + ">");
             else if (named(name) != null || GameKind.find(name) != null) Msg.err(p, "Pick another name: that one is taken or is the name of a game.");
-            else if (ModeWorlds.reserved(p.getWorld().getName())) Msg.err(p, "Not in the plot or island world.");
-            else if (sub.equals("build")) build(p, name, game);
-            else make(p, name, game, a -> Msg.ok(p, "Made " + a.name + ". Next: " + String.join(", ", a.missing()) + ". Use /arena edit " + a.name + " <what>, then /arena open " + a.name + "."));
+            else if (ModeWorlds.reserved(p.getWorld().getName())) Msg.err(p, "Not in the hub, plot or island world.");
+            else if (sub.equals("build")) build(p, p.getWorld(), p.getLocation().getBlockX(), p.getLocation().getBlockY() + 10, p.getLocation().getBlockZ(), name, game, () -> { });
+            else make(p, p.getWorld(), name, game, a -> Msg.ok(p, "Made " + a.name + ". Next: " + String.join(", ", a.missing()) + ". Use /arena edit " + a.name + " <what>, then /arena open " + a.name + "."));
             return;
         }
         Arena a = named(name);
@@ -699,13 +699,13 @@ public final class ArenasModule implements CommandExecutor, TabCompleter {
         }
     }
 
-    private void make(Player p, String name, GameKind game, Consumer<Arena> then) {
+    private void make(CommandSender p, World world, String name, GameKind game, Consumer<Arena> then) {
         Tasks.db(plugin, db, () -> store.create(name, game, now()), a -> {
             if (a == null) {
                 Msg.err(p, "That name is taken, or the database did not answer.");
                 return;
             }
-            a.world = p.getWorld().getName();
+            a.world = world.getName();
             arenas.put(a.id, a);
             save(a);
             log(p, "create", a, game.label);
@@ -713,14 +713,35 @@ public final class ArenasModule implements CommandExecutor, TabCompleter {
         });
     }
 
-    private void build(Player p, String name, GameKind game) {
+    // ---- for the hub
+
+    /** Players who wait for this game or play it, in all its arenas. */
+    public int waiting(GameKind game) {
+        return openFor(game).stream().mapToInt(a -> queue.size(a.id)).sum();
+    }
+
+    public int playing(GameKind game) {
+        return matches.values().stream().filter(m -> m.arena.game == game).mapToInt(Match::playing).sum();
+    }
+
+    /** Games that are switched on, have no arena yet and can be built without a map of one's own. */
+    public List<GameKind> buildable() {
+        return Arrays.stream(GameKind.values()).filter(g -> Blueprint.has(g) && on(g) && arenas.values().stream().noneMatch(a -> a.game == g)).toList();
+    }
+
+    /** Builds a ready arena with its lowest layer at {@code y}. {@code then} runs when it is open; not when it was refused. */
+    public void buildFor(CommandSender by, World world, int x, int y, int z, GameKind game, Runnable then) {
+        String name = "hub_" + game.id();
+        for (int n = 2; named(name) != null; n++) name = "hub_" + game.id() + n;
+        build(by, world, x, y, z, name, game, then);
+    }
+
+    private void build(CommandSender p, World world, int middleX, int bottomY, int middleZ, String name, GameKind game, Runnable then) {
         if (!Blueprint.has(game)) {
             Msg.err(p, game.label + " needs a map of its own. Build it, then use /arena create " + name + " " + game.id() + ".");
             return;
         }
-        World world = p.getWorld();
-        Location at = p.getLocation();
-        Blueprint plan = new Blueprint(game, at.getBlockX(), at.getBlockY() + 10, at.getBlockZ());
+        Blueprint plan = new Blueprint(game, middleX, bottomY, middleZ);
         Region r = plan.region();
         if (r.y2() >= world.getMaxHeight()) {
             Msg.err(p, "There is not enough room above you. Go lower.");
@@ -741,17 +762,18 @@ public final class ArenasModule implements CommandExecutor, TabCompleter {
                 }
             }
         }
-        make(p, name, game, a -> {
+        make(p, world, name, game, a -> {
             plan.setUp(a, world.getName());
             working.add(a.id);
             save(a);
-            Msg.info(p, "Building " + a.name + " above you...");
+            Msg.info(p, "Building " + a.name + "...");
             blocks.box(world, r.x1(), r.y1(), r.z1(), r.x2(), r.y2(), r.z2(), (x, y, z) -> Material.valueOf(plan.at(x, y, z)), () -> {
                 working.remove(a.id);
                 if (arenas.get(a.id) != a) return;
                 a.open = true;
                 save(a);
                 Msg.ok(p, a.name + " is ready and open. Join with /arena join " + a.name + ".");
+                then.run();
             });
         });
     }
@@ -782,7 +804,7 @@ public final class ArenasModule implements CommandExecutor, TabCompleter {
                 return;
             }
             if (ModeWorlds.reserved(p.getWorld().getName())) {
-                Msg.err(p, "Not in the plot or island world.");
+                Msg.err(p, "Not in the hub, plot or island world.");
                 return;
             }
             a.world = p.getWorld().getName();

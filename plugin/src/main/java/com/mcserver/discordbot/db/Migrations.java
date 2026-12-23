@@ -1093,6 +1093,37 @@ final class Migrations {
                             + " uuid TEXT NOT NULL,"
                             + " item TEXT NOT NULL,"
                             + " created_at INTEGER NOT NULL)"
+            ),
+            // v21: the hub, its figures, where players came from and the endless parkour
+            List.of(
+                    "CREATE TABLE mc_hub ("
+                            + " key TEXT PRIMARY KEY,"
+                            + " value TEXT NOT NULL)",
+                    "CREATE TABLE mc_hub_npcs ("
+                            + " id TEXT PRIMARY KEY,"
+                            + " look TEXT NOT NULL,"
+                            + " action TEXT NOT NULL,"
+                            + " name TEXT NOT NULL,"
+                            + " about TEXT NOT NULL DEFAULT '',"
+                            + " place TEXT NOT NULL,"
+                            + " pad INTEGER NOT NULL DEFAULT -1,"
+                            + " hidden INTEGER NOT NULL DEFAULT 0)",
+                    "CREATE TABLE mc_hub_places ("
+                            + " uuid TEXT PRIMARY KEY,"
+                            + " place TEXT NOT NULL)",
+                    "CREATE TABLE mc_hub_runs ("
+                            + " uuid TEXT PRIMARY KEY,"
+                            + " name TEXT NOT NULL,"
+                            + " best INTEGER NOT NULL DEFAULT 0,"
+                            + " best_at INTEGER NOT NULL DEFAULT 0,"
+                            + " runs INTEGER NOT NULL DEFAULT 0,"
+                            + " jumps INTEGER NOT NULL DEFAULT 0)",
+                    "CREATE TABLE mc_hub_blocks ("
+                            + " world TEXT NOT NULL,"
+                            + " x INTEGER NOT NULL,"
+                            + " y INTEGER NOT NULL,"
+                            + " z INTEGER NOT NULL,"
+                            + " PRIMARY KEY (world, x, y, z))"
             )
     );
 

@@ -21,6 +21,7 @@ public final class HelpTopics {
             new Topic("teleport", "Teleport", "ENDER_PEARL", join(
                     of("warps", "warp", "warps", "setwarp", "delwarp"),
                     of("spawn", "spawn", "setspawn"),
+                    of("hub", "hub"),
                     of("tpa", "tpa", "tpahere", "tpaccept", "tpdeny", "tpcancel"),
                     of(null, "back"),
                     of("rtp", "rtp"))),
