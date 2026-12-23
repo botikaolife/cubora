@@ -134,6 +134,8 @@ class PluginConfigTest {
         assertEquals(30, c.pvpToggleCooldownSeconds());
         assertTrue(c.pvpActionBar());
         assertTrue(c.firstRunDm());
+        assertTrue(c.autoBuild());
+        assertTrue(c.playerHeads());
     }
 
     @Test

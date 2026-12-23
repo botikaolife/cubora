@@ -34,7 +34,8 @@ Active product: `plugin/`. Package root: `plugin/src/main/java/com/mcserver/disc
 | `db/` | SQLite database, migrations and row mapping |
 | `resources/plugin.yml` | Bukkit/Paper commands and permissions |
 | `resources/config.yml` | Default plugin configuration |
-| `resources/themes/` | Existing Discord builder theme definitions |
+| `setup/` | The Discord server builder. `Blueprint` holds every channel and role and picks them from the answers (`SetupChoices`), `Look` is one theme file, `ServerMatch` finds what a server already has, `SetupPlanner` and `ServerBuilder` preview and build, `SetupCommand` and `SetupScreens` are the screens |
+| `resources/themes/` | Discord themes, one file each: see `DISCORD_THEMES.md` |
 | `plugin/src/test/java/` | JUnit tests; add tests beside the relevant feature area |
 
 ### The launcher (`launcher/`)

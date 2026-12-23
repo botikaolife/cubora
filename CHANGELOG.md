@@ -10,7 +10,14 @@
 - The Discord library is updated to JDA 6.7.0, which handles the channels Discord has hidden from bots since 16 November 2026.
 - The launcher no longer points to one hosting provider; it lists several.
 
+- Discord `/setup` is new. It asks who the server is for, how many people there are and what you use, shows what it will build, and never deletes anything. Run it again whenever you want to change something. Everyone can see the screen, only an Administrator can press the buttons.
+- General chat and Minecraft chat are now **one channel**. The bot finds yours, also when it is only called "chat", and you can pick another. Minecraft messages show the player's head and name; joins and deaths are small grey lines; a picture sent on Discord is a short `[picture]` in the game that opens on click.
+- The five old Discord layouts are gone, and so is a layout saved with the old Customize screen. Channels that were already built stay.
+
 ### Added
+- A brand new, empty Discord server is built by the bot as soon as it joins. Switch it off with `setup.auto-build: false`.
+- Seven Discord themes: Cubora Classic, Cozy Cottage, Royal Kingdom, Nether Fortress, Starlight End, Neon Arcade and Clean. A theme is one file, so you can [make your own](docs/DISCORD_THEMES.md).
+- `bridge.player-heads` in `config.yml` switches the player heads in Discord chat off.
 - Launcher: a **World** page with buttons for time, weather, difficulty and game rules such as "always day".
 - Launcher: the **Players** page shows faces, and a "may join" switch for everyone the server knows.
 

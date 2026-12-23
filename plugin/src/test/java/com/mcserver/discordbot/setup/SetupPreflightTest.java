@@ -33,10 +33,10 @@ class SetupPreflightTest {
     }
 
     private static SetupPlanner.Existing existing(Predicate<String> has) {
-        return new SetupPlanner.Existing() {
-            @Override public boolean role(String name) { return has.test("role " + name); }
-            @Override public boolean category(String name) { return has.test("category " + name); }
-            @Override public boolean channel(Theme.Kind kind, String name, String categoryName) { return has.test("channel " + name); }
+        return new NamedExisting() {
+            @Override boolean role(String name) { return has.test("role " + name); }
+            @Override boolean category(String name) { return has.test("category " + name); }
+            @Override boolean channel(Theme.Kind kind, String name) { return has.test("channel " + name); }
         };
     }
 
@@ -108,7 +108,7 @@ class SetupPreflightTest {
     @Test
     void anExistingCategoryCountsWhatItAlreadyHolds() {
         Theme t = theme(List.of(), categoryWithChannels("Big", 2));
-        SetupPreflight.Facts full = new SetupPreflight.Facts(0, 0, name -> name.equals("Big") ? 49 : 0, NO_PERMISSIONS);
+        SetupPreflight.Facts full = new SetupPreflight.Facts(0, 0, item -> item.name().equals("Big") ? 49 : 0, NO_PERMISSIONS);
         assertFalse(SetupPreflight.check(plan(t, n -> n.equals("category Big")), full).ok());
         SetupPreflight.Facts room = new SetupPreflight.Facts(0, 0, name -> 48, NO_PERMISSIONS);
         assertTrue(SetupPreflight.check(plan(t, n -> n.equals("category Big")), room).ok());
@@ -118,7 +118,7 @@ class SetupPreflightTest {
     void theCategoryCountIsNotAskedForANewCategory() {
         Theme t = theme(List.of(), categoryWithChannels("Fresh", 2));
         List<String> asked = new ArrayList<>();
-        SetupPreflight.Facts f = new SetupPreflight.Facts(0, 0, name -> { asked.add(name); return 99; }, NO_PERMISSIONS);
+        SetupPreflight.Facts f = new SetupPreflight.Facts(0, 0, item -> { asked.add(item.name()); return 99; }, NO_PERMISSIONS);
         assertTrue(SetupPreflight.check(plan(t, n -> false), f).ok());
         assertTrue(asked.isEmpty());
     }

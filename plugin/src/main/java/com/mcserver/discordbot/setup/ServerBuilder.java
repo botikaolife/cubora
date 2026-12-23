@@ -42,7 +42,7 @@ public final class ServerBuilder {
      * @param skipped items the build never tried, each with the reason; not failures of the item itself
      * @param ids     part key to Discord id, for everything that is there now
      * @param made    the parts this build made or restyled, to be remembered for the next run
-     * @param fresh   keys of the channels that did not exist before
+     * @param fresh   keys of the roles and channels that did not exist before
      */
     public record Result(List<String> created, List<String> restyled, List<String> reused, List<String> failed, List<String> skipped,
                          Map<String, String> ids, Map<String, MadeItems.Made> made, Set<String> fresh) {
@@ -110,7 +110,10 @@ public final class ServerBuilder {
                 Role role = item.match() == null ? null : guild.getRoleById(item.match().id());
                 if (role == null) {
                     role = createRole(guild, def, run, label);
-                    if (role != null) made.put(def.key(), new MadeItems.Made(role.getId(), def.name()));
+                    if (role != null) {
+                        made.put(def.key(), new MadeItems.Made(role.getId(), def.name()));
+                        fresh.add(def.key());
+                    }
                 } else {
                     final Role found = role;
                     boolean done = settle(item, label, run, () -> found.getManager().setName(def.name()).setColor(def.color())

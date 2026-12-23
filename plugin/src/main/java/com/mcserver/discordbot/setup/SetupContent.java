@@ -34,6 +34,7 @@ final class SetupContent {
     void post(Guild guild, ServerBuilder.Result built, Integer color) {
         Map<String, String> ids = built.ids();
         for (String key : built.fresh()) {
+            // A role key is no channel, so it is skipped here.
             TextChannel channel = guild.getTextChannelById(ids.get(key));
             if (channel == null || !channel.canTalk()) continue;
             EmbedBuilder embed = switch (key) {

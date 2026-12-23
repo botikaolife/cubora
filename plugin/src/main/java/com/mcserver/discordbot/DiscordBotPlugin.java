@@ -263,7 +263,7 @@ public class DiscordBotPlugin extends JavaPlugin {
         // A channel chosen with /bridge (stored in the database) wins over config.yml. One quick row read at startup.
         String bridgeChannel = ChatBridge.resolveChannelId(settingsStore.findAny(ChatBridge.SETTING_KEY), config.bridgeChannelId());
         ChatBridge chatBridge = new ChatBridge(this, bridgeChannel,
-                new BridgeSwitches(() -> moduleManager.isRunning(BridgeEvent.MODULE), sharedSettings::getBoolean));
+                new BridgeSwitches(() -> moduleManager.isRunning(BridgeEvent.MODULE), sharedSettings::getBoolean), config.playerHeads());
         bridgeForNotices = chatBridge;
 
         CommunitySettings community = new CommunitySettings(settingsStore);

@@ -8,6 +8,7 @@ import com.mcserver.discordbot.linking.LinkedRoleService;
 import com.mcserver.discordbot.util.SettingsStore;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Role;
+import net.dv8tion.jda.api.entities.UserSnowflake;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -140,6 +141,11 @@ public class SetupService {
                 }
                 default -> { }
             }
+        }
+        // Only an Owner role made just now: an older one was handed out by somebody already.
+        MadeItems.Made owner = result.fresh().contains("owner") ? result.made().get("owner") : null;
+        if (owner != null && canHandOut(guild, owner.id())) {
+            guild.addRoleToMember(UserSnowflake.fromId(guild.getOwnerId()), guild.getRoleById(owner.id())).queue(ok -> { }, err -> { });
         }
         settings.set(id, THEME_KEY, plan.theme().id());
         settings.set(id, DONE_KEY, String.valueOf(Instant.now().getEpochSecond()));

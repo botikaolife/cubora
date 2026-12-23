@@ -55,4 +55,12 @@ class BridgeFormatTest {
         assertEquals("red", BridgeFormat.stripLegacyCodes("\u00a7cred"));
         assertEquals("hi", BridgeFormat.stripLegacyCodes("hi\u00a7"));
     }
+
+    @Test
+    void aLineWithoutTheNameDoesNotStartAQuoteAListOrAHeading() {
+        assertEquals("hi", BridgeFormat.message("hi"));
+        assertEquals("\\> no", BridgeFormat.message("> no"));
+        assertEquals("\\- no", BridgeFormat.message("- no"));
+        assertEquals("#\u200b no", BridgeFormat.message("# no"));
+    }
 }
