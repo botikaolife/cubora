@@ -1,6 +1,7 @@
 package com.mcserver.discordbot.cross;
 
 import com.mcserver.discordbot.commands.BotCommand;
+import com.mcserver.discordbot.commands.linking.LinkCommand;
 import com.mcserver.discordbot.commands.ModuleCommands;
 import com.mcserver.discordbot.game.GameplayModule;
 import com.mcserver.discordbot.game.clan.ClanStore;
@@ -45,14 +46,15 @@ public final class CrossWiring {
         };
     }
 
-    /** Builds and binds everything. {@code link} and {@code unlink} belong to the accounts module. */
-    public void start(GameplayModule gameplay, EventCommand events, BotCommand link, BotCommand unlink, String prefix,
+    /** Builds and binds everything. {@code link} belongs to the accounts module. */
+    public void start(GameplayModule gameplay, EventCommand events, LinkCommand link, String prefix,
                       java.util.function.Predicate<String> builtIn) {
         ctx.links.setPolicy(linkPolicy(ctx));
         AccountStore accounts = new AccountStore(ctx.db);
         Cursors cursors = new Cursors(ctx.db);
 
-        bind(CrossModules.ACCOUNTS, null, link, unlink, new AccountCommand(ctx, accounts));
+        link.setAccount(new AccountView(ctx, accounts));
+        bind(CrossModules.ACCOUNTS, null, link);
         bind(CrossModules.CARDS, null, new PlayerCommand(ctx, accounts));
 
         RankSyncStore rankStore = new RankSyncStore(ctx.db);

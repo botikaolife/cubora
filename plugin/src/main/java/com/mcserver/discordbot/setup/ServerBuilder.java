@@ -26,7 +26,7 @@ import java.util.function.Consumer;
  * one failing step never stops the rest, except where {@link BuildControl} says the build must stop (time
  * spent, three failed requests in a row) or a Discord limit is reached for that kind of item. Every item is
  * listed in the {@link Result}: created, reused, failed, or skipped (never tried, with the reason).
- * The bot is never given Administrator and never needs it.
+ * No role made here gets Administrator.
  */
 public final class ServerBuilder {
 

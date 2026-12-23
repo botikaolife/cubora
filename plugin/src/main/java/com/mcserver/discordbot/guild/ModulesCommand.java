@@ -151,7 +151,7 @@ public class ModulesCommand implements BotCommand, SlashCapable, AutoCompletes {
         Set<Permission> has = EnumSet.copyOf(guild.getSelfMember().getPermissions());
         if (has.isEmpty()) has = EnumSet.noneOf(Permission.class);
         StringBuilder sb = new StringBuilder("The bot only needs these for modules that are on. Give them on the bot's role,"
-                + " or per channel. Administrator is never needed.\n\n");
+                + " or per channel. With Administrator on the bot's role nothing else is needed.\n\n");
         for (CommunityModules.Def def : com.mcserver.discordbot.cross.CrossModules.withCommunity()) {
             if (!modules.isOn(guild.getId(), def.id())) continue;
             Set<Permission> missing = CommunityModules.missing(def.botPermissions(), has);
@@ -161,7 +161,7 @@ public class ModulesCommand implements BotCommand, SlashCapable, AutoCompletes {
             sb.append('\n');
         }
         if (has.contains(Permission.ADMINISTRATOR)) {
-            sb.append("\nThe bot has Administrator. That works, but it is more than any module needs.");
+            sb.append("\nThe bot has Administrator, so nothing is missing.");
         }
         String text = sb.length() > 4000 ? sb.substring(0, 4000) : sb.toString();
         event.replyEmbeds(EmbedUtil.base().setTitle("Bot permissions").setDescription(text).build())

@@ -84,8 +84,8 @@ public final class CommunityWiring {
         this.modules = new GuildModules(manager::isRunning, settings);
         for (CommunityModules.Def d : CommunityModules.ALL) modules.module(d.id(), d.name(), d.commands().toArray(new String[0]));
         for (CommunityModules.Def d : com.mcserver.discordbot.cross.CrossModules.ALL) modules.module(d.id(), d.name(), d.commands().toArray(new String[0]));
-        // /link and /unlink also belong to the accounts module.
-        modules.module(com.mcserver.discordbot.cross.CrossModules.ACCOUNTS, "Accounts", "account", "link", "unlink");
+        // /link also belongs to the accounts module.
+        modules.module(com.mcserver.discordbot.cross.CrossModules.ACCOUNTS, "Accounts", "link");
         modules.module("leveling", "Leveling", "rank", "leaderboard");
         modules.module("automod", "AutoMod", "automod");
         this.config = new GuildConfig(settings);

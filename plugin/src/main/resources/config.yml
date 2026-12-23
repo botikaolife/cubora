@@ -75,7 +75,7 @@ ticket-staff-role-id: ""
 
 # Server administration from Discord (/server, /whitelist, /players, /playerinfo, /say).
 # Default deny: Discord Administrators count as "admin"; everyone else needs a role listed here.
-# Use quoted IDs. Never give the bot itself the Administrator permission.
+# Use quoted IDs. The bot itself is invited with Administrator, so keep its token secret.
 server-admin:
   # Tier 1, helper: read-only and low-risk (status, players, playerinfo, whitelist list, say).
   helper-role-ids: []

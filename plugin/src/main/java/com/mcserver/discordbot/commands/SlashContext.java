@@ -43,6 +43,11 @@ public final class SlashContext implements CommandContext {
         this.event = event;
     }
 
+    /** For a command that defines its own slash form and has already deferred the reply. */
+    public static SlashContext of(SlashCommandInteractionEvent event) {
+        return new SlashContext(event);
+    }
+
     public static SlashContext from(SlashCommandInteractionEvent event, SlashSpecs.Spec spec) {
         SlashContext ctx = new SlashContext(event);
         for (SlashSpecs.Opt opt : spec.options()) {
