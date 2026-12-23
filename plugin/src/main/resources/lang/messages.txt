@@ -89,6 +89,11 @@
 /group shows your groups.
 /health | trend [6h|24h|7d] | days | alerts. What sets off an alert is in /settings, under Server health.
 /hearts [player] | top | eliminated | withdraw | revive <player>{1}
+/hub build makes one.
+/hub games builds an arena for each game that has none yet.
+/hub leads here now.{1}
+/hub npc create <name> <mob> <action> puts a figure where you stand. Also: list, move <name>, look <name> <mob>, name <name> <text>, about <name> <text>, action <name> <action>, delete <name>.
+/hub takes you to the hub, /hub back to where you were. Also: /hub menu, /hub parkour, /hub top
 /island admin createworld | delete <player>
 /island create | home | sethome | info | visit <player> | invite <player> | accept <player> | kick <player> | leave | lock | unlock | upgrade | level | top | challenges | complete <id> | delete
 /jobs join <job> to start.
@@ -148,6 +153,7 @@ Accept a teleport request
 accepted
 accepted; case {1} was lifted.
 Account linking is turned off on this server.
+Actions: survival, world <world>, game <game>, games, parkour, command <command>. Players run a command themselves, with their own permissions.
 Add a friend
 Add confirm to take it over. Add replace to also overwrite what Minecord already has.
 Add what it does with /automation do {1} add <step>, then try it
@@ -155,6 +161,7 @@ Admin: a player's money history
 Admin: give, take, set or reset a balance
 Age: §f{1}
 All clans
+All games
 All its members are in other clans now.
 All rewards of {1} removed.
 Allies: §b{1}
@@ -188,6 +195,7 @@ Apply {1}
 Apply {1} change{2}
 Applying anyway leaves those modules off.
 Arenas
+Arenas are switched off: /settings set arenas.enabled on
 Ask a player to teleport to you
 Ask to teleport to a player
 Asked your party to come. They have a minute.
@@ -204,6 +212,7 @@ Automation: {1}
 Automations
 automations.yml could not be read. The rules from before stay in use; see the console.
 Back
+Back to where you were
 Backup {1} is put back at the next start. /backup cancel calls that off.
 Backup §f{1}§7, made {2} ago {3} with Minecord {4}, {5}.
 Balance: §a{1}
@@ -212,6 +221,7 @@ Ban a player permanently
 Bank: §a{1}
 Banknote: {1}
 Best at {1}:
+Best: {1}
 bid {1}
 Block history: inspect, lookup and rollback
 Blocks broken: §f{1} §8| §7Blocks placed: §f{2}
@@ -224,7 +234,9 @@ bought {1}x {2} for {3}.
 Bring a player to you (staff)
 Brought {1} to you.
 Browse kits
-Building {1} above you...
+Build in creative mode
+Building the hub. This takes about a minute; the server keeps running.
+Building {1}...
 built in
 Built-in profiles have no versions.
 bundles.yml could not be read. The bundles from before stay in use; see the console.
@@ -253,6 +265,7 @@ Checkpoint {1} of {2}.
 Choose a number from 1 to {1}.
 Choose a rank from gameplay.mines.ladder, or none.
 Choose a starting point
+Choose from everything that is open
 Choose one from /island challenges.
 Choose the new place
 Choose which Minecraft features this server uses. You review everything before anything changes.
@@ -278,10 +291,12 @@ Clan settings
 Clans by {1}
 Clans: members, homes, bank, levels and leaderboards
 Cleared the name, age and bio of {1}.
+Click a figure to play
 Click for more
 Click to accept
 Click to change
 Click to join
+Click to play
 Click to put it in your chat box
 Click to put something here
 Click to remove your money offer
@@ -298,6 +313,7 @@ Click: turn {1}
 Close
 Close this shop
 closed
+Closed right now
 Collect items waiting in your delivery box
 Collected {1}{2}{3}
 Come back tomorrow (UTC) for {1}.
@@ -402,6 +418,7 @@ Description removed.
 Description set.
 Details
 Dice are turned off on this server.
+Dig, sell and rank up
 Disband
 Disband the clan
 Discord events: see what is planned and answer
@@ -412,17 +429,19 @@ Emotes are turned off on this server.
 Empty
 End a freeze
 Ender chests are closed in the creative plot world.
+Endless parkour
 Ends the party for everyone
 Enemies: §c{1}
 Enjoy your new hat.
 Event reminder: {1} starts in {2}.
 Every block between the corners ({1}) will be replaced when the mine fills. Players arrive where you stand. Type it again within 30 seconds to confirm.
 Every duel arena is in use. Try again in a moment.
+Every game that can be built by itself has an arena.
 Every sensitive action was looked at.
 Every {1} per player.
 everyone
-everyone is in it
 Everyone is in it
+everyone is in it
 Everyone is in it.
 Everyone is in {1} already.
 Everyone may visit your island.
@@ -432,6 +451,7 @@ everything (operator)
 Everything is kept. The limits are privacy.keep-... in /settings.
 Everything Minecord stored since then is replaced: money, homes, claims, clans, punishments, links and settings. The worlds and what players carry stay as they are now, so items that were sold, stored or cashed in since then can exist twice or be missing.
 Faction home set.
+Factions
 Factions cannot claim land in this world.
 Factions: land, power, allies and enemies
 Fill hunger
@@ -464,9 +484,12 @@ from {1}.
 Game: {1}.
 Gave {1} to {2}.
 Gave {1} {2} keys to {3}.
+Get off first.
 Give a time from 5s to 1h, for example 5m.
 Give minutes from 1 to 10080, or 0 for no timer.
 Give up the chunk you stand in
+Go to the hub first: /hub
+Go to the hub, where figures take you to the game modes; staff build it here
 Go to the leader
 Goal: {1}. So far {2}.
 Groups
@@ -496,6 +519,7 @@ Hours must be between 1 and {1}.
 How much do you put in?
 How much do you take out?
 How the server is doing: lag, memory, players, trends and alerts
+Hub
 I don't know a player called {1} (they must have joined this server once).
 I don't know a player called {1}.
 Ignore a player, or list who you ignore
@@ -517,6 +541,7 @@ is now whitelisted.
 Island challenges §7- hand items in with /island complete <id>
 Island level: {1}. You can count again in {2} seconds.
 Island of {1}: level {2}, {3}x{4} blocks, {5} to visitors. Members: {6}.
+Islands
 Islands are still loading; try again in a moment.
 Islands need a world, once: /island admin createworld.
 It cannot be applied until this is solved. Copy the profile and change it, or change the server first.
@@ -540,6 +565,9 @@ Its name or tag is used by another clan now. Rename that one first.
 join
 Join jobs and earn money and levels
 Join {1}
+Jump from block to block. New ones appear by themselves. How far can you get?
+jump.
+jumps.
 Keep new players out for a while, for example during a bot attack
 Kept as a template. Use it with /{1} template {2} <new name>.
 Kept when the module is switched off. Never deleted.
@@ -553,6 +581,7 @@ Kits are turned off on this server.
 kits.yml
 kits.yml and ranks.yml
 Land cannot be claimed in this world.
+Land, power and allies
 Languages and their texts: {1}. Everything else is shown in English.
 Languages and your own wording of Minecord's messages
 Last sales
@@ -560,8 +589,8 @@ Last time it did not run: {1}.
 Leader
 Leader: promote, demote, leader <member> | set <open|friendlyfire|officerbank> <on|off> | tag <tag> | describe <text> | withdraw <amount> | disband
 Leaderboard
-Leave
 leave
+Leave
 Leave or disband
 Leave the clan
 Leave the party
@@ -638,6 +667,7 @@ Minecord help
 Minecord settings
 Minecord setup
 Minecord {1} on Minecraft {2}:
+Mines
 Mines are marked by hand: /mine help.
 Mines §7- /mine <name> takes you there
 Moderation is turned off on this server.
@@ -703,6 +733,7 @@ Nobody else was ready, so you win this one.
 Nobody has a daily streak yet. Start one with /daily.
 Nobody has a place yet.
 Nobody has any playtime yet.
+Nobody has jumped yet.
 Nobody has money in the bank yet.
 Nobody has ranked up yet.
 Nobody has season XP yet.
@@ -729,7 +760,7 @@ Not deleted: {1}.
 Not during a match. /arena leave takes you out.
 Not enough room in your inventory for the {1} kit. Make some space and try again.
 Not given: {1}.
-Not in the plot or island world.
+Not in the hub, plot or island world.
 Not now: {1}.
 Not saved: {1}.
 not seen yet
@@ -893,6 +924,7 @@ plot
 Plot {1},{2} belongs to {3}. Trusted: {4}.
 Plot {1},{2} is yours. /plot trust <player> lets friends build.
 plots
+Plots
 Plots are still loading; try again in a moment.
 Plots need a world, once: /plot admin createworld.
 Prefix "{1}", suffix "{2}"
@@ -938,6 +970,7 @@ Remove from the party
 Remove the link between your Minecraft account and Discord
 Removed {1} read message{2}.
 Removed {1}'s claim on this chunk.
+Removed {1}.
 Removed {1}. Its blocks and records stay.
 Rename one of your homes
 Renamed '{1}' to '{2}'.
@@ -984,6 +1017,7 @@ Saved as version {1}. The profile now leaves {2} alone.
 Saved as version {1}. The server itself has not changed.
 Saved the menu {1}. Players open it with /menu {2}{3}
 Saved the server's switches and settings as {1}.
+Saved {1}.
 Saved: {1} {2}.
 Saved: {1}, {2} {3}.
 Saved: {1}x {2}{3}{4}.
@@ -1075,6 +1109,7 @@ Staff: /arena build <name> <game> makes a ready arena above you. Your own map: /
 Staff: /gameevent create <{1}> <when> <title>, where when is now, 30m, 18:00 or 2026-12-24T18:00. Then set <number> <title|start|minutes|repeat|option> <value>, here <number>, reward <number> <place or all> <reward>, start, end, cancel and rewards <number>.
 Staff: /group help
 Staff: /group menu | list | info <group> | members <group> | player <player> | history <player> | check <player> <permission>
+Staff: /hub build makes a ready hub, /hub games builds arenas for it, /hub edit lets you build there. /hub setspawn and /hub setparkour use your own lobby. /hub npc changes the figures.
 Staff: /menu create <name> <rows> <title>, /menu edit <name>, /menu template, /menu help.
 Stand at the corner in game.
 Stand at the place in game.
@@ -1082,11 +1117,12 @@ Stand at two corners and use /mine pos1, /mine pos2 and /mine create <name>.
 Stand on a claimed plot first.
 Stand on a free plot first, or use /plot auto.
 Stand on a full block of the floor.
+Stand on a full block, with nothing where your feet are.
 Stand on faction land first.
 Stand on your island first.
 Stand outside the mine, so refills don't bury anyone.
-Start
 start
+Start
 Start a clan
 Start a party
 Start the mine ladder again with a higher prestige
@@ -1098,11 +1134,13 @@ Starting a faction costs {1}. Type it again within 30 seconds to pay.
 Starting {1}.
 Statistics are turned off on this server.
 Status: {1}
+Step on the golden plate
 Step outside the mine first: players arrive where you stand now.
 Step {1}
 Still missing: {1}.
 Stop or start receiving private messages
 Stopped the match. Everyone got their things back.
+Survival
 Switch between global and local chat
 Switch the modules shown in green or red.
 Switch: {1}{2}
@@ -1154,9 +1192,11 @@ That file could not be read or written (see the server log).
 That heart was already used, so it was removed.
 That home's world is not loaded.
 That is another player's name.
+That is closed right now.
 That is more than can be traded.
 That is the shop of {1}.
 That is turned off in this world.
+That is your new best!
 That is your own inventory.
 That is {1} blocks; the largest mine is {2} (mines.max-blocks).
 That island is closed to visitors.
@@ -1191,6 +1231,7 @@ That would touch the arena {1}. Go somewhere else.
 That's your own listing. Use /ah cancel {1}.
 The activity log is turned off on this server.
 The amount must be between 1 and {1} for this item.
+The arenas are ready. Their figures appear in the hub.
 The auction house
 The auction house is closed.
 The audit trail is empty.
@@ -1212,9 +1253,16 @@ The economy is switched off, so it is only paid if that is on when the event end
 The economy is turned off on this server.
 The economy is turned off, so money can't be traded.
 The economy is turned off.
+The endless parkour is closed right now.
 The event could not be stored.
 The export failed. The console says why.
 The home must be on your own land.
+The hub is being built. Try again in a moment.
+The hub is protected from you again.
+The hub is protected.
+The hub is protected. /hub edit lets you build here.
+The hub is ready. Every game mode that is switched on gets a figure by itself.
+The hub stands already: /hub takes you there. /hub rebuild puts it back as it was at first.
 The island is gone.
 The island world is ready. Players start with /island create.
 The item in your hand cannot be repaired or is not damaged.
@@ -1225,6 +1273,9 @@ The lowest bid now is {1}.
 The minimum payment is {1}.
 The name {1} is taken.
 The next daily clean-up deletes: {1}.
+The parkour is full right now. Try again in a moment.
+The parkour is only for players who can't fly right now.
+The parkour starts on this plate now. It uses the air from {1} to {2} blocks above, {3} blocks to each side.
 The plot is clean.
 The plot is free again.
 The plot now belongs to {1}.
@@ -1252,6 +1303,8 @@ The tag {1} is taken.
 The teleport cost of {1} could not be charged.
 The teleport was blocked.
 The trade went through but delivery failed. Your items will be given to you when you next join.
+The way never ends. How far can you get?
+The world could not be created (see the server log).
 The {1} kit costs money, and the economy is turned off, so it can't be claimed.
 The {1} kit costs {2} and the payment was not accepted. Check /balance.
 The {1} kit is ready again in {2}.
@@ -1267,6 +1320,7 @@ There are no clans yet.
 There are no crates.
 There are no custom commands yet. Make one: /customcommand create rules &eBe kind and have fun!
 There are no factions yet.
+There are no figures.
 There are no groups yet. Make one with /group create <name> [weight].
 There are no islands yet.
 There are no kits.
@@ -1279,12 +1333,19 @@ There are no templates.
 There are no warps yet.
 There are not that many left.
 There is a group called {1} already.
+There is already a figure called {1}.
+There is already a folder called {1} on the server that Minecord did not make. Move it away first.
 There is more: /collect again.
 There is no custom command called {1}. /customcommand list shows them.
 There is no event with that number.
+There is no figure called {1}. See /hub npc list.
 There is no group called {1}. See /group list.
+There is no hub yet.
+There is no hub yet. /hub build makes one.
+There is no hub yet.{1}
 There is no island world yet.{1}
 There is no job called {1}. See /jobs.
+There is no mob called {1} that can stand here.
 There is no open arena for that. See /arena list.
 There is no open duel arena.
 There is no planned or running event with that number.
@@ -1321,6 +1382,7 @@ This forgets the mine {1}; its blocks stay. Type it again within 30 seconds to c
 This gives one of your lives to {1}. Type it again within 30 seconds to confirm.
 This heart belongs to another season.
 This is an arena.
+This is not the ready-made hub, so protect the place yourself.
 This is the shop of {1}.
 This land belongs to {1}.
 This land is protected and cannot be claimed.
@@ -1331,6 +1393,7 @@ This plot belongs to {1}.
 This plot is already being reset.
 This plot is being reset.
 This puts back Minecord's data from {1} ago at the next start.
+This puts every block of the hub back as it was at first. What you built there is lost. Figures and records stay. Type it again within 30 seconds to confirm.
 This removes everything built on plot {1},{2}{3}{4}. It cannot be undone. Type it again within 30 seconds to confirm.
 This removes the arena {1} (its blocks stay). Type it again within 30 seconds to confirm.
 This removes the clan home {1}.
@@ -1540,6 +1603,7 @@ version {1}
 version {1} by {2}
 Version {1} is back, as version {2}. Apply it to change the server.
 Visitors can no longer come to your island.
+Wait until your potion effects are over.
 Wait {1}s before sending another request.
 Waiting for someone to look at: §f{1}§7 signals, §f{2}§7 staff actions, access of §f{3}§7 staff, §f{4}§7 reports and §f{5}§7 appeals.
 Waiting for: {1}
@@ -1589,6 +1653,7 @@ Write it like: /mine fill {1} STONE 80, COAL_ORE 15, IRON_ORE 5
 Write the time as 30m, 18:00 or 2026-12-24T18:00 (time zone {1}), not in the past.
 Write the time as now, 30m, 2h, 18:00 or 2026-12-24T18:00 (time zone {1}), not in the past.
 Write the time like 30m, 12h, 30d or 4w, or leave it out for forever.
+Write what a click does: {1}.
 Write yes or no.
 Written by {1}
 Written to plugins/Minecord/datamove/{1}: {2}.
@@ -1615,6 +1680,7 @@ You are already in a faction.
 You are already in a party.
 You are already in a party. Leave it first with /party leave.
 You are already in the line for {1}. /arena leave takes you out.
+You are already on the parkour.
 You are already there.
 You are at +, north is up. §aYours §bally §cenemy §fother§7. Here: {1}
 You are back in the game.
@@ -1626,6 +1692,7 @@ You are in the group {1} now.
 You are in the line for {1} ({2}), {3} waiting{4}
 You are muted.
 You are no longer in the group {1}.
+You are not at the hub.
 You are not in a clan. Start one with /clan create <name>.
 You are not in a faction. Start one with /faction create <name>.
 You are not in a group.
@@ -1637,14 +1704,17 @@ You are now rank {1}.
 You are on the {1}§7 team{2}{3}
 You are out yourself.
 You are ready{1}
+You are too fast for the parkour right now.
 You are vanished: players without {1} cannot see you, and your quit is silent.
 You are visible again.
 You are watching {1}. /arena leave brings you back.
 You aren't allowed to set homes on this server.
 You aren't in a trade.
 You asked for too many codes. Wait ten minutes and try again.
+You beat your own best! Keep going.
 You bid {1} on #{2}. It is held until you are outbid or win.
 You called everyone a moment ago.
+You can build in the hub now. /hub edit again ends it.
 You can chat again.
 You can do that again in {1}.
 You can have at most {1} jobs. Leave one first.
@@ -1673,6 +1743,7 @@ You can't report yourself.
 You can't send a request to yourself.
 You can't send a request while either of you is dead.
 You can't set homes in this world.
+You can't start the parkour right now.
 You can't teleport during a fight.
 You can't teleport while you are dead.
 You can't trade with yourself.
@@ -1754,6 +1825,7 @@ You left {1}. Its levels are gone.
 You lost a heart. You have {1} left.
 You lost a life. You have {1} left.
 You lost power and now have {1}. It returns with time.
+You made {1}{2}{3}
 You may look up history but not roll it back.
 You may not build here.
 You may not revoke punishments.
@@ -1806,6 +1878,7 @@ Your balance is full, so the bounty stays open.
 Your balance is full. Keep the note for later.
 Your balance is not loaded yet - try again in a moment.
 Your bank account: deposit, withdraw, interest
+Your best is {1}.
 Your chat goes to everyone again.
 Your chat now goes to staff only. /sc again to stop.
 Your chest shops while you were away: {1}. /chestshop log
@@ -1847,6 +1920,7 @@ Your match in {1} is ready. {2}
 Your money offer: §f{1}
 Your mute was lifted. You can chat again.
 your own
+Your own island in the sky
 Your party
 Your party ({1} of {2}): {3}
 Your party is full.
@@ -1999,9 +2073,12 @@ Your wallet cannot hold that much.
 {1} owns this plot.
 {1} paid you {2} from Discord.
 {1} paid you {2}.
+{1} playing
+{1} set a new parkour record: {2} jumps!
 {1} still counts you as an enemy.
 {1} took {2}. You have {3} left.
 {1} values changed and {2} did not:
+{1} waiting
 {1} wants to be asked first, and teleport requests are off on this server.
 {1} wants to be your friend.
 {1} wants to teleport to you.

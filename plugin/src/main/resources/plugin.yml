@@ -551,6 +551,11 @@ commands:
     usage: "/chestshop [create sell|buy <price> [amount] | set sell|buy <price|off> | remove | info | list | find <item> | log]"
     aliases: [cshop, chestshops]
     permission: minecord.chestshops
+  hub:
+    description: "Go to the hub, where figures take you to the game modes; staff build it here"
+    usage: "/hub [back | menu | parkour | top | help]"
+    aliases: [lobby]
+    permission: minecord.hub
   arena:
     description: "Play minigames in arenas: queue, watch, results; staff build and set them up here"
     usage: "/arena [list | join <arena|game> | leave | watch <arena> | stats [player] | top <game> | help]"
@@ -799,6 +804,8 @@ permissions:
       minecord.chestshops.create: true
       minecord.chestshops.unlimited: true
       minecord.chestshops.admin: true
+      minecord.hub: true
+      minecord.hub.admin: true
       minecord.arenas: true
       minecord.arenas.admin: true
       minecord.gameevents: true
@@ -1325,6 +1332,12 @@ permissions:
     default: op
   minecord.chestshops.admin:
     description: "Open, change and remove anyone's chest shop"
+    default: op
+  minecord.hub:
+    description: "Go to the hub and use its figures and parkour"
+    default: true
+  minecord.hub.admin:
+    description: "Build and change the hub and its figures"
     default: op
   minecord.arenas:
     description: "Play in arenas and duel other players"

@@ -514,6 +514,17 @@ public final class GameplayModule {
         arenas.parties(u -> running("parties") ? parties.of(u) : null);
         modules.bind("arenas", listenerModule(arenas.listeners(), arenas::start, arenas::stop));
         for (String name : List.of("arena", "duel")) bind(name, "arenas", arenas);
+        com.mcserver.discordbot.game.hub.HubModule hub = new com.mcserver.discordbot.game.hub.HubModule(plugin, db, settings, new com.mcserver.discordbot.game.hub.HubStore(db),
+                teleports, arenas, audit, this::running, matchKeeper::busy, p -> {
+            if (keeper.busy(p)) return "Leave the creative world first.";
+            if (elimination.isOut(p)) return "You are out of the game at the moment.";
+            if (running("hearts") && hearts.fighting(p)) return "Finish your fight first.";
+            if (running("moderation") && modService.isFrozen(p.getUniqueId())) return "You are frozen by staff.";
+            if (running("trade") && trades.isTrading(p.getUniqueId())) return "Finish your trade first.";
+            return null;
+        }, warpCommands::spawnLocation);
+        modules.bind("hub", listenerModule(hub.listeners(), hub::start, hub::stop));
+        bind("hub", "hub", hub);
         com.mcserver.discordbot.game.gameevent.EventsModule gameEvents = new com.mcserver.discordbot.game.gameevent.EventsModule(plugin, db, config, settings,
                 new com.mcserver.discordbot.game.gameevent.EventStore(db, com.mcserver.discordbot.game.gameevent.EventsModule::isItem), arenas, playRewards, progression, audit, this::running);
         modules.bind("gameevents", listenerModule(gameEvents, gameEvents::start, gameEvents::stop));

@@ -1,11 +1,13 @@
 package com.mcserver.discordbot.compat;
 
+import net.kyori.adventure.text.Component;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.AreaEffectCloud;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
@@ -73,6 +75,14 @@ public final class ServerCompat {
             types.add(((PotionEffect) effect).getType());
         }
         return types;
+    }
+
+    /** Makes a figure stand still where mob AI is not enough: the player-like mannequin of 1.21.9 and newer. */
+    public static void statue(LivingEntity body) {
+        Method immovable = method(body.getClass(), "setImmovable", boolean.class);
+        if (immovable != null) call(immovable, body, true);
+        Method description = method(body.getClass(), "setDescription", Component.class);
+        if (description != null) call(description, body, (Object) null);
     }
 
     private static Method method(Class<?> owner, String name, Class<?>... parameters) {

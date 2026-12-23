@@ -2,11 +2,11 @@ package com.mcserver.discordbot.settings;
 
 import java.util.List;
 
-/** Permission groups and chest shops: modules on top of the finished roadmap phases. Both ship switched off. */
+/** Permission groups, chest shops and the hub: modules on top of the finished roadmap phases. All ship switched off. */
 public final class ExtraModules {
 
     /** Ids in registration order. */
-    public static final List<String> IDS = List.of("groups", "chestshops");
+    public static final List<String> IDS = List.of("groups", "chestshops", "hub");
 
     private ExtraModules() { }
 
@@ -22,6 +22,14 @@ public final class ExtraModules {
         bool(r, "chestshops.find", true, "/chestshop find shows everyone where an item is sold or bought.");
         integer(r, "chestshops.log-days", 90, 1, 3650, "Days the list of sales is kept.");
         r.requires("chestshops", "economy");
+
+        module(r, "hub", "Hub", "A lobby world with figures for the game modes and an endless parkour: /hub.");
+        bool(r, "hub.on-join", true, "Players arrive at the hub when they join. The hub remembers where they were.");
+        bool(r, "hub.auto-npcs", true, "Game modes that are switched on get a figure in the ready-made hub by themselves.");
+        bool(r, "hub.protect", true, "Nobody can change the ready-made hub, except staff with /hub edit.");
+        bool(r, "hub.parkour", true, "The endless parkour, where new blocks appear as you jump.");
+        bool(r, "hub.parkour-announce", true, "Everyone at the hub hears about a new parkour record.");
+        r.define(SettingDefinition.string("hub.welcome", "hub", "&b&lWelcome!", 100, null, "The floating text at the fountain, with & colours."));
     }
 
     private static void module(ModuleRegistry r, String id, String name, String description) {
