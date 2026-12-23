@@ -157,6 +157,8 @@ public class DiscordBotPlugin extends JavaPlugin {
     private volatile ChatBridge bridgeForNotices;
     private SettingsService sharedSettings;
     private SlashCommandRegistrationListener slashRegistration;
+    /** MAJOR-II Discord community modules (tickets, giveaways, logs, ...). */
+    private com.mcserver.discordbot.guild.CommunityWiring communityWiring;
     /** Set at the start of onDisable so stopping the modules does not rewrite the slash commands on Discord. */
     private volatile boolean stopping;
     /** The live command set. Module commands come and go while the server runs, so it is a synchronized map. */
@@ -253,9 +255,21 @@ public class DiscordBotPlugin extends JavaPlugin {
         slashRegistration = new SlashCommandRegistrationListener(commands, getLogger());
         // Leveling and AutoMod are modules: their commands are in the live map only while the module is on.
         ModuleCommands moduleCommands = new ModuleCommands(commands, name -> !config.isDisabled(name), this::syncSlashCommands);
+        communityWiring = new com.mcserver.discordbot.guild.CommunityWiring(database, new com.mcserver.discordbot.support.SettingsAccess() {
+                    @Override public String get(String guildId, String key) { return settingsStore.get(guildId, key); }
+                    @Override public void set(String guildId, String key, String value) { settingsStore.set(guildId, key, value); }
+                    @Override public void remove(String guildId, String key) { settingsStore.remove(guildId, key); }
+                }, moduleManager, moduleCommands, linkStore, levelingStore, moderationStore, () -> jda,
+                () -> serverBridge.callSyncBlocking(() -> new com.mcserver.discordbot.guild.status.StatusBoardCommand.Minecraft(
+                        Bukkit.getOnlinePlayers().size(), Bukkit.getMaxPlayers(), ServerNotice.shortVersion(Bukkit.getBukkitVersion()))),
+                msg -> getLogger().warning(msg), this::syncSlashCommands);
+        // The old ticket staff role in config.yml still counts as a staff role for every community module.
+        communityWiring.config().fallback(com.mcserver.discordbot.guild.Staff.LEGACY_TICKET_ROLE, config::ticketStaffRoleId);
+        com.mcserver.discordbot.guild.GuildModules guildModules = communityWiring.modules();
+        slashRegistration.setFilter(guildModules::commandAllowed);
         registerCommands(config, settingsStore, moderationStore, levelingStore, linkStore, pvpStore, afkManager, reminderManager, chatBridge,
                 adminGuard, serverBridge, serverControl, confirmManager, linkEffects, linkedRoles, community, memberListener,
-                autoModStore, setupCommand, pvpCooldown, moduleCommands);
+                autoModStore, setupCommand, pvpCooldown, moduleCommands, communityWiring);
         moduleManager.bind("leveling", moduleCommands.lifecycle("leveling"));
         moduleManager.bind("automod", moduleCommands.lifecycle("automod"));
         // Off = no Bukkit listener. /bridge stays, so the channel can still be seen and set.
@@ -275,24 +289,30 @@ public class DiscordBotPlugin extends JavaPlugin {
                             GatewayIntent.GUILD_MESSAGES,
                             GatewayIntent.MESSAGE_CONTENT,
                             GatewayIntent.GUILD_MEMBERS,
-                            GatewayIntent.DIRECT_MESSAGES)
+                            GatewayIntent.DIRECT_MESSAGES,
+                            // MAJOR-II: starboard reactions, voice rooms and voice logs, ban logs.
+                            GatewayIntent.GUILD_MESSAGE_REACTIONS,
+                            GatewayIntent.GUILD_VOICE_STATES,
+                            GatewayIntent.GUILD_MODERATION)
+                    .enableCache(net.dv8tion.jda.api.utils.cache.CacheFlag.VOICE_STATE)
                     .setMemberCachePolicy(MemberCachePolicy.ALL)
                     .addEventListeners(
                             new MessageListener(commands, config.prefix(), config.prefixCommands(),
-                                    () -> moduleManager.isRunning("leveling"),
+                                    g -> guildModules.isOn(g, "leveling"),
                                     afkManager, levelingStore, chatBridge, linkStore,
                                     () -> sharedSettings.getInt("leveling.xp-per-message"),
                                     () -> sharedSettings.getInt("leveling.cooldown-seconds"),
-                                    autoMod, () -> moduleManager.isRunning("automod")),
+                                    autoMod, g -> guildModules.isOn(g, "automod")),
                             // Text built here, on the main thread, because it reads Bukkit.
                             new ServerNoticeListener(chatBridge, ServerNotice.started(
                                     ServerNotice.shortVersion(Bukkit.getBukkitVersion()), Bukkit.getMaxPlayers())),
                             new DiscordLinkListener(linkStore, linkEffects),
                             memberListener,
                             setupCommand,
-                            new SlashCommandListener(commands),
+                            new SlashCommandListener(commands, guildModules::commandAllowed),
                             slashRegistration,
                             confirmManager);
+            builder.addEventListeners(communityWiring.listeners().toArray());
             if (config.firstRunDm()) {
                 builder.addEventListeners(new FirstRunListener(settingsStore, setupService, msg -> getLogger().warning(msg)));
             }
@@ -326,6 +346,9 @@ public class DiscordBotPlugin extends JavaPlugin {
         }
         if (reminderManager != null) {
             reminderManager.shutdown();
+        }
+        if (communityWiring != null) {
+            communityWiring.shutdown();
         }
         if (database != null) {
             database.close();
@@ -378,14 +401,15 @@ public class DiscordBotPlugin extends JavaPlugin {
                                    ConfirmManager confirmManager, LinkEffects linkEffects, LinkedRoleService linkedRoles,
                                    CommunitySettings community, MemberListener memberListener,
                                    AutoModStore autoModStore, SetupCommand setupCommand, PvpCooldown pvpCooldown,
-                                   ModuleCommands moduleCommands) {
+                                   ModuleCommands moduleCommands, com.mcserver.discordbot.guild.CommunityWiring communityWiring) {
         // Settings (set at runtime) win over config.yml; both are looked up per call so changes apply without a restart.
         Function<String, String> reportChannel = settings.resolver("report-channel-id", config::reportChannelId);
         Function<String, String> ticketCategory = settings.resolver("ticket-category-id", config::ticketCategoryId);
-        Function<String, String> ticketStaffRole = settings.resolver("ticket-staff-role-id", config::ticketStaffRoleId);
         // One service for suggestions, reports and tickets, so their cooldowns are shared between the prefix and slash forms.
         SupportSettings supportSettings = new SupportSettings(settings::get);
         SupportService support = new SupportService(supportSettings);
+        // One ticket desk for /ticket and the ticket panels, so a ticket behaves the same however it was opened.
+        com.mcserver.discordbot.guild.tickets.TicketDesk ticketDesk = communityWiring.ticketDesk(support, ticketCategory);
         SettingsAccess supportAccess = new SettingsAccess() {
             @Override public String get(String guildId, String key) { return settings.get(guildId, key); }
             @Override public void set(String guildId, String key, String value) { settings.set(guildId, key, value); }
@@ -423,7 +447,7 @@ public class DiscordBotPlugin extends JavaPlugin {
         register(config, new InviteCommand());
         register(config, new PollCommand());
         register(config, new RemindMeCommand(reminderManager));
-        register(config, new SuggestCommand(support));
+        register(config, new SuggestCommand(support, communityWiring.suggestions()));
         register(config, new ReportCommand(reportChannel, support));
         register(config, new RulesCommand(new RulesService(supportAccess)));
         register(config, new SupportCommand(new SupportAdmin(supportAccess, supportSettings)));
@@ -433,7 +457,7 @@ public class DiscordBotPlugin extends JavaPlugin {
         register(config, new LinkCommand(linkStore));
         register(config, new PvpCommand(linkStore, pvpStore, pvpCooldown));
         register(config, new StatsCommand(linkStore));
-        register(config, new TicketCommand(ticketCategory, ticketStaffRole, support));
+        register(config, new TicketCommand(ticketDesk));
 
         // Community: welcome/goodbye, autorole, Linked role, automod and the setup wizard (all need Manage Server or Administrator)
         register(config, new WelcomeCommand(CommunitySettings.WELCOME, community, memberListener));
@@ -472,6 +496,9 @@ public class DiscordBotPlugin extends JavaPlugin {
         register(config, new MemeCommand());
         register(config, new ShipCommand());
         register(config, new BattleCommand());
+
+        // MAJOR-II community modules: each module adds its commands while it runs; /modules is always there.
+        register(config, communityWiring.start());
 
         // Help lists whatever ended up registered, and shows the prefix people can actually use.
         String helpPrefix = config.prefixCommands() ? config.prefix() : "/";

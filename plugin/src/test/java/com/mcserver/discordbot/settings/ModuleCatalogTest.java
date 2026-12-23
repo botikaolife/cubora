@@ -20,7 +20,9 @@ class ModuleCatalogTest {
         assertEquals(Set.of("homes", "warps", "spawn", "tpa", "rtp", "economy", "trade", "kits", "stats", "moderation", "activity", "announcements", "protection",
                 "adminutils", "social", "mail", "chat", "chatfilter", "visuals", "staff", "reports", "appeals", "claims", "blocklog",
                 "rewards", "banknotes", "shop", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks",
-                "leveling", "automod", "bridge"), ids);
+                "leveling", "automod", "bridge",
+                "verify", "rolemenus", "profiles", "cases", "antiraid", "logs", "tickets", "giveaways", "suggestions",
+                "starboard", "events", "applications", "voice", "statusboard"), ids);
         // Modules that change what every player sees or protect land ship switched off; the owner opts in.
         Set<String> offByDefault = Set.of("chat", "chatfilter", "visuals", "claims", "blocklog",
                 "rewards", "banknotes", "shop", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks");

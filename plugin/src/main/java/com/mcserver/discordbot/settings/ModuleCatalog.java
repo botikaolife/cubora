@@ -151,6 +151,14 @@ public final class ModuleCatalog {
         for (BridgeEvent e : BridgeEvent.values()) {
             r.define(SettingDefinition.bool(e.key(), BridgeEvent.MODULE, true, e.legacyPath(), e.description()));
         }
+        // MAJOR-II: Discord community modules. On by default: each does nothing in a server until staff set it up there,
+        // and each can also be switched off per server with /modules.
+        for (com.mcserver.discordbot.guild.CommunityModules.Def d : com.mcserver.discordbot.guild.CommunityModules.ALL) {
+            r.register(new ModuleDefinition(d.id(), d.name(), d.description(), ModuleSide.DISCORD, true, null));
+        }
+        r.suggests("profiles", "leveling");
+        r.suggests("applications", "tickets");
+        r.suggests("cases", "logs");
         return r;
     }
 

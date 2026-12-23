@@ -429,6 +429,128 @@ final class Migrations {
                             + " uuid TEXT PRIMARY KEY,"
                             + " items TEXT NOT NULL,"
                             + " updated_at INTEGER NOT NULL)"
+            ),
+            // v13: MAJOR-II Discord community - tickets with forms/claims/transcripts/ratings, giveaways, suggestions,
+            // starboard, events with RSVPs, applications, profiles, case notes, temporary voice rooms, role menus and the
+            // audit trail of Discord-side staff actions. Every table is keyed by guild; nothing here is deleted except by
+            // the explicit retention settings (ticket transcripts) or when a Discord object no longer exists (voice rooms).
+            List.of(
+                    "CREATE TABLE dc_tickets ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " guild_id TEXT NOT NULL,"
+                            + " channel_id TEXT NOT NULL UNIQUE,"
+                            + " owner_id TEXT NOT NULL,"
+                            + " topic TEXT NOT NULL,"
+                            + " answers TEXT NOT NULL DEFAULT '',"
+                            + " status TEXT NOT NULL CHECK (status IN ('OPEN','CLOSED')),"
+                            + " claimed_by TEXT,"
+                            + " assigned_to TEXT,"
+                            + " opened_at INTEGER NOT NULL,"
+                            + " closed_at INTEGER,"
+                            + " closed_by TEXT,"
+                            + " transcript TEXT,"
+                            + " rating INTEGER CHECK (rating IS NULL OR rating BETWEEN 1 AND 5))",
+                    "CREATE INDEX idx_dc_tickets_guild ON dc_tickets(guild_id, status)",
+                    "CREATE TABLE dc_giveaways ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " guild_id TEXT NOT NULL,"
+                            + " channel_id TEXT NOT NULL,"
+                            + " message_id TEXT,"
+                            + " host_id TEXT NOT NULL,"
+                            + " prize TEXT NOT NULL,"
+                            + " winners INTEGER NOT NULL CHECK (winners BETWEEN 1 AND 20),"
+                            + " required_role_id TEXT,"
+                            + " linked_only INTEGER NOT NULL DEFAULT 0,"
+                            + " ends_at INTEGER NOT NULL,"
+                            + " status TEXT NOT NULL CHECK (status IN ('ACTIVE','ENDED','CANCELLED')),"
+                            + " winner_ids TEXT NOT NULL DEFAULT '')",
+                    "CREATE INDEX idx_dc_giveaways_due ON dc_giveaways(status, ends_at)",
+                    "CREATE TABLE dc_giveaway_entries ("
+                            + " giveaway_id INTEGER NOT NULL,"
+                            + " user_id TEXT NOT NULL,"
+                            + " PRIMARY KEY (giveaway_id, user_id))",
+                    "CREATE TABLE dc_suggestions ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " guild_id TEXT NOT NULL,"
+                            + " channel_id TEXT NOT NULL,"
+                            + " message_id TEXT NOT NULL,"
+                            + " author_id TEXT NOT NULL,"
+                            + " text TEXT NOT NULL,"
+                            + " status TEXT NOT NULL CHECK (status IN ('OPEN','APPROVED','DENIED','CONSIDERING','IMPLEMENTED')),"
+                            + " decided_by TEXT,"
+                            + " reason TEXT,"
+                            + " created_at INTEGER NOT NULL)",
+                    "CREATE TABLE dc_starboard ("
+                            + " guild_id TEXT NOT NULL,"
+                            + " message_id TEXT NOT NULL,"
+                            + " star_message_id TEXT,"
+                            + " stars INTEGER NOT NULL,"
+                            + " PRIMARY KEY (guild_id, message_id))",
+                    "CREATE TABLE dc_events ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " guild_id TEXT NOT NULL,"
+                            + " channel_id TEXT NOT NULL,"
+                            + " message_id TEXT,"
+                            + " host_id TEXT NOT NULL,"
+                            + " title TEXT NOT NULL,"
+                            + " description TEXT NOT NULL DEFAULT '',"
+                            + " starts_at INTEGER NOT NULL,"
+                            + " reminded INTEGER NOT NULL DEFAULT 0,"
+                            + " status TEXT NOT NULL CHECK (status IN ('SCHEDULED','CANCELLED')))",
+                    "CREATE INDEX idx_dc_events_due ON dc_events(status, starts_at)",
+                    "CREATE TABLE dc_event_rsvps ("
+                            + " event_id INTEGER NOT NULL,"
+                            + " user_id TEXT NOT NULL,"
+                            + " answer TEXT NOT NULL CHECK (answer IN ('GOING','MAYBE','NO')),"
+                            + " PRIMARY KEY (event_id, user_id))",
+                    "CREATE TABLE dc_applications ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " guild_id TEXT NOT NULL,"
+                            + " user_id TEXT NOT NULL,"
+                            + " form TEXT NOT NULL,"
+                            + " answers TEXT NOT NULL,"
+                            + " status TEXT NOT NULL CHECK (status IN ('PENDING','INTERVIEW','ACCEPTED','DENIED')),"
+                            + " reviewer_id TEXT,"
+                            + " reason TEXT,"
+                            + " created_at INTEGER NOT NULL,"
+                            + " decided_at INTEGER)",
+                    "CREATE INDEX idx_dc_applications ON dc_applications(guild_id, status)",
+                    "CREATE TABLE dc_profiles ("
+                            + " guild_id TEXT NOT NULL,"
+                            + " user_id TEXT NOT NULL,"
+                            + " bio TEXT NOT NULL DEFAULT '',"
+                            + " show_minecraft INTEGER NOT NULL DEFAULT 1,"
+                            + " PRIMARY KEY (guild_id, user_id))",
+                    "CREATE TABLE dc_case_notes ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " guild_id TEXT NOT NULL,"
+                            + " case_id INTEGER NOT NULL,"
+                            + " author_id TEXT NOT NULL,"
+                            + " note TEXT NOT NULL,"
+                            + " created_at INTEGER NOT NULL)",
+                    "CREATE INDEX idx_dc_case_notes ON dc_case_notes(guild_id, case_id)",
+                    "CREATE TABLE dc_temp_voice ("
+                            + " channel_id TEXT PRIMARY KEY,"
+                            + " guild_id TEXT NOT NULL,"
+                            + " owner_id TEXT NOT NULL,"
+                            + " created_at INTEGER NOT NULL)",
+                    "CREATE TABLE dc_role_menus ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " guild_id TEXT NOT NULL,"
+                            + " title TEXT NOT NULL,"
+                            + " exclusive INTEGER NOT NULL DEFAULT 0,"
+                            + " roles TEXT NOT NULL DEFAULT '',"
+                            + " channel_id TEXT,"
+                            + " message_id TEXT)",
+                    "CREATE TABLE dc_audit ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " guild_id TEXT NOT NULL,"
+                            + " actor_id TEXT NOT NULL,"
+                            + " action TEXT NOT NULL,"
+                            + " target TEXT NOT NULL DEFAULT '',"
+                            + " detail TEXT NOT NULL DEFAULT '',"
+                            + " created_at INTEGER NOT NULL)",
+                    "CREATE INDEX idx_dc_audit ON dc_audit(guild_id, id)"
             )
     );
 

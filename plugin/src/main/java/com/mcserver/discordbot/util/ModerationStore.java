@@ -22,15 +22,35 @@ import java.util.Map;
 public class ModerationStore {
 
     private final Database db;
+    private volatile java.util.function.Consumer<Case> onCase = c -> { };
+
+    /** One moderation action, as {@code /case} shows it. The id is the case number. */
+    public record Case(long id, String guildId, String userId, String type, String reason, String moderator,
+                       String createdAt, boolean revoked) { }
 
     public ModerationStore(Database db) {
         this.db = db;
     }
 
+    /** Called after every new case (the cases module posts it to the mod-log channel). Best effort. */
+    public void onCase(java.util.function.Consumer<Case> listener) {
+        this.onCase = listener == null ? c -> { } : listener;
+    }
+
     /** Records an action and returns the user's full (non-revoked) history including it. */
     public synchronized List<Map<?, ?>> addEntry(String guildId, String userId, String type, String reason, String moderatorName) {
-        db.update("INSERT INTO mod_actions(guild_id, user_id, type, reason, moderator, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-                guildId, userId, type, reason, moderatorName, Instant.now().toString());
+        String now = Instant.now().toString();
+        long[] id = new long[1];
+        db.transaction(() -> {
+            db.update("INSERT INTO mod_actions(guild_id, user_id, type, reason, moderator, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                    guildId, userId, type, reason, moderatorName, now);
+            id[0] = db.queryOne("SELECT last_insert_rowid()", r -> r.getLong(1));
+        });
+        try {
+            onCase.accept(new Case(id[0], guildId, userId, type, reason, moderatorName, now, false));
+        } catch (RuntimeException ignored) {
+            // The case is stored; posting it is best effort.
+        }
         return getEntries(guildId, userId);
     }
 
@@ -51,6 +71,32 @@ public class ModerationStore {
         return db.update("UPDATE mod_actions SET revoked = 1"
                         + " WHERE guild_id = ? AND user_id = ? AND revoked = 0 AND type = ? COLLATE NOCASE",
                 guildId, userId, type);
+    }
+
+    /** A case by number, only from this server. */
+    public Case getCase(String guildId, long id) {
+        return db.queryOne("SELECT id, guild_id, user_id, type, reason, moderator, created_at, revoked FROM mod_actions"
+                + " WHERE guild_id = ? AND id = ?", ModerationStore::toCase, guildId, id);
+    }
+
+    /** The newest cases of a server, or of one member when {@code userId} is not null, newest first. */
+    public List<Case> recentCases(String guildId, String userId, int limit) {
+        if (userId == null) {
+            return db.query("SELECT id, guild_id, user_id, type, reason, moderator, created_at, revoked FROM mod_actions"
+                    + " WHERE guild_id = ? ORDER BY id DESC LIMIT ?", ModerationStore::toCase, guildId, limit);
+        }
+        return db.query("SELECT id, guild_id, user_id, type, reason, moderator, created_at, revoked FROM mod_actions"
+                + " WHERE guild_id = ? AND user_id = ? ORDER BY id DESC LIMIT ?", ModerationStore::toCase, guildId, userId, limit);
+    }
+
+    /** Changes a case reason. The old reason is kept by the caller as a case note. */
+    public boolean updateReason(String guildId, long id, String reason) {
+        return db.update("UPDATE mod_actions SET reason = ? WHERE guild_id = ? AND id = ?", reason, guildId, id) > 0;
+    }
+
+    private static Case toCase(java.sql.ResultSet r) throws java.sql.SQLException {
+        return new Case(r.getLong(1), r.getString(2), r.getString(3), r.getString(4), r.getString(5), r.getString(6),
+                r.getString(7), r.getInt(8) == 1);
     }
 
     private static Map<?, ?> toEntry(java.sql.ResultSet row) throws java.sql.SQLException {

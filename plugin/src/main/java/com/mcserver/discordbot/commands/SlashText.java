@@ -23,7 +23,10 @@ public final class SlashText {
      * The commands that describe their own slash form ({@link SlashCapable}) and so have no {@link SlashSpecs} entry.
      * A test compares this list with the classes that implement {@code SlashCapable}.
      */
-    public static final Set<String> NATIVE_COMMANDS = Set.of("help", "stats", "ping", "rank", "leaderboard", "ticket", "setup");
+    public static final Set<String> NATIVE_COMMANDS = Set.of("help", "stats", "ping", "rank", "leaderboard", "ticket", "setup",
+            // MAJOR-II community modules
+            "modules", "verify", "rolemenu", "profile", "case", "antiraid", "logs", "tickets", "giveaway", "suggestion",
+            "starboard", "event", "application", "voice", "statusboard");
 
     private SlashText() { }
 

@@ -21,9 +21,16 @@ public class SlashCommandListener extends ListenerAdapter {
     private static final String GENERIC_ERROR = "Something went wrong running that command.";
 
     private final Map<String, BotCommand> commands;
+    /** False for a command whose module is switched off in that server; such commands are not registered there. */
+    private final java.util.function.BiPredicate<String, String> allowed;
 
     public SlashCommandListener(Map<String, BotCommand> commands) {
+        this(commands, (guildId, command) -> true);
+    }
+
+    public SlashCommandListener(Map<String, BotCommand> commands, java.util.function.BiPredicate<String, String> allowed) {
         this.commands = commands;
+        this.allowed = allowed;
     }
 
     @Override
@@ -31,6 +38,12 @@ public class SlashCommandListener extends ListenerAdapter {
         BotCommand command = commands.get(event.getName());
         if (command == null || event.getGuild() == null) {
             event.reply("That command isn't available here.").setEphemeral(ReplyPolicy.isPrivate(ReplyPolicy.Surface.ERROR)).queue();
+            return;
+        }
+
+        if (!allowed.test(event.getGuild().getId(), command.getName())) {
+            // A stale command left over from before its module was switched off in this server.
+            event.reply("That feature is switched off in this server.").setEphemeral(ReplyPolicy.isPrivate(ReplyPolicy.Surface.ERROR)).queue();
             return;
         }
 

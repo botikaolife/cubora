@@ -21,7 +21,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BooleanSupplier;
+import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 import java.util.function.LongSupplier;
 
 public class MessageListener extends ListenerAdapter {
@@ -29,7 +30,7 @@ public class MessageListener extends ListenerAdapter {
     private final Map<String, BotCommand> commands;
     private final String prefix;
     private final boolean prefixCommands;
-    private final BooleanSupplier leveling;
+    private final Predicate<String> leveling;
     private final AfkManager afkManager;
     private final LevelingStore levelingStore;
     private final ChatBridge chatBridge;
@@ -37,12 +38,14 @@ public class MessageListener extends ListenerAdapter {
     private final LongSupplier xpPerMessage;
     private final LongSupplier xpCooldownSeconds;
     private final AutoModListener autoMod;
-    private final BooleanSupplier autoModOn;
+    private final Predicate<String> autoModOn;
+    /** False for a command whose module is switched off in that server (see GuildModules). */
+    private volatile BiPredicate<String, String> commandAllowed = (guildId, command) -> true;
 
-    public MessageListener(Map<String, BotCommand> commands, String prefix, boolean prefixCommands, BooleanSupplier leveling,
+    public MessageListener(Map<String, BotCommand> commands, String prefix, boolean prefixCommands, Predicate<String> leveling,
                             AfkManager afkManager, LevelingStore levelingStore, ChatBridge chatBridge, LinkStore linkStore,
                             LongSupplier xpPerMessage, LongSupplier xpCooldownSeconds, AutoModListener autoMod,
-                            BooleanSupplier autoModOn) {
+                            Predicate<String> autoModOn) {
         this.commands = commands;
         this.prefix = prefix;
         this.prefixCommands = prefixCommands;
@@ -57,12 +60,16 @@ public class MessageListener extends ListenerAdapter {
         this.autoModOn = autoModOn;
     }
 
+    public void setCommandGate(BiPredicate<String, String> gate) {
+        this.commandAllowed = gate == null ? (guildId, command) -> true : gate;
+    }
+
     @Override
     public void onMessageReceived(MessageReceivedEvent event) {
         if (event.getAuthor().isBot() || !event.isFromGuild()) return;
 
         // AutoMod first: a message it removes is never relayed to Minecraft, counted for XP or run as a command.
-        if (autoModOn.getAsBoolean() && autoMod.check(event)) return;
+        if (autoModOn.test(event.getGuild().getId()) && autoMod.check(event)) return;
 
         handleAfk(event);
 
@@ -74,7 +81,7 @@ public class MessageListener extends ListenerAdapter {
         }
 
         // Not a command - award chat XP and, if this is the bridge channel, relay to Minecraft.
-        if (leveling.getAsBoolean()) awardXp(event);
+        if (leveling.test(event.getGuild().getId())) awardXp(event);
         if (chatBridge.relays(BridgeEvent.FROM_DISCORD) && chatBridge.isBridgeChannel(event.getChannel().getId())) {
             relayToMinecraft(event);
         }
@@ -108,7 +115,7 @@ public class MessageListener extends ListenerAdapter {
     public void onMessageUpdate(MessageUpdateEvent event) {
         // Only AutoMod looks at edits: an edited command is not run again, and earns no XP.
         if (event.getAuthor().isBot() || !event.isFromGuild()) return;
-        if (autoModOn.getAsBoolean()) autoMod.checkEdit(event);
+        if (autoModOn.test(event.getGuild().getId())) autoMod.checkEdit(event);
     }
 
     private void handleCommand(MessageReceivedEvent event, String content) {
@@ -116,7 +123,7 @@ public class MessageListener extends ListenerAdapter {
         if (parts.length == 0 || parts[0].isEmpty()) return;
 
         BotCommand command = commands.get(parts[0].toLowerCase());
-        if (command == null) return;
+        if (command == null || !commandAllowed.test(event.getGuild().getId(), command.getName())) return;
 
         String[] args = new String[parts.length - 1];
         System.arraycopy(parts, 1, args, 0, args.length);

@@ -15,6 +15,7 @@ Active product: `plugin/`. Package root: `plugin/src/main/java/com/mcserver/disc
 | `game/util/` | Shared player/message/inventory/money/task helpers |
 | `commands/` | Discord commands, shared command context and slash-command specs |
 | `modcmd/`, `admin/`, `community/`, `support/`, `automod/`, `bridge/`, `linking/`, `setup/`, `pvp/` | Discord and cross-platform feature areas |
+| `guild/` | MAJOR-II Discord community modules. `CommunityWiring` builds and binds them; `GuildModules` (per-server switches), `GuildConfig` (typed per-server settings), `Interactions` (button/select/modal router, ids `mc:<key>:...`), `DiscordTasks` (timer thread), `Staff`, `RoleSafety`, `DiscordAudit`. One sub-package per module: `verify`, `roles`, `profile`, `cases`, `antiraid`, `logs`, `tickets`, `giveaway`, `suggest`, `starboard`, `events`, `apps`, `voice`, `status` |
 | `db/` | SQLite database, migrations and row mapping |
 | `resources/plugin.yml` | Bukkit/Paper commands and permissions |
 | `resources/config.yml` | Default plugin configuration |
