@@ -1,12 +1,12 @@
 package com.mcserver.discordbot.game.admin;
 
+import com.mcserver.discordbot.compat.ServerCompat;
 import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.game.util.Toggles;
 import com.mcserver.discordbot.settings.SettingsService;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
-import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -128,7 +128,7 @@ public final class AdminUtilCommands implements CommandExecutor, TabCompleter, L
     private void heal(CommandSender sender, String[] args) {
         Player target = target(sender, args, 0, "heal");
         if (target == null) return;
-        AttributeInstance max = target.getAttribute(Attribute.GENERIC_MAX_HEALTH);
+        AttributeInstance max = target.getAttribute(ServerCompat.maxHealth());
         target.setHealth(max == null ? 20 : max.getValue());
         target.setFoodLevel(20);
         target.setSaturation(20f);

@@ -16,12 +16,14 @@ public final class ServerNotice {
 
     private ServerNotice() { }
 
-    /** {@code 1.20.4-R0.1-SNAPSHOT} to {@code 1.20.4}; null or blank gives an empty string. */
+    /** {@code 1.20.4-R0.1-SNAPSHOT} to {@code 1.20.4}, {@code 26.3.build.277-stable} to {@code 26.3}; null or blank gives an empty string. */
     public static String shortVersion(String bukkitVersion) {
         if (bukkitVersion == null) return "";
         String v = bukkitVersion.trim();
         int dash = v.indexOf('-');
         if (dash > 0) v = v.substring(0, dash);
+        int build = v.indexOf(".build.");
+        if (build > 0) v = v.substring(0, build);
         return v;
     }
 

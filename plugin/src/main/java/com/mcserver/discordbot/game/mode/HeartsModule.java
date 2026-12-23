@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.game.mode;
 
+import com.mcserver.discordbot.compat.ServerCompat;
 import com.mcserver.discordbot.db.Database;
 import com.mcserver.discordbot.game.audit.AuditLog;
 import com.mcserver.discordbot.game.gui.Items;
@@ -14,9 +15,7 @@ import com.mcserver.discordbot.settings.SettingsService;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
-import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Entity;
@@ -55,7 +54,8 @@ import java.util.UUID;
 public final class HeartsModule extends LifeModule {
 
     public static final String ADMIN = "minecord.hearts.admin";
-    private static final UUID MODIFIER = UUID.fromString("5b0f3d0e-7f0a-4d52-9a35-6d1c0b9f4e11");
+    private static final NamespacedKey MODIFIER = new NamespacedKey("minecord", "minecord-hearts");
+    private static final UUID MODIFIER_ID = UUID.fromString("5b0f3d0e-7f0a-4d52-9a35-6d1c0b9f4e11");
 
     private record Fight(UUID with, String name, long until) { }
 
@@ -89,19 +89,19 @@ public final class HeartsModule extends LifeModule {
 
     @Override
     void show(Player player, LifeStore.Entry entry) {
-        AttributeInstance health = player.getAttribute(Attribute.GENERIC_MAX_HEALTH);
+        AttributeInstance health = player.getAttribute(ServerCompat.maxHealth());
         if (health == null) return;
-        health.removeModifier(MODIFIER);
+        ServerCompat.removeModifier(health, MODIFIER);
         double extra = Math.max(1, entry.amount()) * 2.0 - health.getBaseValue();
-        if (extra != 0) health.addTransientModifier(new AttributeModifier(MODIFIER, "minecord-hearts", extra, AttributeModifier.Operation.ADD_NUMBER));
+        if (extra != 0) health.addTransientModifier(ServerCompat.addition(MODIFIER, MODIFIER_ID, extra));
         if (player.getHealth() > health.getValue()) player.setHealth(health.getValue());
     }
 
     @Override
     void hide(Player player) {
-        AttributeInstance health = player.getAttribute(Attribute.GENERIC_MAX_HEALTH);
+        AttributeInstance health = player.getAttribute(ServerCompat.maxHealth());
         if (health == null) return;
-        health.removeModifier(MODIFIER);
+        ServerCompat.removeModifier(health, MODIFIER);
         if (!player.isDead() && player.getHealth() > health.getValue()) player.setHealth(health.getValue());
     }
 

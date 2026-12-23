@@ -84,13 +84,21 @@ public final class ModeWorlds {
      */
     public String create(Kind kind, int size, int gap, long now) {
         if (layout(kind) != null) return "That world already exists.";
-        if (new File(Bukkit.getWorldContainer(), kind.world).exists()) {
+        if (folderExists(kind.world)) {
             return "There is already a folder called " + kind.world + " on the server that Minecord did not make. Move it away first.";
         }
         Layout layout = new Layout(kind.world, size, gap);
         if (load(kind, layout) == null) return "The world could not be created (see the server log).";
         db.update("INSERT INTO mc_mode_worlds(kind, world, size, gap, created_at) VALUES (?,?,?,?,?)", kind.name(), layout.world(), size, gap, now);
         return null;
+    }
+
+    /** Paper 26.1 moved worlds from the server folder into the main world's {@code dimensions/minecraft} folder. */
+    private static boolean folderExists(String world) {
+        File container = Bukkit.getWorldContainer();
+        String main = Bukkit.getWorlds().get(0).getName();
+        return new File(container, world).exists()
+                || new File(container, main + "/dimensions/minecraft/" + world).exists();
     }
 
     /** The block the plot world has at a place before anyone builds there. */
@@ -125,8 +133,9 @@ public final class ModeWorlds {
             this.road = road;
         }
 
+        /** In the surface step: Paper 26.4 turns every block placed in the noise step into stone. */
         @Override
-        public void generateNoise(WorldInfo info, Random random, int chunkX, int chunkZ, ChunkData data) {
+        public void generateSurface(WorldInfo info, Random random, int chunkX, int chunkZ, ChunkData data) {
             for (int x = 0; x < 16; x++) {
                 for (int z = 0; z < 16; z++) {
                     for (int y = BEDROCK; y <= GROUND; y++) data.setBlock(x, y, z, original(chunkX * 16 + x, y, chunkZ * 16 + z, size, road));

@@ -1,6 +1,6 @@
 # MineCord plugin
 
-The active Paper/Purpur plugin with the embedded Discord bot. It currently targets Paper 1.20.4 and Java 17, uses JDA 5 for Discord and SQLite for local persistence.
+The active Paper/Purpur plugin with the embedded Discord bot. It supports Paper 1.20.1 and newer from one Java 17 jar, uses JDA 5 for Discord and SQLite for local persistence.
 
 - Installation: [`../INSTALL.md`](../INSTALL.md)
 - Product direction: [`../docs/VISION.md`](../docs/VISION.md)

@@ -12,6 +12,8 @@ class ServerNoticeTest {
     void shortVersionDropsTheBuildSuffix() {
         assertEquals("1.20.4", ServerNotice.shortVersion("1.20.4-R0.1-SNAPSHOT"));
         assertEquals("1.20.4", ServerNotice.shortVersion("  1.20.4  "));
+        assertEquals("26.3", ServerNotice.shortVersion("26.3.build.277-stable"));
+        assertEquals("26.1.2", ServerNotice.shortVersion("26.1.2.build.23-alpha"));
         assertEquals("", ServerNotice.shortVersion(null));
         assertEquals("", ServerNotice.shortVersion("   "));
         assertEquals("-x", ServerNotice.shortVersion("-x"));

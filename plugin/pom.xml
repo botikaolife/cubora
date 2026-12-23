@@ -26,11 +26,12 @@
     </repositories>
 
     <dependencies>
-        <!-- Paper API - provided by the server at runtime, not bundled -->
+        <!-- Paper API - provided by the server at runtime, not bundled. This is the OLDEST supported version on purpose:
+             the compiler then rejects calls that 1.20.1 lacks. Newer calls go through compat/ServerCompat. -->
         <dependency>
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>
-            <version>1.20.4-R0.1-SNAPSHOT</version>
+            <version>1.20.1-R0.1-SNAPSHOT</version>
             <scope>provided</scope>
         </dependency>
 
