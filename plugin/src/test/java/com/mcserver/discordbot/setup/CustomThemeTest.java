@@ -95,11 +95,27 @@ class CustomThemeTest {
     }
 
     @Test
+    void encodeAndDecodeRoundTrip() {
+        CustomTheme c = custom(Set.of("tickets", "member"), Map.of("admin", "Boss = me", "general", "chat"));
+        assertEquals(c, CustomTheme.decode(c.encode()));
+        CustomTheme plain = custom(Set.of(), Map.of());
+        assertEquals(plain, CustomTheme.decode(plain.encode()));
+    }
+
+    @Test
+    void damagedTextIsRefused() {
+        for (String bad : List.of("", "remove=a", "base=base\nwhat=1", "base=base\nbase=base",
+                "base=base\nremove=", "base=base\nrename.admin", "base=base\nrename.admin=a\nrename.admin=b")) {
+            assertThrows(IllegalArgumentException.class, () -> CustomTheme.decode(bad));
+        }
+    }
+
+    @Test
     void plannerTreatsItLikeAnyTheme() {
-        SetupPlanner.Existing nothing = new NamedExisting() {
-            @Override boolean role(String name) { return false; }
-            @Override boolean category(String name) { return false; }
-            @Override boolean channel(Theme.Kind kind, String name) { return false; }
+        SetupPlanner.Existing nothing = new SetupPlanner.Existing() {
+            @Override public boolean role(String name) { return false; }
+            @Override public boolean category(String name) { return false; }
+            @Override public boolean channel(Theme.Kind kind, String name, String categoryName) { return false; }
         };
         SetupPlanner.Plan plan = SetupPlanner.plan(custom(Set.of("general"), Map.of()).apply(BASE), Set.of("tickets"), nothing);
         assertTrue(plan.has("welcome"));

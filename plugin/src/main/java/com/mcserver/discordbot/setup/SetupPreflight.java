@@ -25,10 +25,10 @@ public final class SetupPreflight {
     /**
      * @param roles          roles in the server now, the public role included
      * @param channels       channels in the server now, categories included
-     * @param childrenOf     how many channels this category holds (asked only for categories that exist)
+     * @param childrenOf     how many channels the category with this name holds (asked only for categories that exist)
      * @param botPermissions names of the bot's guild permissions, as the {@code Permission} constants
      */
-    public record Facts(int roles, int channels, ToIntFunction<SetupPlanner.Item> childrenOf, Set<String> botPermissions) { }
+    public record Facts(int roles, int channels, ToIntFunction<String> childrenOf, Set<String> botPermissions) { }
 
     public record Result(List<String> blockers, List<String> warnings) {
         public boolean ok() {
@@ -85,7 +85,7 @@ public final class SetupPreflight {
             if (item.type() != SetupPlanner.Type.CATEGORY) continue;
             int added = newPerCategory.getOrDefault(item.key(), 0);
             if (added == 0) continue;
-            int present = item.exists() ? facts.childrenOf().applyAsInt(item) : 0;
+            int present = item.exists() ? facts.childrenOf().applyAsInt(item.name()) : 0;
             if (present + added > MAX_PER_CATEGORY) {
                 blockers.add("Category \"" + item.name() + "\" would hold " + (present + added) + " channels and Discord allows " + MAX_PER_CATEGORY + ".");
             }
@@ -110,7 +110,7 @@ public final class SetupPreflight {
                             + ", because I don't have it myself. Add it by hand.");
                 }
             } else if (def.staff() && restrictedToMake) {
-                warnings.add("The existing role \"" + item.shownName() + "\" will count as staff: it gets access to the new staff channels. "
+                warnings.add("The existing role \"" + item.name() + "\" will count as staff: it gets access to the new staff channels. "
                         + "Check that it is the role you mean.");
             }
         }

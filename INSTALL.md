@@ -52,7 +52,7 @@ Disabling a module should retain its data. Do not manually delete tables or conf
 
 ## Profiles and modules
 
-`/profiles` has ready-made settings for Friends SMP, Creator/YouTuber SMP, Lifesteal, Survival, Hardcore, Creative/Building, Factions, Skyblock, Prison, Minigames, Roleplay and Custom. Everything can be changed afterwards with `/settings`. `docs/FEATURE_CATALOG.md` lists every feature.
+`/profiles` has ready-made settings for Friends SMP, Creator/YouTuber SMP, Lifesteal, Survival, Hardcore, Creative/Building, Factions, Skyblock, Prison, Minigames, Roleplay, Vanilla (every extra off) and Custom. Everything can be changed afterwards with `/settings`. `docs/FEATURE_CATALOG.md` lists every feature.
 
 ## Before you open the server
 

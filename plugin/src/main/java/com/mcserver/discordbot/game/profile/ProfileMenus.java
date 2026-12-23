@@ -26,7 +26,7 @@ final class ProfileMenus {
             Map.entry("survival", Material.OAK_SAPLING), Map.entry("hardcore", Material.WITHER_SKELETON_SKULL), Map.entry("creative", Material.BRICKS),
             Map.entry("factions", Material.IRON_SWORD), Map.entry("skyblock", Material.GRASS_BLOCK), Map.entry("prison", Material.IRON_BARS),
             Map.entry("minigames", Material.SLIME_BALL), Map.entry("events", Material.FIREWORK_ROCKET), Map.entry("roleplay", Material.PLAYER_HEAD),
-            Map.entry("custom", Material.CRAFTING_TABLE));
+            Map.entry("vanilla", Material.DIRT), Map.entry("custom", Material.CRAFTING_TABLE));
 
     private final ProfileService profiles;
     private final ProfileCommand command;

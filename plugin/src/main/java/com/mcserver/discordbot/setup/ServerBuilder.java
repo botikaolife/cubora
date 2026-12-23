@@ -6,25 +6,22 @@ import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.entities.channel.concrete.Category;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.VoiceChannel;
-import net.dv8tion.jda.api.managers.channel.concrete.TextChannelManager;
 import net.dv8tion.jda.api.exceptions.ErrorResponseException;
 import net.dv8tion.jda.api.requests.restaction.ChannelAction;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.Comparator;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 /**
  * Creates the roles, categories and channels of a {@link SetupPlanner.Plan} in a real server.
  *
- * Nothing is deleted. Existing things are reused untouched, except the ones the plan restyles. Blocking calls ({@code complete()}),
+ * Additive: existing things with the same name are reused untouched. Blocking calls ({@code complete()}),
  * so run it on a worker thread, never on a JDA event thread. JDA's rate limiter spaces the requests, and
  * one failing step never stops the rest, except where {@link BuildControl} says the build must stop (time
  * spent, three failed requests in a row) or a Discord limit is reached for that kind of item. Every item is
@@ -38,21 +35,14 @@ public final class ServerBuilder {
             Permission.MANAGE_ROLES, Permission.MANAGE_CHANNEL, Permission.VIEW_CHANNEL,
             Permission.MESSAGE_SEND, Permission.MESSAGE_EMBED_LINKS, Permission.MESSAGE_HISTORY);
 
-    /**
-     * @param skipped items the build never tried, each with the reason; not failures of the item itself
-     * @param ids     part key to Discord id, for everything that is there now
-     * @param made    the parts this build made or restyled, to be remembered for the next run
-     * @param fresh   keys of the roles and channels that did not exist before
-     */
-    public record Result(List<String> created, List<String> restyled, List<String> reused, List<String> failed, List<String> skipped,
-                         Map<String, String> ids, Map<String, MadeItems.Made> made, Set<String> fresh) {
+    /** @param skipped items the build never tried, each with the reason; not failures of the item itself */
+    public record Result(List<String> created, List<String> reused, List<String> failed, List<String> skipped,
+                         Map<String, String> ids) {
         /** True if everything asked for was created or already there. */
         public boolean clean() {
             return failed.isEmpty() && skipped.isEmpty();
         }
     }
-
-    private static final long RENAME_WAIT_SECONDS = 20;
 
     private ServerBuilder() { }
 
@@ -65,62 +55,51 @@ public final class ServerBuilder {
         return missing;
     }
 
-    /** What the server has now, for {@link ServerMatch}. */
-    public static ServerMatch.Snapshot snapshot(Guild guild) {
-        List<ServerMatch.Thing> things = new ArrayList<>();
-        for (Role role : guild.getRoles()) {
-            if (!role.isManaged() && !role.isPublicRole()) things.add(new ServerMatch.Thing(role.getId(), SetupPlanner.Type.ROLE, role.getName(), null));
-        }
-        for (Category category : guild.getCategories()) {
-            things.add(new ServerMatch.Thing(category.getId(), SetupPlanner.Type.CATEGORY, category.getName(), null));
-        }
-        for (TextChannel channel : guild.getTextChannels()) {
-            things.add(new ServerMatch.Thing(channel.getId(), SetupPlanner.Type.TEXT, channel.getName(), channel.getParentCategoryId()));
-        }
-        for (VoiceChannel channel : guild.getVoiceChannels()) {
-            things.add(new ServerMatch.Thing(channel.getId(), SetupPlanner.Type.VOICE, channel.getName(), channel.getParentCategoryId()));
-        }
-        int known = guild.getCategories().size() + guild.getTextChannels().size() + guild.getVoiceChannels().size();
-        long bots = guild.getMembers().stream().filter(m -> m.getUser().isBot()).count();
-        // The member count comes from Discord itself, so people the cache does not know yet still count as people.
-        return new ServerMatch.Snapshot(things, guild.getChannels().size() - known, (int) (guild.getMemberCount() - bots));
+    public static SetupPlanner.Existing existingOf(Guild guild) {
+        return new SetupPlanner.Existing() {
+            @Override public boolean role(String name) {
+                return findRole(guild, name) != null;
+            }
+
+            @Override public boolean category(String name) {
+                return !guild.getCategoriesByName(name, true).isEmpty();
+            }
+
+            @Override public boolean channel(Theme.Kind kind, String name, String categoryName) {
+                return findChannelId(guild, kind, name, guild.getCategoriesByName(categoryName, true).stream().findFirst().orElse(null)) != null;
+            }
+        };
+    }
+
+    /** Builds with the standard limits (10 minutes, 3 failed requests in a row) and no progress listener. */
+    public static Result build(Guild guild, SetupPlanner.Plan plan) {
+        return build(guild, plan, BuildControl.standard(), null);
     }
 
     /**
-     * Builds the plan.
-     *
      * @param control  decides before each Discord call whether it may be made
-     * @param sort     put the categories in the theme's order at the end; only right for a server that was empty
      * @param progress called from this thread after an item when a progress message is due; may be null
      */
-    public static Result build(Guild guild, SetupPlanner.Plan plan, BuildControl control, boolean sort, Consumer<BuildReport> progress) {
+    public static Result build(Guild guild, SetupPlanner.Plan plan, BuildControl control, Consumer<BuildReport> progress) {
         BuildReport report = new BuildReport();
         BuildRun run = new BuildRun(control, report, ServerBuilder::errorCode, progress);
         Map<String, String> ids = new LinkedHashMap<>();
-        Map<String, MadeItems.Made> made = new LinkedHashMap<>();
-        Set<String> fresh = new HashSet<>();
+        Map<String, Role> roles = new HashMap<>();
         List<Role> staffRoles = new ArrayList<>();
-        List<String> categoryOrder = new ArrayList<>();
+        Map<String, Category> categories = new HashMap<>();
 
         for (Theme.RoleDef def : plan.theme().roles()) {
-            SetupPlanner.Item item = plan.item(def.key());
-            if (item == null) continue;
-            String label = BuildReport.label(SetupPlanner.Type.ROLE, item.shownName());
+            if (!plan.has(def.key())) continue;
+            String label = BuildReport.label(SetupPlanner.Type.ROLE, def.name());
             try {
-                Role role = item.match() == null ? null : guild.getRoleById(item.match().id());
-                if (role == null) {
-                    role = createRole(guild, def, run, label);
-                    if (role != null) {
-                        made.put(def.key(), new MadeItems.Made(role.getId(), def.name()));
-                        fresh.add(def.key());
-                    }
+                Role role = findRole(guild, def.name());
+                if (role != null) {
+                    report.reused(label);
                 } else {
-                    final Role found = role;
-                    boolean done = settle(item, label, run, () -> found.getManager().setName(def.name()).setColor(def.color())
-                            .timeout(RENAME_WAIT_SECONDS, TimeUnit.SECONDS).complete());
-                    if (done) made.put(def.key(), new MadeItems.Made(role.getId(), def.name()));
+                    role = createRole(guild, def, run, label);
                 }
                 if (role == null) continue;
+                roles.put(def.key(), role);
                 ids.put(def.key(), role.getId());
                 if (def.staff()) staffRoles.add(role);
             } catch (RuntimeException e) {
@@ -131,30 +110,23 @@ public final class ServerBuilder {
         }
 
         for (Theme.CategoryDef catDef : plan.theme().categories()) {
-            SetupPlanner.Item catItem = plan.item(catDef.key());
-            if (catItem == null) continue;
-            String catLabel = BuildReport.label(SetupPlanner.Type.CATEGORY, catItem.shownName());
+            if (!plan.has(catDef.key())) continue;
+            String catLabel = BuildReport.label(SetupPlanner.Type.CATEGORY, catDef.name());
             Category category = null;
             try {
-                category = catItem.match() == null ? null : guild.getCategoryById(catItem.match().id());
+                category = guild.getCategoriesByName(catDef.name(), true).stream().findFirst().orElse(null);
                 if (category != null) {
-                    final Category found = category;
-                    boolean done = settle(catItem, catLabel, run, () -> found.getManager().setName(catDef.name())
-                            .timeout(RENAME_WAIT_SECONDS, TimeUnit.SECONDS).complete());
-                    if (done) made.put(catDef.key(), new MadeItems.Made(category.getId(), catDef.name()));
+                    report.reused(catLabel);
                 } else {
                     category = run.attempt(SetupPlanner.Type.CATEGORY, catLabel, () -> {
                         ChannelAction<Category> action = guild.createCategory(catDef.name());
                         overwrites(guild, action, catDef.access(), staffRoles, false);
                         return action.complete();
                     });
-                    if (category != null) {
-                        report.created(catLabel);
-                        made.put(catDef.key(), new MadeItems.Made(category.getId(), catDef.name()));
-                    }
+                    if (category != null) report.created(catLabel);
                 }
                 if (category != null) {
-                    categoryOrder.add(category.getId());
+                    categories.put(catDef.key(), category);
                     ids.put(catDef.key(), category.getId());
                 }
             } catch (RuntimeException e) {
@@ -175,15 +147,13 @@ public final class ServerBuilder {
 
             final Category parent = category;
             for (Theme.ChannelDef def : catDef.channels()) {
-                SetupPlanner.Item item = plan.item(def.key());
-                if (item == null) continue;
+                if (!plan.has(def.key())) continue;
                 SetupPlanner.Type type = typeOf(def);
-                String label = BuildReport.label(type, item.shownName());
+                String label = BuildReport.label(type, def.name());
                 try {
-                    String existing = item.match() == null ? null : item.match().id();
-                    if (existing != null && guild.getGuildChannelById(existing) != null) {
-                        boolean done = settle(item, label, run, () -> restyle(guild, def, existing));
-                        if (done) made.put(def.key(), new MadeItems.Made(existing, def.name()));
+                    String existing = findChannelId(guild, def.kind(), def.name(), parent);
+                    if (existing != null) {
+                        report.reused(label);
                         ids.put(def.key(), existing);
                         continue;
                     }
@@ -204,8 +174,6 @@ public final class ServerBuilder {
                     }
                     if (id != null) {
                         ids.put(def.key(), id);
-                        made.put(def.key(), new MadeItems.Made(id, def.name()));
-                        fresh.add(def.key());
                         report.created(label);
                     }
                 } catch (RuntimeException e) {
@@ -215,47 +183,8 @@ public final class ServerBuilder {
                 }
             }
         }
-        if (sort && categoryOrder.size() > 1) {
-            // Only the order on the screen: when it fails, everything is still there.
-            run.call(SetupPlanner.Type.CATEGORY, () -> guild.modifyCategoryPositions()
-                    .sortOrder(Comparator.comparingInt(c -> place(categoryOrder, c.getId()))).complete());
-        }
-        return new Result(List.copyOf(report.created()), List.copyOf(report.restyled()), List.copyOf(report.reused()),
-                List.copyOf(report.failed()), List.copyOf(report.skipped()), ids, made, Set.copyOf(fresh));
-    }
-
-    private static int place(List<String> order, String id) {
-        int at = order.indexOf(id);
-        return at < 0 ? order.size() : at;
-    }
-
-    /** Keeps a found item as it is, or gives it the theme's look when the plan says so. @return true if it was restyled */
-    private static boolean settle(SetupPlanner.Item item, String label, BuildRun run, BuildRun.Call<Void> restyle) {
-        if (!item.restyled()) {
-            run.report().reused(label);
-            return false;
-        }
-        BuildRun.Attempt<Void> attempt = run.call(item.type(), restyle);
-        if (attempt.ok()) {
-            run.report().restyled(label);
-            return true;
-        }
-        if (attempt.blocked()) run.report().skipped(label, attempt.blockedReason());
-        else run.report().failed(label, attempt.failure(), "It keeps the name " + item.match().currentName()
-                + ". Discord allows two new names per channel in 10 minutes, so try /setup again a bit later.");
-        return false;
-    }
-
-    /** Runs inside {@code run.call}. The wait is short: a channel renamed twice already would otherwise block for minutes. */
-    private static Void restyle(Guild guild, Theme.ChannelDef def, String id) {
-        if (def.kind() == Theme.Kind.VOICE) {
-            guild.getVoiceChannelById(id).getManager().setName(def.name()).timeout(RENAME_WAIT_SECONDS, TimeUnit.SECONDS).complete();
-        } else {
-            TextChannelManager manager = guild.getTextChannelById(id).getManager().setName(def.name());
-            if (!def.topic().isBlank()) manager = manager.setTopic(def.topic());
-            manager.timeout(RENAME_WAIT_SECONDS, TimeUnit.SECONDS).complete();
-        }
-        return null;
+        return new Result(List.copyOf(report.created()), List.copyOf(report.reused()), List.copyOf(report.failed()),
+                List.copyOf(report.skipped()), ids);
     }
 
     private static SetupPlanner.Type typeOf(Theme.ChannelDef def) {
@@ -331,5 +260,28 @@ public final class ServerBuilder {
                         EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND, Permission.MESSAGE_EMBED_LINKS, Permission.MESSAGE_HISTORY), none);
             }
         }
+    }
+
+    private static Role findRole(Guild guild, String name) {
+        for (Role role : guild.getRolesByName(name, true)) {
+            if (!role.isManaged() && !role.isPublicRole()) return role;
+        }
+        return null;
+    }
+
+    /** The id of a matching channel: inside the category first, then anywhere in the server. Null if there is none. */
+    private static String findChannelId(Guild guild, Theme.Kind kind, String name, Category category) {
+        String wanted = name.toLowerCase(Locale.ROOT);
+        if (category != null) {
+            if (kind == Theme.Kind.VOICE) {
+                for (VoiceChannel c : category.getVoiceChannels()) if (c.getName().toLowerCase(Locale.ROOT).equals(wanted)) return c.getId();
+            } else {
+                for (TextChannel c : category.getTextChannels()) if (c.getName().toLowerCase(Locale.ROOT).equals(wanted)) return c.getId();
+            }
+        }
+        if (kind == Theme.Kind.VOICE) {
+            return guild.getVoiceChannelsByName(name, true).stream().findFirst().map(VoiceChannel::getId).orElse(null);
+        }
+        return guild.getTextChannelsByName(name, true).stream().findFirst().map(TextChannel::getId).orElse(null);
     }
 }

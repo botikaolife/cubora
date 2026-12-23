@@ -26,7 +26,7 @@ public record Theme(String id, String name, String description, List<RoleDef> ro
     public enum Kind { TEXT, VOICE }
 
     /** Optional parts of a theme the owner can switch off in the wizard. */
-    public static final List<String> FEATURES = List.of("bridge", "voice", "media", "suggestions", "tickets", "events", "market");
+    public static final List<String> FEATURES = List.of("voice", "bridge", "tickets", "suggestions");
 
     /** The only permissions a theme may give a role. Administrator, Manage Server/Roles/Channels and the like are refused. */
     public static final Set<String> SAFE_PERMISSIONS = Set.of(
@@ -36,7 +36,7 @@ public record Theme(String id, String name, String description, List<RoleDef> ro
     /** Keys a theme can bind. Value = channel/category/role key defined in the same theme. */
     public static final Set<String> BINDING_KEYS = Set.of(
             "welcome-channel", "goodbye-channel", "bridge-channel", "log-channel", "report-channel",
-            "rules-channel", "event-log-channel", "suggestion-channel", "ticket-category", "ticket-staff-role", "member-role", "linked-role", "bot-role");
+            "rules-channel", "ticket-category", "ticket-staff-role", "member-role", "linked-role", "bot-role");
 
     /** @param staff true if this role counts as staff (can see STAFF channels and write in READ_ONLY ones) */
     public record RoleDef(String key, String name, int color, boolean hoist, boolean staff, List<String> permissions) { }

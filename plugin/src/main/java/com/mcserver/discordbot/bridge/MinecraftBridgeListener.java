@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.bridge;
 
+import com.mcserver.discordbot.util.EmbedUtil;
 import io.papermc.paper.advancement.AdvancementDisplay;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.Component;
@@ -12,6 +13,7 @@ import org.bukkit.event.player.PlayerAdvancementDoneEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+import java.awt.Color;
 
 /**
  * Bukkit side of the chat bridge (Minecraft -> Discord). Uses Paper's
@@ -22,6 +24,8 @@ import org.bukkit.event.player.PlayerQuitEvent;
 public class MinecraftBridgeListener implements Listener {
 
     private static final PlainTextComponentSerializer PLAIN = PlainTextComponentSerializer.plainText();
+    private static final Color GREEN = new Color(0x2e, 0xcc, 0x71);
+    private static final Color RED = new Color(0xe7, 0x4c, 0x3c);
 
     private final ChatBridge bridge;
 
@@ -35,21 +39,27 @@ public class MinecraftBridgeListener implements Listener {
         if (!bridge.relays(BridgeEvent.CHAT)) return;
         String text = PLAIN.serialize(event.message()).trim();
         if (text.isEmpty()) return;
-        bridge.sendChat(event.getPlayer().getName(), event.getPlayer().getUniqueId(), text);
+        bridge.sendToDiscord(BridgeFormat.chat(event.getPlayer().getName(), text));
     }
 
     // A plugin that blanks the join message (vanish) is hiding the player, so Discord stays quiet too.
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent event) {
         if (!bridge.relays(BridgeEvent.JOIN_QUIT) || event.joinMessage() == null) return;
-        bridge.sendEvent(BridgeFormat.joined(event.getPlayer().getName()));
+        bridge.sendEmbedToDiscord(EmbedUtil.base()
+                .setColor(GREEN)
+                .setDescription(BridgeFormat.joined(event.getPlayer().getName()))
+                .build());
     }
 
     // A plugin that blanks the quit message (vanish) is hiding the player, so Discord stays quiet too.
     @EventHandler(priority = EventPriority.MONITOR)
     public void onQuit(PlayerQuitEvent event) {
         if (!bridge.relays(BridgeEvent.JOIN_QUIT) || event.quitMessage() == null) return;
-        bridge.sendEvent(BridgeFormat.left(event.getPlayer().getName()));
+        bridge.sendEmbedToDiscord(EmbedUtil.base()
+                .setColor(RED)
+                .setDescription(BridgeFormat.left(event.getPlayer().getName()))
+                .build());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -59,7 +69,7 @@ public class MinecraftBridgeListener implements Listener {
         if (message == null) return;
         String text = BridgeFormat.death(PLAIN.serialize(message));
         if (text.isBlank()) return;
-        bridge.sendEvent(text);
+        bridge.sendEmbedToDiscord(EmbedUtil.base().setDescription(text).build());
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -72,6 +82,8 @@ public class MinecraftBridgeListener implements Listener {
         if (display == null || !display.doesAnnounceToChat() || event.message() == null) return;
 
         String title = PLAIN.serialize(display.title());
-        bridge.sendEvent(BridgeFormat.advancement(event.getPlayer().getName(), title));
+        bridge.sendEmbedToDiscord(EmbedUtil.base()
+                .setDescription(BridgeFormat.advancement(event.getPlayer().getName(), title))
+                .build());
     }
 }

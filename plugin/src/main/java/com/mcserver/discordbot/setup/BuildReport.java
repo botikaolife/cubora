@@ -11,7 +11,6 @@ import java.util.List;
 public final class BuildReport {
 
     private final List<String> created = new ArrayList<>();
-    private final List<String> restyled = new ArrayList<>();
     private final List<String> reused = new ArrayList<>();
     private final List<String> failed = new ArrayList<>();
     private final List<String> skipped = new ArrayList<>();
@@ -28,11 +27,6 @@ public final class BuildReport {
 
     public void created(String label) {
         created.add(label);
-    }
-
-    /** It was there and got the theme's name and colour. */
-    public void restyled(String label) {
-        restyled.add(label);
     }
 
     public void reused(String label) {
@@ -59,8 +53,6 @@ public final class BuildReport {
 
     public List<String> created() { return Collections.unmodifiableList(created); }
 
-    public List<String> restyled() { return Collections.unmodifiableList(restyled); }
-
     public List<String> reused() { return Collections.unmodifiableList(reused); }
 
     public List<String> failed() { return Collections.unmodifiableList(failed); }
@@ -69,7 +61,7 @@ public final class BuildReport {
 
     /** Items handled so far, whatever the outcome. Drives the progress line. */
     public int handled() {
-        return created.size() + restyled.size() + reused.size() + failed.size() + skipped.size();
+        return created.size() + reused.size() + failed.size() + skipped.size();
     }
 
     /** True if everything asked for was created or already there. */

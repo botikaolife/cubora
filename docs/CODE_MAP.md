@@ -35,8 +35,7 @@ Active product: `plugin/`. Package root: `plugin/src/main/java/com/mcserver/disc
 | `db/` | SQLite database, migrations and row mapping |
 | `resources/plugin.yml` | Bukkit/Paper commands and permissions |
 | `resources/config.yml` | Default plugin configuration |
-| `setup/` | The Discord server builder. `Blueprint` holds every channel and role and picks them from the answers (`SetupChoices`), `Look` is one theme file, `ServerMatch` finds what a server already has, `SetupPlanner` and `ServerBuilder` preview and build, `SetupCommand` and `SetupScreens` are the screens |
-| `resources/themes/` | Discord themes, one file each: see `DISCORD_THEMES.md` |
+| `resources/themes/` | Existing Discord builder theme definitions |
 | `plugin/src/test/java/` | JUnit tests; add tests beside the relevant feature area |
 
 ### The launcher (`launcher/`)
@@ -45,13 +44,18 @@ An Electron app in plain JavaScript, without a build step. It only talks to the 
 
 | Path | Responsibility |
 |---|---|
-| `src/main/core/launcher.js` | Everything the app does, without a window: setup, start, settings, backups, updates |
+| `src/main/core/launcher.js` | The list of servers, which one is open, and adding another |
+| `src/main/core/game-server.js` | Everything about one server, without a window: installing, start, worlds, settings, backups, updates |
+| `src/main/core/store.js` | What the launcher remembers, with one record for each server |
 | `src/main/core/server.js` | The Paper process: states, who is on, typing commands and collecting their answers |
 | `src/main/core/features.js` | Reads the console's answer to `/settings list`. **Changing the format of `SettingsAdmin.describe` breaks the Features page**, so change both |
-| `src/main/core/styles.js` | The server styles of the setup; the ids are those of `BuiltInProfiles` |
-| `src/main/core/` others | One job each: `java`, `paper`, `backups`, `discord`, `releases`, `properties`, `net`, `store`; `sources` has every outside address |
+| `src/main/core/feature-categories.json` | The features in plain words, by category, for the setup and the Features page. `LauncherCategoriesTest` in the plugin checks it against `ModuleCatalog` |
+| `src/main/core/worlds.js` | The kinds of worlds in the setup, and the console format of `/worlds json` (see `WORLDS.md`) |
+| `src/main/core/importing.js`, `nbt.js` | Recognises and copies a server made elsewhere |
+| `src/main/core/` others | One job each: `java`, `paper`, `backups`, `discord`, `releases`, `properties`, `net`; `sources` has every outside address |
 | `src/main/main.js`, `preload.js` | The window, and the list of actions a page may call |
-| `src/renderer/` | The pages. `h()` in `ui.js` makes elements; text is never read as HTML |
+| `src/renderer/pages/` | One file for each page. A new page also needs a line in `index.html` and in `PAGES` in `app.js` |
+| `src/renderer/app.js`, `ui.js` | Drawing the current page and the menu; shared parts. `h()` makes elements; text is never read as HTML |
 | `test/` | `npm test`, needs no server |
 
 ## Where to start on a change

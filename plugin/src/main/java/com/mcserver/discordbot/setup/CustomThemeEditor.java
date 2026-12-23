@@ -8,14 +8,16 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * The draft behind the Customize screen of {@code /setup}: leave parts out, rename them, see what the result would be.
- * Pure state, no Discord types, so every rule is unit tested. {@link #preview()} runs the same {@link CustomTheme#apply}
- * the builder will use, so the preview and the build cannot disagree.
+ * The draft a server owner edits in the wizard before saving a {@link CustomTheme}: leave items out, rename
+ * them, see what the result would be. Pure state, no Discord types, so every rule is unit tested. Nothing is
+ * saved or built from here: {@link #toCustomTheme()} gives the value to hand to {@code CustomThemeStore}, and
+ * {@link #preview()} runs the same {@link CustomTheme#apply} the builder will use, so the preview and the
+ * build cannot disagree.
  */
 public final class CustomThemeEditor {
 
-    /** The key of the section that holds the roles; every other section is a category. */
-    public static final String ROLES = "@roles";
+    /** Discord allows 25 options in one select menu. */
+    public static final int PAGE_SIZE = 25;
 
     public enum Kind { ROLE, CATEGORY, CHANNEL }
 
@@ -45,6 +47,7 @@ public final class CustomThemeEditor {
     private final Theme base;
     private final Set<String> removed = new TreeSet<>();
     private final Map<String, String> renames = new TreeMap<>();
+    private String notice;
 
     /** A fresh draft of the base theme: nothing left out, nothing renamed. */
     public CustomThemeEditor(Theme base) {
@@ -52,17 +55,44 @@ public final class CustomThemeEditor {
         this.base = base;
     }
 
-    /** Goes on from earlier edits, which must fit this theme. */
-    public CustomThemeEditor(Theme base, CustomTheme edits) {
-        this(base);
-        edits.removed().forEach(this::requireKnown);
-        edits.renames().keySet().forEach(this::requireKnown);
-        removed.addAll(edits.removed());
-        renames.putAll(edits.renames());
+    /**
+     * Opens the draft for a base theme, continuing the saved layout when it is for the same theme and still
+     * fits it. A saved layout that is damaged, for another theme, or names items the theme no longer has is not
+     * guessed at: the draft starts fresh and {@link #notice()} says why.
+     */
+    public static CustomThemeEditor open(Theme base, String savedRaw) {
+        CustomThemeEditor editor = new CustomThemeEditor(base);
+        if (savedRaw == null || savedRaw.isBlank()) return editor;
+        CustomTheme saved;
+        try {
+            saved = CustomTheme.decode(savedRaw);
+        } catch (IllegalArgumentException e) {
+            editor.notice = "The saved layout is damaged (" + e.getMessage() + "), so this draft starts from the plain " + base.name() + " theme.";
+            return editor;
+        }
+        if (!saved.baseId().equals(base.id())) return editor; // a layout for another theme is simply not this one
+        Set<String> known = new TreeSet<>();
+        for (Item item : editor.items()) known.add(item.key());
+        Set<String> unknown = new TreeSet<>(saved.removed());
+        unknown.addAll(saved.renames().keySet());
+        unknown.removeAll(known);
+        if (!unknown.isEmpty()) {
+            editor.notice = "The saved layout mentions " + String.join(", ", unknown) + ", which the " + base.name()
+                    + " theme no longer has, so this draft starts from the plain theme.";
+            return editor;
+        }
+        editor.removed.addAll(saved.removed());
+        editor.renames.putAll(saved.renames());
+        return editor;
     }
 
     public Theme base() {
         return base;
+    }
+
+    /** Why a saved layout was not carried over, or null. */
+    public String notice() {
+        return notice;
     }
 
     // --- editing -------------------------------------------------------------------------------------
@@ -94,6 +124,11 @@ public final class CustomThemeEditor {
         else renames.put(key, trimmed);
     }
 
+    public void clearRename(String key) {
+        requireKnown(key);
+        renames.remove(key);
+    }
+
     /** Back to the plain base theme. */
     public void reset() {
         removed.clear();
@@ -123,18 +158,16 @@ public final class CustomThemeEditor {
         return out;
     }
 
-    /** The roles as one section, then every category. */
-    public List<Item> sections() {
-        List<Item> out = new ArrayList<>();
-        if (!base.roles().isEmpty()) out.add(new Item(ROLES, Kind.ROLE, null, "Roles", "Roles", false, false));
-        for (Item item : items()) if (item.kind() == Kind.CATEGORY) out.add(item);
-        return out;
+    public int pageCount() {
+        return Math.max(1, (items().size() + PAGE_SIZE - 1) / PAGE_SIZE);
     }
 
-    /** The items of one section; a category comes first in its own. An unknown section is empty. */
-    public List<Item> itemsIn(String section) {
-        return items().stream().filter(i -> section.equals(ROLES) ? i.kind() == Kind.ROLE
-                : i.key().equals(section) || section.equals(i.parentKey())).toList();
+    /** One page of {@link #items()}; a page number out of range is clamped. */
+    public List<Item> page(int page) {
+        List<Item> all = items();
+        int clamped = Math.max(0, Math.min(page, pageCount() - 1));
+        int from = clamped * PAGE_SIZE;
+        return all.subList(from, Math.min(all.size(), from + PAGE_SIZE));
     }
 
     public Item item(String key) {
@@ -177,9 +210,9 @@ public final class CustomThemeEditor {
 
     /** One line saying how far the draft differs from the base theme. */
     public String summary() {
-        if (isUnchanged()) return "No changes yet";
+        if (isUnchanged()) return "No changes yet: this is the plain " + base.name() + " theme.";
         long gone = items().stream().filter(Item::gone).count();
-        return gone + " left out, " + renames.size() + " renamed";
+        return removed.size() + " left out (" + gone + " items gone in all), " + renames.size() + " renamed.";
     }
 
     // --- helpers -------------------------------------------------------------------------------------

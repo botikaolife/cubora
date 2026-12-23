@@ -92,10 +92,9 @@ public class MessageListener extends ListenerAdapter {
         // Pins, boosts, new threads and the like are not something a person said.
         if (message.getType().isSystem()) return;
         // getContentDisplay() renders mentions as names instead of raw <@id> tags.
-        List<BridgeInbound.File> files = message.getAttachments().stream()
-                .map(a -> new BridgeInbound.File(a.getUrl(), a.isImage(), a.isVideo())).toList();
-        List<BridgeInbound.Part> line = BridgeInbound.parts(message.getContentDisplay(), files, message.getStickers().size(), 256);
-        if (line.isEmpty()) return;
+        String line = BridgeInbound.line(message.getContentDisplay(), message.getAttachments().size(),
+                message.getStickers().size(), 256);
+        if (line.isBlank()) return;
         if (!chatBridge.allowFromDiscord(event.getAuthor().getId())) {
             // Tells the author this one did not arrive. Fails quietly without the Add Reactions permission.
             try {

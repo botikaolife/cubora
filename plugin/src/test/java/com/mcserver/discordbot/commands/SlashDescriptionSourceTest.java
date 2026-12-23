@@ -122,7 +122,7 @@ class SlashDescriptionSourceTest {
                 assertTrue(SlashText.fits(m.group(1)), file.getFileName() + ": " + literalLength(m.group(1)) + " characters");
             }
         }
-        assertTrue(seen >= 7, "theme files: " + seen);
+        assertEquals(5, seen, "theme files: " + seen);
     }
 
     @Test

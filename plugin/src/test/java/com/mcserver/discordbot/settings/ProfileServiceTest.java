@@ -56,7 +56,7 @@ class ProfileServiceTest {
         assertEquals(List.of(), BuiltInProfiles.validate(registry));
         List<String> ids = profiles.list().stream().map(l -> l.profile().id()).toList();
         assertEquals(List.of("friends", "creator", "lifesteal", "survival", "hardcore", "creative", "factions", "skyblock", "prison",
-                "minigames", "events", "roleplay", "custom").stream().sorted().toList(), ids.stream().sorted().toList());
+                "minigames", "events", "roleplay", "vanilla", "custom").stream().sorted().toList(), ids.stream().sorted().toList());
     }
 
     @Test

@@ -1,7 +1,5 @@
 package com.mcserver.discordbot.linking;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 /**
@@ -22,10 +20,5 @@ public final class SkinRender {
     /** Flat face icon. {@code size} is clamped to 16-128 pixels. */
     public static String avatar(UUID uuid, int size) {
         return BASE + "/avatar/" + uuid + "/" + Math.max(16, Math.min(128, size));
-    }
-
-    /** The face for a chat message. On a server without Microsoft accounts the UUID is made up, so the name is used there. */
-    public static String chatFace(UUID uuid, String name) {
-        return uuid.version() == 4 ? avatar(uuid, 128) : BASE + "/avatar/" + URLEncoder.encode(name, StandardCharsets.UTF_8) + "/128";
     }
 }

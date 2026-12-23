@@ -8,16 +8,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.net.URISyntaxException;
-import java.nio.file.Path;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HexFormat;
-import java.util.jar.JarEntry;
-import java.util.jar.JarFile;
-import java.util.stream.Stream;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -28,48 +19,12 @@ import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
 /**
- * Reads the themes of {@code /setup}. A theme is one JSON file: usually a {@link Look} (names, emojis, colours), or a
- * whole layout with its own {@code roles} and {@code categories}. The shipped ones are read from the jar, so an update
- * brings new ones; files in {@code plugins/Minecord/themes/} are added, and one with a shipped id replaces it. A
- * broken file is skipped with a warning and never stops the plugin.
+ * Reads theme JSON. A broken theme is skipped with a warning and never stops the plugin.
+ * Bundled themes are copied into {@code plugins/Minecord/themes/} on first run so owners can edit them.
  */
 public final class ThemeLoader {
 
-    private static final String FOLDER = "themes/";
-
-    /** Everything {@code /setup} can offer. */
-    public record Library(List<Look> looks, List<Theme> layouts) {
-        /** The look with this id, or null. */
-        public Look look(String id) {
-            for (Look look : looks) if (look.id().equals(id)) return look;
-            return null;
-        }
-
-        public Theme layout(String id) {
-            for (Theme layout : layouts) if (layout.id().equals(id)) return layout;
-            return null;
-        }
-
-        /** The theme of these answers with the admin's own changes, or null when that theme file is gone. @throws IllegalArgumentException when the changes leave nothing usable */
-        public Theme theme(SetupChoices choices) {
-            Theme base = base(choices);
-            return base == null ? null : choices.apply(base);
-        }
-
-        /** The same without the admin's own changes: what the Customize screen starts from. */
-        public Theme base(SetupChoices choices) {
-            Look look = look(choices.look());
-            return look != null ? Blueprint.compose(choices, look) : layout(choices.look());
-        }
-    }
-
-    /** The five layouts of 1.0.0-beta.1, which copied them into the folder. An unedited copy is not the owner's own theme. */
-    private static final Set<String> OLD_COPIES = Set.of(
-            "9114d76cebb7725ebafbffec56e3dbc5f19da0554b8ff69383e29b78ebb8ee53",
-            "5cbc455f808b659bfde8a7cec848592bf7a93beeebb91a2f20d1cdc7b9f48644",
-            "9fcae54ff6fd632b0f89ea7a935b830671be64ee47f0d410c857d95ec27635da",
-            "7f33413e665f9daa7e2dd24f32ee5236bf41db6fe008337b34405a6e5c81c13e",
-            "f1fcfaf65125d9e93d7959afab25984fdd2c8fe5cb3950f85729cb67300b2305");
+    public static final List<String> BUNDLED = List.of("survival", "creative", "pvp", "community", "minimal");
 
     private static final Pattern ID = Pattern.compile("[a-z0-9-]{1,32}");
 
@@ -142,70 +97,35 @@ public final class ThemeLoader {
         return new Theme(id, limit(name, 50), limit(description, 200), List.copyOf(roles), List.copyOf(categories), Map.copyOf(bindings));
     }
 
-    /** The shipped themes plus the owner's own files; a file that cannot be used is reported through {@code warn}. */
-    public static Library load(File dir, Consumer<String> warn) {
-        Map<String, Look> looks = new LinkedHashMap<>();
-        for (Look look : bundled()) looks.put(look.id(), look);
-        Map<String, Theme> layouts = new LinkedHashMap<>();
+    /** Loads every {@code *.json} in the folder; invalid files are reported through {@code warn} and skipped. */
+    public static List<Theme> loadFolder(File dir, Consumer<String> warn) {
+        List<Theme> themes = new ArrayList<>();
         File[] files = dir.listFiles((d, n) -> n.endsWith(".json"));
-        if (files == null) files = new File[0];
+        if (files == null) return themes;
         java.util.Arrays.sort(files);
         Set<String> seen = new HashSet<>();
         for (File file : files) {
             try {
-                String json = Files.readString(file.toPath(), StandardCharsets.UTF_8);
-                if (OLD_COPIES.contains(sha256(json.replace("\r\n", "\n")))) continue;
-                DataObject root = DataObject.fromJson(json);
-                boolean layout = root.hasKey("roles") || root.hasKey("categories");
-                Theme theme = layout ? parse(json) : null;
-                Look look = layout ? null : Look.parse(json);
-                String id = layout ? theme.id() : look.id();
-                if (!seen.add(id)) {
-                    warn.accept("Theme file " + file.getName() + " repeats the id " + id + " - skipped.");
-                } else if (layout) {
-                    looks.remove(id);
-                    layouts.put(id, theme);
-                } else {
-                    looks.put(id, look);
+                Theme theme = parse(Files.readString(file.toPath(), StandardCharsets.UTF_8));
+                if (!seen.add(theme.id())) {
+                    warn.accept("Theme file " + file.getName() + " repeats the id " + theme.id() + " - skipped.");
+                    continue;
                 }
+                themes.add(theme);
             } catch (IOException | RuntimeException e) {
                 warn.accept("Theme file " + file.getName() + " is invalid and was skipped: " + e.getMessage());
             }
         }
-        return new Library(List.copyOf(looks.values()), List.copyOf(layouts.values()));
+        return themes;
     }
 
-    /** Every look in the jar, the default one first. There is no list to keep: a new file is found by itself. */
-    public static List<Look> bundled() {
-        List<Look> looks = new ArrayList<>();
-        try {
-            Path source = Path.of(ThemeLoader.class.getProtectionDomain().getCodeSource().getLocation().toURI());
-            if (Files.isDirectory(source)) {
-                try (Stream<Path> files = Files.list(source.resolve(FOLDER))) {
-                    for (Path file : files.filter(f -> f.toString().endsWith(".json")).sorted().toList()) looks.add(Look.parse(Files.readString(file)));
-                }
-            } else {
-                try (JarFile jar = new JarFile(source.toFile())) {
-                    for (JarEntry entry : jar.stream().filter(e -> e.getName().startsWith(FOLDER) && e.getName().endsWith(".json"))
-                            .sorted(Comparator.comparing(JarEntry::getName)).toList()) {
-                        try (InputStream in = jar.getInputStream(entry)) {
-                            looks.add(Look.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8)));
-                        }
-                    }
-                }
-            }
-        } catch (IOException | URISyntaxException e) {
-            throw new IllegalStateException("cannot read the shipped themes", e);
-        }
-        looks.sort(Comparator.comparing(look -> !look.id().equals(SetupChoices.DEFAULT_LOOK)));
-        return looks;
-    }
-
-    private static String sha256(String text) {
-        try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
+    /** Reads a bundled theme straight from the jar (used when the folder has nothing usable). */
+    public static Theme loadBundled(ClassLoader loader, String id) {
+        try (InputStream in = loader.getResourceAsStream("themes/" + id + ".json")) {
+            if (in == null) throw new IllegalArgumentException("missing bundled theme " + id);
+            return parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new IllegalArgumentException("cannot read bundled theme " + id, e);
         }
     }
 
@@ -230,7 +150,7 @@ public final class ThemeLoader {
         return f;
     }
 
-    static int color(String hex) {
+    private static int color(String hex) {
         try {
             return Integer.parseInt(hex.replace("#", ""), 16) & 0xFFFFFF;
         } catch (NumberFormatException e) {

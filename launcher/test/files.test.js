@@ -7,10 +7,12 @@ const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
+const zlib = require('node:zlib');
 const backups = require('../src/main/core/backups');
 const properties = require('../src/main/core/properties');
 const { download } = require('../src/main/core/net');
 const { findIn } = require('../src/main/core/java');
+const importing = require('../src/main/core/importing');
 const { Store } = require('../src/main/core/store');
 
 const folder = () => fs.mkdtempSync(path.join(os.tmpdir(), 'minecord launcher '));
@@ -89,6 +91,54 @@ test('Java is found in both kinds of archive', () => {
 test('an unreadable settings file is set aside', () => {
   const file = path.join(folder(), 'launcher.json');
   fs.writeFileSync(file, '{broken');
-  assert.equal(new Store(file).data.installed, false);
+  assert.deepEqual(new Store(file).data.servers, []);
   assert.ok(fs.existsSync(`${file}.broken`));
+});
+
+/** A level.dat with nothing but the version, plus a list and an array in front of it that have to be read over. */
+function levelDat(version) {
+  const text = (value) => Buffer.concat([Buffer.from([value.length >> 8, value.length & 255]), Buffer.from(value)]);
+  const tag = (type, name, body) => Buffer.concat([Buffer.from([type]), text(name), body]);
+  const end = Buffer.from([0]);
+  return zlib.gzipSync(tag(10, '', Buffer.concat([
+    tag(10, 'Data', Buffer.concat([
+      tag(9, 'Brands', Buffer.concat([Buffer.from([8, 0, 0, 0, 1]), text('Paper')])),
+      tag(12, 'Longs', Buffer.from([0, 0, 0, 1, 1, 2, 3, 4, 5, 6, 7, 8])),
+      tag(10, 'Version', Buffer.concat([tag(8, 'Name', text(version)), end])),
+      end,
+    ])), end,
+  ])));
+}
+
+test('an old server is recognised and copied, and stays as it was', async () => {
+  const old = folder();
+  const put = (name, body = 'x') => {
+    fs.mkdirSync(path.dirname(path.join(old, name)), { recursive: true });
+    fs.writeFileSync(path.join(old, name), body);
+  };
+  put('server.properties', 'level-name=earth\nmotd=Old one\nserver-ip=172.18.0.5\n');
+  put('earth/level.dat', levelDat('1.21.4'));
+  put('earth/session.lock');
+  put('earth/region/r.0.0.mca', 'blocks');
+  put('earth_nether/level.dat', levelDat('1.21.4'));
+  put('plugins/Shop.jar');
+  put('plugins/minecord.jar');
+  put('plugins/Shop/config.yml');
+  put('libraries/big.jar');
+  put('paper-1.20.4-499.jar');
+  fs.symlinkSync(old, path.join(old, 'plugins', 'loop'), 'junction');
+  const found = await importing.inspect(old);
+  assert.deepEqual([found.version, found.worlds.sort(), found.plugins, found.motd, found.hasCubora, found.mods], ['1.21.4', ['earth', 'earth_nether'], ['Shop'], 'Old one', false, 0]);
+
+  const target = path.join(folder(), 'server');
+  fs.mkdirSync(target);
+  await importing.copy(old, target);
+  assert.equal(fs.readFileSync(path.join(target, 'earth', 'region', 'r.0.0.mca'), 'utf8'), 'blocks');
+  assert.ok(fs.existsSync(path.join(target, 'plugins', 'Shop', 'config.yml')));
+  for (const left of ['earth/session.lock', 'libraries', 'paper-1.20.4-499.jar', 'plugins/minecord.jar', 'plugins/loop']) assert.equal(fs.existsSync(path.join(target, left)), false, left);
+  assert.ok(fs.existsSync(path.join(old, 'libraries', 'big.jar')));
+
+  assert.throws(() => importing.checkTarget(old, path.join(old, 'copy')), /outside of the old server/);
+  await assert.rejects(importing.inspect(path.join(old, 'earth')), /single world/);
+  await assert.rejects(importing.inspect(path.join(old, 'plugins')), /not the folder/);
 });

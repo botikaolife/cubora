@@ -13,10 +13,10 @@ import org.junit.jupiter.api.Test;
 /** Session 10A: the preview and the build must agree, and a theme must not ask for something the builder cannot do. */
 class PlannerReviewTest {
 
-    private static final SetupPlanner.Existing NOTHING = new NamedExisting() {
-        @Override boolean role(String name) { return false; }
-        @Override boolean category(String name) { return false; }
-        @Override boolean channel(Theme.Kind kind, String name) { return false; }
+    private static final SetupPlanner.Existing NOTHING = new SetupPlanner.Existing() {
+        @Override public boolean role(String name) { return false; }
+        @Override public boolean category(String name) { return false; }
+        @Override public boolean channel(Theme.Kind kind, String name, String categoryName) { return false; }
     };
 
     private static Theme.ChannelDef text(String key, String name) {
@@ -134,10 +134,10 @@ class PlannerReviewTest {
 
     @Test
     void anExistingServerThingStillCountsAsReused() {
-        SetupPlanner.Existing hasLounge = new NamedExisting() {
-            @Override boolean role(String name) { return false; }
-            @Override boolean category(String name) { return false; }
-            @Override boolean channel(Theme.Kind kind, String name) { return name.equals("a"); }
+        SetupPlanner.Existing hasLounge = new SetupPlanner.Existing() {
+            @Override public boolean role(String name) { return false; }
+            @Override public boolean category(String name) { return false; }
+            @Override public boolean channel(Theme.Kind kind, String name, String categoryName) { return name.equals("a"); }
         };
         Theme t = theme(List.of(), category("c1", "ONE", "", text("t1", "a"), text("t2", "b")));
         assertEquals(1L, SetupPlanner.plan(t, Set.of(), hasLounge).reused());

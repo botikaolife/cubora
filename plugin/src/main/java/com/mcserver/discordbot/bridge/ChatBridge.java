@@ -5,18 +5,13 @@ import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
-import com.mcserver.discordbot.linking.SkinRender;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.awt.Color;
 import java.util.List;
-import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -47,16 +42,13 @@ public class ChatBridge {
 
     private final JavaPlugin plugin;
     private final BridgeSwitches switches;
-    private final PlayerWebhook players = new PlayerWebhook();
-    private final boolean playerHeads;
     private volatile String chatChannelId;
     private volatile JDA jda;
     private volatile boolean warned;
 
-    public ChatBridge(JavaPlugin plugin, String initialChannelId, BridgeSwitches switches, boolean playerHeads) {
+    public ChatBridge(JavaPlugin plugin, String initialChannelId, BridgeSwitches switches) {
         this.plugin = plugin;
         this.switches = switches;
-        this.playerHeads = playerHeads;
         this.chatChannelId = initialChannelId == null ? "" : initialChannelId;
     }
 
@@ -119,32 +111,27 @@ public class ChatBridge {
         return c;
     }
 
-    /** One line of Minecraft chat, under the player's own name and head when that is switched on and allowed. */
-    public void sendChat(String playerName, UUID playerId, String message) {
+    /** Plain text message that can never ping anyone. */
+    public void sendToDiscord(String plainMessage) {
         TextChannel c = admit();
         if (c == null) return;
-        Runnable plain = () -> post(c, BridgeFormat.chat(playerName, message));
-        if (playerHeads) {
-            players.send(c, playerName, SkinRender.chatFace(playerId, playerName), BridgeFormat.message(message), plain, this::warnOnce);
-        } else {
-            plain.run();
-        }
-    }
-
-    /** A small grey line for what happens in the game, so it does not get in the way of the talk. */
-    public void sendEvent(String line) {
-        TextChannel c = admit();
-        if (c != null) post(c, "-# " + line);
-    }
-
-    /** Plain text message that can never ping anyone. */
-    private void post(TextChannel c, String plainMessage) {
         try {
             c.sendMessage(plainMessage)
                     .setAllowedMentions(List.<Message.MentionType>of())
                     .queue(s -> warned = false, e -> warnOnce("could not post to Discord: " + e.getMessage()));
         } catch (RuntimeException e) {
             // Missing permissions are thrown here rather than passed to the failure callback.
+            warnOnce("could not post to Discord: " + e.getMessage());
+        }
+    }
+
+    public void sendEmbedToDiscord(MessageEmbed embed) {
+        TextChannel c = admit();
+        if (c == null) return;
+        try {
+            c.sendMessageEmbeds(embed)
+                    .queue(s -> warned = false, e -> warnOnce("could not post to Discord: " + e.getMessage()));
+        } catch (RuntimeException e) {
             warnOnce("could not post to Discord: " + e.getMessage());
         }
     }
@@ -217,28 +204,13 @@ public class ChatBridge {
      * already be sanitised (see {@link #sanitizeForMinecraft}).
      */
     public void sendToMinecraft(String senderName, String message) {
-        sendToMinecraft(senderName, List.of(new BridgeInbound.Part(message, null)));
-    }
-
-    /** The same with links and pictures as short words to click. */
-    public void sendToMinecraft(String senderName, List<BridgeInbound.Part> message) {
-        TextComponent.Builder line = Component.text()
-                .append(Component.text("[Discord] ", NamedTextColor.BLUE))
+        Component line = Component.text("[Discord] ", NamedTextColor.BLUE)
                 .append(Component.text(senderName, NamedTextColor.WHITE))
-                .append(Component.text(": ", NamedTextColor.GRAY));
-        boolean first = true;
-        for (BridgeInbound.Part part : message) {
-            if (!first) line.append(Component.space());
-            first = false;
-            line.append(part.url() == null ? Component.text(part.text(), NamedTextColor.WHITE)
-                    : Component.text(part.text(), NamedTextColor.AQUA)
-                            .hoverEvent(HoverEvent.showText(Component.text(part.url())))
-                            .clickEvent(ClickEvent.openUrl(part.url())));
-        }
-        Component built = line.build();
+                .append(Component.text(": ", NamedTextColor.GRAY))
+                .append(Component.text(message, NamedTextColor.WHITE));
         // Scheduling on a disabled plugin throws; the gateway can still deliver during shutdown.
         if (!plugin.isEnabled()) return;
-        Bukkit.getScheduler().runTask(plugin, () -> Bukkit.getServer().sendMessage(built));
+        Bukkit.getScheduler().runTask(plugin, () -> Bukkit.getServer().sendMessage(line));
     }
 
     /** See {@link BridgeInbound#sanitize}. */
