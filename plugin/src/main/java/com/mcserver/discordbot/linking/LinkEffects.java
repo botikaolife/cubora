@@ -18,6 +18,12 @@ public class LinkEffects {
     private final LinkStore linkStore;
     private final LinkedRoleService linkedRole;
     private final boolean skinRender;
+    private volatile java.util.function.Consumer<String> onChange = discordId -> { };
+
+    /** Called with the Discord id after every link and unlink, on whichever thread did it (rank sync listens). */
+    public void onChange(java.util.function.Consumer<String> listener) {
+        this.onChange = listener;
+    }
 
     public LinkEffects(Supplier<JDA> jda, LinkStore linkStore, LinkedRoleService linkedRole, boolean skinRender) {
         this.jda = jda;
@@ -42,10 +48,15 @@ public class LinkEffects {
     /** Nickname + Linked role in every shared server. No message is sent. */
     public void applyLink(String discordId, String minecraftName) {
         for (String old : linkStore.drainDisplaced()) {
-            if (!old.equals(discordId)) linkedRole.revoke(old);
+            if (old.equals(discordId)) continue;
+            linkedRole.revoke(old);
+            dm(old, "Your link to a Minecraft account was replaced: someone with access to that Minecraft account linked it to"
+                    + " another Discord account. If that wasn't you, change your Minecraft password and tell the server's staff.");
+            onChange.accept(old);
         }
         NicknameSync.syncAll(jda.get(), discordId, minecraftName);
         linkedRole.grant(discordId);
+        onChange.accept(discordId);
     }
 
     /** {@link #applyLink} plus a DM with the skin render - for links finished in Minecraft, where Discord has no channel to answer in. */
@@ -64,5 +75,15 @@ public class LinkEffects {
     /** Removes the Linked role after an unlink. */
     public void applyUnlink(String discordId) {
         linkedRole.revoke(discordId);
+        onChange.accept(discordId);
+    }
+
+    /** Best effort: people can have DMs closed. */
+    public void dm(String discordId, String text) {
+        JDA api = jda.get();
+        if (api == null) return;
+        api.retrieveUserById(discordId).queue(
+                user -> user.openPrivateChannel().queue(dm -> dm.sendMessage(text).queue(ok -> { }, errSend -> { }), errOpen -> { }),
+                errUser -> { });
     }
 }

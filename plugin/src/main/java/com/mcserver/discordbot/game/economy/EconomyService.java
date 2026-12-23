@@ -112,6 +112,23 @@ public final class EconomyService implements Listener {
         }, then);
     }
 
+    /** Blocking payment for callers that are already off the main thread (Discord). */
+    public EconomyStore.Result payNow(UUID from, UUID to, long cents, String note) {
+        EconomyStore.Result result = store.transfer(from, to, cents, note, startingCents());
+        if (result.ok()) refresh(from, to);
+        return result;
+    }
+
+    /** Blocking staff give or take for callers off the main thread (Discord). Taking more than they have empties the account. */
+    public EconomyStore.Result adjustNow(UUID target, boolean give, long cents, String actor) {
+        long have = store.ensureAccount(target, startingCents());
+        long amount = give ? cents : Math.min(cents, have);
+        EconomyStore.Result result = give ? store.deposit(target, amount, "ADMIN_GIVE", actor, "From Discord")
+                : store.withdraw(target, amount, "ADMIN_TAKE", actor, "From Discord");
+        if (result.ok()) refresh(target);
+        return result;
+    }
+
     public void depositAsync(UUID to, long cents, String type, String actor, String note, Consumer<EconomyStore.Result> then) {
         Tasks.db(plugin, db, () -> {
             EconomyStore.Result result = store.deposit(to, cents, type, actor, note);

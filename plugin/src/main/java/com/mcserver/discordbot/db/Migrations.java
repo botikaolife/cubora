@@ -551,6 +551,94 @@ final class Migrations {
                             + " detail TEXT NOT NULL DEFAULT '',"
                             + " created_at INTEGER NOT NULL)",
                     "CREATE INDEX idx_dc_audit ON dc_audit(guild_id, id)"
+            ),
+            // v14: MAJOR-III cross-platform services - link history and privacy, rank/team/permission sync, mirrored
+            // punishments, player notifications, Minecraft feeds and payments started on Discord.
+            List.of(
+                    "CREATE TABLE mc_link_history ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " uuid TEXT NOT NULL,"
+                            + " discord_id TEXT NOT NULL,"
+                            + " action TEXT NOT NULL CHECK (action IN ('LINK','UNLINK','REPLACED','STAFF_UNLINK')),"
+                            + " actor TEXT NOT NULL,"
+                            + " created_at INTEGER NOT NULL)",
+                    "CREATE INDEX idx_link_history_uuid ON mc_link_history(uuid, id)",
+                    "CREATE INDEX idx_link_history_discord ON mc_link_history(discord_id, id)",
+                    "CREATE TABLE mc_account_prefs ("
+                            + " uuid TEXT PRIMARY KEY,"
+                            + " show_card INTEGER NOT NULL DEFAULT 1,"
+                            + " show_discord INTEGER NOT NULL DEFAULT 0,"
+                            + " show_balance INTEGER)",
+                    "CREATE TABLE dc_rank_links ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " guild_id TEXT NOT NULL,"
+                            + " kind TEXT NOT NULL CHECK (kind IN ('RANK','TEAM')),"
+                            + " mc_key TEXT NOT NULL,"
+                            + " role_id TEXT NOT NULL,"
+                            + " direction TEXT NOT NULL CHECK (direction IN ('TO_DISCORD','TO_MINECRAFT','BOTH')),"
+                            + " UNIQUE (guild_id, kind, mc_key),"
+                            + " UNIQUE (guild_id, role_id))",
+                    "CREATE TABLE dc_rank_state ("
+                            + " link_id INTEGER NOT NULL,"
+                            + " uuid TEXT NOT NULL,"
+                            + " discord_id TEXT NOT NULL,"
+                            + " mc INTEGER NOT NULL,"
+                            + " dc INTEGER NOT NULL,"
+                            + " member INTEGER NOT NULL,"
+                            + " gave_role INTEGER NOT NULL DEFAULT 0,"
+                            + " PRIMARY KEY (link_id, uuid))",
+                    "CREATE TABLE dc_role_permissions ("
+                            + " guild_id TEXT NOT NULL,"
+                            + " role_id TEXT NOT NULL,"
+                            + " permission TEXT NOT NULL,"
+                            + " PRIMARY KEY (guild_id, role_id, permission))",
+                    "CREATE TABLE dc_mod_mirrors ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " origin TEXT NOT NULL CHECK (origin IN ('MINECRAFT','DISCORD')),"
+                            + " kind TEXT NOT NULL CHECK (kind IN ('BAN','MUTE')),"
+                            + " guild_id TEXT NOT NULL,"
+                            + " discord_id TEXT NOT NULL,"
+                            + " uuid TEXT NOT NULL,"
+                            + " mc_case INTEGER NOT NULL,"
+                            + " created_at INTEGER NOT NULL,"
+                            + " lifted_at INTEGER)",
+                    "CREATE INDEX idx_mod_mirrors_case ON dc_mod_mirrors(kind, mc_case)",
+                    "CREATE TABLE dc_notify_prefs ("
+                            + " discord_id TEXT NOT NULL,"
+                            + " kind TEXT NOT NULL,"
+                            + " enabled INTEGER NOT NULL,"
+                            + " PRIMARY KEY (discord_id, kind))",
+                    "CREATE TABLE dc_notify_settings ("
+                            + " discord_id TEXT PRIMARY KEY,"
+                            + " offline_only INTEGER NOT NULL DEFAULT 1,"
+                            + " quiet_from INTEGER,"
+                            + " quiet_to INTEGER)",
+                    "CREATE TABLE dc_notify_queue ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " discord_id TEXT NOT NULL,"
+                            + " kind TEXT NOT NULL,"
+                            + " dedupe TEXT NOT NULL,"
+                            + " body TEXT NOT NULL,"
+                            + " created_at INTEGER NOT NULL,"
+                            + " attempts INTEGER NOT NULL DEFAULT 0,"
+                            + " sent_at INTEGER,"
+                            + " UNIQUE (discord_id, dedupe))",
+                    "CREATE TABLE mc_cursors ("
+                            + " name TEXT PRIMARY KEY,"
+                            + " value INTEGER NOT NULL)",
+                    "CREATE TABLE dc_feeds ("
+                            + " guild_id TEXT NOT NULL,"
+                            + " kind TEXT NOT NULL,"
+                            + " channel_id TEXT NOT NULL,"
+                            + " PRIMARY KEY (guild_id, kind))",
+                    "CREATE TABLE dc_payments ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " discord_id TEXT NOT NULL,"
+                            + " from_uuid TEXT NOT NULL,"
+                            + " to_uuid TEXT NOT NULL,"
+                            + " cents INTEGER NOT NULL CHECK (cents > 0),"
+                            + " created_at INTEGER NOT NULL)",
+                    "CREATE INDEX idx_dc_payments ON dc_payments(from_uuid, created_at)"
             )
     );
 

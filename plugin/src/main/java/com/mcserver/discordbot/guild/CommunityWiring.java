@@ -67,6 +67,7 @@ public final class CommunityWiring {
     private final SuggestionStore suggestions;
     private final List<Object> listeners = new ArrayList<>();
     private TicketDesk desk;
+    private EventCommand events;
 
     public CommunityWiring(Database db, SettingsAccess settings, ModuleManager manager, ModuleCommands moduleCommands,
                            LinkStore links, LevelingStore levels, ModerationStore moderation, Supplier<JDA> jda,
@@ -82,6 +83,9 @@ public final class CommunityWiring {
         this.resync = resync;
         this.modules = new GuildModules(manager::isRunning, settings);
         for (CommunityModules.Def d : CommunityModules.ALL) modules.module(d.id(), d.name(), d.commands().toArray(new String[0]));
+        for (CommunityModules.Def d : com.mcserver.discordbot.cross.CrossModules.ALL) modules.module(d.id(), d.name(), d.commands().toArray(new String[0]));
+        // /link and /unlink also belong to the accounts module.
+        modules.module(com.mcserver.discordbot.cross.CrossModules.ACCOUNTS, "Accounts", "account", "link", "unlink");
         modules.module("leveling", "Leveling", "rank", "leaderboard");
         modules.module("automod", "AutoMod", "automod");
         this.config = new GuildConfig(settings);
@@ -94,6 +98,15 @@ public final class CommunityWiring {
     public GuildModules modules() { return modules; }
 
     public GuildConfig config() { return config; }
+
+    public DiscordAudit audit() { return audit; }
+
+    public Interactions interactions() { return interactions; }
+
+    public DiscordTasks tasks() { return tasks; }
+
+    /** The /event command, built by {@link #start()}; events in Minecraft update its cards. */
+    public EventCommand events() { return events; }
 
     public SuggestionStore suggestions() { return suggestions; }
 
@@ -144,7 +157,7 @@ public final class CommunityWiring {
         listeners.add(starboard);
         bind("starboard", null, starboard);
 
-        EventCommand events = new EventCommand(new EventStore(db), config, modules, audit, jda);
+        events = new EventCommand(new EventStore(db), config, modules, audit, jda);
         interactions.register(EventCommand.KEY, EventCommand.MODULE, events);
         bind(EventCommand.MODULE, tasks.repeating("Event reminders", 60, events::tick), events);
 

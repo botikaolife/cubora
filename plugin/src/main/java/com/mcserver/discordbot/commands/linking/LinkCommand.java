@@ -38,9 +38,17 @@ public class LinkCommand implements BotCommand {
             return;
         }
 
+        if (!linkStore.policy().open()) {
+            event.replyPrivate("Account linking is turned off.");
+            return;
+        }
+        if (!linkStore.mayIssueCode(discordId)) {
+            event.replyPrivate("You asked for too many codes. Wait ten minutes and try again.");
+            return;
+        }
         String code = linkStore.createDiscordCode(discordId);
         String message = "Your link code is **" + code + "**. In Minecraft, run `/link " + code
-                + "` within 5 minutes.";
+                + "` within " + linkStore.policy().codeSeconds() / 60 + " minutes.";
 
         if (event.isSlash()) {
             event.replyPrivate(message);

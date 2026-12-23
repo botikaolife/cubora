@@ -23,6 +23,13 @@ public class ModerationStore {
 
     private final Database db;
     private volatile java.util.function.Consumer<Case> onCase = c -> { };
+    private volatile java.util.function.Consumer<Action> onAction = a -> { };
+
+    /**
+     * An action with who did it, for moderation sync. {@code moderatorId} is null for automatic actions (AutoMod);
+     * {@code seconds} is the length of a mute, null for everything else.
+     */
+    public record Action(String guildId, String userId, String type, String reason, String moderatorId, Long seconds) { }
 
     /** One moderation action, as {@code /case} shows it. The id is the case number. */
     public record Case(long id, String guildId, String userId, String type, String reason, String moderator,
@@ -35,6 +42,23 @@ public class ModerationStore {
     /** Called after every new case (the cases module posts it to the mod-log channel). Best effort. */
     public void onCase(java.util.function.Consumer<Case> listener) {
         this.onCase = listener == null ? c -> { } : listener;
+    }
+
+    /** Called after every new action (moderation sync mirrors some of them). Best effort. */
+    public void onAction(java.util.function.Consumer<Action> listener) {
+        this.onAction = listener == null ? a -> { } : listener;
+    }
+
+    /** {@link #addEntry(String, String, String, String, String)} for an action taken by a known moderator. */
+    public List<Map<?, ?>> addEntry(String guildId, String userId, String type, String reason, String moderatorName,
+                                    String moderatorId, Long seconds) {
+        List<Map<?, ?>> history = addEntry(guildId, userId, type, reason, moderatorName);
+        try {
+            onAction.accept(new Action(guildId, userId, type, reason, moderatorId, seconds));
+        } catch (RuntimeException ignored) {
+            // The case is stored; mirroring it is best effort.
+        }
+        return history;
     }
 
     /** Records an action and returns the user's full (non-revoked) history including it. */

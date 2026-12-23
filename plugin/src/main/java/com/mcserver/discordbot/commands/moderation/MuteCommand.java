@@ -73,7 +73,7 @@ public class MuteCommand implements BotCommand {
         if (finalReason == null) return;
 
         target.timeoutFor(Duration.ofMinutes(minutes)).reason(finalReason).queue(unused -> {
-            moderationStore.addEntry(event.getGuild().getId(), target.getId(), "MUTE", finalReason + " (" + minutes + "m)", author.getUser().getName());
+            moderationStore.addEntry(event.getGuild().getId(), target.getId(), "MUTE", finalReason + " (" + minutes + "m)", author.getUser().getName(), author.getId(), minutes * 60L);
             EmbedBuilder embed = EmbedUtil.base()
                     .setTitle("Member Muted")
                     .addField("User", target.getAsMention(), true)

@@ -118,6 +118,13 @@ public final class GameplayModule {
     private com.mcserver.discordbot.game.jobs.JobsModule jobs;
     private com.mcserver.discordbot.game.quests.QuestsModule quests;
 
+    /** What the cross-platform modules (Discord side) use of the gameplay systems. Null until {@link #enable} finished. */
+    private Services services;
+
+    public record Services(GameConfig config, SettingsService settings, EconomyService economy, RankManager ranks, ModService mod,
+                           SanctionStore sanctions, com.mcserver.discordbot.game.mod.AppealDesk appeals, AuditLog audit,
+                           PlayerDirectory directory, StatsStore stats, StaffModule staff, WhitelistStore whitelist) { }
+
     private final boolean recordNames;
     private final SettingsService settings;
     private final ModuleManager modules;
@@ -273,7 +280,8 @@ public final class GameplayModule {
         modules.bind("visuals", listenerModule(visuals, visuals::start, visuals::stop));
 
         // ---- BETA-03 -----------------------------------------------------------------------------------------
-        StaffModule staff = new StaffModule(plugin, db, settings, new WhitelistStore(db), audit);
+        WhitelistStore whitelistStore = new WhitelistStore(db);
+        StaffModule staff = new StaffModule(plugin, db, settings, whitelistStore, audit);
         modules.bind("staff", listenerModule(staff, () -> { }, staff::stop));
         for (String name : List.of("vanish", "staffchat", "maintenance", "restartwarn", "wlrequests")) bind(name, "staff", staff);
 
@@ -282,7 +290,9 @@ public final class GameplayModule {
         bind("report", "reports", reports);
         bind("reports", "reports", reports);
 
-        AppealCommands appeals = new AppealCommands(plugin, db, new AppealStore(db), modService, sanctionStore, audit);
+        com.mcserver.discordbot.game.mod.AppealDesk appealDesk =
+                new com.mcserver.discordbot.game.mod.AppealDesk(new AppealStore(db), modService, sanctionStore);
+        AppealCommands appeals = new AppealCommands(plugin, db, appealDesk, audit);
         modules.bind("appeals", lifecycle(() -> { }, () -> { }));
         bind("appeal", "appeals", appeals);
         bind("appeals", "appeals", appeals);
@@ -370,8 +380,20 @@ public final class GameplayModule {
         MinecraftSetup minecraftSetup = new MinecraftSetup(settingsAdmin, new SetupStateStore(db), System::currentTimeMillis,
                 msg -> plugin.getLogger().warning(msg));
         bind("setup", null, new SetupCommand(minecraftSetup, new SetupMenus(minecraftSetup, config::describe), config::describe));
+        services = new Services(config, settings, economy, ranks, modService, sanctionStore, appealDesk, audit,
+                directory, statsStore, staff, whitelistStore);
         plugin.getLogger().info("Gameplay systems ready (" + settings.registry().modules().stream()
                 .filter(m -> m.side() == com.mcserver.discordbot.settings.ModuleSide.MINECRAFT).count() + " Minecraft modules).");
+    }
+
+    /** The shared gameplay services, or null when gameplay did not start. */
+    public Services services() {
+        return services;
+    }
+
+    /** Attaches a Minecraft command that belongs to a Discord-side module (it needs the bot, so it is bound later). */
+    public void bindFromDiscordSide(String name, String moduleId, CommandExecutor executor) {
+        bind(name, moduleId, executor);
     }
 
     /** Called from onDisable, before the database closes. */

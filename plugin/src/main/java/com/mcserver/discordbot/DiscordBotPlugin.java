@@ -159,6 +159,8 @@ public class DiscordBotPlugin extends JavaPlugin {
     private SlashCommandRegistrationListener slashRegistration;
     /** MAJOR-II Discord community modules (tickets, giveaways, logs, ...). */
     private com.mcserver.discordbot.guild.CommunityWiring communityWiring;
+    /** MAJOR-III cross-platform modules (accounts, rank sync, remote controls, ...). Null when gameplay did not start. */
+    private com.mcserver.discordbot.cross.CrossWiring crossWiring;
     /** Set at the start of onDisable so stopping the modules does not rewrite the slash commands on Discord. */
     private volatile boolean stopping;
     /** The live command set. Module commands come and go while the server runs, so it is a synchronized map. */
@@ -313,6 +315,7 @@ public class DiscordBotPlugin extends JavaPlugin {
                             slashRegistration,
                             confirmManager);
             builder.addEventListeners(communityWiring.listeners().toArray());
+            if (crossWiring != null) builder.addEventListeners(crossWiring.listeners().toArray());
             if (config.firstRunDm()) {
                 builder.addEventListeners(new FirstRunListener(settingsStore, setupService, msg -> getLogger().warning(msg)));
             }
@@ -349,6 +352,9 @@ public class DiscordBotPlugin extends JavaPlugin {
         }
         if (communityWiring != null) {
             communityWiring.shutdown();
+        }
+        if (crossWiring != null) {
+            crossWiring.shutdown();
         }
         if (database != null) {
             database.close();
@@ -453,8 +459,6 @@ public class DiscordBotPlugin extends JavaPlugin {
         register(config, new SupportCommand(new SupportAdmin(supportAccess, supportSettings)));
         register(config, new AfkCommand(afkManager));
         register(config, new BridgeCommand(settings, chatBridge, sharedSettings));
-        register(config, new UnlinkCommand(linkStore, linkEffects));
-        register(config, new LinkCommand(linkStore));
         register(config, new PvpCommand(linkStore, pvpStore, pvpCooldown));
         register(config, new StatsCommand(linkStore));
         register(config, new TicketCommand(ticketDesk));
@@ -499,6 +503,22 @@ public class DiscordBotPlugin extends JavaPlugin {
 
         // MAJOR-II community modules: each module adds its commands while it runs; /modules is always there.
         register(config, communityWiring.start());
+
+        // MAJOR-III cross-platform modules use the gameplay services, so they need gameplay to have started.
+        LinkCommand link = new LinkCommand(linkStore);
+        UnlinkCommand unlink = new UnlinkCommand(linkStore, linkEffects);
+        com.mcserver.discordbot.game.GameplayModule.Services game = gameplay == null ? null : gameplay.services();
+        if (game == null) {
+            getLogger().warning("Gameplay did not start, so the cross-platform Discord modules are unavailable; linking still works.");
+            register(config, link);
+            register(config, unlink);
+        } else {
+            crossWiring = new com.mcserver.discordbot.cross.CrossWiring(new com.mcserver.discordbot.cross.CrossContext(this, database, game,
+                    linkStore, linkEffects, adminGuard, serverBridge, moduleManager, communityWiring.modules(), communityWiring.config(),
+                    communityWiring.audit(), communityWiring.tasks(), () -> jda, msg -> getLogger().warning(msg)),
+                    moduleCommands, communityWiring.interactions(), moderationStore);
+            crossWiring.start(gameplay, communityWiring.events(), link, unlink);
+        }
 
         // Help lists whatever ended up registered, and shows the prefix people can actually use.
         String helpPrefix = config.prefixCommands() ? config.prefix() : "/";

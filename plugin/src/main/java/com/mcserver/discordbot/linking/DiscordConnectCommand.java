@@ -40,16 +40,24 @@ public class DiscordConnectCommand implements CommandExecutor {
             return true;
         }
         LinkPrompt.Action action = LinkPrompt.parse(args);
+        if (action != LinkPrompt.Action.SKIP && !linkStore.policy().open()) {
+            player.sendMessage("§cAccount linking is turned off on this server.");
+            return true;
+        }
         if (action == LinkPrompt.Action.SKIP) {
             promptStore.skipAsync(player.getUniqueId());
             player.sendMessage("§7Okay, I won't ask again. You can still link any time with §e/link§7.");
             return true;
         }
         if (action == LinkPrompt.Action.START) {
+            if (!linkStore.mayIssueCode(player.getUniqueId().toString())) {
+                player.sendMessage("§cYou asked for too many codes. Wait ten minutes and try again.");
+                return true;
+            }
             promptStore.clearSkipAsync(player.getUniqueId());
             linkStore.recordPlayerAsync(player.getUniqueId(), player.getName());
             String code = linkStore.createLinkCode(player.getUniqueId());
-            player.sendMessage("§aYour link code is §e" + code + "§a. Send it to the Discord bot in a direct message within 5 minutes.");
+            player.sendMessage("§aYour link code is §e" + code + "§a. Send it to the Discord bot in a direct message within " + linkStore.policy().codeSeconds() / 60 + " minutes.");
             player.sendMessage("§7Or run §e/link§7 in Discord and enter that code here with §e/link <code>§7.");
             return true;
         }
@@ -70,7 +78,13 @@ public class DiscordConnectCommand implements CommandExecutor {
                 tell(player, "§cToo many wrong codes. Wait a few minutes and try again.");
                 return;
             }
-            String discordId = linkStore.redeemDiscordCode(code, uuid, name);
+            LinkStore.Redeemed result = linkStore.redeemFromMinecraft(code, uuid, name);
+            String discordId = result.discordId();
+            if (result.outcome() == LinkStore.Outcome.COOLDOWN) {
+                tell(player, "§cOne of these accounts was linked to a different account recently. Try again in "
+                        + LinkRules.waitText(result.waitSeconds()) + ", or ask staff.");
+                return;
+            }
             if (discordId == null) {
                 tell(player, "§cThat code is invalid or has expired. Run §e/link§c in Discord again.");
                 return;

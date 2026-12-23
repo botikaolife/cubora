@@ -18,13 +18,36 @@ import java.util.function.BiConsumer;
  * (last known username per UUID) and {@code links} (one Discord account per
  * player, one player per Discord account) tables.
  *
- * Pending link codes live in memory only (they expire after 5 minutes anyway).
+ * Pending link codes live in memory only (they expire after a few minutes anyway). Every link, unlink and
+ * replacement is kept in {@code mc_link_history}.
  */
 public class LinkStore {
 
-    private static final long CODE_TTL_SECONDS = 300;
     private static final int MAX_FAILED_ATTEMPTS = 5;
     private static final long ATTEMPT_WINDOW_SECONDS = 600;
+    private static final int MAX_ISSUED_CODES = 5;
+
+    /** The owner's linking rules, read each time so a changed setting applies at once. */
+    public interface Policy {
+        /** False while the accounts module is off: no new links (existing ones keep working). */
+        default boolean open() { return true; }
+
+        /** How long a link code works. */
+        default long codeSeconds() { return 300; }
+
+        /** How long after linking an account must wait before it can be linked to somebody else (0 = no wait). */
+        default long relinkCooldownSeconds() { return 0; }
+    }
+
+    public enum Outcome { LINKED, BAD_CODE, COOLDOWN, CLOSED }
+
+    /** Result of redeeming a code. {@code waitSeconds} is set for COOLDOWN; the ids are set for LINKED. */
+    public record Redeemed(Outcome outcome, UUID uuid, String discordId, long waitSeconds) {
+        public boolean ok() { return outcome == Outcome.LINKED; }
+    }
+
+    /** One line of the link history. */
+    public record HistoryRow(long id, UUID uuid, String discordId, String action, String actor, long at) { }
 
     private final Database db;
     private final SecureRandom random = new SecureRandom();
@@ -36,6 +59,8 @@ public class LinkStore {
     private final Map<String, PendingCode> pendingCodes = new HashMap<>();
     private final Map<String, PendingDiscordCode> pendingDiscordCodes = new HashMap<>();
     private final Map<String, Deque<Instant>> failedAttempts = new HashMap<>();
+    private final Map<String, Deque<Instant>> issuedCodes = new HashMap<>();
+    private volatile Policy policy = new Policy() { };
 
     /** Discord accounts that lost their link because someone else took over the player (or the Discord account moved). */
     private final java.util.Set<String> displaced = new java.util.HashSet<>();
@@ -46,6 +71,28 @@ public class LinkStore {
 
     public LinkStore(Database db) {
         this.db = db;
+    }
+
+    public void setPolicy(Policy policy) {
+        this.policy = policy;
+    }
+
+    public Policy policy() {
+        return policy;
+    }
+
+    /**
+     * Counts one code request for this player or Discord account. False when it already asked for
+     * {@value #MAX_ISSUED_CODES} codes in the last ten minutes; no code should be made then.
+     */
+    public synchronized boolean mayIssueCode(String key) {
+        Instant now = Instant.now();
+        issuedCodes.values().removeIf(q -> q.isEmpty() || q.peekLast().isBefore(now.minusSeconds(ATTEMPT_WINDOW_SECONDS)));
+        Deque<Instant> q = issuedCodes.computeIfAbsent(key, k -> new ArrayDeque<>());
+        while (!q.isEmpty() && q.peekFirst().isBefore(now.minusSeconds(ATTEMPT_WINDOW_SECONDS))) q.pollFirst();
+        if (q.size() >= MAX_ISSUED_CODES) return false;
+        q.addLast(now);
+        return true;
     }
 
     /** Remembers the player's current username. Safe to call from any thread, but does disk I/O. */
@@ -84,7 +131,7 @@ public class LinkStore {
         do {
             code = String.format("%06d", random.nextInt(1_000_000));
         } while (pendingDiscordCodes.containsKey(code));
-        pendingDiscordCodes.put(code, new PendingDiscordCode(discordId, Instant.now().plusSeconds(CODE_TTL_SECONDS)));
+        pendingDiscordCodes.put(code, new PendingDiscordCode(discordId, Instant.now().plusSeconds(policy.codeSeconds())));
         return code;
     }
 
@@ -93,17 +140,25 @@ public class LinkStore {
      * linked, or null if the code is unknown/expired. Failed attempts count per player UUID.
      */
     public synchronized String redeemDiscordCode(String code, UUID uuid, String name) {
+        return redeemFromMinecraft(code, uuid, name).discordId();
+    }
+
+    /** {@link #redeemDiscordCode} with the reason when nothing was linked. */
+    public synchronized Redeemed redeemFromMinecraft(String code, UUID uuid, String name) {
+        if (!policy.open()) return new Redeemed(Outcome.CLOSED, null, null, 0);
         purgeExpired();
         String key = uuid.toString();
         PendingDiscordCode pending = pendingDiscordCodes.remove(code);
         if (pending == null) {
             failedAttempts.computeIfAbsent(key, k -> new ArrayDeque<>()).addLast(Instant.now());
-            return null;
+            return new Redeemed(Outcome.BAD_CODE, null, null, 0);
         }
         failedAttempts.remove(key);
+        long wait = relinkWait(uuid, pending.discordId());
+        if (wait > 0) return new Redeemed(Outcome.COOLDOWN, null, null, wait);
         recordPlayer(uuid, name);
         link(uuid, pending.discordId());
-        return pending.discordId();
+        return new Redeemed(Outcome.LINKED, uuid, pending.discordId(), 0);
     }
 
     /** Creates a fresh 6-digit code for the player, replacing any earlier one. */
@@ -114,7 +169,7 @@ public class LinkStore {
         do {
             code = String.format("%06d", random.nextInt(1_000_000));
         } while (pendingCodes.containsKey(code));
-        pendingCodes.put(code, new PendingCode(uuid, Instant.now().plusSeconds(CODE_TTL_SECONDS)));
+        pendingCodes.put(code, new PendingCode(uuid, Instant.now().plusSeconds(policy.codeSeconds())));
         return code;
     }
 
@@ -131,28 +186,71 @@ public class LinkStore {
      * or null if the code is unknown/expired. Failed attempts are counted per Discord user.
      */
     public synchronized UUID redeemCode(String code, String discordId) {
+        return redeemFromDiscord(code, discordId).uuid();
+    }
+
+    /** {@link #redeemCode} with the reason when nothing was linked. */
+    public synchronized Redeemed redeemFromDiscord(String code, String discordId) {
+        if (!policy.open()) return new Redeemed(Outcome.CLOSED, null, null, 0);
         purgeExpired();
         PendingCode pending = pendingCodes.remove(code);
         if (pending == null) {
             failedAttempts.computeIfAbsent(discordId, k -> new ArrayDeque<>()).addLast(Instant.now());
-            return null;
+            return new Redeemed(Outcome.BAD_CODE, null, null, 0);
         }
         failedAttempts.remove(discordId);
+        long wait = relinkWait(pending.uuid(), discordId);
+        if (wait > 0) return new Redeemed(Outcome.COOLDOWN, null, null, wait);
         link(pending.uuid(), discordId);
-        return pending.uuid();
+        return new Redeemed(Outcome.LINKED, pending.uuid(), discordId, 0);
+    }
+
+    /** Seconds before this pair may be linked; 0 = now. Reads the history of both accounts. */
+    public synchronized long relinkWait(UUID uuid, String discordId) {
+        long cooldown = policy.relinkCooldownSeconds();
+        if (cooldown <= 0) return 0;
+        long now = Instant.now().getEpochSecond();
+        return Math.max(LinkRules.relinkWait(history(uuid, 20), uuid, discordId, now, cooldown),
+                LinkRules.relinkWait(historyOf(discordId, 20), uuid, discordId, now, cooldown));
+    }
+
+    /** Newest first. */
+    public List<HistoryRow> history(UUID uuid, int limit) {
+        return db.query("SELECT id, uuid, discord_id, action, actor, created_at FROM mc_link_history WHERE uuid = ? ORDER BY id DESC LIMIT ?",
+                LinkStore::historyRow, uuid.toString(), limit);
+    }
+
+    /** Newest first. */
+    public List<HistoryRow> historyOf(String discordId, int limit) {
+        return db.query("SELECT id, uuid, discord_id, action, actor, created_at FROM mc_link_history WHERE discord_id = ? ORDER BY id DESC LIMIT ?",
+                LinkStore::historyRow, discordId, limit);
+    }
+
+    private static HistoryRow historyRow(java.sql.ResultSet r) throws java.sql.SQLException {
+        return new HistoryRow(r.getLong(1), UUID.fromString(r.getString(2)), r.getString(3), r.getString(4), r.getString(5), r.getLong(6));
+    }
+
+    private void writeHistory(String uuid, String discordId, String action, String actor, long at) {
+        db.update("INSERT INTO mc_link_history(uuid, discord_id, action, actor, created_at) VALUES (?, ?, ?, ?, ?)",
+                uuid, discordId, action, actor, at);
     }
 
     private void link(UUID uuid, String discordId) {
         // One-to-one: drop any other link involving this player or this Discord account.
-        List<String> previous = db.query("SELECT discord_id FROM links WHERE uuid = ? OR discord_id = ?",
-                row -> row.getString(1), uuid.toString(), discordId);
-        for (String old : previous) {
-            if (!old.equals(discordId)) displaced.add(old);
+        List<String[]> previous = db.query("SELECT discord_id, uuid FROM links WHERE uuid = ? OR discord_id = ?",
+                row -> new String[] {row.getString(1), row.getString(2)}, uuid.toString(), discordId);
+        for (String[] old : previous) {
+            if (!old[0].equals(discordId)) displaced.add(old[0]);
         }
+        long now = Instant.now().getEpochSecond();
         db.transaction(() -> {
+            for (String[] old : previous) {
+                if (!old[0].equals(discordId) || !old[1].equals(uuid.toString())) writeHistory(old[1], old[0], "REPLACED", "self", now);
+            }
+            writeHistory(uuid.toString(), discordId, "LINK", "self", now);
             db.update("DELETE FROM links WHERE discord_id = ? OR uuid = ?", discordId, uuid.toString());
             db.update("INSERT INTO links(uuid, discord_id, linked_at) VALUES (?, ?, ?)",
-                    uuid.toString(), discordId, Instant.now().getEpochSecond());
+                    uuid.toString(), discordId, now);
         });
         nameCache.clear();
     }
@@ -169,9 +267,32 @@ public class LinkStore {
         return db.query("SELECT discord_id FROM links", row -> row.getString(1));
     }
 
-    public synchronized void unlink(UUID uuid) {
-        db.update("DELETE FROM links WHERE uuid = ?", uuid.toString());
+    /** The player (or their Discord account) removes the link themselves. */
+    public void unlink(UUID uuid) {
+        unlink(uuid, "UNLINK", "self");
+    }
+
+    /** Staff remove a link. This also ends the relink wait of both accounts, so a wrong link can be put right at once. */
+    public void staffUnlink(UUID uuid, String actor) {
+        unlink(uuid, "STAFF_UNLINK", actor);
+    }
+
+    private synchronized void unlink(UUID uuid, String action, String actor) {
+        String discordId = getDiscordId(uuid);
+        db.transaction(() -> {
+            if (discordId != null) writeHistory(uuid.toString(), discordId, action, actor, Instant.now().getEpochSecond());
+            db.update("DELETE FROM links WHERE uuid = ?", uuid.toString());
+        });
+        // A code made before the unlink must not bring the link back.
+        pendingCodes.values().removeIf(p -> p.uuid().equals(uuid));
+        if (discordId != null) pendingDiscordCodes.values().removeIf(p -> p.discordId().equals(discordId));
         nameCache.clear();
+    }
+
+    /** Unix seconds of the current link, or 0 when not linked. */
+    public synchronized long linkedAt(UUID uuid) {
+        Long at = db.queryOne("SELECT linked_at FROM links WHERE uuid = ?", row -> row.getLong(1), uuid.toString());
+        return at == null ? 0 : at;
     }
 
     public synchronized UUID getUuidByDiscordId(String discordId) {

@@ -29,6 +29,16 @@ public class WhitelistStore {
                 r -> new Request(UUID.fromString(r.getString(1)), r.getString(2), r.getLong(3), r.getString(4)));
     }
 
+    /** Marks this player's pending request decided. Returns it, or null when there is none (or somebody was faster). */
+    public Request decide(UUID uuid, boolean approve, String by, long now) {
+        Request req = db.queryOne("SELECT uuid, name, requested_at, status FROM mc_whitelist_requests WHERE uuid = ? AND status = 'PENDING'",
+                r -> new Request(UUID.fromString(r.getString(1)), r.getString(2), r.getLong(3), r.getString(4)), uuid.toString());
+        if (req == null) return null;
+        int changed = db.update("UPDATE mc_whitelist_requests SET status = ?, decided_by = ?, decided_at = ? WHERE uuid = ? AND status = 'PENDING'",
+                approve ? "APPROVED" : "DENIED", by, now, uuid.toString());
+        return changed > 0 ? req : null;
+    }
+
     /** Marks the newest pending request with this name decided. Returns it, or null when there is none. */
     public Request decide(String name, boolean approve, String by, long now) {
         Request req = db.queryOne("SELECT uuid, name, requested_at, status FROM mc_whitelist_requests WHERE name = ? COLLATE NOCASE"

@@ -80,7 +80,7 @@ public class MassbanCommand implements BotCommand {
                 }
                 event.getGuild().ban(UserSnowflake.fromId(id), 0, TimeUnit.SECONDS).reason(reason).queue(
                         unused -> {
-                            moderationStore.addEntry(event.getGuild().getId(), id, "MASSBAN", reason, author.getUser().getName());
+                            moderationStore.addEntry(event.getGuild().getId(), id, "MASSBAN", reason, author.getUser().getName(), author.getId(), null);
                             succeeded.incrementAndGet();
                             done.run();
                         },

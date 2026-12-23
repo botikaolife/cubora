@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased: MAJOR-III-01 one identity on Minecraft and Discord (not live-tested)
+### Added
+- Ten cross-platform modules. They are on by default but do nothing until staff or the player set them up. Copying punishments and moving money from Discord each have their own switch, which ships off.
+  - `accounts`: `/link` and `/unlink` now follow owner settings: how long a code works and how long to wait before moving to another account. Code requests are limited. `/account` shows your link, its history and your privacy choices.
+  - `playercards`: `/player` shows one card per linked player, as far as they allow it. Staff can look up and unlink players.
+  - `ranksync`: `/ranksync` connects Minecraft ranks and teams to Discord roles, in one or both directions. Roles can also give Minecraft permissions from an allow list. Admin and staff permissions are always refused.
+  - `modsync`: `/modsync history` shows Discord and Minecraft cases together. Bans and mutes can be copied either way, with one switch per direction. A copy needs the same right on the other side, and only copies are lifted automatically.
+  - `mcappeals`: `/mcappeal` lets linked players appeal from Discord, even while banned. Staff decide there or in Minecraft, from the same list.
+  - `eventsync`: `/events` in Minecraft lists Discord events and takes answers. Players who are going get a reminder in game.
+  - `notifications`: `/notify` lets each player choose private messages about payments, auctions, mail, appeals, events and punishments, with quiet hours.
+  - `mcfeeds`: `/mcfeeds` posts punishments, reports, appeals, staff actions, whitelist requests, achievements, auctions and bounties in chosen channels. Staff feeds are refused in channels everyone can read.
+  - `discordmoney`: `/money balance|history|top`, and, when the owner allows it, `pay`, `give` and `take` with a confirm button and a daily payment limit.
+  - `remote`: `/remote` for maintenance, announcements, whitelist requests and kick, mute, warn, freeze or message. It needs a staff tier and, by default, a linked account.
+- Migration v14 adds link history, privacy, role links, copied punishments, notifications, feeds and Discord payments.
+- New permission `minecord.events` (everyone by default).
+- Before release, test on a server: link, unlink and try to link another account within the wait; give and remove a connected role on both sides, then unlink; turn on each `/modsync` direction and ban, mute and lift with test accounts, including someone already banned on Discord; appeal while banned; answer an event in game; get a notification while offline and inside quiet hours; try a staff feed in a public channel; pay from Discord twice quickly and over the limit; start and end maintenance with `/remote`; and switch each module off to check its commands disappear.
+
 ## Unreleased: MAJOR-II-01 Discord community (not live-tested)
 ### Added
 - Fourteen Discord modules. Each is on for the plugin by default and does nothing in a server until staff set it up there. Each can also be switched off for one server with `/modules disable`, which removes its commands there and keeps its data.

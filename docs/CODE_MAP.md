@@ -16,6 +16,7 @@ Active product: `plugin/`. Package root: `plugin/src/main/java/com/mcserver/disc
 | `commands/` | Discord commands, shared command context and slash-command specs |
 | `modcmd/`, `admin/`, `community/`, `support/`, `automod/`, `bridge/`, `linking/`, `setup/`, `pvp/` | Discord and cross-platform feature areas |
 | `guild/` | MAJOR-II Discord community modules. `CommunityWiring` builds and binds them; `GuildModules` (per-server switches), `GuildConfig` (typed per-server settings), `Interactions` (button/select/modal router, ids `mc:<key>:...`), `DiscordTasks` (timer thread), `Staff`, `RoleSafety`, `DiscordAudit`. One sub-package per module: `verify`, `roles`, `profile`, `cases`, `antiraid`, `logs`, `tickets`, `giveaway`, `suggest`, `starboard`, `events`, `apps`, `voice`, `status` |
+| `cross/` | MAJOR-III cross-platform modules. `CrossWiring` builds and binds them; `CrossModules` (ids, switches), `CrossContext` (who is this, staff tier, both audit trails, worker threads), `Cursors` (how far a feed or sync has read), `Confirmations` (single-use buttons). `SyncRule`/`RankSync`/`RankGrants` for ranks, teams, roles and permissions, `ModSync`/`MirrorStore` for bans and mutes, `Notifier` for private messages, plus one command class per module |
 | `db/` | SQLite database, migrations and row mapping |
 | `resources/plugin.yml` | Bukkit/Paper commands and permissions |
 | `resources/config.yml` | Default plugin configuration |
