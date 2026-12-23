@@ -597,6 +597,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
                 return needed;
             }
         }
+        if (by instanceof Player) Msg.info(by, "Making the world. The server pauses for 5 to 20 seconds.");
         String problem = kind == WorldKind.PLOTS ? plots.makeWorld(by.getName()) : kind == WorldKind.SKYBLOCK ? islands.makeWorld(by.getName()) : load(e) ? null : "The world could not be created (see the server log).";
         if (problem != null) {
             book.forget(id);

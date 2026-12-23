@@ -10,7 +10,7 @@ The module `worlds` puts several game worlds on one server: survival beside Skyb
 /worlds create skyblock
 ```
 
-The server pauses for a few seconds while a world is made. With the first extra world the [hub](CODE_MAP.md) is switched on and built as a lobby, and every world gets a figure there (`worlds.lobby` switches this off).
+The server pauses for 5 to 20 seconds while a world is made, and its log may say that it did not respond; that is Minecraft looking for a good spawn. With the first extra world the [hub](CODE_MAP.md) is switched on and built as a lobby, and every world gets a figure there (`worlds.lobby` switches this off).
 
 | Kind | What it is | Starts without |
 |---|---|---|

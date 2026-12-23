@@ -231,8 +231,8 @@ Both corners set from your selection. Next: /mine create <name>.
 bought
 Bought listing #{1} for {2}.
 Bought {1} {2} for {3}.
-Bought {1}x {2} for {3}.
 bought {1}x {2} for {3}.
+Bought {1}x {2} for {3}.
 Bring a player to you (staff)
 Brought {1} to you.
 Browse kits
@@ -602,8 +602,8 @@ Last time it did not run: {1}.
 Leader
 Leader: promote, demote, leader <member> | set <open|friendlyfire|officerbank> <on|off> | tag <tag> | describe <text> | withdraw <amount> | disband
 Leaderboard
-leave
 Leave
+leave
 Leave or disband
 Leave the clan
 Leave the party
@@ -662,6 +662,7 @@ Make them the leader
 Make your own commands and short names
 Make, check and put back copies of Cubora's data and the worlds
 Making a backup{1}...
+Making the world. The server pauses for 5 to 20 seconds.
 Mark two corners in one world first: /mine pos1 and /mine pos2.
 Member
 Members
@@ -799,8 +800,8 @@ Nothing was recorded yet.
 Nothing was rolled back. Fix the cause or use /settings.
 Nothing was sent: no announcement is set, or nobody online may see one.
 Now: §f{1}
-off
 Off
+off
 off.
 Off: {1}
 Offer less
@@ -1138,8 +1139,8 @@ Stand on a full block, with nothing where your feet are.
 Stand on faction land first.
 Stand on your island first.
 Stand outside the mine, so refills don't bury anyone.
-start
 Start
+start
 Start a clan
 Start a party
 Start the mine ladder again with a higher prestige
