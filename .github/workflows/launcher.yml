@@ -44,7 +44,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        # GitHub often has no free Mac with an Apple chip. The Intel one builds both files and tries the Intel one.
+        os: [windows-latest, macos-15-intel, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults:
@@ -84,7 +85,7 @@ jobs:
       - name: Try it on macOS
         if: runner.os == 'macOS'
         run: |
-          hdiutil attach "dist/MineCord-Launcher-macOS-$(uname -m).dmg" -mountpoint /tmp/minecord-dmg -nobrowse -quiet
+          hdiutil attach "dist/MineCord-Launcher-macOS-${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}.dmg" -mountpoint /tmp/minecord-dmg -nobrowse -quiet
           cp -R "/tmp/minecord-dmg/MineCord Launcher.app" "$RUNNER_TEMP/"
           node tools/try-app.js "$RUNNER_TEMP/MineCord Launcher.app/Contents/MacOS/MineCord Launcher"
       - name: Try it on Linux
