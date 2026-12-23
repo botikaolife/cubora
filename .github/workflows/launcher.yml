@@ -44,8 +44,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        # GitHub often has no free Mac with an Apple chip. The Intel one builds both files and tries the Intel one.
+        os: [windows-latest, macos-15-intel, ubuntu-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
@@ -71,6 +73,33 @@ jobs:
         run: npm version "$VERSION" --no-git-tag-version --allow-same-version
       - run: npm test
       - run: npm run dist
+      # The finished download is installed like a user would, and sets up, starts and stops a real server.
+      - name: Try it on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Start-Process dist/MineCord-Launcher-Windows.exe -ArgumentList '/S' -Wait
+          $app = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'MineCord Launcher.exe' | Select-Object -First 1
+          node tools/try-app.js $app.FullName
+          exit $LASTEXITCODE
+      - name: Try it on macOS
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach "dist/MineCord-Launcher-macOS-${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}.dmg" -mountpoint /tmp/minecord-dmg -nobrowse -quiet
+          cp -R "/tmp/minecord-dmg/MineCord Launcher.app" "$RUNNER_TEMP/"
+          node tools/try-app.js "$RUNNER_TEMP/MineCord Launcher.app/Contents/MacOS/MineCord Launcher"
+      - name: Try it on Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb ./dist/MineCord-Launcher-Linux.deb
+          xvfb-run -a node tools/try-app.js "$(command -v minecord-launcher)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-${{ matrix.os }}
+          path: launcher/screenshots/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: launcher-${{ matrix.os }}

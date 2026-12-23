@@ -1,7 +1,7 @@
 {
   "name": "minecord-launcher",
   "productName": "MineCord Launcher",
-  "version": "1.0.0-SNAPSHOT",
+  "version": "1.0.0-beta.1",
   "private": true,
   "description": "Set up and run a MineCord Minecraft server with its Discord bot, on your own computer.",
   "license": "MIT",

@@ -6,7 +6,7 @@
 
     <groupId>com.mcserver</groupId>
     <artifactId>minecord</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.0.0-beta.1</version>
     <name>Minecord</name>
     <packaging>jar</packaging>
 
@@ -17,7 +17,7 @@
         <jda.version>5.6.1</jda.version>
         <sqlite.version>3.45.3.0</sqlite.version>
         <!-- The same source gives the same jar, byte for byte. Change it with each release. -->
-        <project.build.outputTimestamp>2026-12-22T00:00:00Z</project.build.outputTimestamp>
+        <project.build.outputTimestamp>2026-12-23T00:00:00Z</project.build.outputTimestamp>
     </properties>
 
     <repositories>

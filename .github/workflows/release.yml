@@ -84,20 +84,37 @@ jobs:
       version: ${{ needs.check.outputs.version }}
 
   publish:
-    needs: build
+    needs: [check, build]
+    # GitHub does not always have a free Mac. Then the rest is published without the macOS files;
+    # "Re-run failed jobs" on the same run adds them later.
+    if: ${{ !cancelled() && needs.check.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+
+      - name: Take the release notes from the changelog
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          awk -v head="## [$VERSION]" 'index($0, "## ") == 1 { on = index($0, head) == 1; next } on' CHANGELOG.md > notes.md
+          test -s notes.md
+
       - uses: actions/download-artifact@v4
         with:
           path: files
+          pattern: '{launcher-*,minecord-plugin}'
           merge-multiple: true
 
       - name: Write the checksums
         working-directory: files
         run: |
           set -euo pipefail
+          # Each file is only there when its build and its try-out passed.
+          ls minecord.jar MineCord-Launcher-Windows.exe MineCord-Launcher-Linux.deb MineCord-Launcher-Linux.AppImage
           sha256sum minecord.jar > minecord.jar.sha256
           sha256sum MineCord-Launcher-* > launcher-checksums.txt
 
@@ -106,5 +123,8 @@ jobs:
         with:
           tag_name: ${{ inputs.tag }}
           files: files/*
-          generate_release_notes: true
+          name: MineCord ${{ needs.check.outputs.version }}
+          body_path: notes.md
+          # The download links in the README point to the latest release, so betas count too.
+          make_latest: true
           fail_on_unmatched_files: true

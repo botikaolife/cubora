@@ -223,7 +223,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 **Done when:** integrations are independently toggleable and optional, API compatibility is documented, migrations are safe, and the release can be reproduced and manually approved.
 
-**Status:** IMPLEMENTED IN SOURCE (2026-12-22), not released. Modules `vault`, `placeholders`, `luckperms`, `bedrock`, `worldedit`, `regions`, `language` and `datamove` (off by default) and `api` (on). `/integrations`, `/minecord check`, `/minecord report`, a copy of the database before each upgrade, a byte-for-byte repeatable build, and the documents in `docs/`. No migration. Tried on Paper 1.20.1 and 1.21.11 with test players and on 26.3 and 26.4.1 from the console, with the real Vault, PlaceholderAPI, LuckPerms, WorldEdit, FastAsyncWorldEdit, WorldGuard and EssentialsX on the versions that `COMPATIBILITY.md` lists, and a stand-in for Floodgate. Limits: LuckPerms is only read, Vault's shared banks are not offered, Bedrock players get no native forms, Discord replies stay English, and there is no event for changed balances. Before the first release, the test list in `RELEASING.md` has to be done with a real bot and real players.
+**Status:** IMPLEMENTED IN SOURCE (2026-12-22). Modules `vault`, `placeholders`, `luckperms`, `bedrock`, `worldedit`, `regions`, `language` and `datamove` (off by default) and `api` (on). `/integrations`, `/minecord check`, `/minecord report`, a copy of the database before each upgrade, a byte-for-byte repeatable build, and the documents in `docs/`. No migration. Tried on Paper 1.20.1 and 1.21.11 with test players and on 26.3 and 26.4.1 from the console, with the real Vault, PlaceholderAPI, LuckPerms, WorldEdit, FastAsyncWorldEdit, WorldGuard and EssentialsX on the versions that `COMPATIBILITY.md` lists, and a stand-in for Floodgate. Limits: LuckPerms is only read, Vault's shared banks are not offered, Bedrock players get no native forms, Discord replies stay English, and there is no event for changed balances. Before the first release, the test list in `RELEASING.md` has to be done with a real bot and real players.
 
 ## Follow-up: ranks, shops, menus and team games
 
@@ -235,7 +235,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 ## Follow-up: launcher
 
-**Status:** IMPLEMENTED IN SOURCE (2026-12-23), not released. A desktop app in `launcher/` that sets up and runs a server on the owner's computer, and hands out the plugin for hosting providers. Run on Linux with real Paper servers; the Windows and macOS builds still need a try. Not built: signed installers, more than one server, controlling a server at a provider.
+**Status:** IMPLEMENTED IN SOURCE (2026-12-23). A desktop app in `launcher/` that sets up and runs a server on the owner's computer, and hands out the plugin for hosting providers. Run on Linux with real Paper servers; the Windows and macOS builds still need a try. Not built: signed installers, more than one server, controlling a server at a provider.
 
 ---
 
