@@ -9,8 +9,6 @@ MineCord currently ships as a Paper plugin with an embedded JDA Discord bot. The
 | Run the server and the bot on your own computer, without knowing how servers work | The **launcher** for [Windows](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Windows.exe), Mac ([Apple chip](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-macOS-arm64.dmg) or [Intel](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-macOS-x64.dmg)), [Ubuntu, Debian and Mint](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.deb) or [other Linux](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.AppImage). See [`docs/LAUNCHER.md`](docs/LAUNCHER.md) |
 | Use a hosting provider such as FalixNodes, or a Paper server you already have | Only the **plugin**, [`minecord.jar`](https://github.com/botikaolife/minecord/releases/latest/download/minecord.jar). Go on reading here |
 
-These links work from the first release on. Until then, build from source.
-
 ## Requirements
 
 - A Paper server, 1.20.1 or newer. Paper 26.4 is still alpha, so support there is best effort.
@@ -54,7 +52,7 @@ Disabling a module should retain its data. Do not manually delete tables or conf
 
 ## Profiles and modules
 
-The target product includes editable presets for Friends SMP, Creator/YouTuber SMP, Lifesteal, Survival, Hardcore, Creative/Building, Factions, Skyblock, Prison, Minigames, Roleplay and Custom. Not every preset or module is available in the current early-stage build. Check `docs/ROADMAP.md` and `docs/FEATURE_CATALOG.md` before planning a production setup.
+`/profiles` has ready-made settings for Friends SMP, Creator/YouTuber SMP, Lifesteal, Survival, Hardcore, Creative/Building, Factions, Skyblock, Prison, Minigames, Roleplay and Custom. Everything can be changed afterwards with `/settings`. `docs/FEATURE_CATALOG.md` lists every feature.
 
 ## Before you open the server
 

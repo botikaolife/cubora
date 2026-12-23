@@ -5,14 +5,12 @@ Only the owner releases. Nothing here happens by itself: a pushed tag does not p
 ## Before
 
 1. All pull requests of the version are merged into `main`.
-2. In `plugin/pom.xml`, set `<version>` without `-SNAPSHOT`, and `project.build.outputTimestamp` to today.
-3. In `CHANGELOG.md`, gather the "Unreleased" sections under `## [1.0.0] - <date>`.
+2. In `plugin/pom.xml`, set `<version>` (the launcher takes it from the tag), and `project.build.outputTimestamp` to today.
+3. In `CHANGELOG.md`, write what is new for users under `## [<version>] - <date>`. This text becomes the release page.
 4. `cd plugin && mvn -B -q verify` passes. Building the same source twice gives the same jar (`sha256sum target/minecord.jar`).
 5. `python3 tools/list-permissions.py` names no problem.
 6. Go through the list below on a test server and note the results in [BUILD_LOG.md](BUILD_LOG.md).
-7. Optional: run **Manual CI** under Actions on GitHub.
-
-8. Run **Launcher installers** under Actions on GitHub and try the file for each system you can. The launcher takes its version from the release tag.
+7. Run **Launcher installers** under Actions on GitHub. It runs the plugin tests, installs the launcher on Windows, macOS and Linux and lets it start a real server. Its screenshots are at the bottom of the run.
 
 ## Test list
 
@@ -33,16 +31,9 @@ Things that automatic tests can't show. Do them once with a real bot and at leas
 
 ## Release
 
-1. Create the tag on `main`, for example `v1.0.0`, and push it.
+1. Create the tag on `main`, for example `v1.0.0-beta.2`, and push it.
 2. On GitHub: Actions, **Manual Release**, Run workflow. Enter the tag and choose `yes`.
 3. The workflow stops unless the tag is on `main`, matches the version in the pom and has a section in the changelog. It runs all tests, builds the launcher for each system and publishes everything with checksums.
 4. Check the download, then announce it.
-5. Set the next version with `-SNAPSHOT` in the pom.
 
 If a release turns out to be broken, don't replace its jar. Mark it as a pre-release with a note, fix the problem and release the next number.
-
-## Listing it on plugin sites
-
-Draft pages are in [listings/](listings/).
-
-A listing needs: the name and the summary from `plugin.yml`, the supported versions from [COMPATIBILITY.md](COMPATIBILITY.md), the licence (MIT), a link to the source, and a note that the jar connects to Discord when a token is set. Minecord sends no statistics anywhere.

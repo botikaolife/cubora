@@ -38,7 +38,7 @@ Done when: the version's line in [COMPATIBILITY.md](COMPATIBILITY.md) says what 
 
 ### Try the launcher on Windows or macOS
 
-One task each for Windows 10, Windows 11, a Mac with an Apple chip and a Mac with Intel. It has only been run on Linux so far. You need an installer, so this task opens with the first release or when the maintainer shares one.
+One task each for Windows 10, Windows 11, a Mac with an Apple chip and a Mac with Intel. An automatic test installs it and starts a server on each system, but no person has used it on Windows or a Mac yet.
 
 Done when: you followed [LAUNCHER.md](LAUNCHER.md) from the download to joining your own server, and wrote in the issue what worked, what did not and which step was unclear.
 
