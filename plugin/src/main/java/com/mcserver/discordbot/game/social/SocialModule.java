@@ -87,6 +87,15 @@ public final class SocialModule implements CommandExecutor, TabCompleter, Listen
         return list != null && list.containsKey(speaker) && settings.getBoolean("social.ignore");
     }
 
+    /** Shows a private group message (party or clan chat) to staff with social spy on who are not in the group. */
+    public void spy(java.util.Collection<UUID> group, String line) {
+        if (!settings.getBoolean("social.socialspy")) return;
+        for (UUID id : spies) {
+            Player spy = group.contains(id) ? null : Bukkit.getPlayer(id);
+            if (spy != null) spy.sendMessage("\u00a78[Spy] " + line);
+        }
+    }
+
     private void load(Player p) {
         UUID id = p.getUniqueId();
         Tasks.db(plugin, db, () -> new Object[] {store.ignores(id), store.nickname(id)}, loaded -> {

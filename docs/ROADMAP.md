@@ -120,7 +120,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 **Done when:** every shared action resolves the linked identity, checks permissions in the target system, handles offline/unavailable states and records an audit event.
 
-**Status:** IMPLEMENTED IN SOURCE (2026-12-21). Ten modules, each with a plugin-wide switch: `accounts`, `playercards`, `ranksync`, `modsync`, `mcappeals`, `eventsync`, `notifications`, `mcfeeds`, `discordmoney` and `remote`. All except `eventsync` can also be switched per server with `/modules`. Copying punishments, paying from Discord and staff balance changes ship off. Migration v14. Maven green (1020 tests); not live-tested. Reused from earlier work and not rebuilt: the chat, join, death and server-status bridge (`/bridge`) and the Minecraft status commands. Limits: Discord's own timeout button is not copied to Minecraft (only the bot's `/mute` is), and `/modules` is at Discord's 25-choice limit, so the next Discord module needs that option turned into an autocomplete.
+**Status:** IMPLEMENTED IN SOURCE (2026-12-21). Ten modules, each with a plugin-wide switch: `accounts`, `playercards`, `ranksync`, `modsync`, `mcappeals`, `eventsync`, `notifications`, `mcfeeds`, `discordmoney` and `remote`. All except `eventsync` can also be switched per server with `/modules`. Copying punishments, paying from Discord and staff balance changes ship off. Migration v14. Maven green (1020 tests); not live-tested. Reused from earlier work and not rebuilt: the chat, join, death and server-status bridge (`/bridge`) and the Minecraft status commands. Limits: Discord's own timeout button is not copied to Minecraft (only the bot's `/mute` is).
 
 # MAJOR IV — Any server type, one configurable platform
 
@@ -153,7 +153,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 **Done when:** membership and permissions remain consistent, invitations are abuse-resistant, and group data survives disabling the feature.
 
-**Status:** planned
+**Status:** IMPLEMENTED IN SOURCE (2026-12-22). Four modules: `friends`, `parties` and `clans` in Minecraft (all off by default) and `clansync` on Discord, which does nothing until an admin runs `/clan setup`. Migration v16. Maven green (1089 tests). The Minecraft side was played through with test players on Paper 1.20.1 and 1.21.11; the Discord side is not live-tested. "Teams", "clans" and "guilds" are one system, not three. Not built: menus for these commands, parties that survive a restart, and parties on Discord. The bank of a disbanded clan is paid to its leader and does not come back when staff restore the clan.
 
 # MAJOR VI — Events, arenas and replayable gameplay
 

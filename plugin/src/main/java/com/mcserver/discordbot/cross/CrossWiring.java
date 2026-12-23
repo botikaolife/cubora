@@ -3,6 +3,8 @@ package com.mcserver.discordbot.cross;
 import com.mcserver.discordbot.commands.BotCommand;
 import com.mcserver.discordbot.commands.ModuleCommands;
 import com.mcserver.discordbot.game.GameplayModule;
+import com.mcserver.discordbot.game.clan.ClanStore;
+import com.mcserver.discordbot.game.economy.EconomyStore;
 import com.mcserver.discordbot.guild.DiscordTasks;
 import com.mcserver.discordbot.guild.Interactions;
 import com.mcserver.discordbot.guild.events.EventCommand;
@@ -99,6 +101,13 @@ public final class CrossWiring {
         RemoteCommand remote = new RemoteCommand(ctx);
         interactions.register(RemoteCommand.KEY, CrossModules.REMOTE, remote);
         bind(CrossModules.REMOTE, null, remote);
+
+        ClanSyncStore clanLinks = new ClanSyncStore(ctx.db);
+        ClanStore clans = new ClanStore(ctx.db, new EconomyStore(ctx.db)); // only read from: Minecraft decides about clans
+        ClanSync clanSync = new ClanSync(ctx, clanLinks, clans);
+        listeners.add(clanSync);
+        ctx.game.clans().relay(clanSync);
+        bind(CrossModules.CLANSYNC, ctx.tasks.repeating("Clans on Discord", 60, clanSync::tick), new ClanCommand(ctx, clanLinks, clans, clanSync));
     }
 
     private void bind(String moduleId, ModuleLifecycle extra, BotCommand... commands) {

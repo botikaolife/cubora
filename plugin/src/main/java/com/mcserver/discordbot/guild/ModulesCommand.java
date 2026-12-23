@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.guild;
 
+import com.mcserver.discordbot.commands.AutoCompletes;
 import com.mcserver.discordbot.commands.BotCommand;
 import com.mcserver.discordbot.commands.CommandContext;
 import com.mcserver.discordbot.commands.ReplyPolicy;
@@ -10,7 +11,9 @@ import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
+import net.dv8tion.jda.api.events.interaction.command.CommandAutoCompleteInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
+import net.dv8tion.jda.api.interactions.commands.Command;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.CommandData;
@@ -21,6 +24,7 @@ import net.dv8tion.jda.api.interactions.commands.build.SubcommandData;
 import java.time.Instant;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -29,7 +33,7 @@ import java.util.stream.Collectors;
  * the community modules trust, the least permissions the bot needs for each module (and which it is missing), and
  * the recent audit trail. Needs Manage Server, checked when the command runs.
  */
-public class ModulesCommand implements BotCommand, SlashCapable {
+public class ModulesCommand implements BotCommand, SlashCapable, AutoCompletes {
 
     private final GuildModules modules;
     private final GuildConfig config;
@@ -59,8 +63,8 @@ public class ModulesCommand implements BotCommand, SlashCapable {
 
     @Override
     public CommandData getSlashData() {
-        OptionData module = new OptionData(OptionType.STRING, "module", "The module", true);
-        for (String id : modules.modules()) module.addChoice(modules.displayName(id), id);
+        // Suggested while typing: there are more modules than the 25 fixed choices Discord allows.
+        OptionData module = new OptionData(OptionType.STRING, "module", "The module; start typing its name", true, true);
         return Commands.slash("modules", "Switch Discord modules for this server and check the bot's permissions")
                 .addSubcommands(
                         new SubcommandData("list", "Show every Discord module and whether it works here"),
@@ -72,6 +76,27 @@ public class ModulesCommand implements BotCommand, SlashCapable {
                                                 .addChoice("add", "add").addChoice("remove", "remove").addChoice("clear", "clear"),
                                         new OptionData(OptionType.ROLE, "role", "The role (not needed for clear)", false)),
                         new SubcommandData("audit", "Show the latest staff actions taken through the community modules"));
+    }
+
+    @Override
+    public void complete(CommandAutoCompleteInteractionEvent event) {
+        String typed = event.getFocusedOption().getValue();
+        event.replyChoices(matching(typed).stream().map(id -> new Command.Choice(modules.displayName(id), id)).toList()).queue(ok -> { }, err -> { });
+    }
+
+    /** Module ids whose id or name contains what was typed, at most as many as Discord shows. */
+    List<String> matching(String typed) {
+        String wanted = typed.trim().toLowerCase(Locale.ROOT);
+        return modules.modules().stream().filter(id -> id.contains(wanted) || modules.displayName(id).toLowerCase(Locale.ROOT).contains(wanted))
+                .limit(OptionData.MAX_CHOICES).toList();
+    }
+
+    /** The module meant by an id or a name typed in full, or null. */
+    String resolve(String text) {
+        if (text == null) return null;
+        String wanted = text.trim();
+        for (String id : modules.modules()) if (id.equalsIgnoreCase(wanted) || modules.displayName(id).equalsIgnoreCase(wanted)) return id;
+        return null;
     }
 
     @Override
@@ -107,8 +132,8 @@ public class ModulesCommand implements BotCommand, SlashCapable {
     }
 
     private void toggle(SlashCommandInteractionEvent event, Guild guild, boolean on) {
-        String id = event.getOption("module", OptionMapping::getAsString);
-        if (id == null || !modules.knows(id)) {
+        String id = resolve(event.getOption("module", OptionMapping::getAsString));
+        if (id == null) {
             Interactions.reply(event, "Please pick a module from the list.");
             return;
         }

@@ -38,11 +38,17 @@ public final class ChatModule implements Listener, CommandExecutor, TabCompleter
 
     private final SettingsService settings;
     private final RankManager ranks;
+    private java.util.function.Function<UUID, String> clanTag = u -> "";
     private final Set<UUID> local = ConcurrentHashMap.newKeySet();
 
     public ChatModule(SettingsService settings, RankManager ranks) {
         this.settings = settings;
         this.ranks = ranks;
+    }
+
+    /** What {@code {clan}} shows for a player; read by the chat thread. */
+    public void clanTag(java.util.function.Function<UUID, String> tag) {
+        this.clanTag = tag;
     }
 
     public void clear() {
@@ -67,13 +73,14 @@ public final class ChatModule implements Listener, CommandExecutor, TabCompleter
         }
         boolean colours = settings.getBoolean("chat.colours") && player.hasPermission(COLOUR);
         String rank = rankName(player);
+        String clan = clanTag.apply(player.getUniqueId());
         String format = settings.get("chat.format");
         String world = player.getWorld().getName();
         String name = player.getDisplayName();
         boolean isLocal = radius > 0 && local.contains(player.getUniqueId()) && !ChatFormat.shout(
                 PlainTextComponentSerializer.plainText().serialize(event.originalMessage()));
         event.renderer((source, displayName, message, viewer) -> {
-            String line = ChatFormat.render(format, name, rank, world,
+            String line = ChatFormat.render(format, name, rank, clan, world,
                     PlainTextComponentSerializer.plainText().serialize(message), colours);
             return LegacyComponentSerializer.legacySection().deserialize((isLocal ? "\u00a78[L] " : "") + line);
         });

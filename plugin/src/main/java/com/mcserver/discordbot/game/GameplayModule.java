@@ -56,6 +56,8 @@ import com.mcserver.discordbot.game.chat.ChatModule;
 import com.mcserver.discordbot.game.chat.VisualsListener;
 import com.mcserver.discordbot.game.claim.ClaimModule;
 import com.mcserver.discordbot.game.claim.ClaimStore;
+import com.mcserver.discordbot.game.clan.ClanStore;
+import com.mcserver.discordbot.game.clan.ClansModule;
 import com.mcserver.discordbot.game.mail.MailCommand;
 import com.mcserver.discordbot.game.mail.MailStore;
 import com.mcserver.discordbot.game.faction.FactionStore;
@@ -145,7 +147,7 @@ public final class GameplayModule {
 
     public record Services(GameConfig config, SettingsService settings, EconomyService economy, RankManager ranks, ModService mod,
                            SanctionStore sanctions, com.mcserver.discordbot.game.mod.AppealDesk appeals, AuditLog audit,
-                           PlayerDirectory directory, StatsStore stats, StaffModule staff, WhitelistStore whitelist) { }
+                           PlayerDirectory directory, StatsStore stats, StaffModule staff, WhitelistStore whitelist, ClansModule clans) { }
 
     private final boolean recordNames;
     private final SettingsService settings;
@@ -438,6 +440,25 @@ public final class GameplayModule {
         modules.bind("roleplay", listenerModule(roleplay, roleplay::start, roleplay::stop));
         for (String name : List.of("character", "ooc", "emote", "roll")) bind(name, "roleplay", roleplay);
 
+        // ---- MAJOR-V: friends, parties and clans. Each works without the others and ships switched off. ----------
+        com.mcserver.discordbot.game.group.Privacy privacy = new com.mcserver.discordbot.game.group.Privacy(db);
+        com.mcserver.discordbot.game.group.GroupChat.Focus focus = new com.mcserver.discordbot.game.group.GroupChat.Focus();
+        com.mcserver.discordbot.game.friend.FriendsModule friends = new com.mcserver.discordbot.game.friend.FriendsModule(plugin, db, settings,
+                new com.mcserver.discordbot.game.friend.FriendStore(db), directory, privacy, social, teleports, tpa, () -> running("tpa"));
+        privacy.friends(friends::areFriends);
+        modules.bind("friends", listenerModule(friends, friends::start, friends::stop));
+        bind("friend", "friends", friends);
+
+        com.mcserver.discordbot.game.party.PartiesModule parties = new com.mcserver.discordbot.game.party.PartiesModule(plugin, settings, privacy,
+                social, teleports, focus, roleplay::speaking);
+        modules.bind("parties", listenerModule(parties.listeners(), parties::start, parties::stop));
+        bind("party", "parties", parties);
+
+        ClansModule clans = new ClansModule(plugin, db, config, settings, new ClanStore(db, economyStore), privacy, social, teleports, audit, focus, roleplay::speaking);
+        modules.bind("clans", listenerModule(clans.listeners(), clans::start, clans::stop));
+        bind("clan", "clans", clans);
+        chat.clanTag(clans::chatTag);
+
         bind("minecord", null, new AdminCommand());
         bind("help", null, new HelpMenuCommand(plugin, settings));
         SettingsAdmin settingsAdmin = new SettingsAdmin(settings, modules, msg -> plugin.getLogger().warning(msg));
@@ -449,7 +470,7 @@ public final class GameplayModule {
         ProfileService profiles = new ProfileService(settingsAdmin, settings, new ProfileStore(db), () -> java.time.Instant.now().getEpochSecond());
         bind("profiles", null, new ProfileCommand(profiles, audit, plugin.getDataFolder(), plugin.getLogger()));
         services = new Services(config, settings, economy, ranks, modService, sanctionStore, appealDesk, audit,
-                directory, statsStore, staff, whitelistStore);
+                directory, statsStore, staff, whitelistStore, clans);
         plugin.getLogger().info("Gameplay systems ready (" + settings.registry().modules().stream()
                 .filter(m -> m.side() == com.mcserver.discordbot.settings.ModuleSide.MINECRAFT).count() + " Minecraft modules).");
     }

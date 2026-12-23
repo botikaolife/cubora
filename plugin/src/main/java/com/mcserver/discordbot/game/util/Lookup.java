@@ -36,6 +36,13 @@ public final class Lookup {
         return out;
     }
 
+    /** Online names without players {@code viewer} cannot see (vanished staff). */
+    public static List<String> visibleTo(Player viewer) {
+        List<String> out = new ArrayList<>();
+        for (Player p : Bukkit.getOnlinePlayers()) if (viewer.canSee(p)) out.add(p.getName());
+        return out;
+    }
+
     /** The options that start with what was typed last (any case). */
     public static List<String> matching(Iterable<String> options, String[] args) {
         String typed = args.length == 0 ? "" : args[args.length - 1].toLowerCase(Locale.ROOT);

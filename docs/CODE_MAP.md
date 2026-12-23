@@ -20,6 +20,7 @@ Active product: `plugin/`. Package root: `plugin/src/main/java/com/mcserver/disc
 | `settings/Profile*`, `settings/BuiltInProfiles.java`, `game/profile/` | MAJOR-IV server profiles: presets, YAML format, versions, plan/apply/undo, and the `/profiles` command and menu. `settings/ModeModules.java` declares the mode modules and their settings |
 | `game/mode/` | Hearts, hardcore lives, world rules, and what the world-based modes share: `LandGuard` (protection events; plots, islands and factions extend it), `ModeWorlds` (generated worlds), `CreativeKeeper` (survival items kept aside), `BlockJobs` (large block changes over several ticks), `Grid` |
 | `game/plot/`, `game/island/`, `game/mine/`, `game/faction/`, `game/roleplay/` | One package per game mode |
+| `game/friend/`, `game/party/`, `game/clan/`, `game/group/` | MAJOR-V social modules, declared in `settings/SocialModules.java`. Each has a `Book` (memory, main thread) and, except parties, a `Store` (SQLite). `group/` holds what they share: `AskLimits` (invitations), `Privacy`, `GroupChat` and `GroupPvp`. The Discord side is `cross/ClanSync`, `ClanSyncStore` and `ClanCommand` |
 | `db/` | SQLite database, migrations and row mapping |
 | `resources/plugin.yml` | Bukkit/Paper commands and permissions |
 | `resources/config.yml` | Default plugin configuration |

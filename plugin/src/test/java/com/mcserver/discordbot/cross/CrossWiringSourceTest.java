@@ -46,8 +46,6 @@ class CrossWiringSourceTest {
             for (String c : d.commands()) assertTrue(SlashText.NATIVE_COMMANDS.contains(c), c);
             assertFalse(d.botPermissions().contains(Permission.ADMINISTRATOR), d.id());
         }
-        // /modules offers one choice per module (community, cross-platform, leveling, automod); Discord allows 25.
-        assertTrue(CrossModules.withCommunity().size() + 2 <= 25, "make the /modules option an autocomplete before adding another module");
         for (String off : List.of("discordmoney.pay", "discordmoney.staff", "discordmoney.pay-offline", "notifications.default-on")) {
             assertEquals("false", r.setting(off).defaultValue(), off + " ships off");
         }
@@ -67,7 +65,7 @@ class CrossWiringSourceTest {
 
     @Test
     void staffCommandsCheckTheTierAndAuditAndButtonsCheckAgain() throws IOException {
-        for (String f : List.of("PlayerCommand", "RankSyncCommand", "ModSyncCommand", "McAppealCommand", "MoneyCommand", "RemoteCommand", "FeedsCommand")) {
+        for (String f : List.of("PlayerCommand", "RankSyncCommand", "ModSyncCommand", "McAppealCommand", "MoneyCommand", "RemoteCommand", "FeedsCommand", "ClanCommand")) {
             String s = source("cross/" + f + ".java");
             assertTrue(s.contains(".atLeast("), f + " checks the staff tier");
             assertTrue(s.contains("ctx.audit("), f + " audits");
@@ -123,7 +121,7 @@ class CrossWiringSourceTest {
         String s = source("DiscordBotPlugin.java");
         assertTrue(s.contains("crossWiring.start(") && s.contains("crossWiring.listeners()") && s.contains("crossWiring.shutdown()"));
         String wiring = source("cross/CrossWiring.java");
-        for (String module : List.of("ACCOUNTS", "CARDS", "RANKSYNC", "MODSYNC", "APPEALS", "EVENTSYNC", "NOTIFY", "FEEDS", "MONEY", "REMOTE")) {
+        for (String module : List.of("ACCOUNTS", "CARDS", "RANKSYNC", "MODSYNC", "APPEALS", "EVENTSYNC", "NOTIFY", "FEEDS", "MONEY", "REMOTE", "CLANSYNC")) {
             assertTrue(wiring.contains("bind(CrossModules." + module), module);
         }
     }
