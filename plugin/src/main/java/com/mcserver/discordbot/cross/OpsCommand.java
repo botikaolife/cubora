@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.cross;
 
+import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import com.mcserver.discordbot.admin.Tier;
 import com.mcserver.discordbot.bridge.BridgeFormat;
 import com.mcserver.discordbot.commands.SlashCapable;
@@ -30,7 +31,7 @@ import net.dv8tion.jda.api.interactions.commands.build.CommandData;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import net.dv8tion.jda.api.interactions.commands.build.SubcommandData;
-import net.dv8tion.jda.api.interactions.components.buttons.Button;
+import net.dv8tion.jda.api.components.buttons.Button;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -84,7 +85,7 @@ public final class OpsCommand implements CrossCommand, SlashCapable, Interaction
                 var message = channel.sendMessage((s.status().equals("OPEN") ? "🔎 **" : "⚠️ **") + OpsAlerts.Kind.label(s.kind()) + "** " + CrossContext.clip(plain(s.text()), 1800))
                         .setAllowedMentions(List.<Message.MentionType>of());
                 if (s.status().equals("OPEN")) {
-                    message = message.addActionRow(Button.success(Interactions.id(KEY, "handled", s.id()), "Handled"), Button.secondary(Interactions.id(KEY, "dismiss", s.id()), "It was nothing"));
+                    message = message.addComponents(ActionRow.of(Button.success(Interactions.id(KEY, "handled", s.id()), "Handled"), Button.secondary(Interactions.id(KEY, "dismiss", s.id()), "It was nothing")));
                 }
                 message.queue(ok -> { }, err -> { });
             } catch (RuntimeException e) {

@@ -1,11 +1,12 @@
 package com.mcserver.discordbot.admin;
 
+import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import com.mcserver.discordbot.commands.ReplyPolicy;
 import com.mcserver.discordbot.commands.CommandContext;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
-import net.dv8tion.jda.api.interactions.components.buttons.Button;
+import net.dv8tion.jda.api.components.buttons.Button;
 
 import java.math.BigInteger;
 import java.security.SecureRandom;
@@ -40,9 +41,9 @@ public final class ConfirmManager extends ListenerAdapter {
         event.getChannel()
                 .sendMessage(prompt + "\nOnly <@" + userId + "> can answer. Expires in " + TTL_SECONDS + " seconds.")
                 .setAllowedMentions(List.<Message.MentionType>of())
-                .setActionRow(
+                .setComponents(ActionRow.of(
                         Button.danger(PREFIX + ":" + token + ":yes", "Confirm"),
-                        Button.secondary(PREFIX + ":" + token + ":no", "Cancel"))
+                        Button.secondary(PREFIX + ":" + token + ":no", "Cancel")))
                 .queue();
     }
 

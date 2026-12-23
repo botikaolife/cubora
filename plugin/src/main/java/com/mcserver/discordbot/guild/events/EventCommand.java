@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.guild.events;
 
+import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import com.mcserver.discordbot.commands.BotCommand;
 import com.mcserver.discordbot.commands.CommandContext;
 import com.mcserver.discordbot.commands.SlashCapable;
@@ -23,7 +24,7 @@ import net.dv8tion.jda.api.interactions.commands.build.CommandData;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import net.dv8tion.jda.api.interactions.commands.build.SubcommandData;
-import net.dv8tion.jda.api.interactions.components.buttons.Button;
+import net.dv8tion.jda.api.components.buttons.Button;
 
 import java.util.Collections;
 import java.util.EnumSet;
@@ -178,7 +179,7 @@ public class EventCommand implements BotCommand, SlashCapable, Interactions.Hand
         String description = event.getOption("description", "", OptionMapping::getAsString);
         long id = store.create(g, channel.getId(), event.getUser().getId(), title, description, startsAt);
         EventStore.Event e = store.find(g, id);
-        channel.sendMessageEmbeds(card(e).build()).setActionRow(buttons(id))
+        channel.sendMessageEmbeds(card(e).build()).setComponents(ActionRow.of(buttons(id)))
                 .queue(msg -> {
                     store.setMessage(id, msg.getId());
                     audit.record(g, event.getUser().getId(), "event.create", "#" + id, title);

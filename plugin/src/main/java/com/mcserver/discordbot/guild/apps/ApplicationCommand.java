@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.guild.apps;
 
+import net.dv8tion.jda.api.components.label.Label;
 import com.mcserver.discordbot.commands.BotCommand;
 import com.mcserver.discordbot.commands.CommandContext;
 import com.mcserver.discordbot.commands.SlashCapable;
@@ -28,11 +29,11 @@ import net.dv8tion.jda.api.interactions.commands.build.CommandData;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import net.dv8tion.jda.api.interactions.commands.build.SubcommandData;
-import net.dv8tion.jda.api.interactions.components.ActionRow;
-import net.dv8tion.jda.api.interactions.components.buttons.Button;
-import net.dv8tion.jda.api.interactions.components.text.TextInput;
-import net.dv8tion.jda.api.interactions.components.text.TextInputStyle;
-import net.dv8tion.jda.api.interactions.modals.Modal;
+import net.dv8tion.jda.api.components.actionrow.ActionRow;
+import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.components.textinput.TextInput;
+import net.dv8tion.jda.api.components.textinput.TextInputStyle;
+import net.dv8tion.jda.api.modals.Modal;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -182,7 +183,7 @@ public class ApplicationCommand implements BotCommand, SlashCapable, Interaction
                 }
                 channel.sendMessageEmbeds(EmbedUtil.base().setTitle("Apply: " + formName)
                                 .setDescription("Press the button to fill in the " + formName + " application.").build())
-                        .setActionRow(Button.primary(Interactions.id(KEY, "open", formName), "Apply"))
+                        .setComponents(ActionRow.of(Button.primary(Interactions.id(KEY, "open", formName), "Apply")))
                         .queue(ok -> Interactions.reply(event, "Posted in " + channel.getAsMention() + "."),
                                 err -> Interactions.reply(event, "Couldn't post: " + err.getMessage()));
             }
@@ -218,7 +219,7 @@ public class ApplicationCommand implements BotCommand, SlashCapable, Interaction
         List<String> qs = TicketForm.questions(questions(guild.getId(), form));
         Modal.Builder modal = Modal.create(Interactions.id(KEY, "submit", form), "Application: " + form);
         for (int i = 0; i < qs.size(); i++) {
-            modal.addComponents(ActionRow.of(TextInput.create("q" + i, qs.get(i), TextInputStyle.PARAGRAPH)
+            modal.addComponents(Label.of(qs.get(i), TextInput.create("q" + i, TextInputStyle.PARAGRAPH)
                     .setRequired(true).setMaxLength(1000).build()));
         }
         event.replyModal(modal.build()).queue();
@@ -275,7 +276,7 @@ public class ApplicationCommand implements BotCommand, SlashCapable, Interaction
             return;
         }
         event.replyModal(Modal.create(Interactions.id(KEY, "reason", a.id(), to.name()), (to == ApplicationStore.Status.ACCEPTED ? "Accept" : "Deny") + " #" + a.id())
-                .addComponents(ActionRow.of(TextInput.create("reason", "Reason (sent to the applicant)", TextInputStyle.PARAGRAPH)
+                .addComponents(Label.of("Reason (sent to the applicant)", TextInput.create("reason", TextInputStyle.PARAGRAPH)
                         .setRequired(false).setMaxLength(500).build())).build()).queue();
     }
 
@@ -304,7 +305,7 @@ public class ApplicationCommand implements BotCommand, SlashCapable, Interaction
             ApplicationStore.Application a = store.find(guild.getId(), id);
             TextChannel review = config.channel(guild, REVIEW_CHANNEL);
             if (review != null && review.canTalk()) {
-                review.sendMessageEmbeds(card(a).build()).setActionRow(reviewButtons(id))
+                review.sendMessageEmbeds(card(a).build()).setComponents(ActionRow.of(reviewButtons(id)))
                         .setAllowedMentions(EnumSet.noneOf(Message.MentionType.class)).queue(ok -> { }, err -> { });
             }
             Interactions.reply(event, "Your application #" + id + " was sent. You'll get a direct message when it is decided.");

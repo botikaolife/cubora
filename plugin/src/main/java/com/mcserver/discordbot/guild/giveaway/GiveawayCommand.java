@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.guild.giveaway;
 
+import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import com.mcserver.discordbot.commands.BotCommand;
 import com.mcserver.discordbot.commands.CommandContext;
 import com.mcserver.discordbot.commands.SlashCapable;
@@ -26,7 +27,7 @@ import net.dv8tion.jda.api.interactions.commands.build.CommandData;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import net.dv8tion.jda.api.interactions.commands.build.SubcommandData;
-import net.dv8tion.jda.api.interactions.components.buttons.Button;
+import net.dv8tion.jda.api.components.buttons.Button;
 
 import java.security.SecureRandom;
 import java.util.Collections;
@@ -181,7 +182,7 @@ public class GiveawayCommand implements BotCommand, SlashCapable, Interactions.H
         long id = store.create(guild.getId(), channel.getId(), member.getId(), prize, winners, role == null ? null : role.getId(), linked, endsAt);
         GiveawayStore.Giveaway g = store.find(guild.getId(), id);
         channel.sendMessageEmbeds(card(g, 0).build())
-                .setActionRow(Button.success(Interactions.id(KEY, "enter", id), "🎉 Enter"))
+                .setComponents(ActionRow.of(Button.success(Interactions.id(KEY, "enter", id), "🎉 Enter")))
                 .queue(msg -> {
                     store.setMessage(id, msg.getId());
                     audit.record(guild.getId(), member.getId(), "giveaway.start", "#" + id, prize);

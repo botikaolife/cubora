@@ -14,7 +14,7 @@
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- If the build breaks after a JDA bump, set this back to 5.0.0 first -->
-        <jda.version>5.6.1</jda.version>
+        <jda.version>6.7.0</jda.version>
         <sqlite.version>3.45.3.0</sqlite.version>
         <!-- The same source gives the same jar, byte for byte. Change it with each release. -->
         <project.build.outputTimestamp>2026-12-23T00:00:00Z</project.build.outputTimestamp>

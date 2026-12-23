@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.setup;
 
+import net.dv8tion.jda.api.components.label.Label;
 import com.mcserver.discordbot.commands.BotCommand;
 import com.mcserver.discordbot.commands.ReplyPolicy;
 import com.mcserver.discordbot.commands.CommandContext;
@@ -20,13 +21,13 @@ import net.dv8tion.jda.api.interactions.callbacks.IMessageEditCallback;
 import net.dv8tion.jda.api.interactions.callbacks.IReplyCallback;
 import net.dv8tion.jda.api.interactions.commands.build.CommandData;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
-import net.dv8tion.jda.api.interactions.components.ActionRow;
-import net.dv8tion.jda.api.interactions.components.buttons.Button;
-import net.dv8tion.jda.api.interactions.components.selections.SelectOption;
-import net.dv8tion.jda.api.interactions.components.selections.StringSelectMenu;
-import net.dv8tion.jda.api.interactions.components.text.TextInput;
-import net.dv8tion.jda.api.interactions.components.text.TextInputStyle;
-import net.dv8tion.jda.api.interactions.modals.Modal;
+import net.dv8tion.jda.api.components.actionrow.ActionRow;
+import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.components.selections.SelectOption;
+import net.dv8tion.jda.api.components.selections.StringSelectMenu;
+import net.dv8tion.jda.api.components.textinput.TextInput;
+import net.dv8tion.jda.api.components.textinput.TextInputStyle;
+import net.dv8tion.jda.api.modals.Modal;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -323,9 +324,9 @@ public class SetupCommand extends ListenerAdapter implements BotCommand, SlashCa
             }
             case "rename" -> {
                 if (key == null) break;
-                TextInput name = TextInput.create("name", "New name", TextInputStyle.SHORT)
+                TextInput name = TextInput.create("name", TextInputStyle.SHORT)
                         .setRequiredRange(1, 100).setValue(editor.item(key).name()).build();
-                event.replyModal(Modal.create(EDIT + "rename", "Rename").addComponents(ActionRow.of(name)).build()).queue();
+                event.replyModal(Modal.create(EDIT + "rename", "Rename").addComponents(Label.of("New name", name)).build()).queue();
                 return;
             }
             case "clearname" -> {
