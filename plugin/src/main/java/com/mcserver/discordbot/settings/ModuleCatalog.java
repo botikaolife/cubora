@@ -137,6 +137,8 @@ public final class ModuleCatalog {
         r.requires("crates", "economy");
         gameplay(r, "backpacks", "Backpacks", "A personal storage inventory: /backpack.", false);
         for (String feeder : java.util.List.of("rewards", "jobs", "quests")) r.suggests(feeder, "achievements", "seasons");
+        // MAJOR-IV: mode mechanics and per-world rules. Off by default; see ModeModules.
+        ModeModules.register(r);
         r.register(new ModuleDefinition("leveling", "Leveling", "Chat XP, levels, /rank and /leaderboard on Discord.",
                 ModuleSide.DISCORD, true, "features.leveling"));
         r.define(SettingDefinition.integer("leveling.xp-per-message", "leveling", 15, 1, 1000, "leveling.xp-per-message",

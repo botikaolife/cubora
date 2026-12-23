@@ -1,0 +1,144 @@
+package com.mcserver.discordbot.game.mode;
+
+import com.mcserver.discordbot.db.Database;
+import org.bukkit.Bukkit;
+import org.bukkit.GameRule;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.WorldCreator;
+import org.bukkit.block.Biome;
+import org.bukkit.generator.BiomeProvider;
+import org.bukkit.generator.ChunkGenerator;
+import org.bukkit.generator.WorldInfo;
+import org.bukkit.plugin.Plugin;
+
+import java.io.File;
+import java.util.List;
+import java.util.Random;
+
+/**
+ * The worlds the plot and island modules own. A world is only made when staff ask for it with
+ * {@code admin createworld}; after that it is loaded whenever its module starts. Its layout (plot size, road) is stored
+ * with it, so changing the setting later cannot shift existing plots. Worlds are never deleted. Main thread only.
+ */
+public final class ModeWorlds {
+
+    public enum Kind {
+        PLOTS("minecord_plots"), ISLANDS("minecord_islands");
+
+        final String world;
+
+        Kind(String world) {
+            this.world = world;
+        }
+    }
+
+    public record Layout(String world, int size, int gap) { }
+
+    /** Y of the ground in the plot world. */
+    public static final int GROUND = 64;
+    private static final int BEDROCK = 40;
+
+    private final Plugin plugin;
+    private final Database db;
+
+    public ModeWorlds(Plugin plugin, Database db) {
+        this.plugin = plugin;
+        this.db = db;
+    }
+
+    /** True for a world made by one of the modes, whether or not it is switched on. */
+    public static boolean reserved(String world) {
+        for (Kind k : Kind.values()) if (k.world.equalsIgnoreCase(world)) return true;
+        return false;
+    }
+
+    /** The layout of a world that was created earlier, or null. A single small read. */
+    public Layout layout(Kind kind) {
+        return db.queryOne("SELECT world, size, gap FROM mc_mode_worlds WHERE kind = ?", r -> new Layout(r.getString(1), r.getInt(2), r.getInt(3)), kind.name());
+    }
+
+    /** Loads the world of a layout; null when Bukkit refuses. */
+    public World load(Kind kind, Layout layout) {
+        World loaded = Bukkit.getWorld(layout.world());
+        if (loaded != null) return loaded;
+        ChunkGenerator generator = kind == Kind.PLOTS ? new PlotGenerator(layout.size(), layout.gap()) : new VoidGenerator();
+        World world = new WorldCreator(layout.world()).generator(generator).generateStructures(false).createWorld();
+        if (world == null) {
+            plugin.getLogger().warning("The world " + layout.world() + " could not be loaded.");
+            return null;
+        }
+        if (kind == Kind.PLOTS) {
+            world.setGameRule(GameRule.DO_MOB_SPAWNING, false);
+            world.setGameRule(GameRule.DO_FIRE_TICK, false);
+            world.setGameRule(GameRule.MOB_GRIEFING, false);
+        }
+        return world;
+    }
+
+    /**
+     * Makes the world of a kind for the first time.
+     *
+     * @return null when it worked, or the reason it did not
+     */
+    public String create(Kind kind, int size, int gap, long now) {
+        if (layout(kind) != null) return "That world already exists.";
+        if (new File(Bukkit.getWorldContainer(), kind.world).exists()) {
+            return "There is already a folder called " + kind.world + " on the server that Minecord did not make. Move it away first.";
+        }
+        Layout layout = new Layout(kind.world, size, gap);
+        if (load(kind, layout) == null) return "The world could not be created (see the server log).";
+        db.update("INSERT INTO mc_mode_worlds(kind, world, size, gap, created_at) VALUES (?,?,?,?,?)", kind.name(), layout.world(), size, gap, now);
+        return null;
+    }
+
+    /** The block the plot world has at a place before anyone builds there. */
+    public static Material original(int x, int y, int z, int size, int road) {
+        if (y < BEDROCK || y > GROUND) return Material.AIR;
+        if (y == BEDROCK) return Material.BEDROCK;
+        if (Grid.plotAt(x, z, size, road) == null) return Material.SMOOTH_STONE;
+        return y == GROUND ? Material.GRASS_BLOCK : Material.DIRT;
+    }
+
+    private static class VoidGenerator extends ChunkGenerator {
+        @Override
+        public BiomeProvider getDefaultBiomeProvider(WorldInfo info) {
+            return new BiomeProvider() {
+                @Override public Biome getBiome(WorldInfo i, int x, int y, int z) { return Biome.PLAINS; }
+                @Override public List<Biome> getBiomes(WorldInfo i) { return List.of(Biome.PLAINS); }
+            };
+        }
+
+        @Override
+        public Location getFixedSpawnLocation(World world, Random random) {
+            return new Location(world, 0.5, GROUND + 1, 0.5);
+        }
+    }
+
+    private static final class PlotGenerator extends VoidGenerator {
+        private final int size;
+        private final int road;
+
+        PlotGenerator(int size, int road) {
+            this.size = size;
+            this.road = road;
+        }
+
+        @Override
+        public void generateNoise(WorldInfo info, Random random, int chunkX, int chunkZ, ChunkData data) {
+            for (int x = 0; x < 16; x++) {
+                for (int z = 0; z < 16; z++) {
+                    for (int y = BEDROCK; y <= GROUND; y++) data.setBlock(x, y, z, original(chunkX * 16 + x, y, chunkZ * 16 + z, size, road));
+                }
+            }
+        }
+
+        /** In the middle of the road beside plot 0,0. */
+        @Override
+        public Location getFixedSpawnLocation(World world, Random random) {
+            return new Location(world, -road / 2.0, GROUND + 1, -road / 2.0);
+        }
+    }
+
+}

@@ -58,6 +58,24 @@ import com.mcserver.discordbot.game.claim.ClaimModule;
 import com.mcserver.discordbot.game.claim.ClaimStore;
 import com.mcserver.discordbot.game.mail.MailCommand;
 import com.mcserver.discordbot.game.mail.MailStore;
+import com.mcserver.discordbot.game.faction.FactionStore;
+import com.mcserver.discordbot.game.faction.FactionsModule;
+import com.mcserver.discordbot.game.island.IslandStore;
+import com.mcserver.discordbot.game.island.IslandsModule;
+import com.mcserver.discordbot.game.mine.MineStore;
+import com.mcserver.discordbot.game.mine.MinesModule;
+import com.mcserver.discordbot.game.mode.CreativeKeeper;
+import com.mcserver.discordbot.game.mode.EliminationGuard;
+import com.mcserver.discordbot.game.mode.HardcoreModule;
+import com.mcserver.discordbot.game.mode.HeartsModule;
+import com.mcserver.discordbot.game.mode.LifeStore;
+import com.mcserver.discordbot.game.mode.ModeWorlds;
+import com.mcserver.discordbot.game.mode.WorldRulesModule;
+import com.mcserver.discordbot.game.plot.PlotStore;
+import com.mcserver.discordbot.game.plot.PlotsModule;
+import com.mcserver.discordbot.game.profile.ProfileCommand;
+import com.mcserver.discordbot.game.roleplay.RoleplayModule;
+import com.mcserver.discordbot.game.roleplay.RoleplayStore;
 import com.mcserver.discordbot.game.mod.AppealCommands;
 import com.mcserver.discordbot.game.mod.AppealStore;
 import com.mcserver.discordbot.game.mod.SanctionCommands;
@@ -74,6 +92,8 @@ import com.mcserver.discordbot.settings.CommandOwners;
 import com.mcserver.discordbot.settings.ModuleLifecycle;
 import com.mcserver.discordbot.settings.MinecraftSetup;
 import com.mcserver.discordbot.settings.ModuleManager;
+import com.mcserver.discordbot.settings.ProfileService;
+import com.mcserver.discordbot.settings.ProfileStore;
 import com.mcserver.discordbot.settings.SettingsAdmin;
 import com.mcserver.discordbot.settings.SettingsService;
 import com.mcserver.discordbot.settings.SetupStateStore;
@@ -117,6 +137,8 @@ public final class GameplayModule {
     private CommandGate commandGate;
     private com.mcserver.discordbot.game.jobs.JobsModule jobs;
     private com.mcserver.discordbot.game.quests.QuestsModule quests;
+    private IslandsModule islands;
+    private MinesModule mines;
 
     /** What the cross-platform modules (Discord side) use of the gameplay systems. Null until {@link #enable} finished. */
     private Services services;
@@ -372,6 +394,50 @@ public final class GameplayModule {
         modules.bind("backpacks", listenerModule(backpacks, () -> { }, backpacks::stop));
         bind("backpack", "backpacks", backpacks);
 
+        // ---- MAJOR-IV: server modes. All ship switched off; /profiles or /settings turns them on. --------------
+        WorldRulesModule worldRules = new WorldRulesModule(settings);
+        modules.bind("worldrules", listenerModule(worldRules, () -> { }, () -> { }));
+        bind("worldrules", "worldrules", worldRules);
+        java.util.function.BiPredicate<String, String> moneyOff = (world, moduleId) -> running("worldrules") && worldRules.moneyOff(world, moduleId);
+        commandGate.worldRules((world, moduleId) -> config.moduleOffInWorld(world, moduleId) || moneyOff.test(world, moduleId));
+        jobs.unpaidWorlds(world -> moneyOff.test(world, "jobs"));
+
+        // Always on, so nobody stays a spectator, or in creative with items kept aside, when a module is switched off.
+        LifeStore lifeStore = new LifeStore(db);
+        EliminationGuard elimination = new EliminationGuard(plugin, this::running);
+        plugin.getServer().getPluginManager().registerEvents(elimination, plugin);
+        HeartsModule hearts = new HeartsModule(plugin, db, settings, lifeStore, elimination, directory, audit);
+        modules.bind("hearts", listenerModule(hearts, hearts::start, hearts::stop));
+        bind("hearts", "hearts", hearts);
+        HardcoreModule hardcore = new HardcoreModule(plugin, db, settings, lifeStore, elimination, directory, audit);
+        modules.bind("hardcore", listenerModule(hardcore, hardcore::start, hardcore::stop));
+        bind("lives", "hardcore", hardcore);
+
+        ModeWorlds modeWorlds = new ModeWorlds(plugin, db);
+        PlotsModule plots = new PlotsModule(plugin, db, settings, new PlotStore(db), modeWorlds, teleports, directory, audit);
+        CreativeKeeper keeper = new CreativeKeeper(plugin, db, plots::creativeIn);
+        plots.keeper(keeper);
+        plugin.getServer().getPluginManager().registerEvents(keeper, plugin);
+        commandGate.playerRule(keeper::refusal);
+        modules.bind("plots", listenerModule(plots, plots::start, plots::stop));
+        bind("plot", "plots", plots);
+
+        islands = new IslandsModule(plugin, db, config, settings, new IslandStore(db, economyStore), modeWorlds, teleports, progression, deliveries, directory, audit);
+        modules.bind("islands", listenerModule(islands, islands::start, islands::stop));
+        bind("island", "islands", islands);
+
+        mines = new MinesModule(plugin, db, config, settings, new MineStore(db, economyStore), teleports, directory, audit);
+        modules.bind("mines", listenerModule(mines, mines::start, mines::stop));
+        for (String name : List.of("mine", "rankup", "prestige")) bind(name, "mines", mines);
+
+        FactionsModule factions = new FactionsModule(plugin, db, config, settings, new FactionStore(db, economyStore), teleports, modService, directory, audit);
+        modules.bind("factions", listenerModule(factions, factions::start, factions::stop));
+        bind("faction", "factions", factions);
+
+        RoleplayModule roleplay = new RoleplayModule(plugin, db, settings, new RoleplayStore(db), directory, audit);
+        modules.bind("roleplay", listenerModule(roleplay, roleplay::start, roleplay::stop));
+        for (String name : List.of("character", "ooc", "emote", "roll")) bind(name, "roleplay", roleplay);
+
         bind("minecord", null, new AdminCommand());
         bind("help", null, new HelpMenuCommand(plugin, settings));
         SettingsAdmin settingsAdmin = new SettingsAdmin(settings, modules, msg -> plugin.getLogger().warning(msg));
@@ -380,10 +446,16 @@ public final class GameplayModule {
         MinecraftSetup minecraftSetup = new MinecraftSetup(settingsAdmin, new SetupStateStore(db), System::currentTimeMillis,
                 msg -> plugin.getLogger().warning(msg));
         bind("setup", null, new SetupCommand(minecraftSetup, new SetupMenus(minecraftSetup, config::describe), config::describe));
+        ProfileService profiles = new ProfileService(settingsAdmin, settings, new ProfileStore(db), () -> java.time.Instant.now().getEpochSecond());
+        bind("profiles", null, new ProfileCommand(profiles, audit, plugin.getDataFolder(), plugin.getLogger()));
         services = new Services(config, settings, economy, ranks, modService, sanctionStore, appealDesk, audit,
                 directory, statsStore, staff, whitelistStore);
         plugin.getLogger().info("Gameplay systems ready (" + settings.registry().modules().stream()
                 .filter(m -> m.side() == com.mcserver.discordbot.settings.ModuleSide.MINECRAFT).count() + " Minecraft modules).");
+    }
+
+    private boolean running(String moduleId) {
+        return modules.state(moduleId) == ModuleManager.State.RUNNING;
     }
 
     /** The shared gameplay services, or null when gameplay did not start. */
@@ -502,8 +574,10 @@ public final class GameplayModule {
                 activityRuntime.reload(); // applies the activity settings; after reconcile, so a module just switched on is not read twice
                 announceRuntime.reload(); // same for the announcements: re-reads the list and restarts the timer if the interval changed
                 protectRuntime.reload(); // and spawn protection: re-reads radius, worlds and actions
-                if (modules.state("jobs") == com.mcserver.discordbot.settings.ModuleManager.State.RUNNING) jobs.reload();
-                if (modules.state("quests") == com.mcserver.discordbot.settings.ModuleManager.State.RUNNING) quests.reload();
+                if (running("jobs")) jobs.reload();
+                if (running("quests")) quests.reload();
+                if (running("islands")) islands.reload();
+                if (running("mines")) mines.reload();
                 if (kitsRead && ranksRead) {
                     Msg.ok(sender, "Reloaded config.yml, kits.yml and ranks.yml. Limits, cooldowns, messages, kits, ranks and feature switches apply now.");
                 } else {

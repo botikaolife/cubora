@@ -33,6 +33,17 @@ public final class CommandGate implements Listener {
     private final CommandOwners owners;
     private final ModuleManager modules;
     private volatile java.util.function.BiPredicate<String, String> offInWorld = (world, module) -> false;
+    private volatile PlayerRule playerRule = (player, command, module) -> null;
+
+    /** Why a player may not use a command right now, or null. {@code module} is null for always-on commands. */
+    @FunctionalInterface
+    public interface PlayerRule {
+        String refusal(Player player, String command, String module);
+    }
+
+    public void playerRule(PlayerRule rule) {
+        this.playerRule = rule;
+    }
 
     /** Per-world overrides: {@code (world, moduleId) -> true} refuses that module's commands to players in that world. */
     public void worldRules(java.util.function.BiPredicate<String, String> rule) {
@@ -48,13 +59,10 @@ public final class CommandGate implements Listener {
 
     /** Attaches {@code executor} to {@code command}; if {@code moduleId} is non-null, the module gates it. */
     public void attach(PluginCommand command, String moduleId, CommandExecutor executor) {
-        if (moduleId == null) {
-            command.setExecutor(executor);
-            if (executor instanceof TabCompleter completer) command.setTabCompleter(completer);
-            return;
+        if (moduleId != null) {
+            owners.own(command.getName(), moduleId);
+            for (String alias : command.getAliases()) owners.own(alias, moduleId);
         }
-        owners.own(command.getName(), moduleId);
-        for (String alias : command.getAliases()) owners.own(alias, moduleId);
         Gated gated = new Gated(executor);
         command.setExecutor(gated);
         command.setTabCompleter(gated);
@@ -82,8 +90,9 @@ public final class CommandGate implements Listener {
         @Override
         public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
             String moduleId = owners.owner(command.getName());
-            String refusal = owners.refusal(command.getName(), modules.state(moduleId),
+            String refusal = moduleId == null ? null : owners.refusal(command.getName(), modules.state(moduleId),
                     sender.hasPermission(SettingsMenus.PERMISSION));
+            if (refusal == null && sender instanceof Player player) refusal = playerRule.refusal(player, command.getName(), moduleId);
             if (refusal != null) {
                 Msg.err(sender, refusal);
                 return true;
@@ -97,7 +106,7 @@ public final class CommandGate implements Listener {
 
         @Override
         public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-            if (!owners.allowed(command.getName(), modules::state)) return List.of();
+            if (owners.owner(command.getName()) != null && !owners.allowed(command.getName(), modules::state)) return List.of();
             return delegate instanceof TabCompleter completer ? completer.onTabComplete(sender, command, alias, args) : null;
         }
     }

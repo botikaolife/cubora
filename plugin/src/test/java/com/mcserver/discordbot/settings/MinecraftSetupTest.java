@@ -35,8 +35,10 @@ class MinecraftSetupTest {
     }
 
     /** Minecraft modules in the catalog, and how many of them ship switched on. */
-    private static final int MC_MODULES = 36;
+    private static final int MC_MODULES = 44;
     private static final int ON_BY_DEFAULT = 19;
+    /** The MAJOR-IV modes; no setup preset turns them on, a profile does. */
+    private static final int MODES = 8;
 
     private SettingsAdminTest.MapConfig config;
     private SettingsAdminTest.MemStore store;
@@ -135,7 +137,7 @@ class MinecraftSetupTest {
         setup.choose(again, "full");
         MinecraftSetup.Outcome back = setup.apply(again, "Alex");
         assertTrue(back.completed());
-        assertEquals(MC_MODULES - 2, back.changed().size());
+        assertEquals(MC_MODULES - MODES - 2, back.changed().size());
         assertTrue(on("economy"));
         assertEquals(2, fakes.get("economy").enabled, "started once at boot, once more by setup");
     }
@@ -220,7 +222,7 @@ class MinecraftSetupTest {
         // Economy fails, and the eleven economy add-ons the full preset turns on cannot start without it.
         assertEquals(12, out.failed().size(), out.failed().toString());
         assertTrue(out.failed().stream().anyMatch(f -> f.startsWith("Economy:")), out.failed().toString());
-        assertEquals(MC_MODULES - 14, out.changed().size(), "the other modules still switched");
+        assertEquals(MC_MODULES - MODES - 14, out.changed().size(), "the other modules still switched");
         assertFalse(on("economy"), "the failed module keeps its old state");
         assertFalse(setup.status().completed());
     }
@@ -309,7 +311,8 @@ class MinecraftSetupTest {
     void moduleIdListHasTheMinecraftModulesInOrder() {
         assertEquals(List.of("homes", "warps", "spawn", "tpa", "rtp", "economy", "trade", "kits", "stats", "moderation", "activity", "announcements", "protection",
                 "adminutils", "social", "mail", "chat", "chatfilter", "visuals", "staff", "reports", "appeals", "claims", "blocklog",
-                "rewards", "banknotes", "shop", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks"), setup.moduleIdList());
+                "rewards", "banknotes", "shop", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks",
+                "worldrules", "hearts", "hardcore", "plots", "islands", "mines", "factions", "roleplay"), setup.moduleIdList());
     }
 
     @Test

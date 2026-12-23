@@ -462,6 +462,67 @@ commands:
     usage: "/backpack"
     aliases: [bp]
     permission: minecord.backpack
+  profiles:
+    description: "Look at, preview, apply and undo server profiles"
+    usage: "/profiles [list | preview <id> | apply <id> | status | undo | help]"
+    permission: minecord.profiles
+  worldrules:
+    description: "Show which special rules each world has"
+    usage: "/worldrules"
+    permission: minecord.worldrules
+  hearts:
+    description: "Your hearts, the top list, withdrawing and reviving"
+    usage: "/hearts [player | top | withdraw [n] | revive <player>]"
+    permission: minecord.hearts
+  lives:
+    description: "Your lives, and giving one away"
+    usage: "/lives [player | top | give <player>]"
+    permission: minecord.lives
+  plot:
+    description: "Claim, visit, share and reset building plots"
+    usage: "/plot [claim | auto | home | info | trust <player> | reset | help]"
+    aliases: [plots]
+    permission: minecord.plots
+  island:
+    description: "Your skyblock island"
+    usage: "/island [create | home | invite <player> | upgrade | challenges | top | help]"
+    aliases: [is]
+    permission: minecord.islands
+  mine:
+    description: "List mines and go to one"
+    usage: "/mine [list | <name>]"
+    aliases: [mines]
+    permission: minecord.mines
+  rankup:
+    description: "Buy the next mine rank"
+    usage: "/rankup [list | top]"
+    permission: minecord.mines
+  prestige:
+    description: "Start the mine ladder again with a higher prestige"
+    usage: "/prestige"
+    permission: minecord.mines
+  faction:
+    description: "Factions: land, power, allies and enemies"
+    usage: "/faction [create <name> | join <faction> | claim | info | list | map | help]"
+    aliases: [f, factions]
+    permission: minecord.factions
+  character:
+    description: "Your roleplay characters"
+    usage: "/character [create <name> | use <name> | set name|age|bio <text> | list | view <player>]"
+    aliases: [char]
+    permission: minecord.roleplay
+  ooc:
+    description: "Talk out of character to everyone"
+    usage: "/ooc <message>"
+    permission: minecord.roleplay
+  emote:
+    description: "Describe what your character does"
+    usage: "/emote <action>"
+    permission: minecord.roleplay
+  roll:
+    description: "Roll dice for everyone nearby"
+    usage: "/roll [dice, like d20 or 2d6]"
+    permission: minecord.roleplay
 
 permissions:
   minecord.*:
@@ -602,6 +663,28 @@ permissions:
       minecord.crates.admin: true
       minecord.backpack: true
       minecord.backpack.large: true
+      minecord.profiles: true
+      minecord.worldrules: true
+      minecord.hearts: true
+      minecord.hearts.withdraw: true
+      minecord.hearts.revive: true
+      minecord.hearts.admin: true
+      minecord.lives: true
+      minecord.lives.give: true
+      minecord.lives.admin: true
+      minecord.plots: true
+      minecord.plots.admin: true
+      minecord.plots.bypass: true
+      minecord.islands: true
+      minecord.islands.admin: true
+      minecord.islands.bypass: true
+      minecord.mines: true
+      minecord.mines.admin: true
+      minecord.factions: true
+      minecord.factions.admin: true
+      minecord.factions.bypass: true
+      minecord.roleplay: true
+      minecord.roleplay.admin: true
   minecord.help:
     description: "Use /help"
     default: true
@@ -1007,4 +1090,70 @@ permissions:
     default: true
   minecord.backpack.large:
     description: "A 54-slot backpack"
+    default: op
+  minecord.profiles:
+    description: "Look at, edit, apply and undo server profiles"
+    default: op
+  minecord.worldrules:
+    description: "See the rules of each world"
+    default: op
+  minecord.hearts:
+    description: "See hearts"
+    default: true
+  minecord.hearts.withdraw:
+    description: "Turn a heart into an item"
+    default: true
+  minecord.hearts.revive:
+    description: "Revive an eliminated player with your hearts"
+    default: true
+  minecord.hearts.admin:
+    description: "Set hearts and revive players"
+    default: op
+  minecord.lives:
+    description: "See lives"
+    default: true
+  minecord.lives.give:
+    description: "Give one of your lives to someone"
+    default: true
+  minecord.lives.admin:
+    description: "Set lives"
+    default: op
+  minecord.plots:
+    description: "Claim and use plots"
+    default: true
+  minecord.plots.admin:
+    description: "Make the plot world and manage any plot"
+    default: op
+  minecord.plots.bypass:
+    description: "Build on every plot"
+    default: op
+  minecord.islands:
+    description: "Have an island"
+    default: true
+  minecord.islands.admin:
+    description: "Make the island world and delete islands"
+    default: op
+  minecord.islands.bypass:
+    description: "Build on every island"
+    default: op
+  minecord.mines:
+    description: "Use mines, /rankup and /prestige"
+    default: true
+  minecord.mines.admin:
+    description: "Make and change mines, and set mine ranks"
+    default: op
+  minecord.factions:
+    description: "Join and run a faction"
+    default: true
+  minecord.factions.admin:
+    description: "Disband factions, take land and set power"
+    default: op
+  minecord.factions.bypass:
+    description: "Build on every faction's land"
+    default: op
+  minecord.roleplay:
+    description: "Characters, /ooc, /emote and /roll"
+    default: true
+  minecord.roleplay.admin:
+    description: "Clear offensive characters"
     default: op

@@ -639,6 +639,155 @@ final class Migrations {
                             + " cents INTEGER NOT NULL CHECK (cents > 0),"
                             + " created_at INTEGER NOT NULL)",
                     "CREATE INDEX idx_dc_payments ON dc_payments(from_uuid, created_at)"
+            ),
+            // v15 (MAJOR-IV): server profiles with their versions and undo, and the data of the mode modules (hearts, lives,
+            // plots, islands, mines, factions, characters). Nothing here is deleted by a module being switched off.
+            List.of(
+                    "CREATE TABLE mc_profiles ("
+                            + " id TEXT PRIMARY KEY,"
+                            + " revision INTEGER NOT NULL,"
+                            + " deleted INTEGER NOT NULL DEFAULT 0)",
+                    "CREATE TABLE mc_profile_revisions ("
+                            + " profile_id TEXT NOT NULL,"
+                            + " revision INTEGER NOT NULL,"
+                            + " body TEXT NOT NULL,"
+                            + " actor TEXT NOT NULL,"
+                            + " created_at INTEGER NOT NULL,"
+                            + " PRIMARY KEY (profile_id, revision))",
+                    "CREATE TABLE mc_profile_applies ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " profile_id TEXT NOT NULL,"
+                            + " revision INTEGER NOT NULL,"
+                            + " actor TEXT NOT NULL,"
+                            + " applied_at INTEGER NOT NULL,"
+                            + " undone_at INTEGER)",
+                    "CREATE TABLE mc_profile_changes ("
+                            + " apply_id INTEGER NOT NULL,"
+                            + " key TEXT NOT NULL,"
+                            + " before TEXT,"
+                            + " after TEXT NOT NULL,"
+                            + " PRIMARY KEY (apply_id, key))",
+                    "CREATE TABLE mc_life_pools ("
+                            + " mode TEXT NOT NULL CHECK (mode IN ('HEARTS','LIVES')),"
+                            + " season TEXT NOT NULL,"
+                            + " uuid TEXT NOT NULL,"
+                            + " name TEXT NOT NULL,"
+                            + " amount INTEGER NOT NULL CHECK (amount >= 0),"
+                            + " kills INTEGER NOT NULL DEFAULT 0,"
+                            + " out_at INTEGER,"
+                            + " out_by TEXT NOT NULL DEFAULT '',"
+                            + " regen_at INTEGER NOT NULL,"
+                            + " PRIMARY KEY (mode, season, uuid))",
+                    "CREATE TABLE mc_life_log ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " mode TEXT NOT NULL,"
+                            + " season TEXT NOT NULL,"
+                            + " reason TEXT NOT NULL,"
+                            + " actor TEXT NOT NULL,"
+                            + " target TEXT NOT NULL,"
+                            + " amount INTEGER NOT NULL,"
+                            + " created_at INTEGER NOT NULL)",
+                    "CREATE INDEX idx_life_log ON mc_life_log(mode, season, target, id)",
+                    "CREATE TABLE mc_heart_items ("
+                            + " id TEXT PRIMARY KEY,"
+                            + " season TEXT NOT NULL,"
+                            + " made_by TEXT NOT NULL,"
+                            + " created_at INTEGER NOT NULL,"
+                            + " used_by TEXT,"
+                            + " used_at INTEGER)",
+                    "CREATE TABLE mc_mode_worlds ("
+                            + " kind TEXT PRIMARY KEY CHECK (kind IN ('PLOTS','ISLANDS')),"
+                            + " world TEXT NOT NULL,"
+                            + " size INTEGER NOT NULL,"
+                            + " gap INTEGER NOT NULL,"
+                            + " created_at INTEGER NOT NULL)",
+                    "CREATE TABLE mc_kept_inventories ("
+                            + " uuid TEXT PRIMARY KEY,"
+                            + " data TEXT NOT NULL,"
+                            + " saved_at INTEGER NOT NULL)",
+                    "CREATE TABLE mc_plots ("
+                            + " px INTEGER NOT NULL,"
+                            + " pz INTEGER NOT NULL,"
+                            + " owner_uuid TEXT NOT NULL,"
+                            + " owner_name TEXT NOT NULL,"
+                            + " created_at INTEGER NOT NULL,"
+                            + " PRIMARY KEY (px, pz))",
+                    "CREATE TABLE mc_plot_trust ("
+                            + " px INTEGER NOT NULL,"
+                            + " pz INTEGER NOT NULL,"
+                            + " uuid TEXT NOT NULL,"
+                            + " name TEXT NOT NULL,"
+                            + " PRIMARY KEY (px, pz, uuid))",
+                    "CREATE TABLE mc_islands ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " owner_uuid TEXT NOT NULL,"
+                            + " size INTEGER NOT NULL,"
+                            + " locked INTEGER NOT NULL DEFAULT 0,"
+                            + " level INTEGER NOT NULL DEFAULT 0,"
+                            + " upgrades INTEGER NOT NULL DEFAULT 0,"
+                            + " home TEXT NOT NULL,"
+                            + " created_at INTEGER NOT NULL,"
+                            + " deleted_at INTEGER)",
+                    "CREATE TABLE mc_island_members ("
+                            + " uuid TEXT PRIMARY KEY,"
+                            + " island_id INTEGER NOT NULL,"
+                            + " name TEXT NOT NULL,"
+                            + " joined_at INTEGER NOT NULL)",
+                    "CREATE TABLE mc_island_challenges ("
+                            + " island_id INTEGER NOT NULL,"
+                            + " challenge TEXT NOT NULL,"
+                            + " done_by TEXT NOT NULL,"
+                            + " done_at INTEGER NOT NULL,"
+                            + " PRIMARY KEY (island_id, challenge))",
+                    "CREATE TABLE mc_mines ("
+                            + " name TEXT PRIMARY KEY,"
+                            + " world TEXT NOT NULL,"
+                            + " x1 INTEGER NOT NULL, y1 INTEGER NOT NULL, z1 INTEGER NOT NULL,"
+                            + " x2 INTEGER NOT NULL, y2 INTEGER NOT NULL, z2 INTEGER NOT NULL,"
+                            + " fill TEXT NOT NULL,"
+                            + " rank TEXT NOT NULL DEFAULT '',"
+                            + " minutes INTEGER NOT NULL DEFAULT 15,"
+                            + " spawn TEXT NOT NULL)",
+                    "CREATE TABLE mc_prison_ranks ("
+                            + " uuid TEXT PRIMARY KEY,"
+                            + " name TEXT NOT NULL,"
+                            + " tier INTEGER NOT NULL DEFAULT 0,"
+                            + " prestige INTEGER NOT NULL DEFAULT 0,"
+                            + " updated_at INTEGER NOT NULL)",
+                    "CREATE TABLE mc_factions ("
+                            + " id INTEGER PRIMARY KEY,"
+                            + " name TEXT NOT NULL COLLATE NOCASE UNIQUE,"
+                            + " home TEXT NOT NULL DEFAULT '',"
+                            + " created_at INTEGER NOT NULL)",
+                    "CREATE TABLE mc_faction_members ("
+                            + " uuid TEXT PRIMARY KEY,"
+                            + " faction_id INTEGER NOT NULL,"
+                            + " name TEXT NOT NULL,"
+                            + " role TEXT NOT NULL CHECK (role IN ('LEADER','OFFICER','MEMBER')))",
+                    "CREATE TABLE mc_faction_power ("
+                            + " uuid TEXT PRIMARY KEY,"
+                            + " power INTEGER NOT NULL,"
+                            + " updated_at INTEGER NOT NULL)",
+                    "CREATE TABLE mc_faction_land ("
+                            + " world TEXT NOT NULL,"
+                            + " cx INTEGER NOT NULL,"
+                            + " cz INTEGER NOT NULL,"
+                            + " faction_id INTEGER NOT NULL,"
+                            + " PRIMARY KEY (world, cx, cz))",
+                    "CREATE TABLE mc_faction_relations ("
+                            + " from_id INTEGER NOT NULL,"
+                            + " to_id INTEGER NOT NULL,"
+                            + " kind TEXT NOT NULL CHECK (kind IN ('ALLY','ENEMY')),"
+                            + " PRIMARY KEY (from_id, to_id))",
+                    "CREATE TABLE mc_characters ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " uuid TEXT NOT NULL,"
+                            + " name TEXT NOT NULL,"
+                            + " age TEXT NOT NULL DEFAULT '',"
+                            + " bio TEXT NOT NULL DEFAULT '',"
+                            + " active INTEGER NOT NULL DEFAULT 0,"
+                            + " created_at INTEGER NOT NULL)",
+                    "CREATE INDEX idx_characters ON mc_characters(uuid)"
             )
     );
 

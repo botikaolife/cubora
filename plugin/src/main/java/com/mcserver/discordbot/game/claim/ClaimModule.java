@@ -163,6 +163,10 @@ public final class ClaimModule implements CommandExecutor, TabCompleter, Listene
                 return;
             }
         }
+        if (com.mcserver.discordbot.game.mode.ModeWorlds.reserved(world)) {
+            Msg.err(player, "Land cannot be claimed in this world.");
+            return;
+        }
         String key = ClaimRules.key(world, chunk.getX(), chunk.getZ());
         ClaimStore.Claim existing = claims.get(key);
         if (existing != null) {

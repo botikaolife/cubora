@@ -52,6 +52,14 @@ public final class HelpTopics {
                     of("chat", "channel"))),
             new Topic("land", "Land claims", "GRASS_BLOCK",
                     of("claims", "claim", "unclaim", "trust", "untrust", "claims", "claimflag")),
+            new Topic("modes", "Game modes", "NETHER_STAR", join(
+                    of("hearts", "hearts"),
+                    of("hardcore", "lives"),
+                    of("plots", "plot"),
+                    of("islands", "island"),
+                    of("mines", "mine", "rankup", "prestige"),
+                    of("factions", "faction"),
+                    of("roleplay", "character", "ooc", "emote", "roll"))),
             new Topic("reports", "Reports and appeals", "BELL", join(
                     of("reports", "report", "reports"),
                     of("appeals", "appeal", "appeals"))),
@@ -63,7 +71,8 @@ public final class HelpTopics {
                     of("blocklog", "blocklog"),
                     of(null, "audit"))),
             new Topic("admin", "Administration", "COMMAND_BLOCK", join(
-                    of(null, "minecord", "settings", "setup"),
+                    of(null, "minecord", "settings", "setup", "profiles"),
+                    of("worldrules", "worldrules"),
                     of("moderation", "mute", "unmute", "warn", "punishments", "freeze", "unfreeze", "kick", "ban", "tempban", "unban", "modhistory"),
                     of("activity", "activity"),
                     of("announcements", "announcements"),

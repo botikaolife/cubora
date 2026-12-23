@@ -136,7 +136,7 @@ MineCord is an open-source **all-in-one Minecraft server platform and Discord bo
 
 **Done when:** presets are simply editable configurations over shared systems, and owners can change or combine enabled capabilities afterwards.
 
-**Status:** planned
+**Status:** IMPLEMENTED IN SOURCE (2026-12-21). `/profiles` with thirteen built-in, editable presets, preview, apply, undo, versions, compare, export and import. Eight modules, all off by default: `worldrules`, `hearts`, `hardcore`, `plots`, `islands`, `mines`, `factions` and `roleplay`. Modules can declare conflicts. Migration v15. Maven green (1064 tests); not live-tested. Not built: plot templates and rollback, WorldEdit integration, heart crafting recipes, and minigame arenas (the Minigames and Events presets only combine existing modules until MAJOR-VI-01). Profiles cover Minecraft modules and settings, not Discord ones, permissions or worlds: the plot and island worlds are made once with an admin command.
 
 # MAJOR V — Social systems and community identity
 

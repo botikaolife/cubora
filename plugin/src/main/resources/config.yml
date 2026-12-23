@@ -335,6 +335,63 @@ gameplay:
   backpacks:
     enabled: false             # /backpack: 27 slots, 54 with minecord.backpack.large
 
+  # Server modes. /profiles switches on a matching set (Lifesteal, Skyblock, Prison ...) after showing you every change.
+  # Their numbers and switches are in /settings.
+  worldrules:
+    enabled: false             # /worldrules: PvP, keep-inventory, hunger, monster and money rules per world
+
+  hearts:
+    enabled: false             # /hearts: Lifesteal. Cannot run together with hardcore
+
+  hardcore:
+    enabled: false             # /lives: a few lives, then eliminated
+
+  plots:
+    enabled: false             # /plot: a creative plot world, made with /plot admin createworld
+
+  islands:
+    enabled: false             # /island: Skyblock, its world is made with /island admin createworld
+    # <id> <MATERIAL> <count> <reward>. Handing in the items finishes the challenge once per island. A reward is MONEY <n>,
+    # ITEM <MATERIAL> <n>, KEY <crate> <n> or XP <season xp>. /minecord reload applies changes.
+    challenges:
+      - "cobble COBBLESTONE 64 MONEY 50"
+      - "logs OAK_LOG 64 MONEY 100"
+      - "wheat WHEAT 128 MONEY 200"
+      - "iron IRON_INGOT 32 MONEY 400"
+      - "bones BONE 64 MONEY 300"
+      - "melons MELON_SLICE 256 MONEY 500"
+    # <MATERIAL> <points>: what a block adds to the island level.
+    values:
+      - "COBBLESTONE 1"
+      - "STONE_BRICKS 2"
+      - "OAK_PLANKS 1"
+      - "GLASS 2"
+      - "IRON_BLOCK 50"
+      - "GOLD_BLOCK 75"
+      - "EMERALD_BLOCK 150"
+      - "DIAMOND_BLOCK 200"
+      - "NETHERITE_BLOCK 1500"
+      - "BEACON 1000"
+
+  mines:
+    enabled: false             # /mine, /rankup and /prestige: Prison
+    # <rank> <cost>, lowest first. The first rank is free. These ranks only open mines; they never change permissions.
+    ladder:
+      - "A 0"
+      - "B 1000"
+      - "C 2500"
+      - "D 5000"
+      - "E 10000"
+      - "F 20000"
+      - "G 40000"
+      - "Free 100000"
+
+  factions:
+    enabled: false             # /faction: land, power, allies and enemies. Cannot run together with claims
+
+  roleplay:
+    enabled: false             # /character, /ooc, /emote and /roll
+
   # Per-world overrides: a module listed here keeps running, but its commands are refused to players in that world.
   # Example:
   #   world_nether:

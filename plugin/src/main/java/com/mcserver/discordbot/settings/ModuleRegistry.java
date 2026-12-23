@@ -18,6 +18,7 @@ public final class ModuleRegistry {
     private final Map<String, SettingDefinition> settings = new LinkedHashMap<>();
     private final Map<String, List<String>> requires = new LinkedHashMap<>();
     private final Map<String, List<String>> suggests = new LinkedHashMap<>();
+    private final Map<String, List<String>> conflicts = new LinkedHashMap<>();
 
     public synchronized ModuleRegistry register(ModuleDefinition module) {
         if (modules.containsKey(module.id())) throw new IllegalStateException("Module already registered: " + module.id());
@@ -57,6 +58,22 @@ public final class ModuleRegistry {
         List<String> list = suggests.computeIfAbsent(moduleId, k -> new ArrayList<>());
         for (String n : others) if (!list.contains(n)) list.add(n);
         return this;
+    }
+
+    /** Declares that the two modules cannot run at the same time (both would control the same thing). Works both ways. */
+    public synchronized ModuleRegistry conflicts(String a, String b) {
+        checkRelation(a, new String[] {b}, false);
+        for (String[] pair : new String[][] {{a, b}, {b, a}}) {
+            List<String> list = conflicts.computeIfAbsent(pair[0], k -> new ArrayList<>());
+            if (!list.contains(pair[1])) list.add(pair[1]);
+        }
+        if (requirements(a).contains(b) || requirements(b).contains(a)) throw new IllegalStateException(a + " needs and conflicts with " + b);
+        return this;
+    }
+
+    /** Modules that cannot run together with this one. */
+    public synchronized List<String> conflicts(String moduleId) {
+        return List.copyOf(conflicts.getOrDefault(moduleId, List.of()));
     }
 
     private void checkRelation(String moduleId, String[] others, boolean ordered) {
