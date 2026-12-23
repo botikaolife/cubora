@@ -127,6 +127,7 @@
 /setup status §7- is setup done, and what is on or off
 /setup §7- open the setup wizard
 /wlrequests approve <name> or /wlrequests deny <name>
+/worlds shows the worlds, /worlds go <world> takes you there.
 /{1} is already a command of the server.
 /{1} is not in use: {2}.
 30 rewards are enough for one event.
@@ -171,6 +172,7 @@ Already searching for a spot - hold on.
 An admin turned your PvP off.
 An admin turned your PvP on.
 an officer.
+An ordinary Minecraft world with its own Nether and End
 an unknown date
 and find <item>.
 and gives the plot up
@@ -262,6 +264,7 @@ Charged {1} for the teleport.
 Charged {1}.
 Check these first
 Checkpoint {1} of {2}.
+Choose a kind: {1}, lobby.
 Choose a number from 1 to {1}.
 Choose a rank from gameplay.mines.ladder, or none.
 Choose a starting point
@@ -394,6 +397,7 @@ Counting your island...
 Crate keys, odds and opening
 Crates: {1}. /crate odds <crate>
 Create or move a warp
+Creative building on a plot of your own
 Cubora administration
 Cubora command help
 Cubora settings
@@ -443,10 +447,12 @@ Every block between the corners ({1}) will be replaced when the mine fills. Play
 Every duel arena is in use. Try again in a moment.
 Every game that can be built by itself has an arena.
 Every sensitive action was looked at.
+Every team grows its own island in the sky
 Every {1} per player.
 everyone
-everyone is in it
+Everyone in {1} is taken out. Its files stay, and /worlds restore {2} opens it again. Type it again within 30 seconds to confirm.
 Everyone is in it
+everyone is in it
 Everyone is in it.
 Everyone is in {1} already.
 Everyone may visit your island.
@@ -464,6 +470,7 @@ Finish
 First joined: §f{1} §8| §7Logins: §f{2}
 First to {1} points wins.
 Flag {1} is now {2} on all your claims.
+Flat land where everyone builds freely
 for
 For a permanent ban use /ban.
 for {1}
@@ -483,8 +490,8 @@ From the console use /hearts set <player> <amount>.
 From the console use /lives set <player> <amount>.
 From the console: /clan top, info <clan> or admin.
 From the console: /faction list, info <faction> or admin.
-From {1}
 from {1}
+From {1}
 from {1}.
 Game: {1}.
 Gave {1} to {2}.
@@ -493,6 +500,7 @@ Get off first.
 Give a time from 5s to 1h, for example 5m.
 Give minutes from 1 to 10080, or 0 for no timer.
 Give up the chunk you stand in
+Go to another world of this server; staff make worlds and choose what works in each
 Go to the hub first: /hub
 Go to the hub, where figures take you to the game modes; staff build it here
 Go to the leader
@@ -594,8 +602,8 @@ Last time it did not run: {1}.
 Leader
 Leader: promote, demote, leader <member> | set <open|friendlyfire|officerbank> <on|off> | tag <tag> | describe <text> | withdraw <amount> | disband
 Leaderboard
-Leave
 leave
+Leave
 Leave or disband
 Leave the clan
 Leave the party
@@ -682,6 +690,7 @@ Mute a player in Minecraft chat (length like 30m, 12h, 7d or perm)
 Name a clan.
 Name a menu: /menu edit <name>
 Name a rule: /automation {1} <rule>
+Name a world. See /worlds list.
 New home where you stand
 New leader
 New players can't join for another {1}. {2} were refused.
@@ -763,6 +772,8 @@ Not during a match. /arena leave takes you out.
 Not enough room in your inventory for the {1} kit. Make some space and try again.
 Not given: {1}.
 Not in the hub, plot or island world.
+Not in this world. What waits for you stays safe.
+not loaded
 Not now: {1}.
 Not saved: {1}.
 not seen yet
@@ -791,6 +802,7 @@ Now: §f{1}
 off
 Off
 off.
+Off: {1}
 Offer less
 Offer more
 Offered. {1} accepts with /faction ally {2}.
@@ -803,6 +815,7 @@ Offline: §f{1}
 offline{1}
 Okay, I won't ask again. You can still link any time with §e/link§7.
 On Discord: §f{1}
+on, off
 on: you see private messages between other players.
 Once per player.
 One moment, your clan is being saved.
@@ -925,8 +938,8 @@ Please wait {1} before sending another report.
 plot
 Plot {1},{2} belongs to {3}. Trusted: {4}.
 Plot {1},{2} is yours. /plot trust <player> lets friends build.
-Plots
 plots
+Plots
 Plots are still loading; try again in a moment.
 Plots need a world, once: /plot admin createworld.
 Prefix "{1}", suffix "{2}"
@@ -970,6 +983,7 @@ Remove clan home
 Remove friend
 Remove from the party
 Remove the link between your Minecraft account and Discord
+removed
 Removed {1} read message{2}.
 Removed {1}'s claim on this chunk.
 Removed {1}.
@@ -1113,6 +1127,7 @@ Staff: /group help
 Staff: /group menu | list | info <group> | members <group> | player <player> | history <player> | check <player> <permission>
 Staff: /hub build makes a ready hub, /hub games builds arenas for it, /hub edit lets you build there. /hub setspawn and /hub setparkour use your own lobby. /hub npc changes the figures.
 Staff: /menu create <name> <rows> <title>, /menu edit <name>, /menu template, /menu help.
+Staff: /worlds create <kind> [id] [name] | info <world> | set <world> <feature or rule> <value> | rename <world> <name> | remove <world> | restore <world>
 Stand at the corner in game.
 Stand at the place in game.
 Stand at two corners and use /mine pos1, /mine pos2 and /mine create <name>.
@@ -1143,6 +1158,8 @@ Still missing: {1}.
 Stop or start receiving private messages
 Stopped the match. Everyone got their things back.
 Survival
+Survival where every kill takes a heart
+Survival with only a few lives
 Switch between global and local chat
 Switch the modules shown in green or red.
 Switch: {1}{2}
@@ -1180,6 +1197,7 @@ That chest is a shop already.
 That clan is ending.
 That command is switched off.
 That destination's world is not loaded.
+That did not work (database error). Try again.
 That did not work (your balance may be full, or a database error). You got your items back.
 That did not work. Ask the staff.
 That did not work. See the console.
@@ -1227,6 +1245,8 @@ That reward is already there. For more, remove it with clear and set a higher am
 That trade can't start right now.
 That was stopped, because commands and menus started each other in a loop.
 That was your last life.
+That world is not open right now.
+That world is removed. /worlds restore {1} opens it again.
 That would go over the account limit.
 That would join the shop of {1}. Sneak while placing it.
 That would touch the arena {1}. Go somewhere else.
@@ -1271,6 +1291,8 @@ The item in your hand cannot be repaired or is not damaged.
 The language files could not be read. See the console.
 The last one is still working. Wait for its message.
 The last {1}: average TPS, slowest TPS, most memory, most players.
+The lobby is being built. This takes about a minute.
+The lobby stands already.
 The lowest bid now is {1}.
 The minimum payment is {1}.
 The name {1} is taken.
@@ -1295,18 +1317,22 @@ The server already has the maximum of {1} warps.
 The server already matches
 The server already matches this profile.
 The server is in maintenance. Please come back later.
+The server's first world can't be removed.
 The shop doesn't buy what you're holding.
 The shop has nothing for sale yet.
 The shop is closed.
 The shop is closed. The chest and what is in it are still yours.
 The shop is closed. The chest and what is in it stay.
 The shop isn't buying anything right now.
+The spawn of this world is here now.
 The tag {1} is taken.
 The teleport cost of {1} could not be charged.
 The teleport was blocked.
 The trade went through but delivery failed. Your items will be given to you when you next join.
 The way never ends. How far can you get?
 The world could not be created (see the server log).
+The world could not be loaded (see the server log).
+The world is called {1} now.
 The {1} kit costs money, and the economy is turned off, so it can't be claimed.
 The {1} kit costs {2} and the payment was not accepted. Check /balance.
 The {1} kit is ready again in {2}.
@@ -1334,12 +1360,16 @@ There are no rules yet. /automation template shows ready-made ones, /automation 
 There are no templates.
 There are no warps yet.
 There are not that many left.
+There can be only one world of this kind, and {1} is it.
 There is a group called {1} already.
 There is already a figure called {1}.
 There is already a folder called {1} on the server that Cubora did not make. Move it away first.
+There is already a folder called {1} on the server. Choose another id, or move it away first.
+There is already a world called {1}.
 There is more: /collect again.
 There is no custom command called {1}. /customcommand list shows them.
 There is no event with that number.
+There is no feature or rule called {1}.
 There is no figure called {1}. See /hub npc list.
 There is no group called {1}. See /group list.
 There is no hub yet.
@@ -1357,6 +1387,7 @@ There is no rollback waiting for you. Run /blocklog rollback first.
 There is no room for the sign. Leave a side of the chest free.
 There is no rule called {1}.
 There is no world called {1}.
+There is no world called {1}. See /worlds list.
 There is no {1} called {2}.
 There is not enough room above you. Go lower.
 There were no alerts.
@@ -1364,7 +1395,7 @@ These files say who plays here and what they have. Don't make them public.
 They are not ready
 They are ready
 They keep it, unless you add replace.
-This challenge pays money, and the economy is off on this server.
+This challenge pays money, and the economy is off here.
 This chunk belongs to {1}.
 This chunk belongs to {1}{2}
 This chunk is free again.
@@ -1380,6 +1411,7 @@ This ends the clan for all its members.
 This ends {1} and frees its {2} chunks. It cannot be undone. Type it again within 30 seconds to confirm.
 This ends {1} for its {2} members. Type it again within 30 seconds to confirm.
 This ends {1} for its {2} members.{3} Type it again within 30 seconds to confirm.
+This feature is for the whole server: /settings set {1}.enabled {2}
 This forgets the mine {1}; its blocks stay. Type it again within 30 seconds to confirm.
 This gives one of your lives to {1}. Type it again within 30 seconds to confirm.
 This heart belongs to another season.
@@ -1406,6 +1438,7 @@ This server has no island challenges.
 This server has no local chat (chat.local-radius is 0).
 This server has no mine ranks (gameplay.mines.ladder is empty).
 This shop is closed.
+This world has no Nether and no End.
 This world no longer exists
 To ask the staff for it: §f/mydata delete confirm
 To show it in chat, put {{1}} in the chat format: /settings set chat.format <format>.
@@ -1435,7 +1468,7 @@ Unknown game mode: {1}. Use survival, creative, adventure or spectator.
 Unknown module: {1}. Modules: {2}.
 Unknown time: {1}. Use 30m, 6h or 3d.
 untrust
-Upgrades cost money, and the economy is off on this server.
+Upgrades cost money, and the economy is off here.
 Usage from the console: /nick <nickname|off> <player>
 Usage: /activity <player>
 Usage: /ah auction <starting bid> [hours]
@@ -1586,11 +1619,14 @@ Usage: /unmute <player>
 Usage: /warn <player> [reason...]
 Usage: /withdraw <amount> - turns money into a banknote. Right-click a note to cash it.
 Usage: /wlrequests [list] | approve <name> | deny <name>
+Usage: /worlds set <world> <feature or rule> <value>
 Usage: /{1} <player>
 Usage: /{1}{2}
 Usage: set <player> <amount>
 Usage: {1}
 Use /ecolog <player> from the console.
+Use 1 to 24 lower case letters, digits, - and _ for the world's id.
+Use 1 to 32 characters for the name.
 Use a new name of letters, numbers, _ or -.
 Use a number from 0 to {1}.
 Use a number from 1 to 1000.
@@ -1599,6 +1635,8 @@ Use a number of minutes from 1 to {1}.
 Use at most {1} characters.
 Use none, daily or weekly.
 Use on or off.
+Use one of: on, off.
+Use one of: {1}.
 Value: {1}
 Values changed since then stay as they are. Type it again within 30 seconds to confirm.
 version {1}
@@ -1650,6 +1688,7 @@ within {1} blocks
 Within {1} blocks: {2}
 word>
 words>
+Worlds
 Write a message.
 Write it like: /mine fill {1} STONE 80, COAL_ORE 15, IRON_ORE 5
 Write the time as 30m, 18:00 or 2026-12-24T18:00 (time zone {1}), not in the past.
@@ -1675,6 +1714,7 @@ You already have {1}{2}, the most you may own.
 You already own this chunk.
 You always have access to your own land.
 You and {1} are friends now.
+You and {1} are in different worlds, and every world has its own items.
 You are already here.
 You are already in a clan.
 You are already in a clan. Leave it first with /clan leave.
@@ -1692,6 +1732,7 @@ You are in creative here. Your survival items are kept and come back when you le
 You are in the group {1} for {2}.
 You are in the group {1} now.
 You are in the line for {1} ({2}), {3} waiting{4}
+You are in {1} already.
 You are muted.
 You are no longer in the group {1}.
 You are not at the hub.
@@ -1907,12 +1948,15 @@ Your island already has the largest size ({1}x{2}).
 Your island home is here now.
 Your island is full.
 Your island is ready. /island challenges shows what to do first.
+Your items are on their way. Try again in a moment.
 Your items could not be loaded. They are still stored; please tell staff and rejoin to try again.
 Your items could not be put aside, so you can't play right now.
 Your items could not be put aside, so you can't watch right now.
 Your items could not be put aside, so you stay in survival here.
+Your items could not be put away, so you keep them here.
 Your items could not be read.
 Your items kept changing, so you stay in survival here. Come back in to try again.
+Your items of this world could not be loaded. They are still stored; please tell staff and rejoin to try again.
 Your leader has not called the party over.
 Your link code is §e{1}§a. Send it to the Discord bot in a direct message within {2} minutes.
 Your lives, and giving one away
@@ -1963,6 +2007,7 @@ Your wallet cannot hold that much.
 {1} can run again for {2}.
 {1} can run again for {2}{3}
 {1} can use /tpa again in {2}.
+{1} can't be on in {2}: items are free there.
 {1} can't be read: {2}
 {1} can't be read: {2}.
 {1} can't duel right now.
@@ -1980,6 +2025,7 @@ Your wallet cannot hold that much.
 {1} does not take friend requests.
 {1} does not take party invitations from you.
 {1} Every event also has title, start, minutes and repeat.
+{1} exists already.
 {1} for {2}.
 {1} from your party is teleporting to you.
 {1} gave you a life. You have {2}.
@@ -2031,6 +2077,7 @@ Your wallet cannot hold that much.
 {1} is in {2} forever already.
 {1} is in {2}{3}
 {1} is kept for an event right now.
+{1} is made for this feature. /worlds remove {2} closes the whole world.
 {1} is no longer in {2}.
 {1} is no longer your friend.
 {1} is not accepting private messages from you.
@@ -2044,10 +2091,17 @@ Your wallet cannot hold that much.
 {1} is not out.
 {1} is not your friend.
 {1} is now rank {2}.
+{1} is off in {2}.
+{1} is on in {2}.
 {1} is on.{2}
+{1} is open again.
+{1} is open already.
 {1} is open.{2}
 {1} is paused. /automation resume {2} starts it again.
 {1} is ready and open. Join with /arena join {2}.
+{1} is ready.
+{1} is removed already.
+{1} is removed. Its files stay on the disk.
 {1} is staff and cannot be ignored.
 {1} is switched off: /settings set {2} on
 {1} is turned off on this server.

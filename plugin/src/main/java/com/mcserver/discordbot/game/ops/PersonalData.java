@@ -144,6 +144,7 @@ public final class PersonalData {
             ghost("mc_life_log", "Changes of lives and hearts").mc("actor").mc("target"),
             ghost("mc_heart_items", "Heart items").mc("made_by").mc("used_by"),
             delete("mc_kept_inventories", "Kept inventory").mc("uuid").hide("data"),
+            delete("mc_world_items", "Items in other worlds").mc("uuid").hide("data", "ender"),
             delete("mc_plots", "Plots").mc("owner_uuid"),
             delete("mc_plot_trust", "Trust on plots").mc("uuid"),
             ghost("mc_islands", "Islands").mc("owner_uuid").only("deleted_at IS NOT NULL"),
@@ -212,7 +213,7 @@ public final class PersonalData {
      * setting changes, clan history) and the names in results.
      */
     static final Set<String> NOTHING = Set.of("settings", "warps", "server_locations", "module_settings", "setup_state", "mc_audit", "dc_starboard", "dc_role_menus", "dc_rank_links",
-            "dc_role_permissions", "mc_cursors", "dc_feeds", "mc_profiles", "mc_profile_revisions", "mc_profile_applies", "mc_profile_changes", "mc_mode_worlds", "mc_island_challenges",
+            "dc_role_permissions", "mc_cursors", "dc_feeds", "mc_profiles", "mc_profile_revisions", "mc_profile_applies", "mc_profile_changes", "mc_mode_worlds", "mc_worlds", "mc_world_options", "mc_island_challenges",
             "mc_mines", "mc_factions", "mc_faction_land", "mc_faction_relations", "mc_clan_homes", "mc_clan_log", "dc_clan_links", "mc_arenas", "mc_game_events", "dc_event_posts",
             "mc_auto_rules", "mc_auto_runs", "mc_groups", "mc_group_rules", "mc_hub", "mc_hub_npcs", "mc_hub_blocks", "mc_health", "mc_health_days", "mc_ops_values", "mc_signals", "mc_action_reviews");
 

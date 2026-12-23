@@ -1124,6 +1124,30 @@ final class Migrations {
                             + " y INTEGER NOT NULL,"
                             + " z INTEGER NOT NULL,"
                             + " PRIMARY KEY (world, x, y, z))"
+            ),
+            // v22: several game worlds on one server, their switches and rules, and what players have in each
+            List.of(
+                    "CREATE TABLE mc_worlds ("
+                            + " id TEXT PRIMARY KEY,"
+                            + " name TEXT NOT NULL,"
+                            + " kind TEXT NOT NULL,"
+                            + " world TEXT NOT NULL,"
+                            + " removed INTEGER NOT NULL DEFAULT 0,"
+                            + " created_at INTEGER NOT NULL)",
+                    "CREATE TABLE mc_world_options ("
+                            + " world_id TEXT NOT NULL,"
+                            + " key TEXT NOT NULL,"
+                            + " value TEXT NOT NULL,"
+                            + " PRIMARY KEY (world_id, key))",
+                    "CREATE TABLE mc_world_items ("
+                            + " uuid TEXT NOT NULL,"
+                            + " world_id TEXT NOT NULL,"
+                            + " data TEXT NOT NULL,"
+                            + " ender TEXT NOT NULL,"
+                            + " place TEXT NOT NULL DEFAULT '',"
+                            + " bed TEXT NOT NULL DEFAULT '',"
+                            + " saved_at INTEGER NOT NULL,"
+                            + " PRIMARY KEY (uuid, world_id))"
             )
     );
 

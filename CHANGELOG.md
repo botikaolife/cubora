@@ -11,6 +11,8 @@
 - The launcher no longer points to one hosting provider; it lists several.
 
 ### Added
+- **Several worlds on one server**, with the new module `worlds` (off by default): `/worlds create` makes survival, Lifesteal, hardcore, creative, plots and Skyblock worlds, and the lobby is built with the first one.
+- Features can be switched per world, so money can be off in Skyblock while profiles work everywhere. Each world has its own rules (PvP, difficulty, always day and more), items, ender chest, XP and bed. See [docs/WORLDS.md](docs/WORLDS.md).
 - Launcher: a **World** page with buttons for time, weather, difficulty and game rules such as "always day".
 - Launcher: the **Players** page shows faces, and a "may join" switch for everyone the server knows.
 

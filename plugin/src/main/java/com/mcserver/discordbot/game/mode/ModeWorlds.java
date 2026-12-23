@@ -25,7 +25,7 @@ import java.util.Random;
 public final class ModeWorlds {
 
     public enum Kind {
-        PLOTS("minecord_plots"), ISLANDS("minecord_islands");
+        PLOTS(ModeWorlds.PLOTS), ISLANDS(ModeWorlds.ISLANDS);
 
         final String world;
 
@@ -35,6 +35,9 @@ public final class ModeWorlds {
     }
 
     public record Layout(String world, int size, int gap) { }
+
+    public static final String PLOTS = "minecord_plots";
+    public static final String ISLANDS = "minecord_islands";
 
     /** Y of the ground in the plot world. */
     public static final int GROUND = 64;

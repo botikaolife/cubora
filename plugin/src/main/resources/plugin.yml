@@ -556,6 +556,11 @@ commands:
     usage: "/hub [back | menu | parkour | top | help]"
     aliases: [lobby]
     permission: minecord.hub
+  worlds:
+    description: "Go to another world of this server; staff make worlds and choose what works in each"
+    usage: "/worlds [list | go <world>]"
+    aliases: [world]
+    permission: minecord.worlds
   arena:
     description: "Play minigames in arenas: queue, watch, results; staff build and set them up here"
     usage: "/arena [list | join <arena|game> | leave | watch <arena> | stats [player] | top <game> | help]"
@@ -806,6 +811,8 @@ permissions:
       minecord.chestshops.admin: true
       minecord.hub: true
       minecord.hub.admin: true
+      minecord.worlds: true
+      minecord.worlds.admin: true
       minecord.arenas: true
       minecord.arenas.admin: true
       minecord.gameevents: true
@@ -1338,6 +1345,12 @@ permissions:
     default: true
   minecord.hub.admin:
     description: "Build and change the hub and its figures"
+    default: op
+  minecord.worlds:
+    description: "Go to the worlds of the server"
+    default: true
+  minecord.worlds.admin:
+    description: "Make, change and remove worlds"
     default: op
   minecord.arenas:
     description: "Play in arenas and duel other players"

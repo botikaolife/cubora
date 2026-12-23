@@ -1,0 +1,55 @@
+# Several worlds on one server
+
+The module `worlds` puts several game worlds on one server: survival beside Skyblock, Lifesteal and creative, for example. Each world has its own features, rules and items. The module is off by default.
+
+## For server owners
+
+```
+/settings set worlds.enabled on
+/worlds create lifesteal
+/worlds create skyblock
+```
+
+The server pauses for a few seconds while a world is made. With the first extra world the [hub](CODE_MAP.md) is switched on and built as a lobby, and every world gets a figure there (`worlds.lobby` switches this off).
+
+| Kind | What it is | Starts without |
+|---|---|---|
+| `survival` | An ordinary world with its own Nether and End | |
+| `lifesteal` | Survival where a kill takes a heart (module `hearts`) | claims, backpacks |
+| `hardcore` | Survival with a few lives (module `hardcore`); not together with `lifesteal` | homes, random teleport, money, backpacks |
+| `creative` | Flat land where everyone builds in creative mode | money, claims, achievements |
+| `plots` | Creative building on plots (module `plots`), once per server | money, claims, achievements |
+| `skyblock` | An island for each team (module `islands`), once per server | money, claims, random teleport, backpacks |
+
+- `/worlds create <kind> [id] [name]` makes a world. The id becomes part of its folder name, `cubora_<id>`.
+- `/worlds set <world> <feature> on|off` switches a feature for one world. What needs that feature follows: without `economy` there is no shop. If the feature was off on the whole server, it is switched on and stays off in the other worlds.
+- `/worlds set <world> <rule> <value>` changes `pvp`, `difficulty`, `keep-inventory`, `always-day`, `clear-weather`, `monsters`, `mob-damage` or `fall-damage`.
+- `/worlds info <world>` shows what is on. `/worlds rename`, `/worlds remove` and `/worlds restore` do what they say; removing never deletes files.
+- Players use `/worlds` or the figures in the lobby. They come back to where they last were in that world.
+
+**Every world has its own** items, ender chest, XP, health, game mode and bed. `worlds.separate-items` switches that off, except for creative worlds: free items never leave them. In creative worlds the shop, chest shops, auctions, banknotes, backpacks and crates can't be switched on, because free items would become money.
+
+**All worlds share** profiles, friends, clans, chat, moderation, and also the balance and the list of homes: money can be off in a world, but there is one wallet. Things waiting in `/collect` can be picked up in every world that is not creative.
+
+Switching the module off gives everyone their survival items back. The worlds and what players have in them stay stored.
+
+## For the launcher and other programs
+
+Typed on the console, every command that changes something ends with exactly one line, `Cubora worlds done: <text>` or `Cubora worlds failed: <text>`. Creating a world that exists with the same kind is `done`, so it is safe to repeat.
+
+`worlds json` prints one line `Cubora worlds: {...}` and then `count` lines `Cubora world: {...}`:
+
+```json
+{"version":1,"lobby":"none|building|ready","count":2,"kinds":[{"id":"skyblock","name":"Skyblock","about":"...","many":false,"exists":true}]}
+{"id":"skyblock","name":"Skyblock","kind":"skyblock","main":false,"loaded":true,"removed":false,"online":0,
+ "key":"minecraft:minecord_islands","worlds":["minecord_islands"],
+ "features":[{"id":"economy","name":"Economy","about":"...","on":false,"server":true}],
+ "rules":[{"id":"pvp","name":"Players can fight","about":"...","type":"switch","value":"on"},
+          {"id":"difficulty","name":"Difficulty","about":"...","type":"choice","options":["peaceful","easy","normal","hard"],"value":"easy"}]}
+```
+
+`on` says whether a feature works in this world right now, `server` whether its module runs at all, and `"locked":true` that it can't be changed here. `key` is what Minecraft's own `execute in` takes. The order of the fields is not fixed. Within one `version` fields are only added.
+
+## In the code
+
+`WorldBook` holds the worlds and switches and is pure. `WorldGate` keeps events of a world away from a module that is off there, and `CommandGate` its commands, so the modules themselves know nothing about worlds; a new feature joins by being listed in `WorldBook.FEATURES`. Joining, leaving, teleports, chat and everything about open inventories always reach a module. `WorldKeeper` changes the items: the old ones are stored first, then replaced together with a mark in one save of the player file, so a crash neither loses nor doubles anything.

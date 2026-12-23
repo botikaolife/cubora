@@ -22,6 +22,7 @@ public final class HelpTopics {
                     of("warps", "warp", "warps", "setwarp", "delwarp"),
                     of("spawn", "spawn", "setspawn"),
                     of("hub", "hub"),
+                    of("worlds", "worlds"),
                     of("tpa", "tpa", "tpahere", "tpaccept", "tpdeny", "tpcancel"),
                     of(null, "back"),
                     of("rtp", "rtp"))),
