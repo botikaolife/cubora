@@ -16,7 +16,7 @@ say('Done (1.234s)! For help, type "help"');
 say('Alma[/127.0.0.1:5000] logged in with entity id 1 at (0, 0, 0)');
 say('<Alma> Korte[/127.0.0.1:1] logged in with entity id 2');
 require('readline').createInterface({ input: process.stdin }).on('line', (line) => {
-  if (line === 'ask') { say('answer 1'); say('something else'); say('answer 2'); }
+  if (line === 'ask') { say('answer 1'); say('something else'); say('System chat: answer 2'); }
   if (line === 'leave') say('Alma lost connection: Disconnected');
   if (line === 'crash') process.exit(3);
   if (line === 'stop') { say('Stopping the server'); process.exit(0); }

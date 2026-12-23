@@ -84,7 +84,8 @@ class Server extends EventEmitter {
 
   handle(line) {
     if (!line.trim()) return;
-    const text = INFO.exec(line)?.[1];
+    // Minecraft 26 puts "System chat: " before what a command answers.
+    const text = INFO.exec(line)?.[1].replace(/^System chat: /, '');
     if (text !== undefined) {
       if (this.capture?.take(text)) return;
       this.notice(text);

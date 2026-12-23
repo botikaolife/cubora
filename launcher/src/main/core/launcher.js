@@ -524,7 +524,9 @@ class Launcher extends EventEmitter {
     await this.job('backup', async () => {
       const live = this.server.state === 'running';
       if (live) {
-        await this.server.ask(['save-off', 'save-all flush'], (text) => text.startsWith('Saved the game'), { idleMs: 300, firstMs: 60_000 });
+        const saved = await this.server.ask(['save-off', 'save-all flush'], (text) => text.startsWith('Saved the game'), { idleMs: 300, firstMs: 60_000 });
+        if (!saved.length && this.server.state === 'running') this.server.command('save-on');
+        if (!saved.length) throw new UserError('The server did not finish saving its world, so no backup was made. Stop the server and try again.');
       }
       try {
         await this.makeBackup('manual');
