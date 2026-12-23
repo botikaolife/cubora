@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased: guides for new contributors (documents only)
+### Added
+- A step-by-step guide for a first contribution, a list of first tasks, and draft pages for plugin sites.
+### Changed
+- The README starts with what MineCord does and how to run it.
+### Fixed
+- The link for reporting security problems in the issue chooser.
+
 ## Unreleased: permission groups, chest shops, click menus and team games (Minecraft side checked with test players; no Discord changes)
 ### Added
 - `groups`: permission groups without another plugin. `/group` makes groups, decides what they allow or refuse, in all worlds or in one, and gives them to players for good or for a time such as `30d`. Giving a timed group again adds the time. Groups can build on other groups and have a prefix and suffix for chat. A group also counts as the rank of the same name in `ranks.yml`. `/group history` shows who gave what, and `/group menu` does the daily work by clicking.
