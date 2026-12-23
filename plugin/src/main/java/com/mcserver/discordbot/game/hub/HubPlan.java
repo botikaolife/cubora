@@ -1,519 +1,603 @@
 package com.mcserver.discordbot.game.hub;
 
+import static com.mcserver.discordbot.game.hub.HubCanvas.chance;
+import static com.mcserver.discordbot.game.hub.HubCanvas.hills;
+import static com.mcserver.discordbot.game.hub.HubCanvas.pick;
+
+import com.mcserver.discordbot.game.hub.HubCanvas.Frame;
+import com.mcserver.discordbot.game.hub.HubCanvas.Front;
+
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
- * The ready-made hub: a floating island with a plaza, twelve coloured alcoves for the game modes, a garden, and a bridge
- * to a second island for the endless parkour. Pure and always the same: it only says which block goes where, in the
- * words of {@code /setblock}. Only blocks whose name is the same from Minecraft 1.20.1 to the newest version are used.
+ * The ready-made hub: a village in a valley with forest all around it. An old oak stands on the square, twelve houses
+ * with open stalls wait for the game modes, and around them lie homes, fields, a barn, two mills and a river. A road
+ * leads through the clock tower to a clearing where the endless parkour begins. Pure and always the same: it only says
+ * which block goes where, in the words of {@code /setblock}. Only blocks whose name is the same from Minecraft 1.20.1
+ * to the newest version are used. A plan takes a second to work out and some memory, so nobody should keep one.
  */
 public final class HubPlan {
 
-    /** One block. */
-    public record Spot(int x, int y, int z, String block) { }
-
-    /** Where a game mode's figure stands. {@code yaw} faces the plaza. */
+    /** Where a game mode's figure stands. {@code yaw} faces the street. */
     public record Pad(double x, double y, double z, float yaw, String colour) { }
 
-    /** The ground. Players walk on {@code GROUND + 1}. */
+    /** The ground of the village. Players walk on {@code GROUND + 1}. */
     public static final int GROUND = 64;
-    /** Middle of the parkour island, on the z axis. */
-    public static final int PARKOUR_Z = -68;
+    /** Middle of the parkour clearing, on the z axis. */
+    public static final int PARKOUR_Z = -84;
 
-    public static final int MIN_X = -80, MAX_X = 80, MIN_Y = 25, MAX_Y = 105, MIN_Z = -100, MAX_Z = 75;
+    public static final int MIN_X = -136, MAX_X = 136, MIN_Y = 25, MAX_Y = 125, MIN_Z = -150, MAX_Z = 122;
 
-    private static final int HALF = 18;
+    /** Where players arrive, looking at the village. */
+    public static final Pad SPAWN = new Pad(0.5, GROUND + 5, 60.5, 180, "");
+    /** The floating welcome text. */
+    public static final Pad WELCOME = new Pad(0.5, GROUND + 9.5, 50.5, 0, "");
+    /** The figure that starts the parkour, on the square next to the north road. */
+    public static final Pad PARKOUR_FIGURE = new Pad(4.5, GROUND + 1, -17.5, 0, "aqua");
+
     private static final String[] COLOURS = {"lime", "light_blue", "cyan", "yellow", "orange", "red", "magenta", "purple", "blue", "pink", "white", "green"};
-    private static final int[][] TREES = {{-31, -27}, {31, -27}, {-37, -8}, {37, -8}, {-34, 13}, {34, 13}, {-12, 33}, {12, 33}, {-34, 27}, {34, 27}, {-17, -34}, {17, -34}};
-    private static final String[] FLOWERS = {"azure_bluet", "oxeye_daisy", "poppy", "allium", "blue_orchid", "fern", "fern", "fern", "pink_tulip", "white_tulip"};
 
-    private enum Side { NORTH, WEST, EAST }
+    /** Something at a place, looking one way. */
+    private record Site(int x, int z, Front front) {
+        Frame frame(HubCanvas c, int up) {
+            return new Frame(c, x, GROUND + up, z, front);
+        }
+    }
 
-    private final Map<Long, Spot> blocks = new HashMap<>();
-    private final List<Pad> pads = new ArrayList<>();
+    /** The houses for the game modes. Those at the square come first, so a server with few modes looks lively too. */
+    private static final Site[] STALLS = {
+        new Site(-12, -25, Front.SOUTH), new Site(12, -25, Front.SOUTH), new Site(-26, 0, Front.EAST), new Site(26, 1, Front.WEST),
+        new Site(-24, -13, Front.EAST), new Site(24, -12, Front.WEST), new Site(-24, 13, Front.EAST), new Site(24, 14, Front.WEST),
+        new Site(-26, -27, Front.SOUTH), new Site(26, -28, Front.SOUTH), new Site(-20, 26, Front.EAST), new Site(20, 27, Front.WEST),
+    };
+    private static final Site[] HOMES = {
+        new Site(-46, -22, Front.EAST), new Site(47, -20, Front.WEST), new Site(-44, -41, Front.SOUTH), new Site(42, -44, Front.SOUTH), new Site(-19, -48, Front.EAST),
+        new Site(21, -52, Front.WEST), new Site(-27, 57, Front.NORTH), new Site(28, 58, Front.NORTH), new Site(-62, -6, Front.EAST),
+    };
+
+    /** Roads as x1, z1, x2, z2 and half their width. */
+    private static final double[][] ROADS = {
+        {0, 62, 0, 14, 2.6}, {0, -14, 0, -78, 2.4}, {-14, -6, -21, -6, 2}, {-14, 6, -20, 6.5, 2}, {14, -6, 21, -5, 2}, {14, 7, 20, 7, 2},
+        {-17, -16, -22, -20, 2}, {17, -16, 22, -20, 2}, {-6, -18, -28, -20.5, 2.2}, {6, -18, 28, -21, 2.2}, {-10, 13, -15, 30, 2.2}, {10, 13, 15, 31, 2.2},
+        {-15, 31, 15, 31, 1.7}, {-21, 6.5, -58, 7, 1.7}, {21, 7.5, 62, 7.5, 1.7}, {-28, -20.5, -42, -19, 1.5}, {28, -21, 43, -17, 1.5}, {-39, -19, -40, -36, 1.4},
+        {-44, 7, -56, -4, 1.4}, {39, -18, 42, -38, 1.4}, {0, -46, -15, -47, 1.4}, {0, -50, 17, -51, 1.4}, {0, 54, -27, 53, 1.5}, {0, 54, 28, 54, 1.5}, {62, 7.5, 74, -10, 1.6},
+        {36, 7.5, 40, 30, 1.5}, {-40, -36, -56, -44, 1.3}, {58, 7.5, 57, -3, 1.6},
+    };
+    /** Even ground as x1, z1, x2, z2, height and how far the land takes to reach it. */
+    private static final double[][] EVEN = {
+        {-36, -36, 36, 34, 0, 14}, {-58, -30, 60, 34, 0, 12}, {-78, 6, -40, 32, 0, 10}, {38, 4, 82, 34, 0, 10}, {-50, -50, -36, -34, 1, 8}, {36, -53, 48, -36, 1, 8}, {-28, -54, 28, -40, 0, 8},
+        {-34, 54, -20, 66, 2, 8}, {21, 54, 35, 67, 2, 8}, {48, -22, 66, 2, 0, 6}, {68, -18, 84, -4, 4, 8}, {-72, -12, -60, 0, 1, 7}, {-64, -50, -52, -40, 3, 8}, {-5, 56, 5, 66, 4, 9},
+        {-14, PARKOUR_Z - 14, 14, PARKOUR_Z + 14, 0, 30},
+    };
+    private static final int RIVER_FROM = -96, LAKE_X = 84, LAKE_Z = 43;
+
+    private final HubCanvas c = new HubCanvas(MIN_X, MIN_Y, MIN_Z, MAX_X, MAX_Y, MAX_Z);
+    private final HubNature nature = new HubNature(c);
+    private final int[][] land = new int[MAX_X - MIN_X + 1][MAX_Z - MIN_Z + 1];
+    private final boolean[][] kept = new boolean[MAX_X - MIN_X + 1][MAX_Z - MIN_Z + 1];
 
     private HubPlan() {
-        island(0, 0, 46, 24, true);
-        island(0, PARKOUR_Z, 14, 13, true);
-        rocks();
-        plaza();
-        fountain();
-        // The middle of each side first, so a server with few game modes still looks complete.
-        for (int c : new int[] {-7, 7}) alcove(Side.NORTH, c);
-        for (int c : new int[] {0, -7, 7, -14}) {
-            alcove(Side.WEST, c);
-            alcove(Side.EAST, c);
-        }
-        for (int c : new int[] {-14, 14}) alcove(Side.NORTH, c);
-        roofs();
-        gate();
-        for (int sx : new int[] {-1, 1}) tower(sx * 21, -21);
-        for (int sx : new int[] {-1, 1}) obelisk(sx * 20, 14);
+        shape();
+        ground();
+        roads();
+        square();
+        for (int i = 0; i < STALLS.length; i++) HubBuildings.house(STALLS[i].frame(c, 0), HubBuildings.LOOKS[(i * 3 + i / 4) % HubBuildings.LOOKS.length], COLOURS[i]);
+        for (int i = 0; i < HOMES.length; i++) HubBuildings.house(HOMES[i].frame(c, height(HOMES[i].x(), HOMES[i].z())), HubBuildings.LOOKS[(i * 2 + 1) % HubBuildings.LOOKS.length], null);
+        HubBuildings.clockTower(c, 0, GROUND, -33);
+        fields();
+        HubBuildings.barn(new Frame(c, 57, GROUND, -5, Front.SOUTH));
+        HubBuildings.windmill(c, 76, GROUND + 4, -11);
+        watermill();
+        waterfall();
         bridge();
-        parkourIsland();
-        garden();
-        for (int[] t : TREES) tree(t[0], t[1], 5 + Math.floorMod(t[0] * 7 + t[1], 3));
+        arrival();
+        parkour();
+        lumber();
+        lamps();
+        forest();
         plants();
+        border();
+        c.join();
     }
 
-    private static final class Holder {
-        static final HubPlan PLAN = new HubPlan();
+    /** Works the whole hub out anew. */
+    public static HubPlan make() {
+        return new HubPlan();
     }
 
-    public static HubPlan get() {
-        return Holder.PLAN;
-    }
-
-    /** Every block, from the bottom up. */
-    public List<Spot> spots() {
-        List<Spot> out = new ArrayList<>(blocks.values());
-        out.sort(Comparator.comparingInt(Spot::y).thenComparingInt(s -> s.x() >> 4).thenComparingInt(s -> s.z() >> 4).thenComparingInt(Spot::x).thenComparingInt(Spot::z));
+    /** Places for the game modes, the best ones first. */
+    public static List<Pad> pads() {
+        List<Pad> out = new ArrayList<>();
+        for (int i = 0; i < STALLS.length; i++) {
+            Site s = STALLS[i];
+            Frame f = s.frame(null, 0);
+            out.add(new Pad(f.x(0, 1) + 0.5, GROUND + 1.5, f.z(0, 1) + 0.5, s.front().yaw, COLOURS[i]));
+        }
         return out;
     }
 
     /** The block of the plan at a place, or null for air. */
     public String at(int x, int y, int z) {
-        Spot s = blocks.get(key(x, y, z));
-        return s == null ? null : s.block();
+        return c.at(x, y, z);
     }
 
-    /** Places for the game modes, the best ones first. */
-    public List<Pad> pads() {
-        return List.copyOf(pads);
-    }
-
-    private static long key(int x, int y, int z) {
-        return ((long) (x + 512) << 32) | ((long) (y + 512) << 16) | (z + 512);
-    }
-
-    private void set(int x, int y, int z, String block) {
-        if (block == null) blocks.remove(key(x, y, z));
-        else blocks.put(key(x, y, z), new Spot(x, y, z, block));
-    }
-
-    private void fill(int x1, int y1, int z1, int x2, int y2, int z2, String block) {
-        for (int x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) {
-            for (int y = Math.min(y1, y2); y <= Math.max(y1, y2); y++) for (int z = Math.min(z1, z2); z <= Math.max(z1, z2); z++) set(x, y, z, block);
-        }
-    }
-
-    // ---- chance that is the same every time
-
-    private static double chance(int x, int y, int z) {
-        long h = x * 73856093L ^ y * 19349663L ^ z * 83492791L;
-        h = (h ^ (h >>> 13)) * 0x5bd1e9955bd1e995L;
-        h ^= h >>> 29;
-        return (h & 0xFFFFFF) / (double) 0x1000000;
-    }
-
-    /** Smooth hills between 0 and 1. */
-    private static double noise(double x, double z) {
-        int ix = (int) Math.floor(x);
-        int iz = (int) Math.floor(z);
-        double fx = x - ix;
-        double fz = z - iz;
-        fx = fx * fx * (3 - 2 * fx);
-        fz = fz * fz * (3 - 2 * fz);
-        double a = chance(ix, 7, iz) * (1 - fx) + chance(ix + 1, 7, iz) * fx;
-        double b = chance(ix, 7, iz + 1) * (1 - fx) + chance(ix + 1, 7, iz + 1) * fx;
-        return a * (1 - fz) + b * fz;
+    public int count() {
+        return c.count();
     }
 
     // ---- land
 
-    private void island(int cx, int cz, int radius, int depth, boolean grass) {
-        for (int x = cx - radius - 6; x <= cx + radius + 6; x++) {
-            for (int z = cz - radius - 6; z <= cz + radius + 6; z++) {
-                double r = Math.hypot(x - cx, z - cz) / radius + (noise(x / 8.0, z / 8.0) - 0.5) * 0.22;
-                if (r >= 1) continue;
-                int down = (int) (Math.pow(1 - r, 0.75) * depth + noise(x / 4.0 + 50, z / 4.0) * 5 + chance(x, 1, z) * 2) + 1;
-                for (int i = 0; i <= down; i++) set(x, GROUND - i, z, i == 0 ? "grass_block" : i <= 2 && i < down ? "dirt" : rock(x, GROUND - i, z));
+    private static double smooth(double from, double to, double v) {
+        double t = Math.max(0, Math.min(1, (v - from) / (to - from)));
+        return t * t * (3 - 2 * t);
+    }
+
+    /** Distance from the middle of the valley. */
+    private static double far(double x, double z) {
+        return Math.hypot(x, z + 14) + (HubCanvas.noise(x / 19 + 9, z / 19) - 0.5) * 12;
+    }
+
+    private static double river(double x) {
+        return 41 + 4.5 * Math.sin(x / 17) + 2 * Math.sin(x / 7.5 + 1) - 1.7;
+    }
+
+    /** How far a place is from the water, below 0 in it. */
+    private static double shore(double x, double z) {
+        double lake = Math.hypot((x - LAKE_X) / 1.25, z - LAKE_Z) - 12 + (HubCanvas.noise(x / 5, z / 5) - 0.5) * 4;
+        double pool = Math.hypot(x - RIVER_FROM - 5, z - river(x)) - 6.5;
+        double stream = x < RIVER_FROM + 4 || x > LAKE_X ? 99 : Math.abs(z - river(x)) - 3.1 - (HubCanvas.noise(x / 6 + 30, 3) - 0.5) * 1.6;
+        return Math.min(Math.min(lake, pool), stream);
+    }
+
+    private void shape() {
+        for (int x = MIN_X; x <= MAX_X; x++) {
+            for (int z = MIN_Z; z <= MAX_Z; z++) {
+                double d = far(x, z);
+                if (Math.hypot(x, z + 14) > 134) {
+                    land[x - MIN_X][z - MIN_Z] = Integer.MIN_VALUE;
+                    continue;
+                }
+                double h = hills(x / 24.0, z / 24.0) * 7 * smooth(42, 72, d) + smooth(66, 122, d) * (8 + hills(x / 30.0 + 60, z / 30.0) * 30);
+                h *= 1 - 0.55 * smooth(118, 134, Math.hypot(x, z + 14));
+                for (double[] e : EVEN) {
+                    double dx = Math.max(Math.max(e[0] - x, x - e[2]), 0);
+                    double dz = Math.max(Math.max(e[1] - z, z - e[3]), 0);
+                    h = e[4] + (h - e[4]) * smooth(0, e[5], Math.hypot(dx, dz));
+                }
+                double s = shore(x, z);
+                h = h * smooth(1, 13, s);
+                if (s < 0) h = -1.6 + Math.max(-2.4, s * 0.8);
+                land[x - MIN_X][z - MIN_Z] = (int) Math.round(h);
             }
         }
     }
 
-    private static String rock(int x, int y, int z) {
-        double n = noise(x / 5.0 + y / 4.0, z / 5.0 - y / 3.0);
-        return n < 0.25 ? "andesite" : n < 0.4 ? "cobblestone" : n > 0.8 ? "tuff" : n > 0.68 ? "mossy_cobblestone" : "stone";
+    /** The land at a place, measured from the village ground. */
+    private int height(int x, int z) {
+        if (x < MIN_X || x > MAX_X || z < MIN_Z || z > MAX_Z) return Integer.MIN_VALUE;
+        return land[x - MIN_X][z - MIN_Z];
     }
 
-    /** Small pieces of land around the hub, some with a tree. */
-    private void rocks() {
-        int[][] all = {{-62, 58, -30, 6}, {60, 70, -36, 7}, {-66, 74, 12, 5}, {66, 54, 16, 6}, {-40, 52, 54, 7}, {42, 72, 52, 5}, {-38, 78, -64, 5}, {40, 60, -70, 6}};
-        for (int[] r : all) {
-            for (int x = -r[3] - 1; x <= r[3] + 1; x++) {
-                for (int z = -r[3] - 1; z <= r[3] + 1; z++) {
-                    double d = Math.hypot(x, z) / r[3] + (chance(x + r[0], 3, z + r[2]) - 0.5) * 0.25;
-                    if (d >= 1) continue;
-                    int down = (int) ((1 - d) * r[3] * 1.4 + chance(x, 5, z) * 2);
-                    for (int i = 0; i <= down; i++) set(r[0] + x, r[1] - i, r[2] + z, i == 0 ? "grass_block" : i == 1 && down > 1 ? "dirt" : rock(r[0] + x, r[1] - i, r[2] + z));
+    private void keep(int x, int z) {
+        if (x >= MIN_X && x <= MAX_X && z >= MIN_Z && z <= MAX_Z) kept[x - MIN_X][z - MIN_Z] = true;
+    }
+
+    private boolean isKept(int x, int z) {
+        return x < MIN_X || x > MAX_X || z < MIN_Z || z > MAX_Z || kept[x - MIN_X][z - MIN_Z];
+    }
+
+    private void ground() {
+        for (int x = MIN_X; x <= MAX_X; x++) {
+            for (int z = MIN_Z; z <= MAX_Z; z++) {
+                int h = height(x, z);
+                if (h == Integer.MIN_VALUE) continue;
+                int low = h;
+                for (int[] s : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) low = Math.min(low, Math.max(h - 14, height(x + s[0], z + s[1])));
+                boolean wet = shore(x, z) < 0;
+                boolean steep = h - low >= 3;
+                double n = hills(x / 9.0 + 5, z / 9.0);
+                for (int y = h; y >= low - 3; y--) {
+                    String b = y == h ? "grass_block" : y >= h - 2 ? "dirt" : "stone";
+                    if (steep || h > 16 && n > 0.63) b = pick(x, y, z, "stone", "stone", "andesite", "cobblestone", "mossy_cobblestone", "tuff");
+                    else if (wet) b = pick(x, y, z, "gravel", "sand", "clay", "gravel", "dirt");
+                    else if (y == h && n > 0.66) b = pick(x, y, z, "coarse_dirt", "podzol", "grass_block");
+                    else if (y == h && far(x, z) > 82 && n < 0.4) b = pick(x, y, z, "podzol", "grass_block", "moss_block");
+                    c.set(x, GROUND + y, z, b);
+                }
+                if (wet) {
+                    for (int y = h + 1; y <= -1; y++) c.set(x, GROUND + y, z, "water");
+                    keep(x, z);
                 }
             }
-            if (r[3] >= 6) tree(r[0], r[1], r[2], 4);
         }
     }
 
-    // ---- plaza
+    // ---- roads
 
-    private static boolean onPlaza(int x, int z) {
-        return Math.abs(x) <= HALF && z >= -HALF && z <= HALF && !(z > 0 && Math.abs(x) + z > 30);
+    private static double road(double x, double z) {
+        double best = 99;
+        for (double[] r : ROADS) {
+            double dx = r[2] - r[0];
+            double dz = r[3] - r[1];
+            double t = Math.max(0, Math.min(1, ((x - r[0]) * dx + (z - r[1]) * dz) / (dx * dx + dz * dz)));
+            best = Math.min(best, Math.hypot(x - r[0] - dx * t, z - r[1] - dz * t) - r[4]);
+        }
+        return best;
     }
 
-    private void plaza() {
-        for (int x = -HALF; x <= HALF; x++) {
-            for (int z = -HALF; z <= HALF; z++) {
-                if (!onPlaza(x, z)) continue;
+    private void roads() {
+        for (int x = -90; x <= 90; x++) {
+            for (int z = -90; z <= 70; z++) {
+                double d = road(x + 0.0, z) + (HubCanvas.noise(x / 2.5, z / 2.5) - 0.5) * 1.3;
+                if (d > 0.5 || shore(x, z) < 0) continue;
+                int h = height(x, z);
+                String b = d > 0 ? pick(x, 60, z, "coarse_dirt", "grass_block", "dirt_path") : HubCanvas.noise(x / 2.2 + 70, z / 2.2) > 0.66
+                        ? pick(x, 61, z, "gravel", "cobblestone", "coarse_dirt") : pick(x, 61, z, "dirt_path", "dirt_path", "dirt_path", "dirt_path", "dirt_path", "dirt_path", "packed_mud");
+                c.set(x, GROUND + h, z, b);
+                if (d > 0) continue;
+                keep(x, z);
+                boolean step = false;
+                for (int[] s : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) step |= height(x + s[0], z + s[1]) == h + 1;
+                if (step) {
+                    c.set(x, GROUND + h, z, "cobblestone");
+                    c.set(x, GROUND + h + 1, z, pick(x, 62, z, "cobblestone_slab", "cobblestone_slab", "mossy_cobblestone_slab"));
+                }
+            }
+        }
+    }
+
+    private void square() {
+        for (int x = -18; x <= 18; x++) {
+            for (int z = -18; z <= 18; z++) {
                 double r = Math.hypot(x, z);
-                boolean edge = !onPlaza(x, z + 1) || !onPlaza(x + 1, z) || !onPlaza(x - 1, z) || !onPlaza(x, z - 1);
+                double edge = r + (HubCanvas.noise(x / 3.0 + 11, z / 3.0) - 0.5) * 2.4;
+                if (edge > 17) continue;
+                keep(x, z);
                 String b;
-                if (edge) b = "polished_deepslate";
-                else if (r > 12.5 && r <= 13.5 || r > 6.5 && r <= 7.5) b = "deepslate_tiles";
-                else if (r > 7.5 && r <= 12.5 && (x == 0 || z == 0)) b = Math.abs(x + z) % 2 == 0 ? "sea_lantern" : "polished_deepslate";
-                else if (r > 7.5 && r <= 12.5 && Math.abs(x) == Math.abs(z)) b = "deepslate_tiles";
-                else if (r > 7.5 && r <= 12.5) b = "smooth_quartz";
-                else if (r > 13.5) b = Math.floorMod(x + z, 6) == 0 || Math.floorMod(x - z, 6) == 0 ? "polished_andesite" : "smooth_stone";
-                else b = "polished_diorite";
-                set(x, GROUND, z, b);
-                set(x, GROUND - 1, z, "stone_bricks");
-            }
-        }
-        // The first thing a player stands on.
-        for (int x = -2; x <= 2; x++) for (int z = 13; z <= 17; z++) set(x, GROUND, z, Math.abs(x) == 2 || z == 13 || z == 17 ? "polished_deepslate" : x == 0 && z == 15 ? "sea_lantern" : "chiseled_quartz_block");
-    }
-
-    private void fountain() {
-        for (int x = -5; x <= 5; x++) {
-            for (int z = -5; z <= 5; z++) {
-                double r = Math.hypot(x, z);
-                if (r > 5.2) continue;
-                set(x, GROUND, z, r < 1 || Math.abs(x) == 2 && Math.abs(z) == 2 ? "sea_lantern" : "prismarine_bricks");
-                set(x, GROUND + 1, z, r > 4.1 ? "quartz_bricks" : "water");
-            }
-        }
-        fill(0, GROUND + 1, 0, 0, GROUND + 4, 0, "quartz_pillar");
-        set(0, GROUND + 5, 0, "water");
-        for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
-            set(d[0], GROUND + 5, d[1], "water[level=1]");
-            for (int y = GROUND + 2; y <= GROUND + 4; y++) set(d[0], y, d[1], "water[level=8]");
-        }
-        // The floating crystal.
-        int cy = GROUND + 14;
-        for (int x = -3; x <= 3; x++) {
-            for (int z = -3; z <= 3; z++) {
-                for (int y = -5; y <= 5; y++) {
-                    double d = Math.abs(x) + Math.abs(z) + Math.abs(y) * 0.6;
-                    if (d <= 1.3) set(x, cy + y, z, "sea_lantern");
-                    else if (d <= 3.1) set(x, cy + y, z, chance(x, y, z) < 0.35 ? "amethyst_block" : chance(z, y, x) < 0.5 ? "light_blue_stained_glass" : "purple_stained_glass");
+                if (r < 6.6) b = pick(x, 63, z, "grass_block", "moss_block", "podzol", "coarse_dirt", "grass_block");
+                else if (r < 7.7) b = "stone_bricks";
+                else if (edge > 15.6) b = pick(x, 64, z, "cobblestone", "dirt_path", "gravel", "mossy_cobblestone", "dirt_path");
+                else if (r > 11.4 && r < 12.5) b = pick(x, 65, z, "polished_andesite", "polished_andesite", "stone_bricks");
+                else b = pick(x, 66, z, "cobblestone", "stone_bricks", "andesite", "gravel", "cobblestone", "mossy_stone_bricks", "stone", "cracked_stone_bricks");
+                c.set(x, GROUND, z, b);
+                if (r >= 6.6 && r < 7.7) {
+                    // A low ring to sit on, open at the four ways.
+                    if (Math.min(Math.abs(x), Math.abs(z)) > 1) c.set(x, GROUND + 1, z, Math.floorMod(x + z, 5) == 0 ? "stone_bricks" : "stone_brick_slab");
+                } else if (r < 6.6) {
+                    double n = chance(x, 67, z);
+                    if (n < 0.45) c.set(x, GROUND + 1, z, n < 0.18 ? "fern" : pick(x, 68, z, "poppy", "dandelion", "oxeye_daisy", "cornflower", "azure_bluet"));
                 }
             }
         }
-    }
-
-    // ---- the alcoves. u runs along the wall, v away from the plaza: 0 is the front, 4 the back wall.
-
-    private void put(Side side, int u, int v, int y, String block) {
-        int out = HALF + v;
-        switch (side) {
-            case NORTH -> set(u, y, -out, block);
-            case WEST -> set(-out, y, u, block);
-            case EAST -> set(out, y, u, block);
+        nature.oldOak(0, GROUND, 0);
+        HubBuildings.well(c, 11, GROUND, 11);
+        HubBuildings.stand(new Frame(c, -11, GROUND, -10, Front.SOUTH), "red", "melon", "pumpkin", "cake");
+        HubBuildings.stand(new Frame(c, 11, GROUND, -9, Front.SOUTH), "green", "hay_block", "potted_red_tulip", "pumpkin");
+        // A fire with logs around it.
+        c.set(-11, GROUND, 11, "cobblestone");
+        c.set(-11, GROUND + 1, 11, "campfire[lit=true]");
+        for (int i = -1; i <= 1; i++) {
+            c.set(-14, GROUND + 1, 11 + i, "stripped_oak_log[axis=z]");
+            c.set(-11 + i, GROUND + 1, 14, "stripped_oak_log[axis=x]");
+            c.set(-11 + i, GROUND + 1, 8, "stripped_oak_log[axis=x]");
         }
     }
 
-    /** The direction that points from the wall to the plaza. */
-    private static String inward(Side side) {
-        return side == Side.NORTH ? "south" : side == Side.WEST ? "east" : "west";
-    }
+    // ---- work and water
 
-    private static String outward(Side side) {
-        return side == Side.NORTH ? "north" : side == Side.WEST ? "west" : "east";
-    }
-
-    /** The direction in which u grows, or the one in which it falls. */
-    private static String along(Side side, boolean up) {
-        return side == Side.NORTH ? up ? "east" : "west" : up ? "south" : "north";
-    }
-
-    private void alcove(Side side, int c) {
-        String colour = COLOURS[pads.size() % COLOURS.length];
-        int g = GROUND;
-        for (int u = -3; u <= 3; u++) {
-            for (int v = 0; v <= 5; v++) {
-                for (int y = g - 3; y < g; y++) put(side, c + u, v, y, "stone_bricks");
-                boolean carpet = Math.abs(u) <= 1 && v <= 3;
-                put(side, c + u, v, g, carpet ? colour + "_concrete" : "polished_deepslate");
-                boolean wall = Math.abs(u) == 3 || v >= 4;
-                for (int y = 1; y <= 5; y++) {
-                    String b = null;
-                    if (Math.abs(u) == 3 && v == 0) b = y == 1 ? "chiseled_quartz_block" : "quartz_pillar";
-                    else if (v == 5) b = Math.abs(u) <= 1 && y >= 2 && y <= 4 ? "sea_lantern" : "quartz_bricks";
-                    else if (v == 4 && Math.abs(u) <= 1 && y >= 2 && y <= 4) b = colour + "_stained_glass";
-                    else if (wall) b = y == 1 ? "polished_deepslate" : v == 4 ? colour + "_terracotta" : "quartz_bricks";
-                    put(side, c + u, v, g + y, b);
-                }
-                put(side, c + u, v, g + 6, "quartz_bricks");
-            }
-        }
-        put(side, c - 2, 0, g + 5, "quartz_stairs[half=top,facing=" + along(side, false) + "]");
-        put(side, c + 2, 0, g + 5, "quartz_stairs[half=top,facing=" + along(side, true) + "]");
-        put(side, c - 2, 2, g + 5, "lantern[hanging=true]");
-        put(side, c + 2, 2, g + 5, "lantern[hanging=true]");
-        put(side, c, 2, g + 1, "smooth_quartz_slab");
-        for (int u : new int[] {-1, 1}) put(side, c + u, 3, g + 1, "potted_" + (u < 0 ? "azalea_bush" : "flowering_azalea_bush"));
-        for (int u : new int[] {-3, 3}) put(side, c + u, -1, g + 4, colour + "_wall_banner[facing=" + inward(side) + "]");
-        double at = HALF + 2 + 0.5;
-        pads.add(switch (side) {
-            case NORTH -> new Pad(c + 0.5, g + 1.5, -at + 1, 0, colour);
-            case WEST -> new Pad(-at + 1, g + 1.5, c + 0.5, -90, colour);
-            case EAST -> new Pad(at, g + 1.5, c + 0.5, 90, colour);
-        });
-    }
-
-    /** One long gable over each row of alcoves. */
-    private void roofs() {
-        for (Side side : Side.values()) {
-            int from = -17;
-            int to = side == Side.NORTH ? 17 : 10;
-            for (int u = from; u <= to; u++) {
-                for (int step = 0; step <= 3; step++) {
-                    int y = GROUND + 7 + step;
-                    put(side, u, -1 + step, y, "dark_prismarine_stairs[facing=" + outward(side) + "]");
-                    put(side, u, 6 - step, y, "dark_prismarine_stairs[facing=" + inward(side) + "]");
-                    for (int v = step; v <= 5 - step; v++) put(side, u, v, y, "quartz_bricks");
-                }
-                put(side, u, 2, GROUND + 11, "dark_prismarine_slab");
-                put(side, u, 3, GROUND + 11, "dark_prismarine_slab");
-            }
-        }
-    }
-
-    /** The passage to the parkour, with a tall front. */
-    private void gate() {
-        int g = GROUND;
-        for (int x = -3; x <= 3; x++) {
-            for (int z = -HALF - 5; z <= -HALF; z++) {
-                for (int y = g - 3; y < g; y++) set(x, y, z, "stone_bricks");
-                set(x, g, z, Math.abs(x) == 3 ? "polished_deepslate" : x == 0 ? "sea_lantern" : "smooth_quartz");
-                for (int y = g + 1; y <= g + 16; y++) set(x, y, z, null);
-                if (Math.abs(x) == 3) fill(x, g + 1, z, x, g + 7, z, "quartz_bricks");
-                fill(x, g + 8, z, x, g + 13, z, "quartz_bricks");
-            }
-            set(x, g + 8, -HALF + 1, null);
-            set(x, g + 7, -HALF + 1, null);
-        }
-        for (int z : new int[] {-HALF, -HALF - 5}) {
-            for (int x : new int[] {-3, 3}) {
-                fill(x, g + 1, z, x, g + 13, z, "quartz_pillar");
-                set(x, g + 1, z, "chiseled_quartz_block");
-            }
-            set(-2, g + 7, z, "quartz_stairs[half=top,facing=west]");
-            set(2, g + 7, z, "quartz_stairs[half=top,facing=east]");
-            // A round window that glows.
-            for (int x = -2; x <= 2; x++) {
-                for (int y = -2; y <= 2; y++) {
-                    int d = x * x + y * y;
-                    if (d <= 5) set(x, g + 11, z, "sea_lantern");
-                    if (d <= 5) set(x, g + 11 + y, z, d <= 1 ? "sea_lantern" : "light_blue_stained_glass");
+    private void field(int x1, int z1, int x2, int z2, String... crops) {
+        for (int x = x1; x <= x2; x++) {
+            for (int z = z1; z <= z2; z++) {
+                keep(x, z);
+                boolean edge = x == x1 || x == x2 || z == z1 || z == z2;
+                int row = x - x1;
+                for (int y = 1; y <= 6; y++) c.set(x, GROUND + y, z, null);
+                c.set(x, GROUND - 1, z, "dirt");
+                if (edge) {
+                    c.set(x, GROUND, z, pick(x, 70, z, "coarse_dirt", "grass_block", "dirt_path"));
+                    boolean gate = z == (z1 + z2) / 2 && (x == x1 || x == x2);
+                    if (!gate) c.set(x, GROUND + 1, z, (x == x1 || x == x2) && (z == z1 || z == z2) ? "spruce_log" : "spruce_fence");
+                    else c.set(x, GROUND + 1, z, "spruce_fence_gate[facing=east]");
+                    if ((x == x1 || x == x2) && (z == z1 || z == z2)) c.set(x, GROUND + 2, z, "lantern");
+                } else if (row % 8 == 4) c.set(x, GROUND, z, "water");
+                else {
+                    String crop = crops[row / 8 % crops.length];
+                    boolean fruit = crop.equals("pumpkin") || crop.equals("melon");
+                    c.set(x, GROUND, z, "farmland[moisture=7]");
+                    if (fruit) {
+                        if (chance(x, 71, z) < 0.3) {
+                            c.set(x, GROUND, z, "dirt");
+                            c.set(x, GROUND + 1, z, crop);
+                        } else c.set(x, GROUND + 1, z, crop + "_stem[age=" + (4 + (int) (chance(x, 72, z) * 4)) + "]");
+                    } else {
+                        int ripe = crop.equals("beetroots") ? 3 : 7;
+                        c.set(x, GROUND + 1, z, crop + "[age=" + (chance(x, 73, z) < 0.75 ? ripe : ripe - 1) + "]");
+                    }
                 }
             }
         }
-        pyramid(0, -HALF - 3, 5, 4, g + 14);
-        for (int z : new int[] {-HALF - 1, -HALF - 4}) {
-            set(-1, g + 7, z, "lantern[hanging=true]");
-            set(1, g + 7, z, "lantern[hanging=true]");
+        scarecrow((x1 + x2) / 2 + 2, (z1 + z2) / 2);
+    }
+
+    private void scarecrow(int x, int z) {
+        c.set(x, GROUND + 1, z, "spruce_fence");
+        c.set(x, GROUND + 2, z, "hay_block[axis=y]");
+        c.set(x, GROUND + 2, z - 1, "spruce_fence");
+        c.set(x, GROUND + 2, z + 1, "spruce_fence");
+        c.set(x, GROUND + 3, z, "carved_pumpkin[facing=" + (x < 0 ? "east" : "west") + "]");
+    }
+
+    private void fields() {
+        field(44, 11, 68, 23, "wheat");
+        field(70, 11, 82, 27, "carrots", "pumpkin");
+        field(46, 25, 66, 33, "potatoes", "beetroots", "wheat");
+        field(-66, 11, -42, 21, "wheat", "wheat", "melon");
+        field(-62, 23, -40, 32, "beetroots", "pumpkin", "carrots");
+        // A meadow with a trough, for animals.
+        for (int x = -60; x <= -46; x++) {
+            for (int z = -10; z <= 3; z++) {
+                if (x > -60 && x < -46 && z > -10 && z < 3) continue;
+                if (road(x, z) > 0) c.set(x, GROUND + height(x, z) + 1, z, Math.floorMod(x + z, 7) == 0 ? "oak_log" : "oak_fence");
+            }
+        }
+        for (int[] h : new int[][] {{40, 10}, {41, 10}, {41, 11}, {-39, 10}, {-39, 11}, {70, 9}, {48, -3}, {49, -3}, {48, -4}, {66, 0}, {66, 1}, {67, 0}}) {
+            int y = GROUND + height(h[0], h[1]) + 1;
+            c.set(h[0], y, h[1], "hay_block[axis=" + (chance(h[0], 74, h[1]) < 0.5 ? "x" : "z") + "]");
+            if (chance(h[0], 75, h[1]) < 0.4) c.set(h[0], y + 1, h[1], "hay_block[axis=y]");
         }
     }
 
-    /** A four-sided roof. */
-    private void pyramid(int cx, int cz, int rx, int rz, int y) {
-        for (int i = 0; rx - i >= 0 && rz - i >= 0; i++) {
-            int a = rx - i;
-            int b = rz - i;
-            for (int x = -a; x <= a; x++) {
-                for (int z = -b; z <= b; z++) {
-                    boolean ex = Math.abs(x) == a;
-                    boolean ez = Math.abs(z) == b;
-                    String s = "dark_prismarine";
-                    if (ez) s = "dark_prismarine_stairs[facing=" + (z < 0 ? "south" : "north") + (ex ? ",shape=" + (x < 0 == z < 0 ? "outer_left" : "outer_right") : "") + "]";
-                    else if (ex) s = "dark_prismarine_stairs[facing=" + (x < 0 ? "east" : "west") + "]";
-                    if (a == 0 || b == 0) s = "dark_prismarine_slab";
-                    set(cx + x, y + i, cz + z, s);
-                }
+    private void watermill() {
+        int x = 39;
+        int bank = (int) Math.round(river(x));
+        HubBuildings.house(new Frame(c, x, GROUND, bank - 12, Front.NORTH), HubBuildings.LOOKS[0], null);
+        HubBuildings.wheel(c, x, GROUND + 3, bank - 2);
+    }
+
+    private void waterfall() {
+        int z = (int) Math.round(river(RIVER_FROM + 3));
+        int top = Math.max(16, height(RIVER_FROM - 7, z));
+        for (int b = -7; b <= 7; b++) {
+            for (int a = -12; a <= 2; a++) {
+                int x = RIVER_FROM + a;
+                double edge = Math.abs(b) / 7.0;
+                int h = (int) Math.round(top - 2 - edge * edge * 3 - Math.max(0, a + 3) * (3.4 + chance(a, 76, b)) + chance(x, 77, z + b) * 1.5);
+                if (h <= height(x, z + b) && Math.abs(b) > 3) continue;
+                for (int y = -3; y <= Math.max(h, -3); y++) c.set(x, GROUND + y, z + b, pick(x, y, z + b, "stone", "stone", "andesite", "cobblestone", "mossy_cobblestone", "tuff"));
+                for (int y = Math.max(h, -3) + 1; y <= top + 14; y++) c.set(x, GROUND + y, z + b, null);
+                keep(x, z + b);
+                land[x - MIN_X][z + b - MIN_Z] = Math.max(h, -3);
+            }
+        }
+        // The water: a short stream on top and then down over every ledge.
+        for (int b = -1; b <= 1; b++) {
+            for (int a = -10; a <= 3; a++) {
+                int x = RIVER_FROM + a;
+                int h = height(x, z + b);
+                int before = a == -10 ? h : height(x - 1, z + b);
+                c.set(x, GROUND + h, z + b, a < -3 ? "water" : "stone");
+                for (int y = h + 1; y <= Math.max(before, h + (a < -3 ? 0 : 1)); y++) c.set(x, GROUND + y, z + b, y > h + 1 || a >= -3 ? "water[level=8]" : "water");
             }
         }
     }
 
-    private void tower(int cx, int cz) {
-        int g = GROUND;
-        for (int x = -3; x <= 3; x++) {
-            for (int z = -3; z <= 3; z++) {
-                boolean corner = Math.abs(x) == 3 && Math.abs(z) == 3;
-                boolean wall = Math.abs(x) == 3 || Math.abs(z) == 3;
-                for (int y = g - 4; y <= g + 17; y++) {
-                    String b = y <= g ? "stone_bricks" : corner ? "quartz_pillar" : wall ? "quartz_bricks" : null;
-                    if (wall && !corner && (y == g + 1 || y == g + 12 || y == g + 17)) b = "polished_deepslate";
-                    boolean middle = Math.abs(x) <= 1 && Math.abs(z) == 3 || Math.abs(z) <= 1 && Math.abs(x) == 3;
-                    if (middle && y >= g + 13 && y <= g + 16) b = x == 0 || z == 0 ? "light_blue_stained_glass" : "white_stained_glass";
-                    set(cx + x, y, cz + z, b);
-                }
-            }
-        }
-        fill(cx - 2, g + 12, cz - 2, cx + 2, g + 12, cz + 2, "polished_deepslate");
-        fill(cx - 1, g + 13, cz - 1, cx + 1, g + 13, cz + 1, "sea_lantern");
-        pyramid(cx, cz, 4, 4, g + 18);
-        set(cx, g + 23, cz, "lightning_rod");
-    }
-
-    private void obelisk(int x, int z) {
-        fill(x - 1, GROUND, z - 1, x + 1, GROUND, z + 1, "polished_deepslate");
-        fill(x - 1, GROUND - 2, z - 1, x + 1, GROUND - 1, z + 1, "stone_bricks");
-        set(x, GROUND + 1, z, "chiseled_quartz_block");
-        fill(x, GROUND + 2, z, x, GROUND + 4, z, "quartz_pillar");
-        set(x, GROUND + 5, z, "sea_lantern");
-        set(x, GROUND + 6, z, "dark_prismarine_slab");
-        set(x, GROUND + 5, z - 1, "dark_prismarine_stairs[half=top,facing=south]");
-        set(x, GROUND + 5, z + 1, "dark_prismarine_stairs[half=top,facing=north]");
-    }
-
-    // ---- to the parkour
-
+    /** A wooden bridge that rises over the river. */
     private void bridge() {
-        int from = -HALF - 6;
-        int to = PARKOUR_Z + 11;
-        for (int z = from; z >= to; z--) {
-            boolean post = Math.floorMod(z, 6) == 0;
+        int middle = (int) Math.round(river(0));
+        for (int d = -8; d <= 8; d++) {
+            int z = middle + d;
+            int far = Math.abs(d);
+            int up = far <= 3 ? 2 : far <= 6 ? 1 : 0;
             for (int x = -3; x <= 3; x++) {
                 boolean rail = Math.abs(x) == 3;
-                set(x, GROUND, z, rail ? "stone_bricks" : x == 0 ? "stripped_spruce_log[axis=z]" : "spruce_planks");
-                for (int y = GROUND + 1; y <= GROUND + 5; y++) set(x, y, z, null);
-                if (!rail) continue;
-                // On the island the way is open to both sides.
-                if (z > -42 && !post) continue;
-                boolean open = z > -42;
-                set(x, GROUND + 1, z, post ? "polished_deepslate" : "spruce_fence[north=true,south=true]");
-                if (post) {
-                    set(x, GROUND + 2, z, "spruce_fence");
-                    set(x, GROUND + 3, z, "lantern");
-                } else if (!open) {
-                    String arch = "stone_brick_stairs[half=top,facing=" + (x < 0 ? "east" : "west") + "]";
-                    set(x, GROUND - 1, z, arch);
+                for (int y = GROUND + 1; y <= GROUND + 6; y++) c.set(x, y, z, null);
+                String way = d < 0 ? "south" : "north";
+                keep(x, z);
+                if (far == 8 || far == 7) {
+                    c.set(x, GROUND, z, "cobblestone");
+                    if (far == 7) c.set(x, GROUND + 1, z, rail ? "cobblestone" : "spruce_stairs[facing=" + way + "]");
+                    if (far == 7 && rail) c.set(x, GROUND + 2, z, "cobblestone_wall");
+                    continue;
+                }
+                c.set(x, GROUND + up, z, rail ? "dark_oak_log[axis=z]" : far == 4 ? "spruce_planks" : pick(x, 78, z, "spruce_planks", "spruce_planks", "dark_oak_planks"));
+                if (far == 4 && !rail) c.set(x, GROUND + 2, z, "spruce_stairs[facing=" + way + "]");
+                if (rail) {
+                    if (far == 4) c.set(x, GROUND + 2, z, "dark_oak_log[axis=z]");
+                    int top = GROUND + (far == 4 ? 3 : up + 1);
+                    c.set(x, top, z, "spruce_fence");
+                    if (far == 6 || far == 0) c.set(x, top + 1, z, "lantern");
+                    if (far == 3) for (int y = GROUND - 4; y < GROUND + 2; y++) c.set(x, y, z, "dark_oak_log");
                 }
             }
         }
     }
 
-    private void parkourIsland() {
-        String[] rings = {"gold_block", "white_concrete", "light_blue_concrete", "white_concrete", "blue_concrete", "white_concrete", "purple_concrete", "polished_deepslate"};
-        for (int x = -7; x <= 7; x++) {
-            for (int z = -7; z <= 7; z++) {
-                double r = Math.hypot(x, z);
-                if (r > 7.4) continue;
-                set(x, GROUND, PARKOUR_Z + z, rings[(int) Math.round(r)]);
-                set(x, GROUND - 1, PARKOUR_Z + z, "stone_bricks");
+    /** The hill in the south where players arrive: a round of stone under a wooden gate. */
+    private void arrival() {
+        int y = GROUND + 4;
+        for (int x = -6; x <= 6; x++) {
+            for (int z = 54; z <= 66; z++) {
+                double r = Math.hypot(x, z - 60);
+                if (r > 6.4) continue;
+                keep(x, z);
+                for (int h = 1; h <= 8; h++) c.set(x, y + h, z, null);
+                c.set(x, y, z, r > 5.3 ? pick(x, 80, z, "cobblestone", "mossy_cobblestone") : r > 3.4 && r < 4.5 ? "polished_andesite" : r < 1 ? "chiseled_stone_bricks" : pick(x, 81, z, "stone_bricks", "stone_bricks", "cobblestone", "andesite", "mossy_stone_bricks"));
+                for (int h = 1; h <= 3; h++) c.set(x, y - h, z, "stone");
+                if (r > 5.3 && z > 57 && Math.abs(x) > 2) c.set(x, y + 1, z, Math.floorMod(x * 3 + z, 4) == 0 ? "cobblestone" : "cobblestone_wall");
             }
         }
-        set(0, GROUND + 1, PARKOUR_Z, "light_weighted_pressure_plate");
-        for (int[] p : new int[][] {{-6, -6}, {6, -6}, {-6, 6}, {6, 6}}) {
-            fill(p[0], GROUND, PARKOUR_Z + p[1], p[0], GROUND + 1, PARKOUR_Z + p[1], "polished_deepslate");
-            set(p[0], GROUND + 2, PARKOUR_Z + p[1], "sea_lantern");
-            set(p[0], GROUND + 3, PARKOUR_Z + p[1], "dark_prismarine_slab");
+        // The gate behind the players, with a roof.
+        for (int x : new int[] {-3, 3}) {
+            c.fill(x, y + 1, 65, x, y + 6, 65, "dark_oak_log");
+            c.set(x, y + 1, 64, "mossy_cobblestone");
+            c.set(x, y + 5, 64, "dark_oak_stairs[half=top,facing=south]");
         }
+        c.fill(-4, y + 7, 65, 4, y + 7, 65, "stripped_dark_oak_log[axis=x]");
+        for (int x = -5; x <= 5; x++) {
+            c.set(x, y + 8, 64, "spruce_stairs[facing=south]");
+            c.set(x, y + 8, 66, "spruce_stairs[facing=north]");
+            c.set(x, y + 8, 65, "spruce_planks");
+            c.set(x, y + 9, 65, "spruce_slab");
+        }
+        for (int x : new int[] {-2, 2}) c.set(x, y + 6, 65, "lantern[hanging=true]");
+    }
+
+    /** The clearing in the north: a ring of broken pillars around the plate. */
+    private void parkour() {
+        for (int x = -13; x <= 13; x++) {
+            for (int z = -13; z <= 13; z++) {
+                double r = Math.hypot(x, z) + (HubCanvas.noise(x / 3.0, z / 3.0 + 90) - 0.5) * 1.5;
+                if (r > 12.5) continue;
+                keep(x, PARKOUR_Z + z);
+                if (r > 9) continue;
+                int h = height(x, PARKOUR_Z + z);
+                boolean ring = Math.hypot(x, z) > 4.4 && Math.hypot(x, z) < 5.5;
+                c.set(x, GROUND + h, PARKOUR_Z + z, ring ? "chiseled_stone_bricks" : Math.hypot(x, z) < 1.5 ? "gold_block" : Math.hypot(x, z) < 2.5 ? "polished_deepslate"
+                        : pick(x, 82, z, "stone_bricks", "mossy_stone_bricks", "cracked_stone_bricks", "cobblestone", "mossy_cobblestone", "moss_block"));
+            }
+        }
+        c.set(0, GROUND + 1, PARKOUR_Z, "light_weighted_pressure_plate");
+        int[] tall = {7, 3, 6, 8, 2, 7, 5, 8};
+        for (int i = 0; i < 8; i++) {
+            double a = Math.PI / 8 + i * Math.PI / 4;
+            int x = (int) Math.round(Math.cos(a) * 9.5);
+            int z = PARKOUR_Z + (int) Math.round(Math.sin(a) * 9.5);
+            for (int p = 0; p <= 1; p++) for (int q = 0; q <= 1; q++) for (int h = 0; h <= tall[i] - (p + q) % 2 * (i % 2); h++) c.set(x + p, GROUND + h, z + q, pick(x + p, h, z + q, "stone_bricks", "mossy_stone_bricks", "cracked_stone_bricks", "mossy_cobblestone"));
+            if (tall[i] >= 5) c.set(x, GROUND + tall[i] + 1, z, "lantern");
+        }
+    }
+
+    private void lumber() {
+        // Where the wood for the village comes from.
+        for (int[] p : new int[][] {{-60, -46, 3}, {-60, -42, 2}, {-55, -49, 2}}) {
+            for (int row = 0; row < p[2]; row++) {
+                for (int i = row; i < p[2] * 2 - row; i++) {
+                    for (int k = 0; k < 5; k++) {
+                        int y = GROUND + height(p[0] + k, p[1] + i / 2) + 1 + row;
+                        if (i % 2 == 0) c.set(p[0] + k, y, p[1] + i / 2, "spruce_log[axis=x]");
+                    }
+                }
+            }
+        }
+        int y = GROUND + height(-54, -43);
+        c.set(-54, y + 1, -43, "stonecutter[facing=south]");
+        c.set(-53, y + 1, -42, "oak_log");
+        c.set(-55, y + 1, -40, "oak_log[axis=x]");
+        c.set(-52, y + 1, -46, "campfire[lit=true]");
+    }
+
+    private void lamps() {
+        for (int[] p : new int[][] {{4, 50}, {-4, 50}, {-4, 34}, {4, 27}, {-4, 20}, {-4, -21}, {4, -42}, {-4, -50}, {4, -58}, {-4, -66}, {-18, 9}, {18, 3}, {-34, 9}, {-50, 9}, {34, 5}, {50, 5}, {66, 5},
+            {-18, -18}, {18, -18}, {-37, -23}, {37, -21}, {-16, 34}, {16, 34}, {-16, 55}, {16, 56}}) {
+            if (!isKept(p[0], p[1]) || shore(p[0], p[1]) > 1) lamp(p[0], p[1]);
+        }
+    }
+
+    private void lamp(int x, int z) {
+        int y = GROUND + height(x, z);
+        for (int h = 1; h <= 5; h++) if (c.at(x, y + h, z) != null && !c.at(x, y + h, z).contains("slab")) return;
+        HubBuildings.lamp(c, x, y, z);
+        keep(x, z);
     }
 
     // ---- green
 
-    private void garden() {
-        // The way south, to a place with a view.
-        for (int z = HALF + 1; z <= 40; z++) {
-            for (int x = -3; x <= 3; x++) set(x, GROUND, z, Math.abs(x) == 3 ? "stone_bricks" : chance(x, 9, z) < 0.3 ? "polished_andesite" : chance(x, 9, z) < 0.45 ? "andesite" : "smooth_stone");
-            if (z % 6 == 0) {
-                for (int x : new int[] {-4, 4}) {
-                    set(x, GROUND + 1, z, "polished_deepslate");
-                    set(x, GROUND + 2, z, "dark_oak_fence");
-                    set(x, GROUND + 3, z, "dark_oak_fence");
-                    set(x, GROUND + 4, z, "lantern");
+    /** Room for a tree: nothing but land within {@code r}. */
+    private boolean room(int x, int z, int r, int high) {
+        int h = height(x, z);
+        for (int a = -r; a <= r; a++) {
+            for (int b = -r; b <= r; b++) {
+                if (isKept(x + a, z + b) || height(x + a, z + b) == Integer.MIN_VALUE) return false;
+                for (int y = 1; y <= high; y += 2) {
+                    if (h + y <= height(x + a, z + b) || y <= 3 && Math.abs(a) + Math.abs(b) > 2) continue;
+                    String there = c.at(x + a, GROUND + h + y, z + b);
+                    if (there != null && !there.contains("leaves")) return false;
                 }
             }
         }
-        // Benches that look at the way.
-        for (int z : new int[] {21, 22, 27, 28}) {
-            set(-5, GROUND + 1, z, "dark_oak_stairs[facing=west]");
-            set(5, GROUND + 1, z, "dark_oak_stairs[facing=east]");
-        }
-        // A pond on one side ...
-        for (int x = -7; x <= 7; x++) {
-            for (int z = -6; z <= 6; z++) {
-                double r = Math.hypot(x / 1.25, z) + (noise(x / 3.0 + 20, z / 3.0) - 0.5) * 1.6;
-                if (r > 5.4) continue;
-                set(-21 + x, GROUND, 25 + z, r > 4.4 ? (chance(x, 2, z) < 0.5 ? "mossy_cobblestone" : "stone") : "water");
-                set(-21 + x, GROUND - 1, 25 + z, r > 3.4 ? "stone" : chance(x, 4, z) < 0.12 ? "sea_lantern" : "sand");
-                set(-21 + x, GROUND - 2, 25 + z, "stone");
-                if (r < 4 && chance(x, 6, z) < 0.16) set(-21 + x, GROUND + 1, 25 + z, "lily_pad");
-            }
-        }
-        // ... and a pavilion on the other.
-        int px = 21;
-        int pz = 25;
-        for (int x = -4; x <= 4; x++) {
-            for (int z = -4; z <= 4; z++) {
-                if (Math.abs(x) + Math.abs(z) > 6) continue;
-                set(px + x, GROUND, pz + z, Math.abs(x) + Math.abs(z) == 6 || Math.abs(x) == 4 || Math.abs(z) == 4 ? "polished_deepslate" : (x + z & 1) == 0 ? "smooth_quartz" : "polished_diorite");
-                set(px + x, GROUND + 5, pz + z, "quartz_bricks");
-            }
-        }
-        for (int[] p : new int[][] {{-4, -2}, {-4, 2}, {4, -2}, {4, 2}, {-2, -4}, {2, -4}, {-2, 4}, {2, 4}}) fill(px + p[0], GROUND + 1, pz + p[1], px + p[0], GROUND + 4, pz + p[1], "quartz_pillar");
-        pyramid(px, pz, 5, 5, GROUND + 6);
-        set(px, GROUND + 4, pz, "lantern[hanging=true]");
-        set(px, GROUND + 1, pz, "potted_cherry_sapling");
+        return true;
     }
 
-    private void tree(int x, int z, int height) {
-        tree(x, GROUND, z, height);
-    }
-
-    /** A cherry tree standing on the block at {@code y}. */
-    private void tree(int x, int y, int z, int height) {
-        fill(x, y + 1, z, x, y + height, z, "cherry_log");
-        boolean way = chance(x, 11, z) < 0.5;
-        for (int s : new int[] {-1, 1}) {
-            for (int i = 1; i <= 2; i++) set(x + (way ? s * i : 0), y + height - 1 + (i == 2 ? 1 : 0), z + (way ? 0 : s * i), i == 1 ? "cherry_log[axis=" + (way ? "x" : "z") + "]" : "cherry_log");
-        }
-        int top = y + height + 1;
-        for (int dx = -5; dx <= 5; dx++) {
-            for (int dz = -5; dz <= 5; dz++) {
-                for (int dy = -2; dy <= 3; dy++) {
-                    double d = Math.sqrt(dx * dx / 20.0 + dz * dz / 20.0 + dy * dy / (dy < 0 ? 4.0 : 9.0));
-                    if (d > 0.92 + chance(x + dx, top + dy, z + dz) * 0.16) continue;
-                    leaf(x + dx, top + dy, z + dz);
-                    // Blossoms that hang down.
-                    if (dy <= 0 && d > 0.75 && chance(x + dx, 13, z + dz) < 0.3) leaf(x + dx, top + dy - 1, z + dz);
+    private void forest() {
+        for (int gx = MIN_X; gx <= MAX_X; gx += 4) {
+            for (int gz = MIN_Z; gz <= MAX_Z; gz += 4) {
+                int x = gx + (int) (chance(gx, 90, gz) * 4);
+                int z = gz + (int) (chance(gx, 91, gz) * 4);
+                double d = Math.hypot(x, z + 14);
+                if (height(x, z) == Integer.MIN_VALUE || d > 131) continue;
+                double thick = 0.16 + 0.84 * smooth(56, 76, far(x, z));
+                if (d < 34) thick = 0.1;
+                // Players see the village when they arrive.
+                if (Math.abs(x) < 17 && z > 14 && z < 68) continue;
+                if (chance(gx, 92, gz) > thick || !room(x, z, 2, 9)) continue;
+                int h = height(x, z);
+                int y = GROUND + h;
+                // Under the parkour trees stay low.
+                double field = Math.hypot(x, z - PARKOUR_Z);
+                int most = field < JumpCourse.RADIUS + 5 ? JumpCourse.LOW - 2 - h : 99;
+                if (most < 5) {
+                    continue;
                 }
+                double kind = HubCanvas.noise(x / 22.0 + 33, z / 22.0) + (chance(x, 93, z) - 0.5) * 0.35 + (h - 8) * 0.018;
+                if (kind > 0.56) nature.spruce(x, y, z, Math.min(most - 2, 9 + (int) (chance(x, 94, z) * 9)));
+                else if (most < 16) nature.spruce(x, y, z, Math.min(most - 2, 8));
+                else if (kind < 0.27) nature.birch(x, y, z);
+                else nature.oak(x, y, z);
             }
         }
-    }
-
-    private void leaf(int x, int y, int z) {
-        if (at(x, y, z) == null) set(x, y, z, "cherry_leaves[persistent=true]");
+        for (int i = 0; i < 260; i++) {
+            int x = (int) ((chance(i, 95, 1) - 0.5) * 230);
+            int z = (int) ((chance(i, 96, 2) - 0.5) * 230) - 14;
+            if (height(x, z) == Integer.MIN_VALUE || !room(x, z, 2, 3) || Math.hypot(x, z - PARKOUR_Z) < 20) continue;
+            int y = GROUND + height(x, z);
+            if (i % 5 == 0) nature.rock(x, y, z, 1 + chance(i, 97, 3) * 1.4);
+            else nature.bush(x, y, z, i % 3 == 0 ? "flowering_azalea" : i % 3 == 1 ? "oak" : "azalea");
+        }
     }
 
     private void plants() {
-        for (Spot s : new ArrayList<>(blocks.values())) {
-            if (!s.block().equals("grass_block") || at(s.x(), s.y() + 1, s.z()) != null) continue;
-            double c = chance(s.x(), 17, s.z());
-            boolean blossoms = false;
-            for (int up = 3; up <= 9 && !blossoms; up++) {
-                String above = at(s.x(), s.y() + up, s.z());
-                blossoms = above != null && above.startsWith("cherry_leaves");
+        String[][] beds = {{"poppy", "red_tulip"}, {"dandelion", "oxeye_daisy"}, {"cornflower", "allium"}, {"azure_bluet", "white_tulip"}, {"oxeye_daisy", "poppy"}};
+        for (int x = MIN_X; x <= MAX_X; x++) {
+            for (int z = MIN_Z; z <= MAX_Z; z++) {
+                int h = height(x, z);
+                if (h == Integer.MIN_VALUE) continue;
+                int y = GROUND + h;
+                String on = c.at(x, y, z);
+                if (h == -1 || h == -2) {
+                    if ("water".equals(c.at(x, GROUND - 1, z)) && c.at(x, GROUND, z) == null && shore(x, z) > -2.2 && chance(x, 98, z) < 0.12) c.set(x, GROUND, z, "lily_pad");
+                }
+                if (on == null || c.at(x, y + 1, z) != null || !(on.equals("grass_block") || on.equals("podzol") || on.equals("moss_block"))) continue;
+                double n = chance(x, 99, z);
+                double bed = HubCanvas.noise(x / 7.0 + 17, z / 7.0);
+                boolean woods = far(x, z) > 74;
+                String b = null;
+                double s = shore(x, z);
+                if (s > 0 && s < 1.6 && h == 0 && n < 0.13 && c.at(x, y + 3, z) == null) {
+                    for (int k = 1; k <= 1 + (int) (n * 14) % 2; k++) c.set(x, y + k, z, "sugar_cane");
+                    continue;
+                }
+                if (!woods && bed > 0.62 && n < 0.4) b = beds[(int) (HubCanvas.noise(x / 13.0, z / 13.0 + 50) * 0.999 * beds.length)][n < 0.2 ? 0 : 1];
+                else if (n < (woods ? 0.16 : 0.2)) b = "fern";
+                else if (n > 0.95 && c.at(x, y + 2, z) == null) {
+                    String tall = n > 0.985 && !woods ? pick(x, 100, z, "lilac", "rose_bush", "peony") : woods ? "large_fern" : "tall_grass";
+                    c.set(x, y + 1, z, tall + "[half=lower]");
+                    c.set(x, y + 2, z, tall + "[half=upper]");
+                } else if (woods && n > 0.935) b = pick(x, 101, z, "brown_mushroom", "red_mushroom", "sweet_berry_bush[age=1]");
+                if (b != null) c.set(x, y + 1, z, b);
             }
-            String b = null;
-            if (blossoms && c < 0.55) b = "pink_petals[flower_amount=" + (1 + (int) (c * 7)) + ",facing=" + (c < 0.2 ? "north" : c < 0.35 ? "east" : "south") + "]";
-            else if (c < 0.1) b = FLOWERS[(int) (c * 100) % FLOWERS.length];
-            else if (c > 0.985) b = "flowering_azalea";
-            if (b != null) set(s.x(), s.y() + 1, s.z(), b);
+        }
+    }
+
+    /** Nobody walks out of the valley: unseen blocks stand in the woods on the hills. */
+    private void border() {
+        for (int x = MIN_X; x <= MAX_X; x++) {
+            for (int z = MIN_Z; z <= MAX_Z; z++) {
+                double d = Math.hypot(x, z + 14);
+                if (d < 126 || d >= 127.5) continue;
+                int from = GROUND + height(x, z) + 1;
+                for (int y = from; y < from + 9; y++) c.add(x, y, z, "barrier");
+            }
         }
     }
 }

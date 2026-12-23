@@ -6,7 +6,7 @@ import com.mcserver.discordbot.game.SavedLocation;
  * A figure players click to go somewhere.
  *
  * @param look   the kind of mob, for example {@code villager}
- * @param pad    the alcove it stands in, counted from 0, or -1 for a place of its own
+ * @param pad    the house it stands in, counted from 0, or -1 for a place of its own
  * @param hidden staff removed a figure the hub had added by itself, so it must not come back
  */
 public record HubNpc(String id, String look, HubAction action, String name, String about, SavedLocation place, int pad, boolean hidden) {

@@ -2,7 +2,7 @@
 
 ## Unreleased: hub (Minecraft side checked with test players; no Discord changes)
 ### Added
-- `hub`: a lobby for the server. `/hub build` makes a ready floating island in a world of its own, with a plaza, twelve alcoves, a garden and a bridge to a parkour island. `/hub` (or `/lobby`) goes there, `/hub back` returns to where you were, and `/hub menu` shows the game modes as a click menu.
+- `hub`: a lobby for the server. `/hub build` makes a ready village in a world of its own: a valley with forest all around, an old oak on the square, twelve houses with stalls for the game modes, homes, fields, a barn, a windmill, a watermill, a river and a clock tower. The parkour starts in a clearing behind the tower. `/hub rebuild` replaces an older hub and moves its figures along. `/hub` (or `/lobby`) goes there, `/hub back` returns to where you were, and `/hub menu` shows the game modes as a click menu.
 - Figures you click to join a game mode. Every mode that is switched on gets one by itself, with how many play and wait. `/hub npc` adds, moves, renames and removes figures anywhere, also for a command or a world of your own.
 - An endless parkour: step on the golden plate and the next block appears each time you land, a little harder the further you get. Everyone has their own course. The best runs are on a board and in `/hub top`.
 - `/hub games` builds an arena for every game that has none yet, in the hub's world.

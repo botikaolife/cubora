@@ -48,7 +48,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
- * The {@code hub} module: a ready-made lobby island, figures that take players to the game modes, and an endless
+ * The {@code hub} module: a ready-made village as the lobby, figures that take players to the game modes, and an endless
  * parkour. {@code /hub}. Players' items stay as they are; the hub only remembers where they came from, and "Survival"
  * takes them back there. Main thread, except where a store is used.
  */
@@ -59,7 +59,8 @@ public final class HubModule implements CommandExecutor, TabCompleter {
 
     /** Arenas that {@code /hub games} builds stand in the hub's world, this far away from the hub. */
     private static final int ARENAS_Z = 500;
-    private static final int BLOCKS_PER_TICK = 3000;
+    /** How long the hub may be built in one tick, in nanoseconds. */
+    private static final long BUILD_TIME = 20_000_000;
     private static final long CLICK_MILLIS = 600;
     private static final String PARKOUR = "parkour";
     private static final List<String> STAFF = List.of("build", "rebuild", "games", "edit", "setspawn", "setparkour", "npc");
@@ -277,7 +278,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
         if (board != null) wanted.add(new HubFigures.Wanted(" board", board.add(0.5, 2.2, -5.5), null, board()));
         String welcome = settings.get("hub.welcome").strip();
         if (built && !welcome.isEmpty()) {
-            wanted.add(new HubFigures.Wanted(" welcome", new Location(Bukkit.getWorld(ModeWorlds.HUB), 0.5, HubPlan.GROUND + 4.2, 7.5), null,
+            wanted.add(new HubFigures.Wanted(" welcome", at(HubPlan.WELCOME).toLocation(), null,
                     colours(welcome) + "\n§7" + Msg.tr(null, "Click a figure to play")));
         }
         figures.show(wanted);
@@ -344,10 +345,14 @@ public final class HubModule implements CommandExecutor, TabCompleter {
         return out.toString();
     }
 
-    /** Gives every game mode that can be played a figure in a free alcove, once. */
+    private static SavedLocation at(HubPlan.Pad p) {
+        return new SavedLocation(ModeWorlds.HUB, p.x(), p.y(), p.z(), p.yaw(), 0);
+    }
+
+    /** Gives every game mode that can be played a figure in a free house, once. */
     private void fillPads() {
         if (!built || !settings.getBoolean("hub.auto-npcs")) return;
-        List<HubPlan.Pad> pads = HubPlan.get().pads();
+        List<HubPlan.Pad> pads = HubPlan.pads();
         Set<Integer> taken = new HashSet<>();
         for (HubNpc n : npcs.values()) taken.add(n.pad());
         for (Mode m : MODES) {
@@ -360,11 +365,11 @@ public final class HubModule implements CommandExecutor, TabCompleter {
             taken.add(pad);
             HubPlan.Pad at = pads.get(pad);
             keep(new HubNpc(m.id(), m.look(), action, CHAT.get(at.colour()) + "§l" + Msg.tr(null, m.name()), m.about(),
-                    new SavedLocation(ModeWorlds.HUB, at.x(), at.y(), at.z(), at.yaw(), 0), pad, false));
+                    at(at), pad, false));
         }
         if (!npcs.containsKey(PARKOUR) && settings.getBoolean("hub.parkour")) {
             keep(new HubNpc(PARKOUR, "frog", HubAction.parse(PARKOUR), "§b§l" + Msg.tr(null, "Endless parkour"), "The way never ends. How far can you get?",
-                    new SavedLocation(ModeWorlds.HUB, 5.5, HubPlan.GROUND + 1, -15.5, 0, 0), -1, false));
+                    at(HubPlan.PARKOUR_FIGURE), -1, false));
         }
     }
 
@@ -611,49 +616,67 @@ public final class HubModule implements CommandExecutor, TabCompleter {
         parkour.stop();
         figures.clear();
         Msg.info(by, "Building the hub. This takes about a minute; the server keeps running.");
-        HubPlan plan = HubPlan.get();
         if (!again) {
             world.setTime(6000);
             world.setStorm(false);
-            world.setSpawnLocation(0, HubPlan.GROUND + 1, 15);
+            world.setSpawnLocation((int) HubPlan.SPAWN.x(), (int) HubPlan.SPAWN.y(), (int) HubPlan.SPAWN.z());
         }
-        ready(world, () -> {
-            Runnable put = () -> put(world, plan, () -> built(by, world));
-            if (!again) put.run();
-            else blocks.box(world, HubPlan.MIN_X, HubPlan.MIN_Y, HubPlan.MIN_Z, HubPlan.MAX_X, HubPlan.MAX_Y, HubPlan.MAX_Z,
-                    (x, y, z) -> plan.at(x, y, z) == null ? Material.AIR : null, put);
-        });
+        ready(world, plan -> put(world, plan, again, () -> built(by, world)));
     }
 
-    /** Makes the land under the hub in the background, so the server does not wait for it, and keeps it loaded until the hub stands. */
-    private void ready(World world, Runnable then) {
+    /** Works out the hub and makes its chunks in the background, so the server does not wait, and keeps them loaded until the hub stands. */
+    private void ready(World world, java.util.function.Consumer<HubPlan> then) {
         List<java.util.concurrent.CompletableFuture<?>> chunks = new ArrayList<>();
         for (int x = HubPlan.MIN_X >> 4; x <= HubPlan.MAX_X >> 4; x++) {
             for (int z = HubPlan.MIN_Z >> 4; z <= HubPlan.MAX_Z >> 4; z++) chunks.add(world.getChunkAtAsync(x, z).thenAccept(c -> c.addPluginChunkTicket(plugin)));
         }
-        java.util.concurrent.CompletableFuture.allOf(chunks.toArray(new java.util.concurrent.CompletableFuture<?>[0])).whenComplete((ok, error) -> Tasks.sync(plugin, () -> {
-            if (building) then.run(); // not when the module was switched off meanwhile
-        }));
+        java.util.concurrent.CompletableFuture<HubPlan> plan = java.util.concurrent.CompletableFuture.supplyAsync(HubPlan::make);
+        java.util.concurrent.CompletableFuture.allOf(chunks.toArray(new java.util.concurrent.CompletableFuture<?>[0])).handle((ok, error) -> null).thenCombine(plan, (none, made) -> made)
+                .whenComplete((made, error) -> Tasks.sync(plugin, () -> {
+                    if (!building) return; // the module was switched off meanwhile
+                    if (made != null) {
+                        then.accept(made);
+                        return;
+                    }
+                    building = false;
+                    world.removePluginChunkTickets(plugin);
+                    plugin.getLogger().warning("The hub could not be planned: " + error);
+                }));
     }
 
-    private void put(World world, HubPlan plan, Runnable done) {
-        List<HubPlan.Spot> spots = plan.spots();
+    /** Builds from the bottom up, a little every tick. With {@code again} what stands there and is not in the plan goes. */
+    private void put(World world, HubPlan plan, boolean again, Runnable done) {
         Map<String, BlockData> known = new HashMap<>();
         BukkitTask[] task = new BukkitTask[1];
         task[0] = Bukkit.getScheduler().runTaskTimer(plugin, new Runnable() {
-            private int next;
+            private int x = HubPlan.MIN_X;
+            private int y = HubPlan.MIN_Y;
+            private int z = HubPlan.MIN_Z;
 
             @Override
             public void run() {
-                for (int i = 0; i < BLOCKS_PER_TICK && next < spots.size(); i++) {
-                    HubPlan.Spot s = spots.get(next++);
-                    BlockData data = known.computeIfAbsent(s.block(), HubModule.this::block);
-                    if (!world.getBlockAt(s.x(), s.y(), s.z()).getBlockData().equals(data)) world.getBlockAt(s.x(), s.y(), s.z()).setBlockData(data, false);
-                }
-                if (next < spots.size()) return;
+                long until = System.nanoTime() + BUILD_TIME;
+                while (y <= HubPlan.MAX_Y && System.nanoTime() < until) row();
+                if (y <= HubPlan.MAX_Y) return;
                 task[0].cancel();
                 tasks.remove(task[0]);
                 done.run();
+            }
+
+            private void row() {
+                for (x = HubPlan.MIN_X; x <= HubPlan.MAX_X; x++) {
+                    String name = plan.at(x, y, z);
+                    if (name == null) {
+                        if (again && !world.getBlockAt(x, y, z).getType().isAir()) world.getBlockAt(x, y, z).setType(Material.AIR, false);
+                        continue;
+                    }
+                    BlockData data = known.computeIfAbsent(name, HubModule.this::block);
+                    if (!again || !world.getBlockAt(x, y, z).getBlockData().equals(data)) world.getBlockAt(x, y, z).setBlockData(data, false);
+                }
+                if (++z > HubPlan.MAX_Z) {
+                    z = HubPlan.MIN_Z;
+                    y++;
+                }
             }
         }, 1, 1);
         tasks.add(task[0]);
@@ -674,8 +697,16 @@ public final class HubModule implements CommandExecutor, TabCompleter {
         world.removePluginChunkTickets(plugin);
         boolean first = !built;
         built = true;
-        if (first || hub == null) hub = new SavedLocation(world.getName(), 0.5, HubPlan.GROUND + 1, 15.5, 180, 0);
-        if (first || plate == null) plate = new SavedLocation(world.getName(), 0, HubPlan.GROUND + 1, HubPlan.PARKOUR_Z, 0, 0);
+        if (first || hub == null || stands(hub, 0.5, 15.5)) hub = at(HubPlan.SPAWN);
+        if (first || plate == null || stands(plate, 0, -68)) plate = new SavedLocation(world.getName(), 0, HubPlan.GROUND + 1, HubPlan.PARKOUR_Z, 0, 0);
+        // Figures nobody moved go where the plan has their place now.
+        List<HubPlan.Pad> pads = HubPlan.pads();
+        for (HubNpc n : List.copyOf(npcs.values())) {
+            if (n.pad() >= 0 && n.pad() < pads.size()) keep(new HubNpc(n.id(), n.look(), n.action(), n.name(), n.about(), at(pads.get(n.pad())), n.pad(), n.hidden()));
+            else if (n.id().equals(PARKOUR) && stands(n.place(), 5.5, -15.5)) keep(new HubNpc(n.id(), n.look(), n.action(), n.name(), n.about(), at(HubPlan.PARKOUR_FIGURE), -1, n.hidden()));
+        }
+        // Nobody stays inside a new wall.
+        for (Player p : world.getPlayers()) if (atHub(p.getLocation()) && hub.toLocation() != null) p.teleport(hub.toLocation());
         SavedLocation spawnNow = hub;
         SavedLocation plateNow = plate;
         db.async(() -> {
@@ -687,6 +718,11 @@ public final class HubModule implements CommandExecutor, TabCompleter {
         Msg.ok(by, "The hub is ready. Every game mode that is switched on gets a figure by itself.");
         if (running.test("arenas") && !arenas.buildable().isEmpty()) Msg.info(by, "/hub games builds an arena for each game that has none yet.");
         if (by instanceof Player p && p.isOnline() && !atHub(p.getLocation())) go(p);
+    }
+
+    /** Whether a place is where the first look of the hub, a floating island, had it. */
+    private static boolean stands(SavedLocation at, double x, double z) {
+        return at.world().equals(ModeWorlds.HUB) && at.x() == x && at.z() == z;
     }
 
     /** One arena for every game that can be made without a map, one after the other. */
