@@ -109,9 +109,8 @@ import com.mcserver.discordbot.linking.LinkedRoleService;
 import com.mcserver.discordbot.pvp.PvpCooldown;
 import com.mcserver.discordbot.setup.FirstRunListener;
 import com.mcserver.discordbot.setup.SetupCommand;
+import com.mcserver.discordbot.setup.SetupRunner;
 import com.mcserver.discordbot.setup.SetupService;
-import com.mcserver.discordbot.setup.Theme;
-import com.mcserver.discordbot.setup.ThemeLoader;
 import com.mcserver.discordbot.config.BukkitConfigSource;
 import com.mcserver.discordbot.config.PluginConfig;
 import com.mcserver.discordbot.db.Database;
@@ -273,8 +272,6 @@ public class DiscordBotPlugin extends JavaPlugin {
         AutoModListener autoMod = new AutoModListener(autoModStore, new AutoModEngine(), moderationStore,
                 settingsStore.resolver("log-channel-id", config::logChannelId), msg -> getLogger().warning(msg));
         SetupService setupService = new SetupService(settingsStore, community, chatBridge, config::linkedRoleId);
-        List<Theme> themes = loadThemes();
-        SetupCommand setupCommand = new SetupCommand(() -> themes, setupService, config.ownerUserIds());
 
         slashRegistration = new SlashCommandRegistrationListener(commands, getLogger());
         // Leveling and AutoMod are modules: their commands are in the live map only while the module is on.
@@ -290,6 +287,9 @@ public class DiscordBotPlugin extends JavaPlugin {
         // The old ticket staff role in config.yml still counts as a staff role for every community module.
         communityWiring.config().fallback(com.mcserver.discordbot.guild.Staff.LEGACY_TICKET_ROLE, config::ticketStaffRoleId);
         com.mcserver.discordbot.guild.GuildModules guildModules = communityWiring.modules();
+        SetupRunner setupRunner = SetupRunner.create(new File(getDataFolder(), "themes"), setupService,
+                new RulesService(communityWiring.config().store()), communityWiring.audit(), msg -> getLogger().warning(msg));
+        SetupCommand setupCommand = new SetupCommand(setupRunner, config.ownerUserIds());
         slashRegistration.setFilter(guildModules::commandAllowed);
         registerCommands(config, settingsStore, moderationStore, levelingStore, linkStore, pvpStore, afkManager, reminderManager, chatBridge,
                 adminGuard, serverBridge, serverControl, confirmManager, linkEffects, linkedRoles, community, memberListener,
@@ -338,8 +338,9 @@ public class DiscordBotPlugin extends JavaPlugin {
                             confirmManager);
             builder.addEventListeners(communityWiring.listeners().toArray());
             if (crossWiring != null) builder.addEventListeners(crossWiring.listeners().toArray());
-            if (config.firstRunDm()) {
-                builder.addEventListeners(new FirstRunListener(settingsStore, setupService, msg -> getLogger().warning(msg)));
+            if (config.firstRunDm() || config.autoBuild()) {
+                builder.addEventListeners(new FirstRunListener(settingsStore, setupRunner, config.autoBuild(), config.firstRunDm(),
+                        msg -> getLogger().warning(msg)));
             }
             jda = builder.build();
             if (gameplay != null && gameplay.services() != null) gameplay.services().doctor().bot(this::botState);
@@ -406,21 +407,6 @@ public class DiscordBotPlugin extends JavaPlugin {
         JDA current = jda;
         if (stopping || current == null || slashRegistration == null || current.getStatus() != JDA.Status.CONNECTED) return;
         slashRegistration.syncAll(current);
-    }
-
-    /** Themes from plugins/Minecord/themes/ (bundled ones are copied there on first run so owners can edit them). */
-    private List<Theme> loadThemes() {
-        File dir = new File(getDataFolder(), "themes");
-        if (!dir.exists()) dir.mkdirs();
-        for (String id : ThemeLoader.BUNDLED) {
-            if (!new File(dir, id + ".json").exists()) saveResource("themes/" + id + ".json", false);
-        }
-        List<Theme> themes = new ArrayList<>(ThemeLoader.loadFolder(dir, msg -> getLogger().warning(msg)));
-        if (themes.isEmpty()) {
-            getLogger().warning("No usable theme files in plugins/Minecord/themes - using the bundled ones.");
-            for (String id : ThemeLoader.BUNDLED) themes.add(ThemeLoader.loadBundled(getClass().getClassLoader(), id));
-        }
-        return themes;
     }
 
     /** Registers a command unless it is listed in {@code disabled-commands}. */
