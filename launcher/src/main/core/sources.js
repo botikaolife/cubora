@@ -5,6 +5,7 @@
 module.exports = {
   paper: 'https://fill.papermc.io/v3/projects/paper',
   java: 'https://api.adoptium.net/v3',
+  javaSpare: 'https://api.azul.com/metadata/v1/zulu/packages',
   discord: 'https://discord.com/api/v10',
   discordPictures: 'https://cdn.discordapp.com',
   mojangProfile: 'https://sessionserver.mojang.com/session/minecraft/profile',

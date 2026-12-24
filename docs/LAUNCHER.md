@@ -145,7 +145,7 @@ Version 1.0.0-beta.2 had widget wallpapers instead, which took the place of your
 - The key for your playit.gg account is in the launcher's own folder, in a file only your user can read. The playit program runs only while a server with an address is on, or while an address is being made.
 - On the **Sounds** page you record sounds of the game yourself, see [SOUNDS.md](SOUNDS.md).
 - A backup holds worlds, plugins and settings. Restoring keeps what was there in a folder beside the server. Backups are on the same disk, so copy important ones elsewhere.
-- The launcher sends no statistics. It contacts papermc.io (Paper), adoptium.net (Java), discord.com (your bot), playit.gg (only after you asked for an address), github.com (updates and playit's program), Google (only after you sign in there) and Mojang (the faces on the Players page, asked by account id), when it needs something there. Paper itself also contacts Mojang.
+- The launcher sends no statistics. It contacts papermc.io (Paper), adoptium.net (Java; azul.com when it is down), discord.com (your bot), playit.gg (only after you asked for an address), github.com (updates and playit's program), Google (only after you sign in there) and Mojang (the faces on the Players page, asked by account id), when it needs something there. Paper itself also contacts Mojang.
 
 ## When something does not work
 

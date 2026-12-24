@@ -57,6 +57,7 @@ This is what is new. [Everything Cubora can do](https://github.com/botikaolife/c
 - [Privacy](https://github.com/botikaolife/cubora/blob/main/docs/PRIVACY.md): what the app keeps, and who it talks to.
 
 ### Fixed
+- A new server can be set up even when the Java download site (Adoptium) is down: the launcher then takes Java from Azul.
 - Players no longer arrive in lava or water when a world's spawn is there.
 - Player heads on Discord were often Steve.
 - Whoever goes to another world leaves the line for a game, so its message goes away.

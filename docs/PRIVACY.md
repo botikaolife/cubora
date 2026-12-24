@@ -12,7 +12,7 @@ Only when a feature needs it. Like any website, they see your internet address.
 
 | Service | What for |
 |---|---|
-| papermc.io, adoptium.net | Downloading the Minecraft server and Java |
+| papermc.io, adoptium.net (azul.com when it is down) | Downloading the Minecraft server and Java |
 | github.com | Updates, and the playit program |
 | modrinth.com | Searching and downloading plugins |
 | Mojang | Player names, skins and signing in to your server |

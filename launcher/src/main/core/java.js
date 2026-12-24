@@ -44,27 +44,15 @@ function findIn(folder) {
   return null;
 }
 
-/**
- * A Java that is new enough for this Paper version. Uses the launcher's own copy, then one the computer already has,
- * and otherwise downloads Eclipse Temurin into the launcher's folder. The system's Java is never changed.
- */
-async function ensureJava(minimum, javaDir, { onProgress = () => {}, signal } = {}) {
-  const folder = path.join(javaDir, String(minimum));
-  const own = findIn(folder);
-  if (own && (await versionOf(own)) >= minimum) return own;
+const AZUL_OS = { win32: 'windows', darwin: 'macos', linux: 'linux_glibc' }[process.platform];
 
-  // Without a Java, the "java" of macOS opens a window that asks to install one, so it is not tried there.
-  const candidates = [process.env.JAVA_HOME && path.join(process.env.JAVA_HOME, 'bin', EXE), process.platform !== 'darwin' && EXE].filter(Boolean);
-  // Only the exact version: Paper 1.20 is not made for the newest Java.
-  for (const java of candidates) if ((await versionOf(java)) === minimum) return java;
-
-  if (!OS || !ARCH) throw new UserError(`There is no Java download for this computer. Install Java ${minimum} yourself and try again.`);
-  const list = await getJson(`${sources.java}/assets/latest/${minimum}/hotspot?architecture=${ARCH}&image_type=jre&os=${OS}&vendor=eclipse`);
-  const file = list?.[0]?.binary?.package;
-  if (!file?.link || !file.checksum) throw new UserError(`No Java ${minimum} was found for this computer. Install it yourself and try again.`);
+/** Eclipse Temurin: where to download it and its checksum, or null when there is none for this computer. */
+async function temurin(version) {
+  const file = await findDownload(minimum);
+  if (!file) throw new UserError(`No Java ${minimum} was found for this computer. Install it yourself and try again.`);
 
   const archive = path.join(javaDir, path.basename(file.name));
-  await download(file.link, archive, { sha256: file.checksum, size: file.size, onProgress, signal });
+  await download(file.url, archive, { sha256: file.sha256, size: file.size, onProgress, signal });
   const fresh = `${folder}.new`;
   await fs.promises.rm(fresh, { recursive: true, force: true });
   await fs.promises.mkdir(fresh, { recursive: true });
@@ -83,4 +71,4 @@ async function ensureJava(minimum, javaDir, { onProgress = () => {}, signal } = 
   return java;
 }
 
-module.exports = { ensureJava, findIn, majorVersion };
+module.exports = { ensureJava, findDownload, findIn, majorVersion };
