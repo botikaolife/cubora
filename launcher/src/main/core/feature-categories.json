@@ -62,8 +62,9 @@
   {"id":"games","name":"Games and pranks","text":"Minigames, events, harmless pranks and your own sounds.", "features": [
     {"id":"arenas","name":"Minigames","text":"Duels, spleef, TNT run and more in arenas: /arena."},
     {"id":"gameevents","name":"Events","text":"Tournaments, treasure hunts and bosses: /gameevent."},
+    {"id":"sheep","name":"Hide among the sheep","text":"Look like a sheep and don't get found: /sheep."},
     {"id":"troll","name":"Troll commands","text":"Harmless pranks for operators: scary sounds, fake lag, chicken rain: /troll."},
-    {"id":"sounds","name":"Own sounds","text":"Players hear sounds you recorded on the Sounds page, such as your own oink."}
+    {"id":"sounds","name":"Own sounds","text":"Players hear sounds you recorded, such as your own oink. Record them from the Worlds page."}
   ]},
   {"id":"staff","name":"Running the server","text":"Tools for you and your helpers. Useful once strangers play too.", "features": [
     {"id":"adminutils","name":"Operator tools","text":"Fly, heal, look into inventories and more."},

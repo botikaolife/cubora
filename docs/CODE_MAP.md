@@ -22,7 +22,8 @@ Active product: `plugin/`. Package root: `plugin/src/main/java/com/mcserver/disc
 | `game/mode/` | Hearts, hardcore lives, world rules, and what the world-based modes share: `LandGuard` (protection events; plots, islands and factions extend it), `ModeWorlds` (generated worlds), `CreativeKeeper` (survival items kept aside), `BlockJobs` (large block changes over several ticks), `Grid` |
 | `game/plot/`, `game/island/`, `game/mine/`, `game/faction/`, `game/roleplay/` | One package per game mode |
 | `game/friend/`, `game/party/`, `game/clan/`, `game/group/` | Social modules, declared in `settings/SocialModules.java`. Each has a `Book` (memory, main thread) and, except parties, a `Store` (SQLite). `group/` holds what they share: `AskLimits` (invitations), `Privacy`, `GroupChat` and `GroupPvp`. The Discord side is `cross/ClanSync`, `ClanSyncStore` and `ClanCommand` |
-| `game/troll/` | Harmless pranks, `/troll`. Declared in `settings/ExtraModules.java` |
+| `game/troll/` | Harmless pranks, `/troll`. `HiddenItems` (always on) keeps what the vanish prank took out of sight. Declared in `settings/ExtraModules.java` |
+| `game/sheep/` | Hide among the sheep, `/sheep`. `Flock` holds the roles and is pure. Declared in `settings/ExtraModules.java` |
 | `game/sound/` | Hands players the pack of recorded sounds, see [SOUNDS.md](SOUNDS.md). `PackDoor` answers web requests on the Minecraft port. Declared in `settings/ExtraModules.java` |
 | `game/arena/`, `game/gameevent/` | Declared in `settings/PlayModules.java`. `ArenasModule` (commands, queues) runs `Match`es; `PlayerKeeper` is always on and keeps items safe, using `mode/KeptState`; `Standing`, `QueueBook`, `Blueprint` and `Arena` are pure. `EventsModule` keeps the clock and commands, with one `Runner` per event type; `EventRules` is pure. `PlayRewards` pays both, once. The Discord side is `cross/GameEventCommand`, `GameEventText` and `EventPostStore` |
 | `game/custom/` | Declared in `settings/CustomModules.java`, wired in `CustomWiring`. `Trigger`, `Condition`, `Step` and `Schedule` parse the lines owners write; `CustomFile` keeps YAML as the only source and checks every edit; `Editing` guards and audits changes; `ScriptRunner` does the steps, with the loop guard; `AutomationModule` decides when a rule runs. A command step always gets a tick of its own, because Minecraft 1.20.3+ delays commands started inside another one. Discord: `cross/AutomationOnDiscord`. |
@@ -61,11 +62,12 @@ An Electron app in plain JavaScript, without a build step. It only talks to the 
 | `src/main/core/feature-categories.json` | The features in plain words, by category, for the setup and the Features page. `LauncherCategoriesTest` in the plugin checks it against `ModuleCatalog` |
 | `src/main/core/worlds.js` | The kinds of worlds in the setup, and the console format of `/worlds json` (see `WORLDS.md`) |
 | `src/main/core/discord-settings.js` | The settings of a Discord server, and the console format of `/settings discord` (see `SETTINGS.md`) |
+| `src/renderer/pages/discord*.js`, `bot-steps.js` | The Discord bot page: making a bot, building the server, settings, writing as the bot |
 | `src/main/core/importing.js`, `nbt.js` | Recognises and copies a server made elsewhere |
 | `src/main/core/friends.js`, `playit.js` | The address for friends. `playit.js` talks to playit.gg and its program (version and checksums are at the top); `friends.js` decides which server's address is open. `tools/try-playit.js` checks both against the real thing, without an account |
 | `src/main/core/archive.js` | A whole server as one zip, without secrets, and unpacking what comes from elsewhere |
 | `src/main/core/setups.js` | A setup as a code or file. Everything read from one is checked, because a stranger may have made it |
-| `src/main/core/turns.js`, `places.js`, `drive.js`, `google.js` | One server that friends run in turns: who has the turn, and where the newest world is (a folder, or Google Drive through its API) |
+| `src/main/core/turns.js`, `places.js`, `drive.js`, `google.js` | One server that friends run in turns: who has the turn, and where the newest world is (a folder, or one file on Google Drive through its API) |
 | `src/main/core/plugins.js`, `modrinth.js`, `zip.js` | The Plugins page: what a jar says about itself, adding and switching off, and finding plugins on Modrinth |
 | `src/main/core/sounds.js`, `sound-list.json` | Recorded sounds: trimming, encoding, and the resource pack made of them. **A new sound is one line in `sound-list.json`** |
 | `src/main/core/widget.js`, `core/desktop.js`, `src/main/widget-window.js`, `src/widget/` | The desktop widget. `desktop.js` keeps it on the Windows desktop above live wallpapers; `tools/try-widget.js` tries that on Windows |

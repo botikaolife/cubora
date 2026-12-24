@@ -36,7 +36,7 @@ const GB = 1024;
 const PLAYER = /^\.?[A-Za-z0-9_]{1,17}$/;
 const MAX_CRASHES = 3;
 // What the plugin writes once its bot is on a Discord server. Anchored, so chat can not fake it.
-const BOT_ONLINE = /^\[[^\]]*INFO\]: \[Cubora\] Bot is in [1-9]\d* server/;
+const BOT_ONLINE = /^\[[^\]]*INFO\]: \[Cubora\] (Bot is in [1-9]\d* server|Registered \d+ slash commands in )/;
 const VANILLA = 'vanilla'; // the profile of Cubora that switches every extra off
 
 // What each command does to the lists. Used to show what waits for the next start.
@@ -105,6 +105,8 @@ function storeFlags(fromStore = process.windowsStore) {
  * (something to redraw), "line" (console), "progress" ({ step, done, total } or null) and "notice"
  * ({ kind: ok|warn|error, text }).
  */
+/** How often the launcher asks whether the lobby is finished. */
+const LOBBY_LOOK = 10_000;
 /** The largest file with a building, in bytes. */
 const MAX_BUILD = 100 * 1024 * 1024;
 
@@ -132,7 +134,11 @@ class GameServer extends EventEmitter {
     this.heads = new Map();
     this.server.on('state', (state) => {
       if (state !== 'running') this.rules = {};
-      if (state === 'stopped' || state === 'starting') this.botOnline = false;
+      if (state === 'stopped' || state === 'starting') {
+        this.botOnline = false;
+        this.toldAddress = null;
+      }
+      if (state === 'running') this.tellAddress();
       if (state === 'starting') this.soundsGiven = sounds.stamp(this.store.serverDir);
       this.changed();
     });
@@ -141,6 +147,7 @@ class GameServer extends EventEmitter {
     this.server.on('line', (line) => {
       if (!this.botOnline && BOT_ONLINE.test(line)) {
         this.botOnline = true;
+        this.tellAddress();
         this.changed();
       }
       this.emit('line', line);
@@ -210,7 +217,7 @@ class GameServer extends EventEmitter {
       waitingWorlds: data.pendingWorlds,
       worlds: data.worlds,
       kit: this.kit || null,
-      sounds: { list: sounds.list, takes: sounds.takes(this.store.serverDir), waiting: this.soundsWait() },
+      sounds: { list: sounds.list, voiced: sounds.VOICED, takes: sounds.takes(this.store.serverDir), waiting: this.soundsWait() },
       discordSettings: this.discordSettings || null,
       ...this.people(),
       rules: this.rules,
@@ -337,18 +344,50 @@ class GameServer extends EventEmitter {
     this.changed();
   }
 
+  /** Runs a console command that ends with "done" or "failed". Resolves with the answer, or throws it. */
+  async askDiscord(command, firstMs = 10_000) {
+    if (this.server.state !== 'running') throw new UserError('Start the server first.');
+    const [line] = await this.server.ask([command], discordSettings.isAnswer, { idleMs: 50, firstMs });
+    if (!line) throw new UserError('Cubora did not answer. The console may say why.');
+    const { ok, text } = discordSettings.answer(line);
+    if (!ok) throw new UserError(text);
+    return text;
+  }
+
+  /** The questions of /setup, and what a build with these answers would do. */
+  async readDiscordSetup(id, given) {
+    this.needInstalled();
+    const command = discordSettings.askSetup(id, given);
+    if (this.server.state !== 'running') throw new UserError('Start the server first.');
+    const [line] = await this.server.ask([command], discordSettings.isSetup, { idleMs: 50 });
+    const setup = discordSettings.parseSetup(line);
+    if (!setup) throw new UserError(discordSettings.isAnswer(line || '') ? discordSettings.answer(line).text : 'Cubora did not answer. It may be too old for this: look at the Updates page.');
+    return setup;
+  }
+
+  buildDiscord(id, given, old) {
+    return this.askDiscord(discordSettings.build(id, given, old));
+  }
+
+  postOnDiscord(id, part, channel) {
+    return this.askDiscord(discordSettings.post(id, part, channel));
+  }
+
+  /** Discord shows the address for friends. Said again after every start, because friends may have a new one by then. */
+  async tellAddress() {
+    const address = this.store.data.tunnel?.address;
+    if (!address || !this.botOnline || this.server.state !== 'running' || this.toldAddress === address || !/^[\w.:-]+$/.test(address)) return;
+    this.toldAddress = address;
+    await this.askDiscord(`settings discord address ${address}`).catch(() => {}); // an older Cubora does not know it
+  }
+
   /** Changes one setting of a Discord server. Resolves with Cubora's answer, or throws it when it was refused. */
   async setOnDiscord(id, key, value) {
     this.needInstalled();
     const open = this.discordSettings?.open;
     const command = discordSettings.change(open?.id === id ? open : null, key, value);
-    if (this.server.state !== 'running') throw new UserError('Start the server first.');
     try {
-      const [line] = await this.server.ask([command], discordSettings.isAnswer, { idleMs: 50 });
-      if (!line) throw new UserError('Cubora did not answer. The console may say why.');
-      const { ok, text } = discordSettings.answer(line);
-      if (!ok) throw new UserError(text);
-      return text;
+      return await this.askDiscord(command);
     } finally {
       await this.readDiscordSettings(id);
     }
@@ -383,6 +422,9 @@ class GameServer extends EventEmitter {
     if (!fresh) return;
     this.store.set({ worlds: fresh });
     this.changed();
+    // The lobby is built while players can already be on; look again until it stands.
+    clearTimeout(this.lobbyTimer);
+    if (fresh.lobby === 'building') this.lobbyTimer = setTimeout(() => this.readWorlds().catch(() => {}), LOBBY_LOOK).unref();
   }
 
   /** One "worlds ..." command. Resolves with Cubora's answer, or throws it when it was refused. */
@@ -395,9 +437,9 @@ class GameServer extends EventEmitter {
   }
 
   /** Makes a world now, or at the next start when the server is off. The first one brings the lobby. */
-  async createWorld(kind, name) {
+  async createWorld(kind, name, twists) {
     this.needInstalled();
-    const wanted = worlds.check({ kind, name });
+    const wanted = worlds.check({ kind, name, twists });
     const taken = [...worlds.RESERVED, ...this.store.data.pendingWorlds.map((one) => one.id), ...(this.store.data.worlds?.list || []).map((one) => one.id)];
     if (taken.includes(wanted.id)) throw new UserError('There is already a world with this name. Choose another one.');
     if (this.server.state === 'stopped') {
@@ -419,9 +461,13 @@ class GameServer extends EventEmitter {
     await this.server.ask(['settings set worlds.enabled on'], () => false, { firstMs: 1500 });
   }
 
-  makeWorld({ kind, id, name }) {
+  async makeWorld({ kind, id, name, twists }) {
     // A new world can take a minute on a slow computer.
-    return this.askWorlds(`worlds create ${kind} ${id} ${name}`, 180_000);
+    const text = await this.askWorlds(`worlds create ${kind} ${id} ${name}`, 180_000);
+    // Checked again, because it may have waited in a file since it was chosen.
+    const picked = worlds.check({ kind, name, twists: String(twists || '').split(',') }).twists;
+    if (picked) await this.askWorlds(`worlds set ${id} twist ${picked}`);
+    return text;
   }
 
   dropWaitingWorld(id) {
@@ -1026,6 +1072,14 @@ class GameServer extends EventEmitter {
     return discord.sendTest(this.savedToken(), channel);
   }
 
+  writeAsBot(channel, text) {
+    return discord.write(this.savedToken(), channel, text);
+  }
+
+  botProfile() {
+    return discord.profile(this.savedToken());
+  }
+
   /** The user saw the test message on Discord. */
   botTestArrived() {
     if (!this.store.data.bot) return;
@@ -1102,14 +1156,23 @@ class GameServer extends EventEmitter {
   /** From now on friends run this server in turns, through this place. */
   async share(place, me) {
     this.needInstalled();
-    this.needOff();
-    await this.job('share', (options) => this.turns.create(place, me, options));
+    if (['starting', 'stopping'].includes(this.server.state)) throw new UserError('Wait until the server has started or stopped.');
+    const live = this.server.state === 'running';
+    await this.job('share', async (options) => {
+      if (live) await this.saveOff();
+      try {
+        await this.turns.create(place, me, options, { live });
+      } finally {
+        if (live) this.saveOn();
+      }
+    });
+    if (live && this.server.state === 'stopped') await this.handBack(); // stopped while the world was on its way
   }
 
   /** After a stop. Waits for what else is being done; the launcher closes only when this is through. */
   handBack() {
     this.handing = this.giveBack().catch((error) => {
-      this.complain(new UserError(`The world was not shared yet, so your friends can not go on. ${error.message} Then press Share it now on the Share and move page.`));
+      this.complain(new UserError(`The world was not shared yet, so your friends can not go on. ${error.message} Then press Share it now on the Share page.`));
     });
     return this.handing;
   }
@@ -1306,11 +1369,11 @@ class GameServer extends EventEmitter {
   }
 
   /** Keeps a recording. The first one also switches the feature on. */
-  async keepSound(id, samples) {
+  async keepSound(id, samples, voice) {
     this.needInstalled();
     const { name } = sounds.find(id);
     if (this.store.data.features && !this.soundsModule()) throw new UserError('The Cubora of this server is too old for own sounds. Update it on the Updates page and start the server once.');
-    await sounds.add(this.store.serverDir, id, samples);
+    await sounds.add(this.store.serverDir, id, samples, voice);
     this.turns.touch();
     if (!this.store.data.features) this.store.set({ pendingSettings: { ...this.store.data.pendingSettings, 'sounds.enabled': 'on' } });
     else if (this.soundsModule().status === 'off') {

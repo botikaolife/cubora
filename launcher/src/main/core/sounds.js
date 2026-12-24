@@ -21,6 +21,9 @@ const MAX_SECONDS = 10;
 const MAX_TAKES = 10;
 const WINDOW = RATE / 100;
 const TAKE = /^([a-z]+(?:-[a-z]+)*)-([0-9a-f]{8})\.ogg$/;
+// A friend's own recording of a player sound lies in takes/voice/<name>/, and the twist "our sounds" plays it.
+const NAME = /^[a-z0-9_]{1,16}$/;
+const VOICED = ['hurt', 'death', 'eat', 'level'];
 const ANSWER = /^Cubora sounds (done|failed): (.*)$/;
 // Every Minecraft from 1.20.1 on. Newer ones read the last two, older ones the first two.
 const META = { pack: { description: 'Sounds recorded for this server', pack_format: 15, supported_formats: [15, 9999], min_format: 15, max_format: 9999 } };
@@ -67,15 +70,30 @@ async function encode(samples) {
   return Buffer.concat(parts);
 }
 
-/** The recordings of a server: [{ file, sound }]. */
-function takes(serverDir) {
-  let files;
+/** A player name as it is kept, or '' for the game's own sounds. */
+function voiceName(voice, id) {
+  const name = String(voice || '').trim().toLowerCase();
+  if (!name) return '';
+  if (!NAME.test(name)) throw new UserError('That is not a Minecraft name.');
+  if (!VOICED.includes(id)) throw new UserError('A friend can have their own voice for being hit, dying, eating and new levels.');
+  return name;
+}
+
+const filesIn = (folder) => {
   try {
-    files = fs.readdirSync(path.join(folderOf(serverDir), 'takes'));
+    return fs.readdirSync(folder).sort();
   } catch {
     return [];
   }
-  return files.sort().map((file) => ({ file, sound: TAKE.exec(file)?.[1] })).filter((take) => known.has(take.sound));
+};
+
+/** The recordings of a server: [{ file, sound, voice }]. "file" is the path below takes/. */
+function takes(serverDir) {
+  const root = path.join(folderOf(serverDir), 'takes');
+  const own = filesIn(root).map((file) => ({ file, sound: TAKE.exec(file)?.[1], voice: '' }));
+  const voices = filesIn(path.join(root, 'voice')).filter((name) => NAME.test(name)).flatMap((name) => filesIn(path.join(root, 'voice', name))
+    .map((file) => ({ file: `voice/${name}/${file}`, sound: TAKE.exec(file)?.[1], voice: name })));
+  return [...own, ...voices].filter((take) => (take.voice ? VOICED.includes(take.sound) : known.has(take.sound)));
 }
 
 function takeFile(serverDir, file) {
@@ -83,11 +101,12 @@ function takeFile(serverDir, file) {
   return path.join(folderOf(serverDir), 'takes', file);
 }
 
-async function add(serverDir, id, samples) {
+async function add(serverDir, id, samples, voice = '') {
   find(id);
-  if (takes(serverDir).filter((take) => take.sound === id).length >= MAX_TAKES) throw new UserError(`One sound can have ${MAX_TAKES} recordings. Remove one first.`);
+  const name = voiceName(voice, id);
+  if (takes(serverDir).filter((take) => take.sound === id && take.voice === name).length >= MAX_TAKES) throw new UserError(`One sound can have ${MAX_TAKES} recordings. Remove one first.`);
   const data = await encode(prepare(samples));
-  const folder = path.join(folderOf(serverDir), 'takes');
+  const folder = path.join(folderOf(serverDir), 'takes', ...(name ? ['voice', name] : []));
   await fs.promises.mkdir(folder, { recursive: true });
   await fs.promises.writeFile(path.join(folder, `${id}-${crypto.randomBytes(4).toString('hex')}.ogg`), data);
   await build(serverDir);
@@ -102,7 +121,7 @@ async function remove(serverDir, file) {
 function events(all) {
   const out = {};
   for (const sound of known.values()) {
-    const names = all.filter((take) => take.sound === sound.id).map((take) => `cubora:${take.file.slice(0, -4)}`);
+    const names = all.filter((take) => take.sound === sound.id && !take.voice).map((take) => `cubora:${take.file.slice(0, -4)}`);
     if (!names.length) continue;
     for (const event of sound.events) {
       const baby = event.startsWith('entity.baby_');
@@ -112,6 +131,16 @@ function events(all) {
         sounds: names.map((name) => (baby ? { name, pitch: 1.4 } : name)),
       };
     }
+  }
+  return out;
+}
+
+/** The friends' own sounds, which only the plugin plays: cubora:voice.<name>.<sound>. */
+function voiceEvents(all) {
+  const out = {};
+  for (const take of all.filter((one) => one.voice)) {
+    const event = (out[`voice.${take.voice}.${take.sound}`] ||= { sounds: [] });
+    event.sounds.push(`cubora:${take.file.slice(0, -4)}`);
   }
   return out;
 }
@@ -128,6 +157,7 @@ async function build(serverDir) {
   const options = { mtime: new Date(2020, 0, 1) };
   zip.addBuffer(Buffer.from(JSON.stringify(META)), 'pack.mcmeta', options);
   zip.addBuffer(Buffer.from(JSON.stringify(events(all))), 'assets/minecraft/sounds.json', options);
+  if (all.some((take) => take.voice)) zip.addBuffer(Buffer.from(JSON.stringify(voiceEvents(all))), 'assets/cubora/sounds.json', options);
   for (const { file } of all) {
     zip.addBuffer(await fs.promises.readFile(path.join(folderOf(serverDir), 'takes', file)), `assets/cubora/sounds/${file}`, { ...options, compress: false });
   }
@@ -148,4 +178,4 @@ function answer(line) {
   return { ok: result === 'done', text };
 }
 
-module.exports = { RATE, add, answer, build, encode, events, find, isAnswer, list, prepare, remove, stamp, takeFile, takes };
+module.exports = { RATE, VOICED, add, answer, build, encode, events, find, isAnswer, list, prepare, remove, stamp, takeFile, takes, voiceEvents };

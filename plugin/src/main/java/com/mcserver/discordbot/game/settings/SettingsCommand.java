@@ -30,6 +30,7 @@ public final class SettingsCommand implements CommandExecutor, TabCompleter {
     /** The launcher reads these; docs/SETTINGS.md describes them. */
     private static final String JSON_ALL = "Cubora discord: ";
     private static final String JSON_SERVER = "Cubora discord server: ";
+    private static final String JSON_SETUP = "Cubora discord setup: ";
     private static final String DONE = "Cubora discord done: ";
     private static final String FAILED = "Cubora discord failed: ";
 
@@ -119,7 +120,51 @@ public final class SettingsCommand implements CommandExecutor, TabCompleter {
             java.util.UUID who = sender instanceof Player p ? p.getUniqueId() : null;
             background.run(() -> now == null ? new ModuleManager.Result(false, "The Discord bot is not running.") : now.set(args[2], args[3], text, who, actor),
                     result -> answer(sender, result != null ? result : new ModuleManager.Result(false, "That did not work. See the server log.")));
+        } else if (sub.equals("setup") && args.length >= 3) {
+            background.run(() -> now == null ? null : now.setup(args[2], rest(args, 3)), found -> {
+                if (found == null) answer(sender, new ModuleManager.Result(false, "The bot is not connected to that Discord server."));
+                else sender.sendMessage(JSON_SETUP + found);
+            });
+        } else if (sub.equals("build")) {
+            build(sender, args, actor, now);
+        } else if (sub.equals("post") && args.length == 5) {
+            java.util.UUID who = sender instanceof Player p ? p.getUniqueId() : null;
+            work(sender, now, () -> now.post(args[2], args[3], args[4], who));
+        } else if (sub.equals("address") && args.length == 3 && sender instanceof ConsoleCommandSender) {
+            work(sender, now, () -> {
+                now.address(args[2]);
+                return new ModuleManager.Result(true, "Address passed on.");
+            });
         } else usage(sender);
+    }
+
+    /** The launcher sends {@code build <server> <answers> [delete=id,id]}; in the game {@code build [confirm]} is enough. */
+    private void build(CommandSender sender, String[] args, String actor, DiscordSettings now) {
+        java.util.UUID who = sender instanceof Player p ? p.getUniqueId() : null;
+        boolean confirm = args.length == 3 && args[2].equalsIgnoreCase("confirm");
+        if (args.length == 2 || confirm) {
+            work(sender, now, () -> {
+                List<DiscordSettings.Server> servers = now.servers();
+                if (servers == null || servers.isEmpty()) return new ModuleManager.Result(false, "The bot is in no Discord server.");
+                if (servers.size() > 1) return new ModuleManager.Result(false, "The bot is in several Discord servers. Type /setup in the one you mean.");
+                ModuleManager.Result result = now.buildFromGame(servers.get(0).id(), confirm, who, actor);
+                return confirm || !result.ok() ? result : new ModuleManager.Result(true, result.message() + " Type /settings discord build confirm to do it.");
+            });
+            return;
+        }
+        String last = args[args.length - 1];
+        List<String> delete = last.startsWith("delete=") ? List.of(last.substring("delete=".length()).split(",")) : List.of();
+        String answers = rest(delete.isEmpty() ? args : Arrays.copyOf(args, args.length - 1), 3);
+        work(sender, now, () -> now.build(args[2], answers, delete, who, actor));
+    }
+
+    private void work(CommandSender sender, DiscordSettings now, Supplier<ModuleManager.Result> work) {
+        background.run(() -> now == null ? new ModuleManager.Result(false, "The Discord bot is not running.") : work.get(),
+                result -> answer(sender, result != null ? result : new ModuleManager.Result(false, "That did not work. See the server log.")));
+    }
+
+    private static String rest(String[] args, int from) {
+        return args.length <= from ? "" : String.join(" ", Arrays.copyOfRange(args, from, args.length));
     }
 
     /** One line the launcher understands on the console, an ordinary message in the game. */
@@ -138,6 +183,7 @@ public final class SettingsCommand implements CommandExecutor, TabCompleter {
         Msg.raw(sender, "§e/settings set <key> <value> §7- change one (on/off, a number, or text)");
         Msg.raw(sender, "§e/settings reset <key> §7- back to config.yml or the default");
         Msg.raw(sender, "§e/settings discord §7- the settings of your Discord server");
+        Msg.raw(sender, "§e/settings discord build §7- make the channels and roles there");
     }
 
     private static List<String> matching(List<String> options, String typed) {

@@ -7,7 +7,20 @@
 - **At a hosting provider or on your own Paper server:** delete the plugin's old `.jar` file, then put `cubora.jar` in. [What moves and what to look at](https://github.com/botikaolife/minecord/blob/main/docs/UPGRADING.md#from-100-beta1-or-beta2).
 - **If friends take turns** running the server, everyone needs the new launcher.
 
+### The Discord server and bot
+- **New look for the server that the bot builds:** channels are called `⨠「💬」general`. Choosing another style shows how `general` looks in each. The styles Cozy Cottage, Royal Kingdom, Nether Fortress, Starlight End and Neon Arcade are gone; a server built with one keeps its names until you build again.
+- **The bot asks when it joins a Discord server** whether it should build it. Nothing is made without a yes (`setup.auto-build` is gone).
+- **More in every server:** chat, memes, a tutorial, support, tickets with a button for each reason, a building voice room, and the ranks Moderator and VIP.
+- **Old channels and ranks can go:** `/setup` lists what is not part of the new server and deletes only what you agree to.
+- **The address to join with is always visible** at the top of the channel list and in how-to-join, and everyone gets a message when it changes. The launcher passes its address on by itself.
+- **The bot can be run from the launcher's Discord bot page:** build the server with a preview, all its settings, write as the bot, and its name, pictures and what it is playing. In the game: `/settings discord build`.
+- **Making a bot takes three steps.** The launcher switches on the two intents itself.
+- The bot shows "Playing Cubora Launcher"; change it in the launcher or with `/settings`.
+- **The Discord log no longer has every command and join.** Making someone operator, game mode changes and the like are in it. What happens on Discord is also in the console, where the launcher can show only that.
+- Fixed: player heads on Discord were often Steve.
+
 ### Changed
+- Launcher: **Share and move is now Share**, and simpler. It is about the open server, the rarely needed parts are folded away, and a server can be shared while it is on. While a friend runs a shared server, you see the address to join them at, if they have one.
 - **New licence: AGPL, version 3 or later** (it was MIT). Who shares Cubora or a changed version of it, or lets others use a changed version over a network, gives the source code and keeps the credit. Selling is allowed, and addons of your own may have any licence. 1.0.0-beta.1 and beta.2 stay under MIT. See [NOTICE.md](https://github.com/botikaolife/minecord/blob/main/NOTICE.md).
 - `/cubora about` (for everyone) and the launcher's Licence box show the credit and where the source code is.
 - **The setup in the launcher is clearer:** the first step shows the choice between one survival world and a lobby with game modes, only Minecraft versions that Paper has finished are offered, and a wrong number of players or a folder that is already used is told right there.
@@ -27,8 +40,13 @@
 - **Spawn protection per world:** off, or how many blocks.
 - **Plain Minecraft** for a survival world with one button.
 - The player list shows who is in which game mode (`worlds.show-mode`).
+- **Several twists in one world:** tick as many as you like, in the game (`/twist`) or on the launcher's Worlds page, also while making a "Challenges" world.
+- **Two kinds of tiny:** only smaller (walks up a block as usual), or with tiny legs.
+- **Our own sounds is a twist now:** recorded sounds can be kept to one world, and each friend can have their own ouch, death cry, munching and level cheer. The launcher's Sounds page is opened from the Worlds page.
+- **Hide among the sheep** (`/sheep`): look like a sheep in a flock while a seeker looks for you.
+- **A fuller troll menu:** choose sounds and songs, more sounds, and the player's things vanish for 5 seconds and come back.
+- Launcher: **let a friend run your server with just their email address.** They sign in with Google, choose the server, and press Start; the newest world travels by itself. It appears once the project is registered at Google.
 - **Make your own addon:** a short guide ([docs/ADDONS.md](docs/ADDONS.md)) and a working example to copy (`examples/addon`).
-- Prepared a version for the Microsoft Store, for computers where Windows' Smart App Control does not let the unsigned installer run. It is not in the Store yet.
 - [Privacy](docs/PRIVACY.md): what the app keeps, and who it talks to.
 
 ### Fixed

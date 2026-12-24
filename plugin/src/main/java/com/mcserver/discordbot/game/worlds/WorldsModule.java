@@ -306,7 +306,9 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
             if (r == WorldRule.ISLANDS) labels.putAll(Map.of("together", "One island together", "own", "Everyone their own"));
             if (r == WorldRule.SPAWN_PROTECTION) for (String one : options(e, r)) labels.put(one, one.equals("off") ? "Off" : one + " blocks");
             if (r == WorldRule.TWIST) for (String one : options(r)) labels.put(one, Twists.label(one));
-            rules.add(new RuleView(r.id(), r.label, r.about, r.options.isEmpty() ? List.of() : options(e, r), labels, value(e, r)));
+            String value = value(e, r);
+            if (r == WorldRule.TWIST) labels.put(value, Twists.label(value)); // several twists have a name together
+            rules.add(new RuleView(r.id(), r.label, r.about, r.options.isEmpty() ? List.of() : options(e, r), labels, value));
         }
         return new View(e.id(), e.name(), features, rules);
     }
@@ -337,6 +339,12 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
             }
         }
         return out;
+    }
+
+    /** What was chosen for the twists of a world; "off" for a world that is not there. */
+    public String choice(String id) {
+        WorldBook.Entry e = book.get(id);
+        return e == null || e.removed() ? Twists.OFF : value(e, WorldRule.TWIST);
     }
 
     /** Chooses the twist of a world, like {@code /worlds set}. */
@@ -797,10 +805,16 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
             String value = rule.read(text);
             if (value == null) return Answer.failed("Use one of: " + (rule.options.isEmpty() ? "on, off" : String.join(", ", options(e, rule))) + ".");
             if (rule == WorldRule.TWIST) {
-                Twist.Info twist = Twists.find(value);
-                if (twist != null && !twist.works()) return Answer.failed(twist.name() + " needs Minecraft " + twist.since() + " or newer.");
+                for (String id : Twists.picked(value)) {
+                    Twist.Info twist = Twists.find(id);
+                    if (!twist.works()) return Answer.failed(twist.name() + " needs Minecraft " + twist.since() + " or newer.");
+                }
                 Answer needed = value.equals(Twists.OFF) ? null : switchOn(e, "twists", actor);
                 if (needed != null && !needed.ok()) return needed;
+                if (Twists.picked(value).contains(Twists.VOICES)) {
+                    ModuleManager.Result sounds = modules.setEnabled("sounds", true, actor);
+                    if (!sounds.ok()) return Answer.failed(sounds.message());
+                }
             }
             if (rule == WorldRule.SPAWN_PROTECTION) {
                 if (!e.made()) Bukkit.setSpawnRadius(0); // Minecraft's own would come on top

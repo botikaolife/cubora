@@ -87,7 +87,7 @@ class Folder {
 /** @param google the signed in Google account, for places on Google Drive */
 function open(place, google) {
   if (place?.kind === 'folder') return new Folder(place.folder);
-  if (place?.kind === 'google') return new Drive(place.files, google);
+  if (place?.kind === 'google') return new Drive(place.file, google);
   throw new UserError('Unknown shared place.');
 }
 

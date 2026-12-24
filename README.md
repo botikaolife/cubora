@@ -12,6 +12,10 @@ Start your own server on your own computer, send your friends one address, and t
 
 One click downloads the `.exe`. Windows warns about it: press **More info**, then **Run anyway**.
 
+⚠️ **No "Run anyway" button?** Then it is **Smart App Control** in Windows 11, which blocks Cubora because the file has no paid signature yet.<br>
+For now it has to be **off** to run Cubora. That lowers the protection of your whole PC, so [read this first](docs/LAUNCHER.md#if-smart-app-control-blocks-it).<br>
+There is no signed version yet.
+
 [Linux and other downloads](#download)
 
 [![Release](https://img.shields.io/github/v/release/botikaolife/minecord?include_prereleases&label=release&color=6cc24a)](https://github.com/botikaolife/minecord/releases/latest)

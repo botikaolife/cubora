@@ -16,7 +16,7 @@ public final class Blueprint {
 
     /** Who the Discord server is for. */
     public enum Audience {
-        FRIENDS("friends", "👋", "My friends", "A small private place. Few channels, no staff ranks you don't need."),
+        FRIENDS("friends", "👋", "My friends", "A private place for people you know."),
         COMMUNITY("community", "🌍", "A public server", "Anyone can join. Rules, help, suggestions and a staff area."),
         FANS("fans", "🎬", "My viewers", "For a channel or stream. Video news, clips, fan art and chat.");
 
@@ -40,7 +40,7 @@ public final class Blueprint {
         /** What is ticked before the admin changes anything. */
         public Set<String> usualUses() {
             return switch (this) {
-                case FRIENDS -> ordered("bridge", "voice", "media");
+                case FRIENDS -> ordered("bridge", "voice", "media", "tickets");
                 case COMMUNITY -> ordered("bridge", "voice", "tickets", "suggestions", "media", "events", "market");
                 case FANS -> ordered("bridge", "voice", "suggestions", "media", "events");
             };
@@ -78,7 +78,7 @@ public final class Blueprint {
             new Use("voice", "🔊", "Voice rooms", "Places to talk while you play"),
             new Use("media", "📸", "Screenshots and clips", "A channel for pictures and videos"),
             new Use("suggestions", "💡", "Suggestions", "Members send ideas and vote"),
-            new Use("tickets", "🎫", "Support tickets", "Private help from staff"),
+            new Use("tickets", "🎫", "Support tickets", "Buttons that open a private chat with staff"),
             new Use("events", "🎉", "Events and giveaways", "News about what is coming up"),
             new Use("market", "💰", "Trading", "Buy and sell with other players"));
 
@@ -120,9 +120,9 @@ public final class Blueprint {
             new RolePart("admin", "Admin", "🛡️", "#e74c3c", true, true,
                     List.of("MESSAGE_MANAGE", "KICK_MEMBERS", "BAN_MEMBERS", "MODERATE_MEMBERS", "VIEW_AUDIT_LOGS", "NICKNAME_MANAGE"), ALWAYS),
             new RolePart("moderator", "Moderator", "🔨", "#3498db", true, true,
-                    List.of("MESSAGE_MANAGE", "KICK_MEMBERS", "MODERATE_MEMBERS"), OPEN_ALWAYS, FROM_MEDIUM),
-            new RolePart("helper", "Helper", "🤝", "#1abc9c", true, true, List.of("MESSAGE_MANAGE"), FROM_LARGE),
-            new RolePart("vip", "VIP", "💎", "#ffd54a", true, false, List.of(), OPEN_ALWAYS),
+                    List.of("MESSAGE_MANAGE", "KICK_MEMBERS", "MODERATE_MEMBERS"), ALWAYS),
+            new RolePart("helper", "Helper", "🤝", "#1abc9c", true, true, List.of("MESSAGE_MANAGE"), FROM_MEDIUM),
+            new RolePart("vip", "VIP", "💎", "#ffd54a", true, false, List.of(), ALWAYS),
             new RolePart("linked", "Linked", "🔗", "#2ecc71", false, false, List.of(), ALWAYS),
             new RolePart("member", "Member", "🌿", "#a8b5c2", false, false, List.of(), ALWAYS),
             new RolePart("bot", "Bot", "🤖", "#9b59b6", false, false, List.of(), ALWAYS));
@@ -133,6 +133,7 @@ public final class Blueprint {
                     read("rules", "rules", "📜", "", "Short and fair. Read them once.", OPEN_ALWAYS, FROM_MEDIUM),
                     read("announcements", "announcements", "📣", "", "News about the server.", OPEN_ALWAYS, FROM_MEDIUM),
                     read("how-to-join", "how-to-join", "🧭", "", "How to get into the Minecraft server and link your account.", ALWAYS),
+                    read("tutorial", "tutorial", "🎓", "", "What this place is and how everything works.", ALWAYS),
                     read("events", "events", "🎉", "events", "What is coming up.", ALWAYS),
                     read("giveaways", "giveaways", "🎁", "events", "Win something.", new When(OPEN, Size.MEDIUM)))),
             new CategoryPart("videos", "Channel", "🎬", Theme.Access.PUBLIC, List.of(
@@ -141,8 +142,9 @@ public final class Blueprint {
                     text("fan-art", "fan-art", "🎨", "", "Show what you made.", new When(FANS_ONLY, Size.SMALL)))),
             new CategoryPart(TALK, "Chat", "💬", Theme.Access.PUBLIC, List.of(
                     text(CHAT, "general", "💬", "", "The main chat. With Minecraft chat on, players in the game read and write here too.", ALWAYS),
+                    text("off-topic", "chat", "🗨️", "", "Anything that is not Minecraft.", ALWAYS),
+                    text("memes", "memes", "😂", "", "Only the good ones.", ALWAYS),
                     text("media", "screenshots", "📸", "media", "Screenshots, clips and builds.", ALWAYS),
-                    text("off-topic", "off-topic", "🎲", "", "Anything that is not Minecraft.", FROM_MEDIUM),
                     text("commands", "commands", "🤖", "", "Bot commands go here, so the chat stays clean.", OPEN_ALWAYS, FROM_MEDIUM))),
             new CategoryPart("game", "Minecraft", "⛏️", Theme.Access.PUBLIC, List.of(
                     text("coordinates", "coordinates", "📍", "", "Bases, farms and portals worth remembering.", new When(FRIENDS_ONLY, Size.SMALL)),
@@ -150,12 +152,12 @@ public final class Blueprint {
                     text("market", "market", "💰", "market", "Buy, sell and trade.", ALWAYS),
                     text("suggestions", "suggestions", "💡", "suggestions", "Ideas for the server. Send one with /suggest.", ALWAYS))),
             new CategoryPart("support", "Support", "🛟", Theme.Access.PUBLIC, List.of(
-                    text("help", "help", "❓", "", "Ask, and somebody will answer.", OPEN_ALWAYS, FROM_MEDIUM),
-                    text("tickets", "tickets", "🎫", "tickets", "Need staff in private? Open a ticket with /ticket.", ALWAYS))),
+                    text("help", "support", "❓", "", "Ask, and somebody will answer.", ALWAYS),
+                    read("tickets", "tickets", "🎫", "tickets", "Need staff in private? Press a button.", ALWAYS))),
             new CategoryPart(VOICE, "Voice", "🔊", Theme.Access.PUBLIC, List.of(
                     voice(FIRST_VOICE, "Lounge", "🛋️", ALWAYS),
                     voice("mining", "Mining", "⛏️", ALWAYS),
-                    voice("building", "Building", "🧱", FROM_MEDIUM),
+                    voice("building", "Building", "🧱", ALWAYS),
                     voice("adventure", "Adventure", "🗺️", FROM_LARGE),
                     voice("afk", "AFK", "💤", FROM_MEDIUM))),
             new CategoryPart("staff", "Staff", "🔒", Theme.Access.STAFF, List.of(
@@ -206,12 +208,10 @@ public final class Blueprint {
         return keys;
     }
 
-    /** One text channel, one voice room and one category heading as this look writes them, for the theme list. */
+    /** The main chat as this look writes it: how a theme is shown when one is chosen. */
     public static String sample(Look look) {
         CategoryPart talk = CATEGORIES.stream().filter(c -> c.key().equals(TALK)).findFirst().orElseThrow();
-        StringBuilder out = new StringBuilder("**").append(look.category(talk.key(), talk.emoji(), talk.name())).append("**");
-        for (ChannelPart part : talk.channels().subList(0, 2)) out.append("  `").append(channelName(look, part)).append('`');
-        return out.toString();
+        return channelName(look, talk.channels().get(0));
     }
 
     private static String channelName(Look look, ChannelPart part) {

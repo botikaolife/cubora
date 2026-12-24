@@ -1,8 +1,9 @@
 'use strict';
 
 /**
- * A shared server on Google Drive. It is always the same three files, because a friend's launcher can only reach the
- * files that friend picked once: the state, and two for the world, written in turns so that the last good one stays.
+ * A shared server on Google Drive. It is always one file, because a friend's launcher can only reach what that friend
+ * picked on Google's page. The file is the newest world; the state is in its description. Google keeps earlier versions
+ * of a file, and the state names one of them, so a world that is just being sent never gets in the way of the last good one.
  */
 
 const fs = require('node:fs');
@@ -13,33 +14,38 @@ const CHUNK = 16 * 1024 * 1024; // Google wants multiples of 256 KB
 const TRIES = 5;
 const EMAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/;
 
+const ID = /^[\w-]{10,}$/;
+/** Its own kind of file, so that Google's page can show a friend nothing but Cubora servers. */
+const TYPE = 'application/vnd.cubora.server';
+const DOWNLOAD = 'https://github.com/botikaolife/minecord/releases';
+
 class Drive {
-  /** @param files the ids of [state, world, world] */
-  constructor(files, google) {
-    if (!Array.isArray(files) || files.length !== 3 || !files.every((id) => /^[\w-]+$/.test(id))) throw new UserError('Unknown shared place.');
-    Object.assign(this, { files, google, settleMs: 4000 });
+  /** @param file the id of the file on Google Drive */
+  constructor(file, google) {
+    if (typeof file !== 'string' || !ID.test(file)) throw new UserError('Unknown shared place.');
+    Object.assign(this, { file, google, settleMs: 4000 });
   }
 
   async read() {
-    const response = await this.google.call(`${sources.drive}/files/${this.files[0]}?alt=media`);
-    const text = await response.text();
+    const { description, trashed } = await (await this.google.call(`${sources.drive}/files/${this.file}?fields=description,trashed`)).json();
+    if (trashed) throw new UserError('This shared server was deleted from Google Drive. Its owner can bring it back from the bin there.');
+    if (!description) return null; // nothing was sent yet
     try {
-      const state = JSON.parse(text);
-      return state.format ? state : null; // {} is what createPlace put there
+      return JSON.parse(description);
     } catch (error) {
       throw new UserError('What is in the shared place is damaged.', { cause: error });
     }
   }
 
   async write(state) {
-    await this.google.call(`${sources.driveUpload}/files/${this.files[0]}?uploadType=media`, { method: 'PATCH', json: state });
+    await this.google.call(`${sources.drive}/files/${this.file}`, { method: 'PATCH', json: { description: JSON.stringify(state) } });
   }
 
-  async put(file, turn, { onProgress = () => {}, signal } = {}) {
-    const id = this.files[1 + (turn % 2)];
+  async put(file, _, { onProgress = () => {}, signal } = {}) {
+    let ref;
     const { size } = await fs.promises.stat(file);
-    const start = await this.google.call(`${sources.driveUpload}/files/${id}?uploadType=resumable`, {
-      method: 'PATCH', json: {}, headers: { 'X-Upload-Content-Type': 'application/zip', 'X-Upload-Content-Length': String(size) },
+    const start = await this.google.call(`${sources.driveUpload}/files/${this.file}?uploadType=resumable&fields=headRevisionId`, {
+      method: 'PATCH', json: {}, headers: { 'X-Upload-Content-Type': TYPE, 'X-Upload-Content-Length': String(size) },
     });
     const session = start.headers.get('location');
     const handle = await fs.promises.open(file, 'r');
@@ -62,7 +68,10 @@ class Drive {
           await new Promise((resolve) => { setTimeout(resolve, 1000 * 2 ** failed); });
           continue;
         }
-        if (response.ok) break;
+        if (response.ok) {
+          ref = (await response.json()).headRevisionId;
+          break;
+        }
         if (response.status === 308) {
           at = Number(/-(\d+)$/.exec(response.headers.get('range') || '')?.[1] ?? -1) + 1;
           failed = 0;
@@ -76,54 +85,62 @@ class Drive {
     } finally {
       await handle.close();
     }
-    await this.dropOld(id);
-    return id;
+    await this.dropOld(ref);
+    return ref;
   }
 
-  /** Google keeps old versions of a file for a month, and they fill the Drive. */
-  async dropOld(id) {
+  /** Google keeps old versions of a file for a month, and they fill the Drive. The one the state still names stays. */
+  async dropOld(newest) {
     try {
-      const { revisions } = await (await this.google.call(`${sources.drive}/files/${id}/revisions?fields=revisions(id)&pageSize=200`)).json();
-      for (const old of revisions.slice(0, -1)) await this.google.call(`${sources.drive}/files/${id}/revisions/${old.id}`, { method: 'DELETE' });
+      const keep = [newest, (await this.read())?.world.ref];
+      const { revisions } = await (await this.google.call(`${this.versions}?fields=revisions(id)&pageSize=200`)).json();
+      for (const { id } of revisions) if (!keep.includes(id)) await this.google.call(`${this.versions}/${id}`, { method: 'DELETE' });
     } catch { /* only costs space */ }
   }
 
+  get versions() {
+    return `${sources.drive}/files/${this.file}/revisions`;
+  }
+
   async get(world, file, options) {
-    if (!this.files.slice(1).includes(world.ref)) throw new UserError('What is in the shared place is damaged.');
-    return download(`${sources.drive}/files/${world.ref}?alt=media`, file, { sha256: world.sha256, size: world.size, headers: await this.google.header(), ...options });
+    if (!/^[\w-]+$/.test(world.ref)) throw new UserError('What is in the shared place is damaged.');
+    return download(`${this.versions}/${world.ref}?alt=media`, file, { sha256: world.sha256, size: world.size, headers: await this.google.header(), ...options });
   }
 }
 
-/** Makes the three files in a new folder of the signed in user. */
+/** Makes the file in the Drive of the signed in user. */
 async function createPlace(google, name) {
-  const make = async (values) => (await (await google.call(`${sources.drive}/files?fields=id`, { method: 'POST', json: values })).json()).id;
-  const folder = await make({ name: `Cubora: ${name}`, mimeType: 'application/vnd.google-apps.folder' });
-  const files = [];
-  for (const file of ['1 state.json', '2 world.zip', '3 world.zip']) {
-    files.push(await make({ name: file, parents: [folder], mimeType: file.endsWith('json') ? 'application/json' : 'application/zip' }));
-  }
-  await google.call(`${sources.driveUpload}/files/${files[0]}?uploadType=media`, { method: 'PATCH', json: {} });
-  return { kind: 'google', files, driveFolder: folder };
+  const { id } = await (await google.call(`${sources.drive}/files?fields=id`, { method: 'POST', json: { name: `${name} (Cubora server)`, mimeType: TYPE } })).json();
+  return { kind: 'google', file: id, owner: true };
 }
 
-/** Lets chosen people read and change the files. Google writes them an email with the code. */
-async function invite(google, folder, email, code) {
-  const emailAddress = String(email).trim();
-  if (!EMAIL.test(emailAddress)) throw new UserError('Enter the email address of your friend’s Google account.');
-  const message = `Come and run our Minecraft server in turns. In the Cubora Launcher choose Add a server, Something from a friend, and enter this code: ${code}`;
-  await google.call(`${sources.drive}/files/${folder}/permissions?sendNotificationEmail=true&emailMessage=${encodeURIComponent(message)}`, {
-    method: 'POST', json: { type: 'user', role: 'writer', emailAddress },
+/** For a place that never got a world. */
+async function dropPlace(google, { file }) {
+  await google.call(`${sources.drive}/files/${file}`, { method: 'DELETE' });
+}
+
+function cleanEmail(email) {
+  const text = String(email).trim();
+  if (!EMAIL.test(text)) throw new UserError('Enter the email address of your friend’s Google account.');
+  return text;
+}
+
+/** Lets a friend read and change the file. Google writes them an email that says what to do. */
+async function invite(google, { file }, email, { name, code }) {
+  const message = `Run our Minecraft server "${name}" on your computer too. 1. Get the Cubora Launcher: ${DOWNLOAD} 2. In it choose "Something from a friend", then "Join with Google", and pick "${name}". (If it is not shown there, use this code: ${code})`;
+  await google.call(`${sources.drive}/files/${file}/permissions?sendNotificationEmail=true&emailMessage=${encodeURIComponent(message)}`, {
+    method: 'POST', json: { type: 'user', role: 'writer', emailAddress: cleanEmail(email) },
   });
 }
 
-async function people(google, folder) {
-  const { permissions } = await (await google.call(`${sources.drive}/files/${folder}/permissions?fields=permissions(id,emailAddress,role)`)).json();
+async function people(google, { file }) {
+  const { permissions } = await (await google.call(`${sources.drive}/files/${file}/permissions?fields=permissions(id,emailAddress,role)`)).json();
   return permissions.map(({ id, emailAddress, role }) => ({ id, email: emailAddress, owner: role === 'owner' }));
 }
 
-async function uninvite(google, folder, id) {
+async function uninvite(google, { file }, id) {
   if (!/^\w+$/.test(id)) throw new UserError('Unknown person.');
-  await google.call(`${sources.drive}/files/${folder}/permissions/${id}`, { method: 'DELETE' });
+  await google.call(`${sources.drive}/files/${file}/permissions/${id}`, { method: 'DELETE' });
 }
 
-module.exports = { Drive, createPlace, invite, people, uninvite };
+module.exports = { Drive, ID, TYPE, cleanEmail, createPlace, dropPlace, invite, people, uninvite };

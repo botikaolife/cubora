@@ -40,11 +40,31 @@ class TwistsTest {
     }
 
     @Test
+    void severalCanBeTickedButNotTwoThatClash() {
+        assertEquals("tiny,lava-floor", Twists.read("Tiny, lava-floor"));
+        assertEquals("lava-floor,giant", Twists.read("tiny,lava-floor,giant"));
+        assertEquals("stack-drops", Twists.read("random-drops,stack-drops"));
+        assertNull(Twists.read("tiny,nothing"));
+        assertNull(Twists.read("tiny,random"));
+        assertEquals("tiny,swap", Twists.toggle("tiny", "swap"));
+        assertEquals("off", Twists.toggle("tiny", "tiny"));
+        assertEquals("swap", Twists.toggle("random", "swap"));
+        assertEquals("Tiny players, Swapped places", Twists.label("tiny,swap"));
+    }
+
+    @Test
+    void theLauncherOffersTheSameTwists() throws IOException {
+        String launcher = Files.readString(Path.of("../launcher/src/main/core/worlds.js"));
+        for (Twist.Info t : Twists.ALL) assertTrue(launcher.contains("{ id: '" + t.id() + "', name: '" + t.name() + "'"), t.id() + " differs in launcher worlds.js");
+    }
+
+    @Test
     void neverDrawsTheSameTwice() {
         Random chance = new Random(1);
         Twist.Info last = null;
         for (int i = 0; i < 200; i++) {
             Twist.Info next = Twists.draw(Twists.ALL, last, chance);
+            assertNotSame(VoicesTwist.INFO, next);
             assertNotSame(last, next);
             last = next;
         }

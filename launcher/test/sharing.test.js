@@ -147,6 +147,8 @@ test('nobody loses a world when two computers did run it', async () => {
   await anna.current.share(place, 'Anna');
   await join(bela, place, 'Béla');
   await play(anna, 'Anna built');
+  await bela.current.turns.look();
+  assert.equal(bela.snapshot().shared.holder.address, null, 'she has none');
   // Her computer goes silent for an hour.
   const file = path.join(place.folder, 'cubora-shared.json');
   const state = JSON.parse(read(file));
@@ -238,7 +240,7 @@ test('a setup from a stranger can not carry anything else', () => {
 function fakeGoogle() {
   const files = new Map();
   const seen = new Map([['anna', new Set()], ['bela', new Set()]]);
-  const log = { invited: [], flaky: 1, chunks: 0 };
+  const log = { invited: [], flaky: 1, chunks: 0, lastRevision: 0 };
   const json = (value, status = 200, headers = {}) => new Response(value === null ? null : JSON.stringify(value), { status, headers });
   const sessions = new Map();
   network.useFetch(async (address, options = {}) => {
@@ -251,18 +253,22 @@ function fakeGoogle() {
     }
     const user = options.headers.Authorization.replace('Bearer ', '');
     const mine = seen.get(user);
-    if (url.pathname.endsWith('/about')) return json({ user: { emailAddress: `${user}@example.com` } });
+    if (url.pathname.endsWith('/about')) return json({ user: { emailAddress: `${user}@example.com`, displayName: user } });
     if (url.pathname === '/drive/v3/files') {
       const id = `file_id_${files.size}xxxx`;
-      files.set(id, { ...JSON.parse(body), data: Buffer.alloc(0) });
+      files.set(id, { ...JSON.parse(body), revisions: new Map() });
       mine.add(id);
       return json({ id });
     }
-    const [, id, rest = ''] = /\/files\/([\w-]+)(\/\w+)?/.exec(url.pathname);
+    const [, id, rest = '', revision] = /\/files\/([\w-]+)(\/\w+)?(?:\/([\w-]+))?/.exec(url.pathname);
     if (!mine.has(id)) return json({ error: { errors: [{ reason: 'notFound' }] } }, 404);
     const file = files.get(id);
     if (rest === '/permissions') { log.invited.push([JSON.parse(body), url.searchParams.get('emailMessage')]); return json({}); }
-    if (rest === '/revisions') return json({ revisions: [] });
+    if (rest === '/revisions') {
+      if (!revision) return json({ revisions: [...file.revisions.keys()].map((one) => ({ id: one })) });
+      if (method === 'DELETE') { file.revisions.delete(revision); return json(null, 204); }
+      return new Response(file.revisions.get(revision));
+    }
     if (url.searchParams.get('session')) {
       const total = sessions.get(id);
       const range = options.headers['Content-Range'];
@@ -273,54 +279,76 @@ function fakeGoogle() {
       }
       const have = Buffer.concat(total);
       if (have.length < Number(range.split('/')[1])) return json(null, 308, have.length ? { range: `bytes=0-${have.length - 1}` } : {});
-      file.data = have;
-      return json({});
+      const headRevisionId = `rev${++log.lastRevision}`;
+      file.revisions.set(headRevisionId, have);
+      return json({ headRevisionId });
     }
     if (url.searchParams.get('uploadType') === 'resumable') { sessions.set(id, []); return json({}, 200, { location: `${url.origin}/files/${id}?session=1` }); }
-    if (method === 'PATCH') { file.data = Buffer.from(body); return json({}); }
-    return new Response(file.data);
+    if (method === 'PATCH') Object.assign(file, JSON.parse(body));
+    if (method === 'DELETE') { files.delete(id); return json(null, 204); }
+    return json({ description: file.description, trashed: false });
   });
-  /** What the user does in the browser. */
-  const browser = (user, pick = true) => (address) => {
+  const invitedTo = (user) => [...files.keys()].filter(() => log.invited.some(([{ emailAddress }]) => emailAddress === `${user}@example.com`));
+  /** What the user does in the browser: signs in, and picks the first server shown. */
+  const browser = (user) => (address) => {
     const query = new URL(address).searchParams;
-    const picked = pick ? query.get('file_ids') || '' : '';
-    picked.split(',').filter(Boolean).forEach((id) => seen.get(user).add(id));
     assert.equal(query.get('scope'), 'https://www.googleapis.com/auth/drive.file');
-    fetch(`${query.get('redirect_uri')}/?${new URLSearchParams({ state: query.get('state'), code: `c:${user}`, picked_file_ids: picked })}`);
+    const shown = invitedTo(user).filter((id) => (query.get('file_ids') ? query.get('file_ids') === id : files.get(id).mimeType === query.get('mimetypes')));
+    const picked = query.get('trigger_onepick') ? shown.slice(0, 1) : [];
+    picked.forEach((id) => seen.get(user).add(id));
+    fetch(`${query.get('redirect_uri')}/?${new URLSearchParams({ state: query.get('state'), code: `c:${user}`, picked_file_ids: picked.join(',') })}`);
   };
   return { log, browser, files };
 }
 
-test('on Google Drive a friend picks the files and goes on with the world', async () => {
+test('on Google Drive an email address is all it takes for a friend to go on with the world', async () => {
   const google = fakeGoogle();
   const anna = person('A', { google: google.browser('anna') });
-  let pick = false;
-  const bela = person('B', { server: false, google: (url) => google.browser('bela', pick)(url) });
-  await anna.signIn();
-  assert.equal(anna.snapshot().google.account, 'anna@example.com');
+  let account = 'bela';
+  const bela = person('B', { server: false, google: (url) => google.browser(account)(url) });
+  await assert.rejects(anna.shareWith('not an address'), /email/);
+  assert.equal(anna.snapshot().google.account, null, 'and nothing was asked or made for it');
+  await assert.rejects(bela.joinOnGoogle(), /No server was chosen/);
+
   // Larger than one piece of an upload, and nothing a zip could make small.
   fs.writeFileSync(path.join(anna.current.store.serverDir, 'world', 'big.gz'), crypto.randomBytes(17 * 1024 * 1024));
-  await anna.shareOnDrive('Anna');
+  await anna.shareWith(' bela@example.com ');
   assert.equal(google.log.chunks, 2);
-  await anna.invite('bela@example.com');
-  const { code, owner } = anna.snapshot().shared;
-  assert.equal(owner, true);
+  assert.equal(anna.snapshot().google.account, 'anna@example.com');
+  const { code, owner, me } = anna.snapshot().shared;
+  assert.deepEqual([owner, me], [true, 'anna']);
   assert.deepEqual(google.log.invited[0][0], { type: 'user', role: 'writer', emailAddress: 'bela@example.com' });
   assert.ok(google.log.invited[0][1].includes(code));
-  await assert.rejects(anna.invite('not an address'), /email/);
+  await anna.shareWith('cecil@example.com');
+  assert.equal(google.files.size, 1, 'the second friend gets the same one');
 
-  await assert.rejects(bela.acceptInvite('nonsense'), /not an invitation/);
-  await assert.rejects(bela.acceptInvite(code), /Choose all 3 files/);
-  pick = true;
-  const { place, name } = await bela.acceptInvite(code);
+  await assert.rejects(bela.joinOnGoogle('nonsense'), /not an invitation/);
+  assert.equal((await bela.joinOnGoogle(code)).name, 'Ours');
+  const { place, name } = await bela.joinOnGoogle();
   assert.equal(name, 'Ours');
   await join(bela, place, 'Béla');
+  bela.current.store.set({ online: true, tunnel: { id: 't', address: 'bela.playit.example:1234' } });
   await play(bela, 'Béla built');
   await assert.rejects(take(quick(anna)), /Béla is running/);
+  assert.equal(anna.snapshot().shared.holder.address, 'bela.playit.example:1234', 'so that Anna can join meanwhile');
   await bela.current.handBack();
   await take(quick(anna));
   assert.equal(read(world(anna)), 'Béla built');
-  assert.throws(() => bela.sharedFolder, /Only the one who shared/);
+  await anna.current.handBack();
+  assert.equal([...google.files.values()][0].revisions.size, 2, 'old worlds do not fill the Drive');
+
+  assert.throws(() => bela.sharedPlace(), /Only the one who shared/);
   await assert.rejects(anna.signOut(), /still needs/);
-  assert.equal(inviteCode(place.files), code);
+  account = 'anna';
+  await assert.rejects(bela.signIn(), /use bela@example.com/);
+  assert.equal(bela.snapshot().google.account, 'bela@example.com');
+  assert.equal(inviteCode(place.file), code);
+});
+
+test('a server that could not be sent leaves nothing on Google Drive', async () => {
+  const google = fakeGoogle();
+  const anna = person('A', { google: google.browser('anna') });
+  anna.current.turns.send = async () => { throw new Error('disk full'); };
+  await assert.rejects(anna.shareWith('bela@example.com'), /disk full/);
+  assert.deepEqual([google.files.size, google.log.invited.length, anna.snapshot().shared], [0, 0, null]);
 });

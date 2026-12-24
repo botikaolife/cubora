@@ -17,7 +17,7 @@ public enum WorldKind {
             Set.of("economy", "claims", "protection", "achievements", "kits", "rewards"), Map.of("pvp", "off", "monsters", "off", "mob-damage", "off", "always-day", "on", "clear-weather", "on")),
     SKYBLOCK("Skyblock", "Grow an island in the sky", "turtle", "OAK_SAPLING", "islands", false, false,
             Set.of("economy", "claims", "protection", "rtp", "backpacks", "kits", "rewards"), Map.of("islands", "together")),
-    FUN("Fun", "Survival with a funny twist, such as being ten times smaller", "parrot", "SLIME_BLOCK", "twists", false, true,
+    FUN("Challenges", "Survival with a funny twist, such as being ten times smaller", "parrot", "SLIME_BLOCK", "twists", false, true,
             Set.of("economy", "claims", "protection", "kits", "rewards"), Map.of("twist", "random")),
     MANHUNT("Manhunt", "Kill the dragon while the others hunt you", "pillager", "COMPASS", "manhunt", false, true,
             Set.of("homes", "warps", "tpa", "rtp", "economy", "trade", "kits", "claims", "protection", "rewards", "achievements"), Map.of("pvp", "on", "keep-inventory", "off"));

@@ -15,10 +15,28 @@ If your server is at a hosting provider, you don't need the launcher, only the p
 
 The app is not signed with a paid certificate, so Windows and macOS warn about it. Only go on if you downloaded it from this repository; `launcher-checksums.txt` beside the download has the checksums.
 
-- **Windows:** open the `.exe` you downloaded. At "Windows protected your PC" press **More info**, then **Run anyway**. If there is no such button and it says **Smart App Control**, Windows does not let this file run at all. Please don't turn that protection off for us; a version from the Microsoft Store, which it does allow, is being prepared.
+- **Windows:** open the `.exe` you downloaded. At "Windows protected your PC" press **More info**, then **Run anyway**. No such button? See [Smart App Control](#if-smart-app-control-blocks-it).
 - **macOS:** the download is coming soon. When it is there: open the `.dmg` (`arm64` for Apple chips, `x64` for Intel) and drag the app to Applications. If macOS refuses to open it, go to System Settings, Privacy & Security, and press **Open Anyway**.
 - **Ubuntu, Debian, Mint:** open the `.deb` you downloaded, or use `sudo apt install ./` and its name.
 - **Other Linux:** make the `.AppImage` executable and open it.
+
+### If Smart App Control blocks it
+
+Some Windows 11 computers have **Smart App Control**. It blocks Cubora completely, and there is no **Run anyway**.
+
+**Why:** it stops programs that Microsoft does not know well and that have no digital signature. A signature shows who made a file and that nobody changed it. Cubora does not have one yet. Windows has [no way to allow just one app](https://support.microsoft.com/windows/smart-app-control-faq-285ea03d-fa88-4d56-882e-6698afdb7003).
+
+You have two choices:
+
+- **Leave it on.** This is the safer choice, but this version then does not run on your PC. There is no signed version yet.
+- **Turn Smart App Control off for now.** Before you do, know that:
+  - It protects your **whole PC**, not only from Cubora. While it is off, other unknown programs are not stopped by it either. Microsoft Defender goes on working.
+  - It has to stay off as long as you use this version, not only while you install it.
+  - **You may not be able to turn it back on.** With recent Windows 11 updates you can, in the same place. On an older Windows 11 only a reset or a new installation of Windows brings it back, so install all Windows updates first.
+
+To turn it off: open **Windows Security**, then **App & browser control**, **Smart App Control settings**, and choose **Off**. Then open the `.exe` again. When you stop using this version, or there is a signed one, turn it back on there.
+
+On a school or work computer, ask whoever looks after it.
 
 ## Set up a server
 
@@ -55,26 +73,28 @@ Turn the old server off, choose **Bring in a server you have** and point to its 
 - The copy uses the normal port 25565, not the address a hosting provider gave it.
 - Mods for Fabric or Forge don't run on Paper. The launcher warns you when it finds some.
 
-## Share and move
+## Share
 
-This page of a server has three things:
+This page gives the open server to others, in three ways.
 
-**Share the setup.** A code or a small file for someone who wants a server like yours. It holds the features, the kinds and names of the worlds, their rules, and the settings you changed. It never holds the bot token, players, addresses or anything you built. Your friend chooses **Add a server**, **Something from a friend**. Other plugins are only named, because each has its own terms.
+**Let a friend run it too.** You and your friends run the same server and world, whoever is at the computer.
 
-**Run it in turns with friends.** You and your friends run the same server, whoever is at the computer.
+1. Enter the email address of your friend's Google account and press **Invite**. The first time, your browser asks you to sign in with Google. The server may stay on meanwhile.
+2. Google sends your friend an email. They install the launcher, choose **Something from a friend**, **Join with Google**, sign in with that address and choose the server on the page of Google.
+3. From then on both of you just press **Start**. The newest world comes and goes by itself.
 
-1. Make an empty folder in Google Drive, OneDrive, Dropbox or Syncthing on your computer, and share it there with the friends you choose. They need to be able to edit it.
-2. Stop the server, open **Share and move**, enter your name and choose that folder.
-3. Your friends install the app of the same service, choose **Something from a friend** and then the folder.
-
-- Only one computer runs the server at a time. The launcher fetches the newest world before a start and gives yours back after a stop, also when you close the launcher. Wait until the app of the folder has finished syncing before you switch the computer off.
+- Only one computer runs the server at a time. The launcher fetches the newest world before a start and gives yours back after a stop, also when you close the launcher.
+- While a friend runs it, you see who, and the address to join at if they have one from **Get an address**. The address belongs to a computer, so it changes with whoever runs the server.
 - If a computer goes off without giving the world back, the others can go on after 15 minutes, with the last world that was shared. **Share it now** shares the world while you play.
 - If two computers did run it at once, the launcher notices. Nobody's world is overwritten: the one that does not fit stays on its own computer.
 - Only do this with people you trust. Whoever runs the server has all of its files. The bot token does not travel, so the bot is online while you run the server.
-- The address for friends belongs to a computer, so it changes with whoever runs the server.
-- The folder holds the two newest worlds, so it needs room for both.
+- The world is one file in the Google Drive of the one who invited. It holds the two newest worlds, so it needs room for both.
 
-**Move the whole server.** One zip with the worlds, plugins, players and settings, for another computer or a hosting provider; the page shows the steps. The bot token and passwords for remote control are not in it.
+**Without Google sign-in** the same works through a folder that Google Drive, OneDrive, Dropbox or Syncthing keeps the same on both computers. Share an empty folder there with your friends, let them edit it, and choose it on the Share page; they choose it under **Something from a friend**. Wait until its app has finished syncing before you switch the computer off. A launcher built without [the registration at Google](#google-sign-in) offers only this way.
+
+**Give someone the same setup.** A code or a small file for someone who wants a server like yours, new and empty. It holds the features, the kinds and names of the worlds, their rules, and the settings you changed. It never holds the bot token, players, addresses or anything you built. Your friend chooses **Add a server**, **Something from a friend**. Other plugins are only named, because each has its own terms.
+
+**Move this server.** One zip with the worlds, plugins, players and settings, for another computer or a hosting provider; the page shows the steps. The bot token and passwords for remote control are not in it.
 
 ## Several servers
 
@@ -99,6 +119,7 @@ Version 1.0.0-beta.2 had widget wallpapers instead, which took the place of your
 ## Good to know
 
 - The server and the bot are on while the launcher is open. Closing it saves and stops the server. The computer does not fall asleep while the server runs.
+- **Discord bot** builds the Discord server (you see everything first, and old channels go only if you tick them), writes as the bot, and changes its name, pictures and what it is playing.
 - **Features > Your Discord** has the channels, roles, welcome, log, AutoMod and more of each Discord server of the bot. The server has to be on, and the bot connected.
 - Changes on the Features page work at once while the server runs. While it is off they wait for the next start.
 - The bot token is stored encrypted by Windows, macOS or the key ring of your Linux desktop. Without a key ring it is in a file only your user can read. It never goes into the server folder or a backup.
@@ -118,7 +139,7 @@ Version 1.0.0-beta.2 had widget wallpapers instead, which took the place of your
 | Friends elsewhere can't join | They need the address from the Home page, and it has to say **Friends can join now** |
 | "The playit program closed by itself" | A virus scanner may block it. Allow `playitd`, then press **Try again** |
 | "You are not whitelisted" | Add the name on the Players page |
-| The bot stays offline | Discord bot page, **Check the bot** |
+| The bot stays offline | Discord bot page, **Check again** |
 | The microphone does not work | Windows: Settings > Privacy & security > Microphone, allow desktop apps. Or record with something else and press **Use a file** |
 | The AppImage does not open | Use the `.deb`, or start it with `--appimage-extract-and-run` |
 
@@ -126,12 +147,13 @@ More in [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
 ## Google sign-in
 
-With it, sharing a server on Google Drive needs no other app: the launcher makes the files, invites people by email address and shows who has access. It only asks for the permission `drive.file`, so it can not see anything else in a Drive. A build offers it only when the project is registered at Google, which its owner has to do once:
+With it, an email address is all it takes to let a friend run a server too. The launcher only asks for the permission `drive.file`, so it can not see anything else in a Drive. That is also why a friend picks the server once on Google's page. A build offers the sign-in only when the project is registered at Google, which its owner has to do once:
 
-1. In the [Google Cloud console](https://console.cloud.google.com), make a project and enable the **Google Drive API** and the **Google Picker API**.
-2. Under **Google Auth Platform**, fill in the branding, choose **External**, add the scope `drive.file` and publish the app. While it is in testing, people are signed out every 7 days.
-3. Under **Clients**, make one of the type **Desktop app**.
-4. On GitHub, under Settings, Secrets and variables, Actions, **Variables**, add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. For a desktop app Google does not treat the second one as a secret, since it is in every copy of the program. The next installers have the sign-in.
+1. In the [Google Cloud console](https://console.cloud.google.com/projectcreate) make a project called Cubora. Enable the [Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com) and the [Google Picker API](https://console.cloud.google.com/apis/library/picker.googleapis.com) in it.
+2. Open [Google Auth Platform](https://console.cloud.google.com/auth/overview), press **Get started**, name the app Cubora and choose **External**.
+3. Under **Branding** enter the project's page on GitHub as the home page, the address of [PRIVACY.md](PRIVACY.md) as the privacy policy, and `github.com` as the authorized domain. Under **Data access** add the scope `drive.file`. Under **Audience** press **Publish app**. While it is in testing, only the people listed there can sign in, and they are signed out every 7 days.
+4. Under **Clients** make one of the type **Desktop app**. It shows a client ID and a client secret.
+5. On GitHub, under Settings, Secrets and variables, Actions, **Variables**, add them as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. For a desktop app Google does not treat the second one as a secret, since it is in every copy of the program. The next installers have the sign-in.
 
 ## Work on it
 

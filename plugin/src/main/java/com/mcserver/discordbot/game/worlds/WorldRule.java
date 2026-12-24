@@ -16,7 +16,7 @@ enum WorldRule {
     MOB_DAMAGE("Mobs change blocks", "Creepers and other mobs can break or take blocks."),
     FALL_DAMAGE("Fall damage", "Falling hurts."),
     /** The module {@code twists} acts on this one. */
-    TWIST("Funny twist", "What is different here, such as everyone being ten times smaller. Random draws a new one from time to time.", Twists.choices()),
+    TWIST("Funny twist", "What is different here. Tick as many as you like, or let Random draw a new one from time to time.", Twists.choices()),
     /** Kept in the setting {@code islands.together}, so it also holds without this module. */
     ISLANDS("Islands", "Whether friends start on one island together or everyone gets their own. Who has an island already keeps it.", "together", "own"),
     /** The module {@code protection} acts on this one, and is switched on and off with it. */
@@ -54,6 +54,7 @@ enum WorldRule {
     /** The value as it is stored, or null when it is not one of the rule's. */
     String read(String text) {
         String value = text.toLowerCase(Locale.ROOT);
+        if (this == TWIST) return Twists.read(value);
         if (options.isEmpty()) return WorldBook.onOff(value) == null ? null : WorldBook.onOff(value) ? "on" : "off";
         return options.contains(value) ? value : null;
     }
