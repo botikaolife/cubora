@@ -44,9 +44,36 @@ function findIn(folder) {
   return null;
 }
 
+const AZUL_OS = { win32: 'windows', darwin: 'macos', linux: 'linux_glibc' }[process.platform];
+
+/** Eclipse Temurin: where to download it and its checksum, or null when there is none for this computer. */
+async function temurin(version) {
+  const list = await getJson(`${sources.java}/assets/latest/${version}/hotspot?architecture=${ARCH}&image_type=jre&os=${OS}&vendor=eclipse`);
+  const file = list?.[0]?.binary?.package;
+  return file?.link && file.checksum ? { url: file.link, sha256: file.checksum, name: file.name, size: file.size } : null;
+}
+
+/** Azul Zulu, the same Java from another maker, for when Temurin's site does not answer. */
+async function zulu(version) {
+  const list = await getJson(`${sources.javaSpare}?java_version=${version}&os=${AZUL_OS}&arch=${ARCH}&archive_type=${process.platform === 'win32' ? 'zip' : 'tar.gz'}&java_package_type=jre&javafx_bundled=false&crac_supported=false&release_status=ga&availability_types=CA&latest=true`);
+  if (!list?.[0]) return null;
+  const file = await getJson(`${sources.javaSpare}/${list[0].package_uuid}`);
+  return file.download_url && file.sha256_hash ? { url: file.download_url, sha256: file.sha256_hash, name: file.name, size: file.size } : null;
+}
+
+async function findDownload(version) {
+  try {
+    const file = await temurin(version);
+    if (file) return file;
+  } catch {
+    // Its site is down now and then, and without Java no server can be set up.
+  }
+  return zulu(version);
+}
+
 /**
  * A Java that is new enough for this Paper version. Uses the launcher's own copy, then one the computer already has,
- * and otherwise downloads Eclipse Temurin into the launcher's folder. The system's Java is never changed.
+ * and otherwise downloads Eclipse Temurin (or Azul Zulu) into the launcher's folder. The system's Java is never changed.
  */
 async function ensureJava(minimum, javaDir, { onProgress = () => {}, signal } = {}) {
   const folder = path.join(javaDir, String(minimum));
@@ -59,12 +86,11 @@ async function ensureJava(minimum, javaDir, { onProgress = () => {}, signal } = 
   for (const java of candidates) if ((await versionOf(java)) === minimum) return java;
 
   if (!OS || !ARCH) throw new UserError(`There is no Java download for this computer. Install Java ${minimum} yourself and try again.`);
-  const list = await getJson(`${sources.java}/assets/latest/${minimum}/hotspot?architecture=${ARCH}&image_type=jre&os=${OS}&vendor=eclipse`);
-  const file = list?.[0]?.binary?.package;
-  if (!file?.link || !file.checksum) throw new UserError(`No Java ${minimum} was found for this computer. Install it yourself and try again.`);
+  const file = await findDownload(minimum);
+  if (!file) throw new UserError(`No Java ${minimum} was found for this computer. Install it yourself and try again.`);
 
   const archive = path.join(javaDir, path.basename(file.name));
-  await download(file.link, archive, { sha256: file.checksum, size: file.size, onProgress, signal });
+  await download(file.url, archive, { sha256: file.sha256, size: file.size, onProgress, signal });
   const fresh = `${folder}.new`;
   await fs.promises.rm(fresh, { recursive: true, force: true });
   await fs.promises.mkdir(fresh, { recursive: true });
@@ -83,4 +109,4 @@ async function ensureJava(minimum, javaDir, { onProgress = () => {}, signal } = 
   return java;
 }
 
-module.exports = { ensureJava, findIn, majorVersion };
+module.exports = { ensureJava, findDownload, findIn, majorVersion };

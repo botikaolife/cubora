@@ -300,7 +300,7 @@ function finishStep() {
     memoryField(draft.memoryMb, (value) => { draft.memoryMb = value; draft.memoryChosen = true; }, draft.maxPlayers),
     h('label.agree', h('input', { id: 'eula', type: 'checkbox', checked: draft.eula, onchange: (e) => change({ eula: e.target.checked }) }),
       h('span', 'I have read the ', link('eula', 'Minecraft End User License Agreement'), ' and agree to it. Mojang requires this from everyone who runs a server.')),
-    h('p.small', 'The launcher downloads Paper from papermc.io and, if this computer has no fitting Java, Eclipse Temurin from adoptium.net.'));
+    h('p.small', 'The launcher downloads Paper from papermc.io and, if this computer has no fitting Java, Eclipse Temurin from adoptium.net (or Azul Zulu from azul.com).'));
 }
 
 const chosenKinds = () => (draft.several ? app.state.worldKinds.filter((kind) => draft.kinds[kind.id]) : []);
