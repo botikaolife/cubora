@@ -181,7 +181,7 @@ public final class Builds {
         }
     }
 
-    /** Where its maker stood when they saved it, or an open place near the middle, not on a roof when there is a choice. */
+    /** Where its maker stood when they saved it, or the lowest open place near the middle, so not on a roof when there is a choice. */
     private static Location stand(BuildFile b, World world, int x0, int y0, int z0) {
         if (b.stood != null) {
             Location safe = SafeLocation.adjust(new Location(world, x0 + b.stood[0] + 0.5, y0 + b.stood[1], z0 + b.stood[2] + 0.5, 180, 0));
@@ -191,12 +191,16 @@ public final class Builds {
         int cz = z0 + b.length / 2;
         for (int radius = LOOK_AROUND; radius <= Math.max(b.width, b.length); radius *= 2) {
             Location best = null;
+            int near = 0;
             for (int x = Math.max(x0, cx - radius); x <= Math.min(x0 + b.width - 1, cx + radius); x++) {
                 for (int z = Math.max(z0, cz - radius); z <= Math.min(z0 + b.length - 1, cz + radius); z++) {
                     int y = world.getHighestBlockYAt(x, z) + 1;
-                    if (best != null && y >= best.getBlockY()) continue;
+                    int far = (x - cx) * (x - cx) + (z - cz) * (z - cz);
+                    if (best != null && (y > best.getBlockY() || y == best.getBlockY() && far >= near)) continue;
                     Location at = new Location(world, x + 0.5, y, z + 0.5, 180, 0);
-                    if (y > y0 && SafeLocation.isSafe(at)) best = at;
+                    if (y <= y0 || !SafeLocation.isSafe(at)) continue;
+                    best = at;
+                    near = far;
                 }
             }
             if (best != null) return best;

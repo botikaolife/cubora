@@ -184,11 +184,17 @@ public final class HubModule implements CommandExecutor, TabCompleter {
     public void own(CommandSender by, Location stand, String file) {
         own = true;
         hub = SavedLocation.of(stand);
-        Location before = stand.clone().add(front(hub, 7)).getBlock().getLocation();
-        Location at = SafeLocation.adjust(before);
-        at = (at == null ? stand : at).getBlock().getLocation();
-        if (at.getBlock().getType().isAir()) at.getBlock().setType(Material.LIGHT_WEIGHTED_PRESSURE_PLATE);
-        moved(by, SavedLocation.of(at), file);
+        // Never where players arrive, or the parkour would begin on its own. Without a free place there is none.
+        Location at = null;
+        for (int far = 8; far >= 3 && at == null; far--) {
+            for (int side = 0; side < 360 && at == null; side += 45) {
+                SavedLocation turned = new SavedLocation(hub.world(), hub.x(), hub.y(), hub.z(), hub.yaw() + side, 0);
+                Location there = stand.clone().add(front(turned, far));
+                if (SafeLocation.isSafe(there)) at = there.getBlock().getLocation();
+            }
+        }
+        if (at != null) at.getBlock().setType(Material.LIGHT_WEIGHTED_PRESSURE_PLATE);
+        moved(by, at == null ? null : SavedLocation.of(at), file);
     }
 
     /** Back to the village. */
@@ -204,7 +210,8 @@ public final class HubModule implements CommandExecutor, TabCompleter {
         SavedLocation spawnNow = hub;
         db.async(() -> {
             store.put("spawn", Places.write(spawnNow));
-            store.put(PARKOUR, Places.write(start));
+            if (start == null) store.remove(PARKOUR);
+            else store.put(PARKOUR, Places.write(start));
             if (file == null) store.remove("own");
             else store.put("own", file);
         });
