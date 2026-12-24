@@ -1460,7 +1460,7 @@ The language files could not be read. See the console.
 The last one is still working. Wait for its message.
 The last {1}: average TPS, slowest TPS, most memory, most players.
 The lava rises
-The lava starts again from height {1}.
+The lava {1} from height {2}.
 The lobby is being built. This takes about a minute.
 The lobby stands already.
 The lowest bid now is {1}.
