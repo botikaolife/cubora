@@ -111,7 +111,11 @@ async function main() {
     const folder = path.join(path.dirname(root), 'Shared folder');
     fs.mkdirSync(folder);
     await page.call('open', servers.find((one) => one.root === root).id);
-    await page.call('share', folder, 'Anna');
+    await page.call('start');
+    await until('the server to share', 300, async () => { const now = await page.call('state'); return now.server.state === 'running' && !now.busy; });
+    await page.call('share', folder, 'Anna'); // while it is on
+    await page.call('stop');
+    await until('the first world', 120, async () => { const now = await page.call('state'); return now.server.state === 'stopped' && !now.busy && !now.shared.holding; });
     const joined = path.join(path.dirname(root), 'Joined');
     await page.call('install', { root: joined, shared: { place: { kind: 'folder', folder }, me: 'Ben' }, memoryMb: 2048, eula: true });
     if (!fs.existsSync(path.join(joined, 'server', 'world', 'level.dat'))) throw new Error('The shared world is missing');
@@ -123,7 +127,7 @@ async function main() {
       const { shared } = await page.call('state');
       return !shared.holding && JSON.parse(fs.readFileSync(path.join(folder, 'cubora-shared.json'), 'utf8'));
     });
-    if (turn !== 2) throw new Error(`The shared world is number ${turn}`);
+    if (turn !== 3) throw new Error(`The shared world is number ${turn}`);
     console.log('A friend ran the shared server and gave it back');
   } catch (error) {
     if (page) {

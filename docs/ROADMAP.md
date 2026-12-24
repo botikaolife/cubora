@@ -8,7 +8,7 @@ What is planned for Cubora. What already exists is in the [feature list](FEATURE
 - [ ] Try the launcher and a server with a group of real players, also friends joining over the internet
 - [ ] A launcher for Mac: it is built, but was never tried by a person
 - [ ] Installers that Windows doesn't warn about ([what it takes](RELEASING.md#the-windows-warning))
-- [ ] Sign in with Google to share a server on Google Drive: written, waits for [the registration](LAUNCHER.md#google-sign-in)
+- [ ] Sign in with Google and invite a friend by email to run the server too: written, waits for [the registration](LAUNCHER.md#google-sign-in)
 
 ## Later
 

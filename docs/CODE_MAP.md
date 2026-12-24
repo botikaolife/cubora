@@ -65,7 +65,7 @@ An Electron app in plain JavaScript, without a build step. It only talks to the 
 | `src/main/core/friends.js`, `playit.js` | The address for friends. `playit.js` talks to playit.gg and its program (version and checksums are at the top); `friends.js` decides which server's address is open. `tools/try-playit.js` checks both against the real thing, without an account |
 | `src/main/core/archive.js` | A whole server as one zip, without secrets, and unpacking what comes from elsewhere |
 | `src/main/core/setups.js` | A setup as a code or file. Everything read from one is checked, because a stranger may have made it |
-| `src/main/core/turns.js`, `places.js`, `drive.js`, `google.js` | One server that friends run in turns: who has the turn, and where the newest world is (a folder, or Google Drive through its API) |
+| `src/main/core/turns.js`, `places.js`, `drive.js`, `google.js` | One server that friends run in turns: who has the turn, and where the newest world is (a folder, or one file on Google Drive through its API) |
 | `src/main/core/plugins.js`, `modrinth.js`, `zip.js` | The Plugins page: what a jar says about itself, adding and switching off, and finding plugins on Modrinth |
 | `src/main/core/sounds.js`, `sound-list.json` | Recorded sounds: trimming, encoding, and the resource pack made of them. **A new sound is one line in `sound-list.json`** |
 | `src/main/core/widget.js`, `src/main/widget-window.js`, `src/widget/` | The desktop widget: its window, and the Wallpaper Engine and Lively wallpapers, which read a `status.js` the launcher writes |

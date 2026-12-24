@@ -22,7 +22,7 @@ const PAGES = {
   console: { draw: consolePage, name: 'Console' },
   discord: { draw: discordPage, name: 'Discord bot', open: readDiscord },
   join: { draw: joinPage, name: 'How friends join' },
-  share: { draw: sharePage, name: 'Share and move', open: () => { readShared(); readPeople(); } },
+  share: { draw: sharePage, name: 'Share', open: () => { readShared(); readPeople(); } },
   backups: { draw: backupsPage, name: 'Backups' },
   settings: { draw: settingsPage, name: 'Server settings' },
   updates: { draw: updatesPage, name: 'Updates', open: () => !app.state.updates && !app.state.busy && act(null, () => call('checkUpdates')) },

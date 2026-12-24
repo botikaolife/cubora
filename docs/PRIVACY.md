@@ -18,7 +18,7 @@ Only when a feature needs it. Like any website, they see your internet address.
 | Mojang | Player names, skins and signing in to your server |
 | discord.com | Your own bot, if you connect one. It passes chat and events between your server and your Discord |
 | playit.gg | The address for friends, only if you ask for one. The game traffic goes through it |
-| Google | Only if you sign in to share a server through Google Drive. The app sees only the files it made there |
+| Google | Only if you sign in to share a server through Google Drive. The app keeps your email address, name and sign-in on your computer, and sees only the files it made or you chose for it. The shared file holds the server, the name of whoever runs it and the address to join at; you decide who gets in |
 
 A resource pack is downloaded from the address you typed. Plugins you add yourself can contact others.
 

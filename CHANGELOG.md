@@ -8,9 +8,11 @@
 - **If friends take turns** running the server, everyone needs the new launcher.
 
 ### Changed
+- Launcher: **Share and move is now Share**, and simpler. It is about the open server, the rarely needed parts are folded away, and a server can be shared while it is on. While a friend runs a shared server, you see the address to join them at, if they have one.
 - **Everything is called Cubora now:** the downloads, the installed app and its folder, `cubora.jar`, `plugins/Cubora`, the `/cubora` command, `cubora.…` permissions, `%cubora_…%` placeholders and the plugin API.
 
 ### Added
+- Launcher: **let a friend run your server with just their email address.** They sign in with Google, choose the server, and press Start; the newest world travels by itself. It appears once the project is registered at Google.
 - Prepared a version for the Microsoft Store, for computers where Windows' Smart App Control does not let the unsigned installer run. It is not in the Store yet.
 - [Privacy](docs/PRIVACY.md): what the app keeps, and who it talks to.
 
