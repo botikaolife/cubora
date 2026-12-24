@@ -73,19 +73,35 @@ public final class CrossWiring {
             }
             ctx.game.api().linked(player, discordId, true);
         });
+        NameTags tags = new NameTags(ctx);
+        OpAdmin operators = new OpAdmin(ctx);
+        listeners.add(tags);
+        org.bukkit.command.PluginCommand incall = ctx.plugin.getCommand("incall");
         ModuleLifecycle rankListeners = new ModuleLifecycle() {
             @Override public void enable() {
                 Bukkit.getPluginManager().registerEvents(ranks, ctx.plugin);
                 Bukkit.getPluginManager().registerEvents(grants, ctx.plugin);
+                Bukkit.getPluginManager().registerEvents(tags, ctx.plugin);
+                if (incall != null) incall.setExecutor((sender, command, label, args) -> {
+                    tags.inCall(sender);
+                    return true;
+                });
             }
 
             @Override public void disable() {
                 HandlerList.unregisterAll((org.bukkit.event.Listener) ranks);
                 HandlerList.unregisterAll(grants);
                 grants.clear();
+                HandlerList.unregisterAll((org.bukkit.event.Listener) tags);
+                tags.clear();
+                if (incall != null) incall.setExecutor((sender, command, label, args) -> {
+                    com.mcserver.discordbot.game.util.Msg.err(sender, "Rank sync is turned off on this server.");
+                    return true;
+                });
             }
         };
-        bind(CrossModules.RANKSYNC, DiscordTasks.all(rankListeners, ctx.tasks.repeating("Rank sync", 60, ranks::tick)),
+        bind(CrossModules.RANKSYNC, DiscordTasks.all(rankListeners, ctx.tasks.repeating("Rank sync", 60, ranks::tick),
+                        ctx.tasks.repeating("Name tags", 10, tags::tick), ctx.tasks.repeating("Discord operators", 30, operators::tick)),
                 new RankSyncCommand(ctx, rankStore, ranks));
 
         ModSync modSync = new ModSync(ctx, new MirrorStore(ctx.db), cursors, cases);

@@ -11,7 +11,10 @@ public enum LogType {
     CHANNELS("channels", "Channels created or deleted"),
     VOICE("voice", "Voice joins, leaves and moves"),
     MODERATION("moderation", "Bans and unbans"),
-    BOT("bot", "Staff actions taken through the bot");
+    BOT("bot", "Staff actions taken through the bot"),
+    SERVER("server", "Changes to this Discord server: roles, names, timeouts"),
+    GAME("game", "Minecraft: joins, deaths, advancements, kicks, game mode and world changes"),
+    COMMANDS("commands", "Commands typed in Minecraft and on the console");
 
     private final String key;
     private final String description;

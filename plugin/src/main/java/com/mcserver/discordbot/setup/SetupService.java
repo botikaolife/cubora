@@ -60,8 +60,7 @@ public class SetupService {
 
     /** The channel that is the Minecraft chat of this server now, or null. */
     public String chatChannel(Guild guild) {
-        String id = bridge.getChannelId();
-        return id == null || id.isBlank() || guild.getTextChannelById(id) == null ? null : id;
+        return bridge.channelIn(guild);
     }
 
     /** Remembers the answers and what was made, so the next {@code /setup} starts from here. */
@@ -103,11 +102,9 @@ public class SetupService {
                     }
                 }
                 case "bridge-channel" -> {
-                    boolean none = bridge.getChannelId() == null || bridge.getChannelId().isBlank();
-                    if (none || chatPicked && !target.equals(bridge.getChannelId())) {
-                        settings.set(id, ChatBridge.SETTING_KEY, target);
-                        settings.removeOthers(ChatBridge.SETTING_KEY, id);
-                        bridge.setChannelId(target);
+                    String now = bridge.channelIn(guild);
+                    if (now == null || chatPicked && !target.equals(now)) {
+                        bridge.choose(settings, guild, target);
                         lines.add("Minecraft chat and Discord chat meet in <#" + target + ">");
                     }
                 }

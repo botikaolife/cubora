@@ -102,8 +102,8 @@ public final class SlashSpecs {
 
         // Community (Manage Server is checked inside the commands)
         for (String kind : new String[] {"welcome", "goodbye"}) {
-            put(kind, choice("action", "What to do", true, "status", "on", "off", "channel", "message", "embed", "plain", "test", "reset", "linkhint"),
-                    channel("channel", "Channel (for channel)", false), text("message", "Message text (for message)", false));
+            put(kind, choice("action", "What to do", true, "status", "on", "off", "channel", "message", "embed", "plain", "test", "reset", "linkhint", "picture"),
+                    channel("channel", "Channel (for channel)", false), text("message", "Message text (for message), or picture: on, off, preview, a style, title ...", false));
         }
         put("autorole", choice("action", "What to do", true, "status", "on", "off", "member", "bot", "nobot", "exclude", "include"),
                 role("role", "Role (for member / bot)", false), user("user", "Member (for exclude / include)", false));

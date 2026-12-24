@@ -4,6 +4,8 @@ import com.mcserver.discordbot.commands.BotCommand;
 import com.mcserver.discordbot.commands.CommandContext;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
+import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import net.dv8tion.jda.api.utils.FileUpload;
 
 import java.util.Arrays;
 import java.util.Locale;
@@ -28,7 +30,7 @@ public class WelcomeCommand implements BotCommand {
 
     @Override public String getName() { return kind; }
     @Override public String getDescription() { return "Set up the " + kind + " message for new or leaving members"; }
-    @Override public String getUsage() { return "!" + kind + " <status|on|off|channel|message|embed|plain|test|reset|linkhint>"; }
+    @Override public String getUsage() { return "!" + kind + " <status|on|off|channel|message|embed|plain|test|reset|linkhint|picture>"; }
     @Override public String getExample() { return "!" + kind + " channel #" + (kind.equals("welcome") ? "welcome" : "general"); }
     @Override public String getCategory() { return "Moderation"; }
 
@@ -99,6 +101,7 @@ public class WelcomeCommand implements BotCommand {
                 settings.setLinkHint(guild.getId(), kind, now);
                 event.replyPrivate("Account linking instructions under the " + kind + " message: **" + (now ? "on" : "off") + "**.");
             }
+            case "picture" -> picture(event, guild, args);
             case "test" -> {
                 CommunitySettings.Message cfg = settings.message(guild.getId(), kind);
                 String preview = renderer.render(guild, event.getAuthor(), event.getMember(), cfg.template());
@@ -106,6 +109,41 @@ public class WelcomeCommand implements BotCommand {
                         "**Preview** (" + (cfg.embed() ? "embed" : "plain text") + "):\n" + preview));
             }
             default -> event.replyPrivate("Usage: `" + getUsage() + "`");
+        }
+    }
+
+    private void picture(CommandContext event, Guild guild, String[] args) {
+        if (!kind.equals(CommunitySettings.WELCOME)) {
+            event.replyPrivate("Only the welcome message has a picture.");
+            return;
+        }
+        String g = guild.getId();
+        String word = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "";
+        if (word.equals("on") || word.equals("off")) {
+            settings.setPicture(g, word.equals("on"));
+            event.replyPrivate("The welcome picture is **" + word + "**.");
+        } else if (WelcomePicture.STYLES.contains(word)) {
+            settings.setPictureStyle(g, word);
+            settings.setPicture(g, true);
+            event.replyPrivate("Picture style: **" + word + "**."
+                    + (word.equals(WelcomePicture.OWN) ? " Put your picture at `plugins/Minecord/welcome/background.png` on the server (960×360 fits best)." : "")
+                    + " See it with `welcome picture preview`.");
+        } else if (word.equals("title") && args.length > 2) {
+            String title = String.join(" ", Arrays.copyOfRange(args, 2, args.length));
+            settings.setPictureTitle(g, title.length() > 40 ? title.substring(0, 40) : title);
+            event.replyPrivate("Picture title saved. Only Latin letters, digits and simple signs are drawn.");
+        } else if (word.equals("preview")) {
+            MessageChannel channel = event.getChannel();
+            renderer.picture(guild, event.getAuthor(), event.getMember())
+                    .whenComplete((png, problem) -> {
+                        if (problem != null) channel.sendMessage("The picture could not be drawn on this server.").queue(ok -> { }, e -> { });
+                        else channel.sendFiles(FileUpload.fromData(png, "welcome.png")).queue(ok -> { }, e -> { });
+                    });
+            event.replyPrivate("Posting a preview in this channel.");
+        } else {
+            CommunitySettings.Picture now = settings.picture(g);
+            event.replyPrivate("Welcome picture: " + (now.enabled() ? "on" : "off") + ", style " + now.style() + ", title \"" + now.title()
+                    + "\"\nUse `welcome picture <on|off|preview|title some words|" + String.join("|", WelcomePicture.STYLES) + ">`.");
         }
     }
 

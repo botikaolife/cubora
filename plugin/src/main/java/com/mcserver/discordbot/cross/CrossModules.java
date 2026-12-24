@@ -83,6 +83,9 @@ public final class CrossModules {
         r.define(SettingDefinition.string("ranksync.permission-allow", RANKSYNC,
                 "minecord.homes.,minecord.rtp.free,minecord.chat.colour,minecord.backpack.large", 200, null,
                 "Permissions a role may give, comma separated; a trailing dot allows a group."));
+        bool(r, NameTags.SWITCH_TAGS, RANKSYNC, true, "Show linked players' Discord rank and colour on their name, in the TAB list and chat.");
+        bool(r, NameTags.SWITCH_VOICE, RANKSYNC, true, "Mark who is in a Discord voice call in the TAB list; /incall lists them.");
+        bool(r, OpAdmin.SWITCH, RANKSYNC, true, "Linked OPs get an Administrator role on Discord. Needs online-mode.");
         bool(r, "ranksync.permissions", RANKSYNC, true, "Roles may give Minecraft permissions from the allow list.");
 
         bool(r, "discordmoney.pay", MONEY, false, "Players may pay others from Discord.");
