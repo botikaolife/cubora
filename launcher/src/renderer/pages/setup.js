@@ -211,11 +211,11 @@ function worldsStep() {
     h('p.small', 'Every world has its own items, rules and features. You change them later on the Worlds page.'));
 }
 
-/* Which features the setup offers: those that work with a switch alone and are not worlds of their own. */
+/* Which features the setup offers: those that work with a switch alone and are not worlds of their own, as Factions is. */
 function offered() {
   return app.state.categories.filter((category) => !category.advanced && !category.bot).map((category) => ({
     ...category,
-    features: category.features.filter((feature) => !feature.later && !(draft.several && ['hearts', 'hardcore', 'factions', 'arenas'].includes(feature.id))),
+    features: category.features.filter((feature) => !feature.later && feature.id !== 'factions' && !(draft.several && ['hearts', 'hardcore', 'arenas'].includes(feature.id))),
   })).filter((category) => category.features.length);
 }
 

@@ -19,10 +19,10 @@
     {"id":"backpacks","name":"Double ender chest","text":"An ender chest with twice the room: /enderchest."},
     {"id":"workstations","name":"Workstation commands","text":"Craft, smith and repair anywhere: /craft, /anvil, /smithing."}
   ]},
-  {"id":"social","name":"Chat and friends","text":"Friend lists, mail, clans and a nicer chat.", "features": [
+  {"id":"social","name":"Chat and friends","text":"Friend lists, mail, teams and a nicer chat.", "features": [
     {"id":"friends","name":"Friends","text":"A friend list that tells you who is on: /friend."},
     {"id":"mail","name":"Mail","text":"Leave a message for someone who is not on: /mail."},
-    {"id":"clans","name":"Clans","text":"Lasting groups with a home, a bank and levels: /clan."},
+    {"id":"clans","name":"Teams","text":"Lasting groups with a home, a bank and levels: /team."},
     {"id":"chat","name":"Nicer chat","text":"Ranks and colours in front of names."},
     {"id":"panel","name":"On-screen panel","text":"A panel at the side of the screen with the name, rank, money and world: /panel."},
     {"id":"visuals","name":"Player list and server list","text":"Your own text in the player list and the server list."},
@@ -54,7 +54,7 @@
     {"id":"joinguard","name":"Join protection","text":"Notices when many strangers join at once."},
     {"id":"login","name":"Password login","text":"Everyone types their own password when they join. For servers with online mode off: /password."}
   ]},
-  {"id":"modes","name":"Harder survival","text":"Lifesteal, hardcore lives or factions in your survival world.", "features": [
+  {"id":"modes","name":"Harder survival","text":"Lifesteal or hardcore lives in your survival world.", "features": [
     {"id":"hearts","name":"Lifesteal","text":"Every kill takes a heart. Lose the last one and you are out.","clashes":["hardcore"]},
     {"id":"hardcore","name":"Hardcore lives","text":"Three lives, then you can only watch.","clashes":["hearts"]},
     {"id":"factions","name":"Factions","text":"Groups fight over land and power: /faction.","clashes":["claims"]},
@@ -130,7 +130,7 @@
     {"id":"notifications","name":"Private messages","text":"Players choose what the bot tells them about the game: /notify."},
     {"id":"eventsync","name":"Discord events in the game","text":"Players see and answer Discord events in Minecraft: /events."},
     {"id":"eventcast","name":"Game events on Discord","text":"Posts events of the game with sign-up buttons: /gameevent."},
-    {"id":"clansync","name":"Clans on Discord","text":"Every clan gets a role and a private channel: /clan."},
+    {"id":"clansync","name":"Teams on Discord","text":"Every team gets a role and a private channel: /team."},
     {"id":"modsync","name":"Shared punishments","text":"One history for each person, and bans that count on both sides: /modsync."},
     {"id":"mcappeals","name":"Appeals on Discord","text":"Banned players can ask for another chance on Discord: /mcappeal."},
     {"id":"discordmoney","name":"Money on Discord","text":"See and send the money of the game: /money."},
