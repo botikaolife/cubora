@@ -55,6 +55,7 @@
     {"id":"plots","name":"Creative plots","text":"A world where everyone builds on their own plot: /plot.","later":true},
     {"id":"twists","name":"Funny twists","text":"Something is different in a world: tiny players, random drops and more: /twist.","needs":["worlds"],"later":true},
     {"id":"manhunt","name":"Manhunt","text":"One runs, the others hunt: /manhunt.","needs":["worlds"],"later":true},
+    {"id":"troll","name":"Troll commands","text":"Harmless pranks for operators: scary sounds, fake lag, chicken rain: /troll."},
     {"id":"islands","name":"Skyblock","text":"A world where every team grows its own island: /island.","later":true},
     {"id":"mines","name":"Prison mines","text":"Mines that refill, and ranks to climb: /mine.","later":true},
     {"id":"hub","name":"Lobby","text":"A village where players choose where to go: /hub.","later":true}
@@ -86,5 +87,42 @@
     {"id":"regions","name":"WorldGuard","text":"Respects its regions."},
     {"id":"datamove","name":"Moving data","text":"Brings homes, warps and money over from other plugins."},
     {"id":"api","name":"For programmers","text":"Other plugins can talk to Cubora."}
+  ]},
+  {"id":"discord","name":"Discord","text":"What the bot does on your Discord server.","bot":true, "features": [
+    {"id":"automod","name":"AutoMod","text":"Stops spam, invites and bad words on Discord: /automod."},
+    {"id":"verify","name":"Verification","text":"New members press a button before they get in: /verify."},
+    {"id":"rolemenus","name":"Role menus","text":"Members pick their own roles with buttons: /rolemenu."},
+    {"id":"tickets","name":"Tickets","text":"Private channels where members ask for help: /tickets."},
+    {"id":"logs","name":"Log","text":"Writes down what happens on Discord and in the game: /logs."},
+    {"id":"cases","name":"Moderation cases","text":"Every punishment on Discord with its reason and notes: /case."},
+    {"id":"antiraid","name":"Raid protection","text":"Notices when many accounts join at once: /antiraid."},
+    {"id":"leveling","name":"Levels","text":"Members gain levels by writing: /rank and /leaderboard."},
+    {"id":"profiles","name":"Profiles","text":"A page about each member: /profile."},
+    {"id":"giveaways","name":"Giveaways","text":"Prizes drawn among those who press a button: /giveaway."},
+    {"id":"suggestions","name":"Suggestions","text":"Members propose, you accept or decline: /suggestion."},
+    {"id":"starboard","name":"Starboard","text":"Messages with many stars get a channel of their own: /starboard."},
+    {"id":"events","name":"Events","text":"Dates with sign-up and a reminder: /event."},
+    {"id":"applications","name":"Applications","text":"Forms for people who want to help you: /application."},
+    {"id":"voice","name":"Voice rooms","text":"Whoever joins the lobby gets a voice room of their own: /voice."},
+    {"id":"statusboard","name":"Server status","text":"A message and channels that show who is on: /statusboard."}
+  ]},
+  {"id":"link","name":"Discord and Minecraft","text":"What connects your Discord with the game.","bot":true, "features": [
+    {"id":"bridge","name":"Shared chat","text":"Minecraft chat and one Discord channel become one conversation: /bridge."},
+    {"id":"accounts","name":"Linked accounts","text":"Members connect their Discord and Minecraft names: /link."},
+    {"id":"ranksync","name":"Shared ranks","text":"Discord roles and ranks in the game follow each other: /ranksync."},
+    {"id":"playercards","name":"Player cards","text":"Everything about a linked player in one place: /player."},
+    {"id":"mcfeeds","name":"News from the game","text":"Reports, auctions, achievements and more in channels you choose: /mcfeeds."},
+    {"id":"notifications","name":"Private messages","text":"Players choose what the bot tells them about the game: /notify."},
+    {"id":"eventsync","name":"Discord events in the game","text":"Players see and answer Discord events in Minecraft: /events."},
+    {"id":"eventcast","name":"Game events on Discord","text":"Posts events of the game with sign-up buttons: /gameevent."},
+    {"id":"clansync","name":"Clans on Discord","text":"Every clan gets a role and a private channel: /clan."},
+    {"id":"modsync","name":"Shared punishments","text":"One history for each person, and bans that count on both sides: /modsync."},
+    {"id":"mcappeals","name":"Appeals on Discord","text":"Banned players can ask for another chance on Discord: /mcappeal."},
+    {"id":"discordmoney","name":"Money on Discord","text":"See and send the money of the game: /money."},
+    {"id":"discordsettings","name":"Settings on Discord","text":"Change features and worlds of the Minecraft server on Discord: /settings."},
+    {"id":"remote","name":"Remote control","text":"Kick, mute, announce and more from Discord: /remote."},
+    {"id":"opscast","name":"Server health on Discord","text":"Warnings, backups and speed for your staff: /ops."},
+    {"id":"autocast","name":"Automations on Discord","text":"Posts and alerts of your automations: /automation."},
+    {"id":"mydata","name":"Personal data on Discord","text":"Members see and delete what is stored about them: /mydata."}
   ]}
 ]

@@ -1,12 +1,15 @@
 package com.mcserver.discordbot.game.admin;
 
 import com.mcserver.discordbot.compat.ServerCompat;
+import com.mcserver.discordbot.game.gui.Items;
+import com.mcserver.discordbot.game.gui.MenuManager;
 import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.game.util.Toggles;
 import com.mcserver.discordbot.settings.SettingsService;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -37,7 +40,7 @@ import java.util.UUID;
 
 /**
  * The {@code adminutils} module: /fly, /gamemode, /heal, /feed, /god, /speed, /repair, /hat, /workbench, /anvil,
- * /enderchest, /invsee, /near, /tpto and /tphere. Each command has its own permission ({@code minecord.adminutils.<cmd>},
+ * /enderchest, /invsee, /near, /tpto, /tphere and /sky. Each command has its own permission ({@code minecord.adminutils.<cmd>},
  * plus {@code .others} to use it on someone else) and its own switch ({@code adminutils.<cmd>}).
  *
  * <p>This class is also the module's listener: god mode and read-only inventory views only work while it is
@@ -55,8 +58,15 @@ public final class AdminUtilCommands implements CommandExecutor, TabCompleter, L
         this.settings = settings;
     }
 
+    private boolean on;
+
+    public void start() {
+        on = true;
+    }
+
     /** Called when the module stops: nobody keeps god mode, read-only views close. */
     public void shutdown() {
+        on = false;
         gods.clear();
         for (UUID id : new ArrayList<>(readOnlyViewers)) {
             Player p = Bukkit.getPlayer(id);
@@ -93,9 +103,79 @@ public final class AdminUtilCommands implements CommandExecutor, TabCompleter, L
             case "near" -> near(sender, args);
             case "tpto" -> tpto(sender, args);
             case "tphere" -> tphere(sender, args);
+            case "sky" -> sky(sender, args);
             default -> Msg.err(sender, "Unknown command.");
         }
         return true;
+    }
+
+    // ---- time and weather -------------------------------------------------------------------------------
+
+    /** What /sky can set: its word, what players read, the menu icon, the time of day or -1, and the weather. */
+    private enum Sky {
+        DAY("day", "Day", Material.SUNFLOWER, 1000, null),
+        NOON("noon", "Noon", Material.GLOWSTONE, 6000, null),
+        EVENING("evening", "Evening", Material.ORANGE_DYE, 12000, null),
+        NIGHT("night", "Night", Material.CLOCK, 14000, null),
+        SUN("sun", "Sunny", Material.YELLOW_DYE, -1, "sun"),
+        RAIN("rain", "Rain", Material.WATER_BUCKET, -1, "rain"),
+        THUNDER("thunder", "Thunder", Material.TRIDENT, -1, "thunder");
+
+        final String word;
+        final String label;
+        final Material icon;
+        final int time;
+        final String weather;
+
+        Sky(String word, String label, Material icon, int time, String weather) {
+            this.word = word;
+            this.label = label;
+            this.icon = icon;
+            this.time = time;
+            this.weather = weather;
+        }
+    }
+
+    private void sky(CommandSender sender, String[] args) {
+        if (args.length == 0 && sender instanceof Player player) {
+            List<MenuManager.Entry> entries = new ArrayList<>();
+            for (Sky choice : Sky.values()) {
+                entries.add(new MenuManager.Entry(Items.make(choice.icon, 1, "§e" + choice.label, List.of("§7Click to set it")), click -> {
+                    player.closeInventory();
+                    // Asked again: the menu may have been open while the permission or the switch changed.
+                    if (!on || !settings.getBoolean(AdminRules.key("sky"))
+                            || !player.hasPermission(AdminRules.permission("sky"))) {
+                        Msg.err(player, "You can't use /sky now.");
+                        return;
+                    }
+                    set(player, player.getWorld(), choice);
+                }));
+            }
+            MenuManager.openPaged(player, "Time and weather", entries, 0);
+            return;
+        }
+        Sky choice = null;
+        for (Sky s : Sky.values()) if (args.length > 0 && s.word.equalsIgnoreCase(args[0])) choice = s;
+        World world = args.length > 1 ? Bukkit.getWorld(args[1])
+                : sender instanceof Player p ? p.getWorld() : Bukkit.getWorlds().get(0);
+        if (choice == null || world == null) {
+            Msg.info(sender, "Usage: /sky <day|noon|evening|night|sun|rain|thunder> [world]");
+            return;
+        }
+        set(sender, world, choice);
+    }
+
+    private void set(CommandSender sender, World world, Sky choice) {
+        if (world.getEnvironment() != World.Environment.NORMAL) {
+            Msg.err(sender, "This world has no day or weather. Name another one: /sky " + choice.word + " <world>");
+            return;
+        }
+        if (choice.time >= 0) world.setTime(choice.time);
+        else {
+            world.setStorm(!"sun".equals(choice.weather));
+            world.setThundering("thunder".equals(choice.weather));
+        }
+        Msg.ok(sender, choice.label + " in " + world.getName() + ".");
     }
 
     // ---- commands -------------------------------------------------------------------------------------

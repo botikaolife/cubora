@@ -10,6 +10,7 @@ const { inviteUrl, servers, channels, sendTest, picture, saveProfile } = require
 const heads = require('../src/main/core/heads');
 const net = require('../src/main/core/net');
 const world = require('../src/main/core/world');
+const discordSettings = require('../src/main/core/discord-settings');
 const worlds = require('../src/main/core/worlds');
 
 const LIST = [
@@ -145,4 +146,41 @@ test('the list of worlds is only taken when it is whole, and only listed things 
   assert.throws(() => worlds.change(known, 'skyblock', 'x', true), /Unknown setting/);
   assert.equal(worlds.inside(worlds.find(known, 'skyblock'), 'time set day'), 'execute in minecraft:cubora_skyblock run time set day');
   assert.deepEqual(worlds.answer('Cubora worlds failed: No.'), { ok: false, text: 'No.' });
+});
+
+test('the starter kit is read from the console and nothing typed slips into a command', () => {
+  const kit = require('../src/main/core/kit');
+  assert.deepEqual(kit.parse('Cubora kit: {"version":1,"firstJoin":true,"items":[]}'), { firstJoin: true, items: [] });
+  assert.equal(kit.parse('Cubora kit: {'), null);
+  assert.deepEqual(kit.answer('Cubora kit failed: No.'), { ok: false, text: 'No.' });
+  assert.equal(kit.command('add', 'Stone Sword', '2'), 'kit json add stone_sword 2');
+  assert.equal(kit.command('join', false), 'kit json join off');
+  assert.throws(() => kit.command('add', 'stone;stop', 1));
+  assert.equal(kit.command('add', 'stone\nstop', 1), 'kit json add stone_stop 1');
+  assert.throws(() => kit.command('copy', 'Alex\nstop'));
+  assert.throws(() => kit.command('add', 'stone', 65));
+});
+
+test('the settings of a Discord server only take what Cubora listed', () => {
+  const option = (key, type, more = {}) => ({ key, type, name: key, about: '', value: '', fallback: '', ...more });
+  const server = discordSettings.parseOne(`Cubora discord server: ${JSON.stringify({
+    id: '1', categories: [], channels: [{ id: '11', name: '#a', post: true, staff: false }, { id: '12', name: '#b', post: false, staff: false }],
+    roles: [{ id: '21', name: 'A', give: true }, { id: '22', name: 'B', give: false }],
+    groups: [{ id: 'g', options: [option('on', 'switch'), option('n', 'number', { min: 1, max: 5 }), option('t', 'text', { max: 20 }), option('c', 'channel', { use: 'post' }),
+      option('cs', 'channels', { use: 'any', value: '99' }), option('r', 'role', { use: 'give' }), option('p', 'choice', { choices: ['x', 'y'] })] }],
+  })}`);
+  const line = (key, value) => discordSettings.change(server, key, value);
+  assert.equal(line('on', true), 'settings discord set 1 on on');
+  assert.equal(line('n', 5), 'settings discord set 1 n 5');
+  assert.equal(line('t', 'Hi\nstop'), 'settings discord set 1 t Hi\\nstop');
+  assert.equal(line('t', ''), 'settings discord set 1 t');
+  assert.equal(line('c', '11'), 'settings discord set 1 c 11');
+  assert.equal(line('cs', '99,12'), 'settings discord set 1 cs 99,12');
+  assert.equal(line('p', 'y'), 'settings discord set 1 p y');
+  for (const [key, value] of [['on', 'maybe'], ['n', 9], ['n', 'x'], ['t', 'x'.repeat(21)], ['c', '12'], ['r', '22'], ['cs', '13'], ['p', 'z'], ['q', 'x']]) assert.throws(() => line(key, value), undefined, key);
+  assert.throws(() => discordSettings.change(null, 'on', true), /Unknown setting/);
+  assert.deepEqual(discordSettings.parseAll('Cubora discord: {"version":1,"connected":false,"servers":[]}'), { connected: false, servers: [] });
+  assert.equal(discordSettings.parseAll('Cubora discord: {"version":1,"conn'), null);
+  assert.equal(discordSettings.parseAll(undefined), null);
+  assert.deepEqual(discordSettings.answer('Cubora discord failed: No.'), { ok: false, text: 'No.' });
 });

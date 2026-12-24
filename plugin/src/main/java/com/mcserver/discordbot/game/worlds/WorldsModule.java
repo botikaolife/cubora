@@ -237,6 +237,40 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
         return n;
     }
 
+    // ---- the settings of each world, for the menus in the game and on Discord
+
+    /** @param locked it can't be changed here */
+    public record FeatureView(String id, boolean on, boolean server, boolean locked) { }
+
+    /** @param options empty for an on/off rule @param labels names to show for options, where they differ */
+    public record RuleView(String id, String name, String about, List<String> options, Map<String, String> labels, String value) { }
+
+    public record View(String id, String name, List<FeatureView> features, List<RuleView> rules) { }
+
+    /** The open worlds with everything that can be set in each. Empty while this module is off. */
+    public List<View> views() {
+        return running ? book.open().stream().map(this::view).toList() : List.of();
+    }
+
+    private View view(WorldBook.Entry e) {
+        List<FeatureView> features = WorldBook.FEATURES.stream()
+                .map(m -> new FeatureView(m, works(e, m), modules.state(m) == ModuleManager.State.RUNNING, e.kind().locked(m) || m.equals(e.kind().needs))).toList();
+        List<RuleView> rules = new ArrayList<>();
+        for (WorldRule r : WorldRule.values()) {
+            Map<String, String> labels = new LinkedHashMap<>();
+            if (r == WorldRule.TWIST) for (String one : options(r)) labels.put(one, Twists.label(one));
+            rules.add(new RuleView(r.id(), r.label, r.about, r.options.isEmpty() ? List.of() : options(r), labels, value(e, r)));
+        }
+        return new View(e.id(), e.name(), features, rules);
+    }
+
+    /** Switches a feature or sets a rule in one world, like {@code /worlds set}. The caller checks who may. */
+    public ModuleManager.Result change(String id, String what, String value, String actor) {
+        WorldBook.Entry e = running ? book.get(id) : null;
+        Answer a = e == null || e.removed() ? Answer.failed("That world is not there any more.") : set(e, what, value, actor);
+        return new ModuleManager.Result(a.ok(), a.text());
+    }
+
     // ---- worlds that a module plays in
 
     /** A game world as the modules {@code twists} and {@code manhunt} see it: its id, name and the server worlds it has. */
@@ -904,37 +938,34 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
         DataArray worlds = DataArray.empty();
         e.worlds().forEach(worlds::add);
         o.put("worlds", worlds);
+        View view = view(e);
         DataArray features = DataArray.empty();
-        for (String module : WorldBook.FEATURES) {
-            ModuleDefinition def = settings.registry().module(module);
+        for (FeatureView v : view.features()) {
+            ModuleDefinition def = settings.registry().module(v.id());
             DataObject f = DataObject.empty();
-            f.put("id", module);
+            f.put("id", v.id());
             f.put("name", def.displayName());
             f.put("about", def.description());
-            f.put("on", works(e, module));
-            f.put("server", modules.state(module) == ModuleManager.State.RUNNING);
-            if (e.kind().locked(module) || module.equals(e.kind().needs)) f.put("locked", true);
+            f.put("on", v.on());
+            f.put("server", v.server());
+            if (v.locked()) f.put("locked", true);
             features.add(f);
         }
         o.put("features", features);
         DataArray rules = DataArray.empty();
-        for (WorldRule r : WorldRule.values()) {
+        for (RuleView r : view.rules()) {
             DataObject f = DataObject.empty();
             f.put("id", r.id());
-            f.put("name", r.label);
-            f.put("about", r.about);
-            f.put("type", r.options.isEmpty() ? "switch" : "choice");
-            if (!r.options.isEmpty()) {
-                DataArray options = DataArray.empty();
-                options(r).forEach(options::add);
-                f.put("options", options);
-                if (r == WorldRule.TWIST) {
-                    DataObject labels = DataObject.empty();
-                    for (String one : options(r)) labels.put(one, Twists.label(one));
-                    f.put("labels", labels);
-                }
+            f.put("name", r.name());
+            f.put("about", r.about());
+            f.put("type", r.options().isEmpty() ? "switch" : "choice");
+            if (!r.options().isEmpty()) f.put("options", DataArray.fromCollection(r.options()));
+            if (!r.labels().isEmpty()) {
+                DataObject labels = DataObject.empty();
+                r.labels().forEach(labels::put);
+                f.put("labels", labels);
             }
-            f.put("value", value(e, r));
+            f.put("value", r.value());
             rules.add(f);
         }
         o.put("rules", rules);

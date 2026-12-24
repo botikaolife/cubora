@@ -121,6 +121,7 @@ to everyone, whatever they may do.
 | `minecord.adminutils.invsee.modify` | Change items in inventories and ender chests opened with /invsee or /enderchest <player> |  |
 | `minecord.adminutils.near` | Use /near | `/near` |
 | `minecord.adminutils.repair` | Use /repair | `/repair` |
+| `minecord.adminutils.sky` | Set time and weather with /sky | `/sky` |
 | `minecord.adminutils.speed` | Use /speed | `/speed` |
 | `minecord.adminutils.speed.others` | Use /speed on other players |  |
 | `minecord.adminutils.tphere` | Use /tphere | `/tphere` |
@@ -173,6 +174,7 @@ to everyone, whatever they may do.
 | `minecord.kit.bypass-cooldown` | Ignore kit cooldowns and one-time limits |  |
 | `minecord.kit.bypass-rank` | Claim kits whatever rank they ask for |  |
 | `minecord.kit.free` | Kits cost nothing |  |
+| `minecord.kit.manage` | Change what is in kits with /kit set, add, remove and join |  |
 | `minecord.kitreset` | Use /kitreset to let a player claim a kit again | `/kitreset` |
 | `minecord.lives.admin` | Set lives |  |
 | `minecord.manhunt.manage` | Start and stop a Manhunt and choose who runs |  |
@@ -197,7 +199,7 @@ to everyone, whatever they may do.
 | `minecord.rtp.free` | Random teleport costs nothing |  |
 | `minecord.security` | Look at staff access, staff actions and warnings, and tick them off | `/security` |
 | `minecord.setspawn` | Use /setspawn | `/setspawn` |
-| `minecord.settings` | Use /settings: switch modules on or off and change their numbers | `/settings` |
+| `minecord.settings` | Use /settings: switch features, change their settings and those of your Discord server | `/settings` |
 | `minecord.setup` | Use /setup: run the Minecraft setup wizard and apply presets | `/setup` |
 | `minecord.social.ignore.exempt` | Cannot be ignored (staff) |  |
 | `minecord.social.msg.bypass` | Message players who turned messages off or ignore you |  |
@@ -217,6 +219,7 @@ to everyone, whatever they may do.
 | `minecord.teleport.bypass-worlds` | Teleport into worlds listed under gameplay.teleport.blocked-worlds |  |
 | `minecord.teleport.unsafe` | Skip the safe-destination check |  |
 | `minecord.trade.bypass-distance` | Trade from any distance |  |
+| `minecord.troll` | Prank players with /troll | `/troll` |
 | `minecord.twist.admin` | Choose and draw the funny twist of a world |  |
 | `minecord.unban` | Use /unban | `/unban` |
 | `minecord.unfreeze` | Use /unfreeze | `/unfreeze` |
@@ -232,3 +235,4 @@ to everyone, whatever they may do.
 | Permission | What it is for | Commands |
 |---|---|---|
 | `minecord.bounty.exempt` | Nobody can place a bounty on you |  |
+| `minecord.troll.exempt` | Can't be pranked |  |

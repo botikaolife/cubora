@@ -4,16 +4,25 @@ const { EventEmitter } = require('node:events');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const archive = require('./archive');
 const categories = require('./categories');
 const discord = require('./discord');
+const drive = require('./drive');
 const hosts = require('./hosts');
 const importing = require('./importing');
 const paper = require('./paper');
 const themes = require('./themes');
+const places = require('./places');
+const setups = require('./setups');
+const turns = require('./turns');
 const worlds = require('./worlds');
 const { GameServer, memoryLimits } = require('./game-server');
+const { Google } = require('./google');
 const { UserError } = require('./net');
 const { Store } = require('./store');
+
+/** What an unfinished copy of a shared server is recognised by. */
+const sharedFrom = (place) => `shared ${JSON.stringify(place)}`;
 
 /**
  * Everything the app does, without any window: the list of servers, which one is open, and setting up another.
@@ -23,13 +32,15 @@ const { Store } = require('./store');
 class Launcher extends EventEmitter {
   /**
    * @param {{ dataDir: string, version: string, bundledPlugin: string, protect: (text: string) => string,
-   *   reveal: (text: string) => string }} options
+   *   reveal: (text: string) => string, openPage?: (url: string) => void, googleClient?: { id?: string, secret?: string } }} options
    */
   constructor(options) {
     super();
     this.options = options;
     this.version = options.version;
     this.store = new Store(path.join(options.dataDir, 'launcher.json'));
+    this.google = new Google({ client: options.googleClient, store: this.store, protect: options.protect, reveal: options.reveal, openPage: options.openPage });
+    this.incoming = path.join(options.dataDir, 'incoming'); // where a server that came as a file is unpacked
     this.servers = new Map();
     this.opened = null;
     this.installing = null;
@@ -37,10 +48,11 @@ class Launcher extends EventEmitter {
     for (const record of this.store.records()) this.adopt(record);
     const ready = this.installed();
     if (ready.length === 1) this.opened = ready[0];
+    this.clearIncoming();
   }
 
   adopt(record) {
-    const server = new GameServer(record, { ...this.options, portUser: (port) => this.portUser(port, server) });
+    const server = new GameServer(record, { ...this.options, google: this.google, portUser: (port) => this.portUser(port, server) });
     this.servers.set(server.id, server);
     server.on('state', () => this.changed());
     server.on('line', (line) => server === this.opened && this.emit('line', line));
@@ -76,6 +88,8 @@ class Launcher extends EventEmitter {
       worldKinds: worlds.KINDS,
       servers: this.installed().map((server) => server.summary()),
       installing: Boolean(this.installing),
+      receiving: Boolean(this.receiving),
+      google: { offered: this.google.offered, account: this.google.account },
       open: this.opened?.id || null,
       ...this.opened?.snapshot(),
     };
@@ -120,6 +134,7 @@ class Launcher extends EventEmitter {
     const server = this.servers.get(id);
     if (!server) throw new UserError('Unknown server.');
     if (server.server.state !== 'stopped' || server.busy) throw new UserError('Stop the server first.');
+    if (server.store.data.shared?.nonce) throw new UserError('Give the server back first, so that your friends can go on. See Share and move.');
     this.servers.delete(id);
     this.store.remove(id);
     if (this.opened === server) this.open(null);
@@ -152,6 +167,96 @@ class Launcher extends EventEmitter {
     return importing.inspect(folder);
   }
 
+  /** Unpacks a server that came as one file, from a hosting provider or another launcher, and looks at it. */
+  async unpackServer(file) {
+    if (this.installing || this.receiving) throw new UserError('Wait until the current task is finished.');
+    this.receiving = new AbortController();
+    this.changed();
+    try {
+      await this.clearIncoming();
+      const folder = path.join(this.incoming, String(Date.now()));
+      await archive.unpack(file, folder, { signal: this.receiving.signal, onProgress: (done, total) => this.emit('progress', { step: 'unpack', done, total }) });
+      const from = await archive.findServer(folder);
+      if (!from) throw new UserError('There is no server in this file. It must have the file server.properties in it.');
+      return { ...await importing.inspect(from), from };
+    } catch (error) {
+      await this.clearIncoming();
+      throw error;
+    } finally {
+      this.receiving = null;
+      this.emit('progress', null);
+      this.changed();
+    }
+  }
+
+  /** An installation that was interrupted may still need what was unpacked. */
+  async clearIncoming() {
+    if ([...this.servers.values()].some(({ store: { data } }) => !data.installed && data.from?.startsWith(this.incoming))) return;
+    await fs.promises.rm(this.incoming, { recursive: true, force: true }).catch(() => {});
+  }
+
+  /** A setup somebody shared, as a code or the text of its file. */
+  readSetup(text) {
+    return setups.read(text);
+  }
+
+  // ---- servers that friends run in turns -----------------------------------------------------------
+
+  /** Tells what is in a shared place, before joining it. */
+  async inspectShared(place) {
+    const state = turns.check(await places.open(place, this.google).read());
+    if (!state) throw new UserError('There is no shared server in this folder. Choose the folder your friend shared, and wait until it has synced.');
+    const { name, holder, world } = state;
+    return { name, minecraft: world.minecraft, size: world.size, by: world.by, at: world.at, holder: holder?.name || null, place, from: sharedFrom(place) };
+  }
+
+  /** The code a friend sent, for a server on Google Drive. The browser asks for the account and the files. */
+  async acceptInvite(code) {
+    const files = turns.filesOf(code);
+    await this.google.signIn(files);
+    this.changed();
+    return this.inspectShared({ kind: 'google', files });
+  }
+
+  async signIn() {
+    await this.google.signIn();
+    this.changed();
+  }
+
+  async signOut() {
+    if ([...this.servers.values()].some(({ store: { data } }) => data.shared?.place.kind === 'google')) {
+      throw new UserError('A shared server still needs this Google account. Stop sharing it here first.');
+    }
+    await this.google.signOut();
+    this.changed();
+  }
+
+  async shareOnDrive(me) {
+    const { current } = this;
+    current.needOff();
+    turns.cleanName(me); // before anything is made on Google Drive
+    await current.share(await drive.createPlace(this.google, current.store.data.name), me);
+  }
+
+  /** What only the one who shared the server can do: letting people in and out. */
+  get sharedFolder() {
+    const { driveFolder } = this.current.store.data.shared?.place || {};
+    if (!driveFolder) throw new UserError('Only the one who shared this server can do this.');
+    return driveFolder;
+  }
+
+  invite(email) {
+    return drive.invite(this.google, this.sharedFolder, email, turns.inviteCode(this.current.store.data.shared.place.files));
+  }
+
+  people() {
+    return drive.people(this.google, this.sharedFolder);
+  }
+
+  uninvite(id) {
+    return drive.uninvite(this.google, this.sharedFolder, id);
+  }
+
   /** Checks a token for the server that is being set up. */
   async prepareBot(token) {
     this.setupBot = await discord.check(token);
@@ -164,6 +269,13 @@ class Launcher extends EventEmitter {
 
   async install(options) {
     if (this.installing) throw new UserError('Another server is being set up. Wait until it is finished.');
+    let state = null;
+    if (options.shared) {
+      state = turns.check(await places.open(options.shared.place, this.google).read());
+      if (!state) throw new UserError('The shared server is not there any more.');
+      if (!String(options.shared.me || '').trim()) throw new UserError('Enter your name, so that your friends see who runs the server.');
+      options = { ...options, name: state.name, version: state.world.minecraft, from: sharedFrom(options.shared.place) };
+    }
     const before = this.unfinished(options.root);
     // An interrupted attempt goes on where it was, unless it was for something else.
     const ours = Boolean(before) && before.store.data.from === (options.from || null);
@@ -172,7 +284,8 @@ class Launcher extends EventEmitter {
     const server = before || this.adopt(this.store.add({ name: plan.name }));
     this.installing = server;
     try {
-      await server.install(plan, { bot: this.setupBot, ours });
+      if (state) await server.join(plan, { ...options.shared, state, ours });
+      else await server.install(plan, { bot: this.setupBot, ours });
       this.setupBot = null;
     } catch (error) {
       // Nothing was placed yet, so there is nothing to go on with later.
@@ -183,6 +296,7 @@ class Launcher extends EventEmitter {
       throw error;
     } finally {
       this.installing = null;
+      this.clearIncoming();
       this.emit('progress', null);
       this.changed();
     }
@@ -191,6 +305,7 @@ class Launcher extends EventEmitter {
 
   cancelInstall() {
     this.installing?.cancel();
+    this.receiving?.abort();
   }
 
   /** For hosting providers: just the plugin, saved where the user wants it. */
@@ -207,7 +322,7 @@ class Launcher extends EventEmitter {
   }
 
   busy() {
-    return [...this.servers.values()].some((server) => server.busy);
+    return Boolean(this.receiving) || [...this.servers.values()].some((server) => server.busy);
   }
 
   /** Stops every server and gives up what is still being done. */
@@ -216,7 +331,11 @@ class Launcher extends EventEmitter {
       server.quitting = true;
       server.cancel();
     }
+    this.receiving?.abort();
+    this.google.cancel();
     await Promise.all(this.running().map((server) => server.stop()));
+    // A shared world goes to the others before the launcher is gone.
+    await Promise.all([...this.servers.values()].map((server) => server.handing));
   }
 }
 

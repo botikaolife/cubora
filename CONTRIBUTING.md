@@ -1,6 +1,6 @@
 # Contributing to Cubora
 
-Thanks for helping. **New here?** Start with [your first contribution](docs/FIRST_CONTRIBUTION.md) and pick one of the [first tasks](docs/FIRST_TASKS.md). Many need no Java.
+Thanks for helping. **New here?** Start with [your first contribution](docs/FIRST_CONTRIBUTION.md) and pick one of the [first tasks](docs/FIRST_TASKS.md). Many need no Java. Only have an idea? See [ideas](docs/IDEAS.md).
 
 This page has the rules for code. The plugin lives in `plugin/`. Planned work is in [`docs/ROADMAP.md`](docs/ROADMAP.md), and source locations are in [`docs/CODE_MAP.md`](docs/CODE_MAP.md).
 
@@ -17,6 +17,7 @@ This runs the unit tests and produces `plugin/target/minecord.jar`. Before openi
 ## Rules for code
 
 - **Every user-facing feature is a module with its own switch.** Meaningful subfeatures get switches too. A disabled module registers no commands, listeners, tasks or Discord handlers. Disabling never deletes data. Declare module dependencies in `ModuleCatalog`.
+- **Simple and fast stays the rule.** Something new is off, or out of sight, until the user asks for it, and costs nothing while it is off. The launcher's first screens get no extra steps.
 - **Migrations are append-only** (`db/Migrations`). Never edit a migration that may have shipped. Use transactions for balances, escrow and items.
 - **Threads:** Bukkit calls stay on the main thread, and blocking database work goes through `Tasks.db`. Respect JDA's threads.
 - **Permissions:** check them when the action runs, including GUI callbacks and Discord interactions.

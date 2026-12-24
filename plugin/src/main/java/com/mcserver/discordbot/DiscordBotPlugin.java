@@ -536,10 +536,11 @@ public class DiscordBotPlugin extends JavaPlugin {
             getLogger().warning("Gameplay did not start, so the cross-platform Discord modules are unavailable; linking still works.");
             register(config, link);
         } else {
-            crossWiring = new com.mcserver.discordbot.cross.CrossWiring(new com.mcserver.discordbot.cross.CrossContext(this, database, game,
+            com.mcserver.discordbot.cross.CrossContext cross = new com.mcserver.discordbot.cross.CrossContext(this, database, game,
                     linkStore, linkEffects, adminGuard, serverBridge, moduleManager, communityWiring.modules(), communityWiring.config(),
-                    communityWiring.audit(), communityWiring.tasks(), () -> jda, msg -> getLogger().warning(msg)),
-                    moduleCommands, communityWiring.interactions(), moderationStore);
+                    communityWiring.audit(), communityWiring.tasks(), () -> jda, msg -> getLogger().warning(msg));
+            gameplay.discordSettings(new com.mcserver.discordbot.cross.DiscordSettings(cross, settings, chatBridge, autoModStore, this::syncSlashCommands));
+            crossWiring = new com.mcserver.discordbot.cross.CrossWiring(cross, moduleCommands, communityWiring.interactions(), moderationStore);
             crossWiring.start(gameplay, communityWiring.events(), link, config.prefix(),
                     name -> config.prefixCommands() && commands.containsKey(name));
         }

@@ -94,6 +94,13 @@
                     <include>plugin.yml</include>
                 </includes>
             </resource>
+            <!-- The features in plain words. One file for the launcher, the game and Discord, so all three say the same. -->
+            <resource>
+                <directory>../launcher/src/main/core</directory>
+                <includes>
+                    <include>feature-categories.json</include>
+                </includes>
+            </resource>
         </resources>
         <plugins>
             <!-- The shape of plugins whose own repository is not needed this way. Kept out of the jar below. -->

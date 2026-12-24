@@ -29,6 +29,13 @@ Things that automatic tests can't show. Do them once with a real bot and at leas
 - [ ] The launcher on Windows, on a Mac and on Linux: install, set up a server with a bot, start, join, back up, restore, close
 - [ ] A day with players and no errors in the console
 
+## The Windows warning
+
+The installer is not signed, so Windows shows “Windows protected your PC”. Nothing free removes it today; these are the two free ways there, and both need the owner's own accounts.
+
+1. **Microsoft Store.** Registering as an individual developer [is free](https://learn.microsoft.com/windows/apps/publish/whats-new-individual-developer), and Microsoft signs an MSIX package itself, so people who install from the Store see [no warning](https://learn.microsoft.com/windows/apps/package-and-deploy/code-signing-options). Needed: register with a Microsoft account and an identity check, reserve the name, then add an `appx` target to `launcher/package.json` with the publisher values Partner Center shows, and try the packaged app (starting a server from inside a package is untested). The `.exe` download on GitHub still warns.
+2. **SignPath Foundation** signs open source projects for free. [Its terms](https://signpath.org/terms) ask for an existing release, multi-factor sign-in, a “Code signing policy” on the home and download pages, and manual approval of each release; it also expects the project to be somewhat known. Signed downloads can still warn until Windows has seen them often enough.
+
 ## Release
 
 1. Create the tag on `main`, for example `v1.0.0-beta.2`, and push it.

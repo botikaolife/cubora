@@ -73,6 +73,9 @@ jobs:
         run: npm version "$VERSION" --no-git-tag-version --allow-same-version
       - run: npm test
       - run: npm run dist
+        env:
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ vars.GOOGLE_CLIENT_SECRET }}
       # The finished download is installed like a user would, and sets up, starts and stops a real server.
       - name: Try it on Windows
         if: runner.os == 'Windows'

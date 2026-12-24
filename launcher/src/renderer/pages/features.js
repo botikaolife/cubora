@@ -21,9 +21,12 @@ function sorted(features) {
   return [
     ...categories.map((category) => ({ id: category.id, name: category.name, text: category.text, modules: of(category) })),
     // Worlds have their own page.
-    { id: 'other', name: 'Discord and others', text: 'What the Discord bot does, and the rest.', modules: features.filter((module) => !known.has(module.id) && module.id !== 'worlds') },
+    { id: 'other', name: 'Others', text: 'Everything else.', modules: features.filter((module) => !known.has(module.id) && module.id !== 'worlds') },
   ].filter((category) => category.modules.length);
 }
+
+/** Discord and the game change the same settings, so they are read again when the page opens. */
+const readSettings = () => act(null, () => call('readSettings'));
 
 function featuresPage() {
   const { features, server, worlds } = app.state;
@@ -34,18 +37,21 @@ function featuresPage() {
   }
   const search = (app.values.search || '').toLowerCase();
   const all = sorted(features);
+  const onDiscord = app.values.category === 'your-discord';
   const category = all.find((one) => one.id === app.values.category) || all[0];
   const matches = (module) => `${module.name} ${module.id} ${module.description} ${Object.values(describe(module.id, {})).join(' ')} ${module.settings.map((s) => s.description).join(' ')}`.toLowerCase().includes(search);
   const shown = search ? all.flatMap((one) => one.modules).filter(matches) : category.modules;
   return h('section', head('Features'),
-    worlds && h('p.hint', 'These switches count for the whole server. What works in which world is on the ', h('button.link', { onclick: () => go('worlds') }, 'Worlds page'), '.'),
-    h('div.row.tools', h('input', { id: 'search', type: 'search', placeholder: 'Search all features', value: app.values.search || '', oninput: (e) => { app.values.search = e.target.value; render(); } })),
-    !search && h('div.row.tabs', { role: 'tablist', 'aria-label': 'Categories' }, all.map((one) => h('button', {
-      id: `category-${one.id}`, role: 'tab', 'aria-selected': String(one === category), onclick: () => { app.values.category = one.id; render(); },
-    }, one.name, h('span.count', `${one.modules.filter(isOn).length}/${one.modules.length}`)))),
-    !search && h('p.help', category.text),
-    h('div.modules', shown.map(moduleRow)),
-    !shown.length && h('p.help', 'Nothing matches.'));
+    worlds && !onDiscord && h('p.hint', 'These switches count for the whole server. What works in which world is on the ', h('button.link', { onclick: () => go('worlds') }, 'Worlds page'), '.'),
+    h('div.row.tools', h('input', { id: 'search', type: 'search', placeholder: onDiscord ? 'Search these settings' : 'Search all features', value: app.values.search || '', oninput: (e) => { app.values.search = e.target.value; render(); } })),
+    (!search || onDiscord) && h('div.row.tabs', { role: 'tablist', 'aria-label': 'Categories' }, all.map((one) => h('button', {
+      id: `category-${one.id}`, role: 'tab', 'aria-selected': String(!onDiscord && one === category), onclick: () => { app.values.category = one.id; render(); },
+    }, one.name, h('span.count', `${one.modules.filter(isOn).length}/${one.modules.length}`))),
+    h('button', { id: 'category-your-discord', role: 'tab', 'aria-selected': String(onDiscord), onclick: () => { app.values.category = 'your-discord'; render(); } }, 'Your Discord')),
+    onDiscord ? [h('p.help', 'Channels, roles, welcome, log, AutoMod and more, for each Discord server. The same settings as on Discord and with /settings in the game.'), discordSettingsTab()] : [
+      !search && h('p.help', category.text),
+      h('div.modules', shown.map(moduleRow)),
+      !shown.length && h('p.help', 'Nothing matches.')]);
 }
 
 async function changeFeature(key, value) {

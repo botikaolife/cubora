@@ -1,9 +1,9 @@
 'use strict';
 
-/* Setting up a server on this computer: a new one, or a copy of one the user already has. */
+/* Setting up a server on this computer: a new one, a copy of one the user already has, or something from a friend. */
 
 const newDraft = () => ({
-  step: 0, found: null, name: 'My server', several: null, kinds: {}, games: false, features: new Set(), openCategory: null, root: null, rootFor: null, version: null,
+  step: 0, found: null, setup: null, shared: null, me: '', name: 'My server', several: null, kinds: {}, games: false, features: new Set(), openCategory: null, root: null, rootFor: null, version: null,
   maxPlayers: 10, difficulty: 'normal', whitelist: true, owner: '', memoryMb: null, token: '', bot: null, eula: false, versions: null, versionsError: null,
 });
 let draft = newDraft();
@@ -11,6 +11,8 @@ let draft = newDraft();
 const STEPS = {
   shape: { title: 'What should it be?', body: shapeStep, ready: () => draft.several !== null && Boolean(draft.name.trim()) },
   found: { title: 'This is what we found', body: foundStep, ready: () => Boolean(draft.name.trim() && draft.version) },
+  received: { title: 'This is what you get', body: receivedStep, ready: () => Boolean(draft.name.trim() && draft.version) },
+  turns: { title: 'Run this server in turns', body: turnsStep, ready: () => Boolean(draft.me.trim()) },
   worlds: { title: 'Which worlds?', body: worldsStep, ready: () => draft.games || Object.values(draft.kinds).some(Boolean) },
   features: { title: 'Add what you like', body: featuresStep, next: () => (draft.features.size ? 'Next' : 'Keep it plain') },
   players: { title: 'Who plays?', body: playersStep, ready: () => !nameIsBad(draft.owner) },
@@ -18,7 +20,7 @@ const STEPS = {
   finish: { title: 'Ready to install', body: finishStep, ready: () => draft.eula && Boolean(draft.version), next: () => 'Install' },
 };
 
-const steps = () => (draft.found ? ['found', 'bot', 'finish'] : ['shape', draft.several && 'worlds', 'features', 'players', 'bot', 'finish'].filter(Boolean));
+const steps = () => (draft.found ? ['found', 'bot', 'finish'] : draft.shared ? ['turns', 'finish'] : draft.setup ? ['received', 'players', 'bot', 'finish'] : ['shape', draft.several && 'worlds', 'features', 'players', 'bot', 'finish'].filter(Boolean));
 
 function startSetup(found = null) {
   draft = newDraft();
@@ -28,9 +30,18 @@ function startSetup(found = null) {
   go('setup');
 }
 
-async function bringIn(event) {
-  const found = await act(event, () => call('chooseServer'));
-  if (found) startSetup(found);
+/** With the setup of a friend, as the main process read it. */
+function startFromSetup(setup) {
+  startSetup();
+  Object.assign(draft, { setup, name: setup.name, maxPlayers: Number(setup.server['max-players']) || 10, difficulty: setup.server.difficulty || 'normal' });
+  render(true);
+}
+
+/** With a server that friends run in turns. */
+function startJoining(shared) {
+  startSetup();
+  Object.assign(draft, { shared, name: shared.name, version: shared.minecraft });
+  render(true);
 }
 
 /** For a server that is brought in, only versions its worlds can be opened with. */
@@ -50,7 +61,8 @@ function loadVersions() {
     mine.versions = all;
     const possible = possibleVersions();
     // An old server stays on the version it had, so nobody has to change theirs.
-    mine.version ||= possible.includes(mine.found?.version) ? mine.found.version : possible.includes(all.recommended) ? all.recommended : possible[0] || null;
+    const before = mine.found?.version || mine.setup?.minecraft;
+    mine.version ||= possible.includes(before) ? before : possible.includes(all.recommended) ? all.recommended : possible[0] || null;
   }).catch((error) => { mine.versionsError = error.message; }).finally(() => app.page === 'setup' && render());
 }
 
@@ -116,12 +128,41 @@ function foundStep() {
     h('div.panel', list('Worlds', found.worlds), list('Plugins', found.plugins),
       h('div.found', h('strong', 'Minecraft'), h('span', found.version || 'not known')),
       h('div.found', h('strong', 'Size'), h('span', size(found.size))),
-      h('p.help', found.folder)),
+      h('p.help', found.file || found.folder)),
     found.mods > 0 && h('p.hint.warn', `This server also has ${found.mods} mods. Mods do not run on Paper, so blocks and items from them would be lost in the copy. The old server is not touched.`),
     h('p', 'Turn the old server off before you go on. You get a copy: worlds, plugins, players and settings. ',
       found.hasCubora ? 'Your Cubora settings stay.' : 'Cubora is added to it with every extra switched off, so it plays as before.'),
     nameField('Only for the list in this launcher.'),
     versionField(found.version ? 'A newer version is possible, but its worlds can not go back.' : 'Choose the version the server had, or a newer one. Worlds can not go back to an older one.'));
+}
+
+function receivedStep() {
+  const { setup } = draft;
+  const names = new Map(app.state.categories.flatMap((category) => category.features).map((feature) => [feature.id, feature.name]));
+  const line = (title, list) => h('div.found', h('strong', title), h('span', list.length ? list.join(', ') : 'none'));
+  const changed = Object.keys(setup.settings).length;
+  return h('div.form',
+    h('div.panel',
+      line('Worlds', ['Survival', ...setup.worlds.map((one) => one.name), setup.games && 'Minigames'].filter(Boolean)),
+      line('Extras', setup.features.map((id) => names.get(id) || id)),
+      line('Settings', [changed && `${changed} changed by your friend`, 'the rules of each world'].filter(Boolean))),
+    setup.plugins.length > 0 && h('p.hint.warn', `Your friend also uses these plugins, which are not included: ${setup.plugins.join(', ')}. You can add them on the Plugins page.`),
+    h('p', 'The worlds are new and empty. What your friend built is not in a setup.'),
+    nameField('Shown in the server list. Any text is fine.'),
+    versionField(`Your friend uses ${setup.minecraft}.`));
+}
+
+function turnsStep() {
+  const { shared } = draft;
+  return h('div.form',
+    h('div.panel',
+      h('div.found', h('strong', 'Server'), h('span', shared.name)),
+      h('div.found', h('strong', 'Minecraft'), h('span', shared.minecraft)),
+      h('div.found', h('strong', 'Newest world'), h('span', `${when(shared.at)}, from ${shared.by}, ${size(shared.size)}`)),
+      shared.holder && h('div.found', h('strong', 'Running now'), h('span', `at ${shared.holder}`))),
+    h('p', 'It always runs on one computer. When you start it here, the newest world is fetched first. When you stop it, your world goes back and a friend can go on.'),
+    h('p.hint.warn', 'Only join people you trust. Their plugins run on your computer, and everything on the server is in your hands and theirs.'),
+    field('Your name', h('input', { id: 'me', value: draft.me, maxLength: 30, oninput: (e) => change({ me: e.target.value }) }), 'Your friends see it when you run the server.'));
 }
 
 function worldsStep() {
@@ -142,7 +183,7 @@ function worldsStep() {
 
 /* Which features the setup offers: those that work with a switch alone and are not worlds of their own. */
 function offered() {
-  return app.state.categories.filter((category) => !category.advanced).map((category) => ({
+  return app.state.categories.filter((category) => !category.advanced && !category.bot).map((category) => ({
     ...category,
     features: category.features.filter((feature) => !feature.later && !(draft.several && ['hearts', 'hardcore', 'arenas'].includes(feature.id))),
   }));
@@ -220,7 +261,7 @@ function finishStep() {
   if (!draft.memoryChosen) draft.memoryMb = memoryFor(draft.maxPlayers).mb;
   if (draft.rootFor !== draft.name) {
     draft.rootFor = draft.name;
-    act(null, async () => { draft.root = await call('suggestRoot', draft.name, draft.found?.from); render(); });
+    act(null, async () => { draft.root = await call('suggestRoot', draft.name, draft.found?.from || draft.shared?.from); render(); });
   }
   return h('div.form',
     h('p', summary()),
@@ -236,6 +277,8 @@ function finishStep() {
 const chosenKinds = () => (draft.several ? app.state.worldKinds.filter((kind) => draft.kinds[kind.id]) : []);
 
 function summary() {
+  if (draft.shared) return `${draft.name}, Minecraft ${draft.version}, shared with your friends.`;
+  if (draft.setup) return `${draft.name}, Minecraft ${draft.version}, set up like your friend’s server.`;
   if (draft.found) return `A copy of ${draft.name} with Minecraft ${draft.version}.`;
   const worlds = draft.several ? ['Survival', ...chosenKinds().map((kind) => kind.name), draft.games && 'Minigames', 'a lobby'].filter(Boolean).join(', ') : 'one survival world';
   const { size: count } = draft.features;
@@ -259,10 +302,11 @@ async function next(event) {
 }
 
 async function install(event) {
-  const { root, version, memoryMb, name, maxPlayers, difficulty, whitelist, owner, eula, found, features, several } = draft;
+  const { root, version, memoryMb, name, maxPlayers, difficulty, whitelist, owner, eula, found, features, several, setup, shared, me } = draft;
   const options = {
     root, version, memoryMb, name, maxPlayers, difficulty, whitelist, owner, eula, from: found?.from, games: several && draft.games,
     worlds: chosenKinds().map((kind) => ({ kind: kind.id, name: kind.name })), features: [...features],
+    setup: setup || undefined, shared: shared ? { place: shared.place, me } : undefined,
   };
   if (!(await act(event, async () => { await call('install', options); app.state = await call('state'); return true; }))) return;
   Object.assign(app, { values: {}, heads: {}, history: [], historyAt: 0 });
@@ -272,7 +316,7 @@ async function install(event) {
 }
 
 function installingPage() {
-  const all = [draft.found && ['copy', 'Copy of your server'], ['java', 'Java'], ['paper', 'Paper, the Minecraft server'], ['plugin', 'Cubora']].filter(Boolean);
+  const all = draft.shared ? [['fetch', 'The newest world'], ['java', 'Java'], ['paper', 'Paper, the Minecraft server'], ['unpack', 'Everything in its place']] : [draft.found && ['copy', 'Copy of your server'], ['java', 'Java'], ['paper', 'Paper, the Minecraft server'], ['plugin', 'Cubora']].filter(Boolean);
   const now = all.findIndex(([one]) => one === app.progress?.step);
   return h('section.setup', h('h1', 'Installing'),
     h('p', 'This takes a few minutes, depending on your internet connection.'),

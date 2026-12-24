@@ -14,6 +14,8 @@ import org.bukkit.plugin.Plugin;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Base64;
+import java.util.function.Function;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -120,6 +122,7 @@ public final class KitManager {
             return stack(kitId, material(line.material()), line.amount());
         }
         if (raw instanceof Map<?, ?> map) {
+            if (map.get("data") != null) return saved(String.valueOf(map.get("data")));
             if (map.get("material") == null) throw new IllegalArgumentException("missing 'material'");
             Material m = material(String.valueOf(map.get("material")));
             ItemStack item = stack(kitId, m, KitSpec.amount(map.get("amount")));
@@ -148,6 +151,65 @@ public final class KitManager {
             return item;
         }
         throw new IllegalArgumentException("write it as \"MATERIAL amount\" or as a map with 'material'");
+    }
+
+    /** An item as /kit set wrote it: everything about it, as the server itself stores it. */
+    private static ItemStack saved(String data) {
+        try {
+            return ItemStack.deserializeBytes(Base64.getDecoder().decode(data));
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("its saved data can't be read on this Minecraft version");
+        }
+    }
+
+    /** How an item is written to kits.yml: one line when there is nothing special about it. */
+    public static Object written(ItemStack item) {
+        if (!item.hasItemMeta() && item.getAmount() <= item.getMaxStackSize()) return item.getType().name() + " " + item.getAmount();
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("material", item.getType().name());
+        map.put("amount", item.getAmount());
+        map.put("data", Base64.getEncoder().encodeToString(item.serializeAsBytes()));
+        return map;
+    }
+
+    /**
+     * Changes one kit in kits.yml and reads the file again. A kit that is not there yet is made: {@code starter} is
+     * given once to every new player, any other kit can be claimed once by those with its permission.
+     *
+     * @param change gets the kit's section; returns why nothing should be saved, or null
+     * @return what went wrong, or null
+     */
+    public String edit(String id, Function<ConfigurationSection, String> change) {
+        KitSpec.checkId(id);
+        File file = new File(plugin.getDataFolder(), "kits.yml");
+        if (!file.exists()) plugin.saveResource("kits.yml", false);
+        YamlConfiguration yaml = new YamlConfiguration();
+        try {
+            yaml.load(file);
+        } catch (IOException | InvalidConfigurationException e) {
+            return "kits.yml has a mistake in it, so nothing was changed. See the console after /minecord reload.";
+        }
+        ConfigurationSection root = yaml.getConfigurationSection("kits");
+        if (root == null) root = yaml.createSection("kits");
+        String key = id;
+        for (String known : root.getKeys(false)) if (known.equalsIgnoreCase(id)) key = known;
+        ConfigurationSection section = root.getConfigurationSection(key);
+        if (section == null) {
+            boolean starter = key.equalsIgnoreCase("starter");
+            section = root.createSection(key);
+            section.set("cooldown", "once");
+            section.set("permission-required", !starter);
+            section.set("give-on-first-join", starter);
+        }
+        String no = change.apply(section);
+        if (no != null) return no;
+        try {
+            yaml.save(file);
+        } catch (IOException e) {
+            return "kits.yml could not be saved: " + e.getMessage();
+        }
+        reload();
+        return get(key) == null ? "Saved, but the kit can't be loaded. See the console." : null;
     }
 
     private static Material material(String name) {

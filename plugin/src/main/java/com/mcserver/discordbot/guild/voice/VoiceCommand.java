@@ -41,7 +41,7 @@ import java.util.function.Supplier;
 public class VoiceCommand extends ListenerAdapter implements BotCommand, SlashCapable {
 
     public static final String MODULE = "voice";
-    static final String NAME_TEMPLATE = "voice.name-template";
+    public static final String NAME_TEMPLATE = "voice.name-template";
 
     private final Database db;
     private final GuildConfig config;
