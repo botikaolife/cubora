@@ -1,6 +1,5 @@
 package com.mcserver.discordbot.guild.tickets;
 
-import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import com.mcserver.discordbot.commands.BotCommand;
 import com.mcserver.discordbot.commands.CommandContext;
 import com.mcserver.discordbot.commands.ReplyPolicy;
@@ -21,11 +20,9 @@ import net.dv8tion.jda.api.interactions.commands.build.CommandData;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import net.dv8tion.jda.api.interactions.commands.build.SubcommandData;
-import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.utils.FileUpload;
 
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -198,15 +195,10 @@ public class TicketsCommand implements BotCommand, SlashCapable {
             Interactions.reply(event, "I can't post in that channel.");
             return;
         }
-        List<String> topics = TicketForm.topics(config.list(guild.getId(), TicketDesk.TOPICS));
-        List<Button> buttons = new ArrayList<>();
-        for (int i = 0; i < topics.size(); i++) {
-            buttons.add(Button.primary(Interactions.id(TicketDesk.KEY, "panel", i), topics.get(i)));
-        }
         String title = event.getOption("title", "Need help?", OptionMapping::getAsString);
         channel.sendMessageEmbeds(EmbedUtil.base().setTitle(title)
                         .setDescription("Press a button to open a private ticket. Only you and the staff can see it.").build())
-                .setComponents(ActionRow.of(buttons))
+                .setComponents(TicketDesk.buttons(config.text(guild.getId(), TicketDesk.TOPICS, "")))
                 .queue(ok -> {
                     audit.record(guild.getId(), event.getUser().getId(), "tickets.panel", channel.getId(), "");
                     Interactions.reply(event, "Ticket panel posted in " + channel.getAsMention() + ".");

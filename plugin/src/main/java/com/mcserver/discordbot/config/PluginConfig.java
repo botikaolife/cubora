@@ -37,7 +37,6 @@ public record PluginConfig(
         long pvpToggleCooldownSeconds,
         boolean pvpActionBar,
         boolean firstRunDm,
-        boolean autoBuild,
         boolean playerHeads) {
 
     public static final String TOKEN_PLACEHOLDER = "YOUR_BOT_TOKEN_HERE";
@@ -120,7 +119,6 @@ public record PluginConfig(
                 pvpCooldown,
                 src.getBoolean("pvp.action-bar", true),
                 src.getBoolean("setup.first-run-dm", true),
-                src.getBoolean("setup.auto-build", true),
                 src.getBoolean("bridge.player-heads", true));
     }
 

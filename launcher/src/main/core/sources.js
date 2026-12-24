@@ -6,6 +6,7 @@ module.exports = {
   paper: 'https://fill.papermc.io/v3/projects/paper',
   java: 'https://api.adoptium.net/v3',
   discord: 'https://discord.com/api/v10',
+  discordPictures: 'https://cdn.discordapp.com',
   mojangProfile: 'https://sessionserver.mojang.com/session/minecraft/profile',
   playitApi: 'https://api.playit.gg',
   playitProgram: 'https://github.com/playit-cloud/playit-agent/releases/download',

@@ -3,6 +3,7 @@ package com.mcserver.discordbot.setup;
 import com.mcserver.discordbot.bridge.ChatBridge;
 import com.mcserver.discordbot.community.CommunitySettings;
 import com.mcserver.discordbot.guild.logs.LogsCommand;
+import com.mcserver.discordbot.guild.tickets.TicketDesk;
 import com.mcserver.discordbot.support.SupportSettings;
 import com.mcserver.discordbot.linking.LinkedRoleService;
 import com.mcserver.discordbot.util.SettingsStore;
@@ -14,6 +15,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 
 /**
@@ -27,6 +29,13 @@ public class SetupService {
     public static final String DM_SENT_KEY = "setup.dm-sent";
     public static final String CHOICES_KEY = "setup.choices";
     public static final String MADE_KEY = "setup.made";
+    /** What people type into Minecraft to join; shown in the how-to-join channel. */
+    public static final String ADDRESS_KEY = "server.address";
+    /** The address the launcher put in. While it is still the present one, the launcher may change it. */
+    static final String ADDRESS_AUTO = "server.address-auto";
+    /** The locked voice channel whose name is the address. */
+    static final String ADDRESS_CHANNEL = "setup.address-channel-id";
+    static final String TICKET_TOPICS = "Help | Report a player | Something is broken | Idea | Something else";
     public static final String RULES_CHANNEL_KEY = "rules.channel-id";
 
     private final SettingsStore settings;
@@ -58,6 +67,30 @@ public class SetupService {
         return MadeItems.decode(settings.get(guildId, MADE_KEY));
     }
 
+    /** The address people join with, or blank. */
+    public String address(String guildId) {
+        return settings.get(guildId, ADDRESS_KEY, "");
+    }
+
+    /** True when nobody chose another address by hand. */
+    boolean addressIsOurs(String guildId) {
+        String now = address(guildId);
+        return now.isBlank() || now.equals(settings.get(guildId, ADDRESS_AUTO, ""));
+    }
+
+    void storeAddress(String guildId, String address, boolean auto) {
+        settings.set(guildId, ADDRESS_KEY, address);
+        if (auto) settings.set(guildId, ADDRESS_AUTO, address);
+    }
+
+    String addressChannel(String guildId) {
+        return settings.get(guildId, ADDRESS_CHANNEL, "");
+    }
+
+    void storeAddressChannel(String guildId, String channelId) {
+        settings.set(guildId, ADDRESS_CHANNEL, channelId);
+    }
+
     /** The channel that is the Minecraft chat of this server now, or null. */
     public String chatChannel(Guild guild) {
         return bridge.channelIn(guild);
@@ -74,8 +107,11 @@ public class SetupService {
      *
      * @param chatPicked true when the admin chose the shared chat channel in the wizard: that choice does replace the old one
      * @param welcome    the theme's welcome text, or blank
+     * @param deleted    ids of the channels and roles this run deleted; a setting that names one counts as blank
      */
-    public List<String> configure(Guild guild, SetupPlanner.Plan plan, ServerBuilder.Result result, boolean chatPicked, String welcome) {
+    public List<String> configure(Guild guild, SetupPlanner.Plan plan, ServerBuilder.Result result, boolean chatPicked, String welcome,
+                                  Set<String> deleted) {
+        forget(guild.getId(), deleted);
         List<String> lines = new ArrayList<>();
         String id = guild.getId();
         Map<String, String> ids = result.ids();
@@ -103,7 +139,7 @@ public class SetupService {
                 }
                 case "bridge-channel" -> {
                     String now = bridge.channelIn(guild);
-                    if (now == null || chatPicked && !target.equals(now)) {
+                    if (now == null || deleted.contains(now) || chatPicked && !target.equals(now)) {
                         bridge.choose(settings, guild, target);
                         lines.add("Minecraft chat and Discord chat meet in <#" + target + ">");
                     }
@@ -113,7 +149,10 @@ public class SetupService {
                 case "suggestion-channel" -> fillBlank(id, SupportSettings.SUGGESTION_CHANNEL, target, "Suggestions go to <#" + target + ">", lines);
                 case "report-channel" -> fillBlank(id, "report-channel-id", target, "Reports go to <#" + target + ">", lines);
                 case "rules-channel" -> fillBlank(id, RULES_CHANNEL_KEY, target, "Rules channel: <#" + target + ">", lines);
-                case "ticket-category" -> fillBlank(id, "ticket-category-id", target, "Tickets are created under the category <#" + target + ">", lines);
+                case "ticket-category" -> {
+                    fillBlank(id, "ticket-category-id", target, "Tickets are created under the category <#" + target + ">", lines);
+                    if (settings.get(id, TicketDesk.TOPICS, "").isBlank()) settings.set(id, TicketDesk.TOPICS, TICKET_TOPICS);
+                }
                 case "ticket-staff-role" -> fillBlank(id, "ticket-staff-role-id", target, "Ticket staff role: <@&" + target + ">", lines);
                 case "member-role" -> {
                     if (community.autoRole(id).memberRoleId().isBlank() && canHandOut(guild, target)) {
@@ -147,6 +186,16 @@ public class SetupService {
         settings.set(id, THEME_KEY, plan.theme().id());
         settings.set(id, DONE_KEY, String.valueOf(Instant.now().getEpochSecond()));
         return lines;
+    }
+
+    /** Settings that point at something this run deleted go back to blank, so that the new channel or role takes their place. */
+    private void forget(String guildId, Set<String> deleted) {
+        if (deleted.isEmpty()) return;
+        for (String key : List.of("welcome.channel-id", "goodbye.channel-id", "log-channel-id", LogsCommand.CHANNEL, SupportSettings.SUGGESTION_CHANNEL,
+                "report-channel-id", RULES_CHANNEL_KEY, "ticket-category-id", "ticket-staff-role-id", CommunitySettings.AUTOROLE_MEMBER_ROLE,
+                CommunitySettings.AUTOROLE_BOT_ROLE, "linked.role-id")) {
+            if (deleted.contains(settings.get(guildId, key, ""))) settings.remove(guildId, key);
+        }
     }
 
     private void fillBlank(String guildId, String key, String value, String line, List<String> lines) {

@@ -1,0 +1,11 @@
+{
+  "id": "rail",
+  "name": "Rail",
+  "emoji": "🛤️",
+  "description": "Channels hang on a rail under their heading.",
+  "color": "#e74c3c",
+  "text": "┣・{emoji}・{name}",
+  "voice": "┣・{emoji}・{name}",
+  "category": "┏━ {emoji} {name}",
+  "welcome": "👋 Welcome to **{server}**, {mention}! You are member number **{count}**."
+}

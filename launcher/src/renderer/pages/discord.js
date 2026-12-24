@@ -21,25 +21,60 @@ function discordPage() {
           }),
         }, 'Connect'))));
   }
+  const tab = app.values.botTab || 'bot';
+  const tabs = { bot: 'Bot', build: 'Build the server', settings: 'Settings', write: 'Write as the bot', looks: 'Name and pictures' };
+  return h('section', head('Discord bot'),
+    h('div.row.tabs', { role: 'tablist', 'aria-label': 'Discord bot' }, Object.entries(tabs).map(([id, name]) => h('button', { id: `bot-tab-${id}`, role: 'tab', 'aria-selected': String(id === tab), onclick: () => openBotTab(id) }, name))),
+    { bot: botPanel, build: buildTab, settings: botSettings, write: writeTab, looks: () => botLooks(bot) }[tab]());
+}
+
+function openBotTab(id) {
+  app.values.botTab = id;
+  clearProblems();
+  render(true);
+  readBotTab();
+}
+
+/** What a tab shows is read when it opens. */
+function readBotTab() {
+  const tab = app.values.botTab;
+  if (tab === 'build') readPlan();
+  if (tab === 'settings') readDiscordSettings(null);
+  if (tab === 'looks') readLooks();
+}
+
+function openDiscordPage() {
+  readDiscord();
+  readBotTab();
+}
+
+function botSettings() {
+  return [h('p.help', 'Everything you can set on Discord: the server address, welcome, log, tickets, AutoMod and more. '),
+  h('div.row.tools', h('input', { id: 'bot-search', type: 'search', placeholder: 'Search these settings', value: app.values.search || '', oninput: (e) => { app.values.search = e.target.value; render(); } })),
+  discordSettingsTab()];
+}
+
+function botPanel() {
+  const { bot, server } = app.state;
   const info = app.values.discord || {};
   const missing = app.values.missing || [];
   const on = server.state === 'running';
   const guilds = info.guilds || [];
   const invited = guilds.length > 0;
   const step = (done, ...children) => h('li', { className: done ? 'done' : undefined }, ...children);
-  return h('section', head('Discord bot'),
-    h('div.panel', h('h2', bot.name),
+  return h('div.panel', h('h2', bot.name),
       h('p.help', !on ? 'The bot comes online when you start the server.' : app.state.botOnline ? 'The bot is online and runs inside your server.' : 'The bot runs inside your server.'),
       h('ol.steps',
-        step(info.checked && !missing.length, 'Switch on both intents on the ', link('botPage', 'Bot page'), '.',
-          missing.length > 0 && h('span.help.bad', `Still off: ${missing.join(' and ')}. Switch it on, save, then press Check again. The bot can not start without it.`)),
+        missing.length > 0 && step(false, 'Switch on what the bot needs on its ', link('botPage', 'Bot page'), '.',
+          h('span.help.bad', `Discord did not let the launcher do it. Still off: ${missing.join(' and ')}. Switch it on, save, then press Check again. The bot can not start without it.`)),
         step(invited, 'Invite the bot to your Discord server.',
           h('span.help', invited ? `The bot is in: ${guilds.map((one) => one.name).join(', ')}.` : 'No server yet? In Discord press the + button and make one. After inviting, come back here.'),
           guilds.some((one) => !one.admin) && h('span.help.bad', 'The bot is not Administrator everywhere. Invite it again, or give its role Administrator, so it can see every channel.'),
           h('div.row', h(invited ? 'button' : 'button.primary', { onclick: (event) => act(event, () => call('openLink', 'invite')) }, invited ? 'Invite to another server' : 'Invite the bot'))),
         step(on, 'Start your Minecraft server.', !on && h('div.row', powerButtons())),
-        step(false, 'Set up the channels in Discord.',
-          h('span.help', 'A new, empty Discord server is built by the bot by itself. Otherwise type ', h('code', '/setup'), ' there: it asks a few questions, shows what it will make and never deletes anything. It also picks the channel that shares its chat with Minecraft.')),
+        step(app.values.plan?.setup?.built, 'Let the bot build your Discord server.',
+          h('span.help', 'Channels, voice rooms, ranks, tickets and a tutorial. You see everything before it is made. On Discord the same is ', h('code', '/setup'), '.'),
+          on && invited && h('div.row', h('button.primary', { id: 'to-build', onclick: () => openBotTab('build') }, 'Build the server'))),
         step(bot.tested, 'Send a test message.', testMessage(info))),
       h('div.row',
         h('button', {
@@ -55,8 +90,7 @@ function discordPage() {
               act(event, () => call('forgetBot'));
             }
           },
-        }, 'Disconnect'))),
-    botLooks(bot));
+        }, 'Disconnect')));
 }
 
 /** Asks Discord where the bot is and what is still missing, then draws the page again. */
@@ -100,30 +134,69 @@ function testMessage(info) {
   ];
 }
 
+function writeTab() {
+  const info = app.values.discord || {};
+  if (!info.channels?.length) return h('div.panel', h('p', 'Possible once the bot is in your Discord server.'));
+  return h('div.panel.form', h('h2', 'Write as the bot'),
+    field('Channel', h('div.row',
+      info.guilds.length > 1 && select({ id: 'write-guild', value: info.guild, options: info.guilds.map((one) => [one.id, one.name]), onchange: (e) => { info.guild = e.target.value; info.channel = null; readDiscord(); } }),
+      select({ id: 'write-channel', value: info.channel, options: info.channels.map((one) => [one.id, `# ${one.name}`]), onchange: (e) => { info.channel = e.target.value; } }))),
+    field('Message', h('textarea', { id: 'write-text', rows: 5, maxLength: 2000, value: app.values.writing || '', oninput: (e) => { app.values.writing = e.target.value; } }), 'Also works while the server is off. Discord shows **bold** and links.'),
+    h('div.row', h('button.primary', {
+      id: 'write-send',
+      onclick: (event) => act(event, async () => {
+        await call('writeAsBot', info.channel, app.values.writing || '');
+        app.values.writing = '';
+        notice('ok', 'Sent.');
+        render();
+      }),
+    }, 'Send')));
+}
+
+/** The name and pictures Discord has now. */
+async function readLooks() {
+  const server = app.state.open;
+  const now = await act(null, () => call('botProfile'));
+  if (!now || server !== app.state.open) return;
+  app.values.looksNow = now;
+  if (app.page === 'discord') render();
+}
+
 function botLooks(bot) {
   const looks = app.values.looks ||= {};
+  const now = app.values.looksNow || {};
+  const playing = app.state.features?.find((one) => one.id === 'statusboard')?.settings.find((one) => one.key === 'statusboard.activity')?.value;
   const picker = (key, label, help) => field(label, h('div.row',
-    looks[key] && h('img', { className: `preview ${key}`, src: looks[key], alt: '' }),
+    (looks[key] || now[key]) && h('img', { className: `preview ${key}`, src: looks[key] || now[key], alt: '' }),
     h('button', {
-      type: 'button',
+      type: 'button', id: `pick-${key}`,
       onclick: (event) => act(event, async () => {
         const chosen = await call('choosePicture');
         if (chosen) looks[key] = chosen;
         render();
       }),
-    }, looks[key] ? 'Choose another' : 'Choose a picture')), help);
+    }, looks[key] || now[key] ? 'Choose another' : 'Choose a picture'),
+    looks[key] && h('span.tag', 'not saved yet')), help);
   return h('div.panel.form', h('h2', 'Name and pictures'),
-    field('Name of the bot', h('input', { id: 'bot-name', type: 'text', maxLength: 32, value: looks.name ?? bot.name, oninput: (e) => { looks.name = e.target.value; } }),
+    field('Name of the bot', h('input', { id: 'bot-name', type: 'text', maxLength: 32, value: looks.name ?? now.name ?? bot.name, oninput: (e) => { looks.name = e.target.value; } }),
       'Discord allows only a few name changes an hour.'),
-    picker('avatar', 'Profile picture', 'A square PNG, JPG or GIF works best.'),
-    picker('banner', 'Banner', 'The wide picture on the bot\'s profile.'),
+    field('Playing', h('input', { id: 'bot-playing', type: 'text', maxLength: 100, disabled: playing === undefined, value: looks.playing ?? playing ?? '', oninput: (e) => { looks.playing = e.target.value; } }),
+      playing === undefined ? 'Start the server once to change this.' : 'Stands under the bot\'s name on Discord. {players} and {max} are filled in.'),
+    picker('avatar', 'Profile picture', 'Square. PNG, JPG, or a GIF that moves.'),
+    picker('banner', 'Banner', 'The wide picture on the bot\'s profile. It can move too.'),
     h('div.row', h('button.primary', {
+      id: 'save-looks',
       onclick: (event) => act(event, async () => {
         const changes = { avatar: looks.avatar, banner: looks.banner };
-        if (looks.name !== undefined && looks.name.trim() !== bot.name) changes.name = looks.name;
-        await call('saveBotProfile', changes);
+        if (looks.name !== undefined && looks.name.trim() !== (now.name ?? bot.name)) changes.name = looks.name;
+        if (looks.playing !== undefined && looks.playing !== playing) {
+          const answer = await call('setFeature', 'statusboard.activity', looks.playing.trim());
+          if (!answer.ok) throw new Error(answer.text);
+        }
+        if (Object.values(changes).some(Boolean)) await call('saveBotProfile', changes);
+        app.values.looksNow = { ...now, ...(looks.avatar && { avatar: looks.avatar }), ...(looks.banner && { banner: looks.banner }), ...(changes.name && { name: changes.name }) };
         app.values.looks = {};
-        notice('ok', 'Saved. Discord shows the change within a few minutes.');
+        notice('ok', 'Saved. Discord shows it within a few minutes.');
         render();
       }),
     }, 'Save')));

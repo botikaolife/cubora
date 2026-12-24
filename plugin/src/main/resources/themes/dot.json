@@ -1,0 +1,11 @@
+{
+  "id": "dot",
+  "name": "Dot",
+  "emoji": "⚪",
+  "description": "A small dot between the emoji and the name.",
+  "color": "#f4a261",
+  "text": "{emoji}・{name}",
+  "voice": "{emoji}・{name}",
+  "category": "{emoji}・{name}",
+  "welcome": "👋 Welcome to **{server}**, {mention}! You are member number **{count}**."
+}
