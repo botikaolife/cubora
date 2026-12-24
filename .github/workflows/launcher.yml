@@ -140,9 +140,10 @@ jobs:
             launcher/dist/Cubora-Launcher-*.deb
           if-no-files-found: error
 
-  # The package for the Microsoft Store. Microsoft signs it after the upload, so the one kept here is unsigned.
+  # The package for the Microsoft Store, which is not used now, so releases leave it out. Microsoft signs it after the upload, so the one kept here is unsigned.
   # Until the STORE_ variables are set (docs/RELEASING.md) it carries a test identity and is only good for trying it out.
   store:
+    if: inputs.ref == ''
     needs: plugin
     runs-on: windows-latest
     timeout-minutes: 30
