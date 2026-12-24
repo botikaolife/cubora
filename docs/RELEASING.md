@@ -29,12 +29,44 @@ Things that automatic tests can't show. Do them once with a real bot and at leas
 - [ ] The launcher on Windows, on a Mac and on Linux: install, set up a server with a bot, start, join, back up, restore, close
 - [ ] A day with players and no errors in the console
 
-## The Windows warning
+## The Windows warning and Smart App Control
 
-The installer is not signed, so Windows shows “Windows protected your PC”. Nothing free removes it today; these are the two free ways there, and both need the owner's own accounts.
+The `.exe` is not signed. Windows shows “Windows protected your PC”, and on computers with [Smart App Control](https://support.microsoft.com/windows/smart-app-control-faq-285ea03d-fa88-4d56-882e-6698afdb7003) it does not start at all; no exception can be made for one app. Checked in December 2026:
 
-1. **Microsoft Store.** Registering as an individual developer [is free](https://learn.microsoft.com/windows/apps/publish/whats-new-individual-developer), and Microsoft signs an MSIX package itself, so people who install from the Store see [no warning](https://learn.microsoft.com/windows/apps/package-and-deploy/code-signing-options). Needed: register with a Microsoft account and an identity check, reserve the name, then add an `appx` target to `launcher/package.json` with the publisher values Partner Center shows, and try the packaged app (starting a server from inside a package is untested). The `.exe` download on GitHub still warns.
-2. **SignPath Foundation** signs open source projects for free. [Its terms](https://signpath.org/terms) ask for an existing release, multi-factor sign-in, a “Code signing policy” on the home and download pages, and manual approval of each release; it also expects the project to be somewhat known. Signed downloads can still warn until Windows has seen them often enough.
+| Way | Cost | For one person in Hungary | Helps |
+|---|---|---|---|
+| **Microsoft Store**, chosen | [free](https://learn.microsoft.com/windows/apps/publish/whats-new-individual-developer) | yes, with an ID and a selfie; each version is checked, [up to 3 business days](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/app-certification-process) | [no warning](https://learn.microsoft.com/windows/apps/package-and-deploy/code-signing-options), Microsoft signs the package |
+| **SignPath Foundation** | free | yes, but [it checks how known a project is](https://signpath.org/terms) first | signs the `.exe` on GitHub; a warning can stay until enough people have run it |
+| **Certum open source certificate** | [58 USD](https://certum.store/open-source-code-signing-on-simplysign.html) | yes, and the owner's full name is in it | the same as SignPath |
+| **Microsoft Artifact Signing** | about 10 USD a month | [no](https://learn.microsoft.com/windows/apps/package-and-deploy/code-signing-options): people only in the USA and Canada | |
+
+The Store helps only those who install from the Store. The `.exe` on GitHub stays unsigned until one of the next two is done.
+
+### Setting up the Store, once
+
+1. Register at [storedeveloper.microsoft.com](https://storedeveloper.microsoft.com) as an individual. Start there, not in Partner Center, or it is not free.
+2. In [Partner Center](https://aka.ms/submitwindowsapp) make a new MSIX app and reserve the name **Cubora**. Another name also has to go into `appx.displayName` in `launcher/package.json`.
+3. Open **Product management**, **Product identity**. On GitHub, under Settings, Secrets and variables, Actions, **Variables**, add what it shows. None of it is secret.
+
+   | Variable | Value from the page |
+   |---|---|
+   | `STORE_IDENTITY_NAME` | Package/Identity/Name |
+   | `STORE_PUBLISHER` | Package/Identity/Publisher, with the `CN=` |
+   | `STORE_PUBLISHER_NAME` | Package/Properties/PublisherDisplayName |
+
+### Each version
+
+1. Run **Launcher installers**, or take the run of **Manual Release**. The job `store` installs the package on Windows and runs a real server from inside it. Its result is `store-package` at the bottom of the run.
+2. Unzip it and upload `Cubora-Store.appx` in Partner Center. Windows does not open this file by itself, because Microsoft signs it only after the upload.
+3. The Store number differs from the version: 1.0.0-beta.2 is 1.0.2.0 and 1.0.0 is 1.0.99.0 (`launcher/tools/store-version.js`).
+
+For the listing: category **Utilities & tools**, not a game. Privacy policy: the address of [PRIVACY.md](PRIVACY.md) on GitHub. For `runFullTrust`: “Desktop app that starts a Minecraft server the user set up, as a separate Java process.” The description has to begin with what the app needs, and carry [Mojang's sentence](https://www.minecraft.net/usage-guidelines):
+
+> Needs Minecraft: Java Edition to play, and downloads the Paper server and Java when you set up a server. Optional: a Discord bot, playit.gg and Google Drive.
+>
+> Launch your own Minecraft server within minutes and play with friends. Start from plain survival, then add worlds, game modes, plugins and your own sounds. Free and open source.
+>
+> NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 
 ## Release
 

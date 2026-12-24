@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Prepared a version for the Microsoft Store, for computers where Windows' Smart App Control does not let the unsigned installer run. It is not in the Store yet.
+- [Privacy](docs/PRIVACY.md): what the app keeps, and who it talks to.
+
 ## [1.0.0-beta.2] - 2026-12-24
 
 **MineCord is now Cubora**, and the launcher is a lot bigger. Still a **beta**: keep backups.
