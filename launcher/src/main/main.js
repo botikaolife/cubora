@@ -7,6 +7,7 @@ const { pathToFileURL } = require('node:url');
 const network = require('./core/net');
 const discord = require('./core/discord');
 const hosts = require('./core/hosts');
+const setups = require('./core/setups');
 const { Launcher } = require('./core/launcher');
 const { UserError } = network;
 
@@ -50,9 +51,25 @@ function reveal(stored) {
   return stored.startsWith('safe:') ? safeStorage.decryptString(bytes) : bytes.toString();
 }
 
+const fileName = (name) => name.replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 40) || 'server';
+
+async function askWhere(title, name, kind) {
+  const { canceled, filePath } = await dialog.showSaveDialog(window, { title, defaultPath: path.join(app.getPath('downloads'), name), filters: [{ name: kind, extensions: [name.split('.').pop()] }] });
+  return canceled ? null : filePath;
+}
+
+/** How Google knows this app. Written when the installer is built (tools/copy-plugin.js); without it, no sign-in is offered. */
+function googleClient(resources) {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(resources, 'google.json'), 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
 /** What a page may ask for the open server: the name of the action, and what is done with its arguments. */
 const forServer = {
-  start: (server) => server.start(),
+  start: (server, takeOver) => server.start({ takeOver: takeOver === true }),
   stop: (server) => { server.stop(); },
   restart: (server) => server.restart(),
   kill: (server) => server.server.kill(),
@@ -70,6 +87,11 @@ const forServer = {
   createWorld: (server, kind, name) => server.createWorld(String(kind), String(name)),
   dropWaitingWorld: (server, id) => server.dropWaitingWorld(String(id)),
   setInWorld: (server, id, key, value) => server.setInWorld(String(id), String(key), value),
+  copySetup: (server) => clipboard.writeText(setups.toCode(server.setup())),
+  share: (server, folder, me) => server.share({ kind: 'folder', folder: String(folder) }, me),
+  lookAtShared: (server) => server.turns.look(),
+  shareNow: (server) => server.shareNow(),
+  leaveShared: (server) => server.turns.leave(),
   worldTask: (server, task, id, name) => server.worldTask(String(task), String(id), name),
   connectBot: (server, token) => server.connectBot(token),
   checkBot: (server) => server.checkBot(),
@@ -116,6 +138,45 @@ const actions = {
     const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'Folder of your old server', properties: ['openDirectory'] });
     return canceled ? null : { ...await launcher.inspect(filePaths[0]), from: filePaths[0] };
   },
+  async chooseServerFile() {
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'Your server as a file', properties: ['openFile'], filters: [{ name: 'Server', extensions: ['zip', 'gz', 'tgz'] }] });
+    return canceled ? null : { ...await launcher.unpackServer(filePaths[0]), file: path.basename(filePaths[0]) };
+  },
+  readSetup: (text) => launcher.readSetup(String(text)),
+  async chooseSetup() {
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'Setup from a friend', properties: ['openFile'], filters: [{ name: 'Cubora setup', extensions: ['cubora', 'json'] }] });
+    if (canceled) return null;
+    if (fs.statSync(filePaths[0]).size > setups.MAX) throw new UserError('This is not a Cubora setup.');
+    return launcher.readSetup(fs.readFileSync(filePaths[0], 'utf8'));
+  },
+  async saveSetup() {
+    const setup = launcher.current.setup();
+    const file = await askWhere('Save the setup', `${fileName(setup.name)}.cubora`, 'Cubora setup');
+    if (file) fs.writeFileSync(file, JSON.stringify(setup, null, 2));
+    return file;
+  },
+  async saveMoveFile() {
+    const server = launcher.current;
+    server.needOff();
+    const file = await askWhere('Save the server as one file', `${fileName(server.store.data.name)}.zip`, 'Zip file');
+    if (!file) return null;
+    await server.saveMoveFile(file);
+    shell.showItemInFolder(file);
+    return file;
+  },
+  async chooseSharedFolder() {
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'The folder you share with your friends', properties: ['openDirectory', 'createDirectory'] });
+    return canceled ? null : filePaths[0];
+  },
+  inspectShared: (folder) => launcher.inspectShared({ kind: 'folder', folder: String(folder) }),
+  acceptInvite: (code) => launcher.acceptInvite(code),
+  signIn: () => launcher.signIn(),
+  signOut: () => launcher.signOut(),
+  cancelSignIn: () => launcher.google.cancel(),
+  shareOnDrive: (me) => launcher.shareOnDrive(me),
+  invite: (email) => launcher.invite(email),
+  sharedPeople: () => launcher.people(),
+  uninvite: (id) => launcher.uninvite(String(id)),
   async choosePlugins() {
     const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'Plugin files', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Plugin', extensions: ['jar'] }] });
     return canceled ? [] : filePaths;
@@ -266,6 +327,7 @@ if (!app.requestSingleInstanceLock()) {
     const resources = app.isPackaged ? process.resourcesPath : path.join(__dirname, '..', '..', 'resources');
     launcher = new Launcher({
       dataDir: app.getPath('userData'), version: app.getVersion(), bundledPlugin: path.join(resources, 'minecord.jar'), protect, reveal,
+      openPage: (url) => shell.openExternal(url), googleClient: googleClient(resources),
     });
     connect();
     createWindow();

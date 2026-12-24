@@ -8,9 +8,11 @@ const app = { state: null, page: 'add', lines: [], progress: null, values: {}, h
 const PAGES = {
   servers: { draw: serversPage },
   add: { draw: addPage },
+  bring: { draw: bringPage },
+  friend: { draw: friendPage },
   setup: { draw: setupPage },
   hosting: { draw: hostingPage },
-  home: { draw: homePage, name: 'Home', open: readStats },
+  home: { draw: homePage, name: 'Home', open: () => { readStats(); readShared(); } },
   players: { draw: playersPage, name: 'Players' },
   worlds: { draw: worldsPage, name: 'Worlds', open: readWorlds },
   features: { draw: featuresPage, name: 'Features' },
@@ -19,13 +21,14 @@ const PAGES = {
   console: { draw: consolePage, name: 'Console' },
   discord: { draw: discordPage, name: 'Discord bot', open: readDiscord },
   join: { draw: joinPage, name: 'How friends join' },
+  share: { draw: sharePage, name: 'Share and move', open: () => { readShared(); readPeople(); } },
   backups: { draw: backupsPage, name: 'Backups' },
   settings: { draw: settingsPage, name: 'Server settings' },
   updates: { draw: updatesPage, name: 'Updates', open: () => !app.state.updates && !app.state.busy && act(null, () => call('checkUpdates')) },
 };
 
-const STEP_NAMES = { copy: 'Copying your server', java: 'Downloading Java', paper: 'Downloading Paper', addon: 'Downloading', plugin: 'Installing Cubora', backup: 'Making a backup' };
-const JOB_NAMES = { install: 'Installing', start: 'Starting', backup: 'Making a backup', restore: 'Restoring the backup', update: 'Updating', world: 'Making a world', plugin: 'Adding the plugin', resourcepack: 'Checking the resource pack' };
+const STEP_NAMES = { copy: 'Copying your server', java: 'Downloading Java', paper: 'Downloading Paper', addon: 'Downloading', plugin: 'Installing Cubora', backup: 'Making a backup', pack: 'Packing the server', unpack: 'Unpacking the server', send: 'Sharing the world', fetch: 'Fetching the newest world' };
+const JOB_NAMES = { install: 'Installing', start: 'Starting', backup: 'Making a backup', restore: 'Restoring the backup', update: 'Updating', world: 'Making a world', plugin: 'Adding the plugin', resourcepack: 'Checking the resource pack', receive: 'Unpacking the server', pack: 'Packing the server', share: 'Sharing the world' };
 
 /** Where someone without an open server belongs. */
 const startPage = () => (app.state.open ? 'home' : app.state.servers.length ? 'servers' : 'add');
@@ -63,7 +66,7 @@ function drawNav() {
 }
 
 function drawWork() {
-  const busy = app.state.installing ? 'install' : app.state.busy;
+  const busy = app.state.installing ? 'install' : app.state.receiving ? 'receive' : app.state.busy;
   const box = $('work');
   box.hidden = !busy;
   if (!busy) return;

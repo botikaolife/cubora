@@ -13,6 +13,23 @@ const DATABASE = path.join('plugins', 'Minecord', 'minecord.db');
 
 const isPaperJar = (name) => /^paper-.*\.jar$/.test(name);
 
+/** What a server is complete without: downloads, logs, and the copies Cubora makes itself. */
+function isLeftOut(inner) {
+  const parts = inner.split(path.sep);
+  return parts.length === 1 ? SKIP.has(inner) || isPaperJar(inner) : inner === path.join('plugins', 'Minecord', 'backups');
+}
+
+/** Cubora's database while the server uses it. */
+function copyDatabase(database, copy) {
+  const { DatabaseSync } = require('node:sqlite');
+  const db = new DatabaseSync(database, { readOnly: true });
+  try {
+    db.prepare('VACUUM INTO ?').run(copy);
+  } finally {
+    db.close();
+  }
+}
+
 function stamp(date = new Date()) {
   const two = (n) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}_${two(date.getHours())}-${two(date.getMinutes())}-${two(date.getSeconds())}`;
@@ -61,13 +78,7 @@ async function create(serverDir, backupDir, { kind, paper, plugin, live = false 
     if (live && fs.existsSync(database)) {
       const copy = path.join(staging, DATABASE);
       await fs.promises.mkdir(path.dirname(copy), { recursive: true });
-      const { DatabaseSync } = require('node:sqlite');
-      const db = new DatabaseSync(database, { readOnly: true });
-      try {
-        db.prepare('VACUUM INTO ?').run(copy);
-      } finally {
-        db.close();
-      }
+      copyDatabase(database, copy);
       // Exclusions also hit the staging copy, so it travels under its own name and is put in place by restore().
       await fs.promises.rename(copy, path.join(staging, 'minecord-live-copy.db'));
       args.push('--exclude=minecord.db', '--exclude=minecord.db-wal', '--exclude=minecord.db-shm', '-C', staging, 'minecord-live-copy.db');
@@ -102,19 +113,16 @@ async function remove(backupDir, id) {
   await fs.promises.rm(path.join(backupDir, `${id}.json`), { force: true });
 }
 
-/** Puts a backup in place. What was there before is kept beside it; the path of that is returned. */
-async function restore(serverDir, backupDir, id) {
-  const archive = archiveOf(backupDir, id);
+/**
+ * Puts another state of the server in place: `fill` gets an empty folder to make it in. What was there before is kept
+ * beside it; the path of that is returned.
+ */
+async function swapIn(serverDir, fill) {
   const fresh = `${serverDir}.restoring`;
   await fs.promises.rm(fresh, { recursive: true, force: true });
   await fs.promises.mkdir(fresh, { recursive: true });
   try {
-    await run(TAR, ['-xzf', archive, '-C', fresh]);
-    const copy = path.join(fresh, 'minecord-live-copy.db');
-    if (fs.existsSync(copy)) {
-      await fs.promises.mkdir(path.dirname(path.join(fresh, DATABASE)), { recursive: true });
-      await fs.promises.rename(copy, path.join(fresh, DATABASE));
-    }
+    await fill(fresh);
     const aside = `${serverDir}-before-restore-${stamp()}`;
     await fs.promises.rename(serverDir, aside);
     try {
@@ -123,18 +131,29 @@ async function restore(serverDir, backupDir, id) {
       await fs.promises.rename(aside, serverDir);
       throw error;
     }
-    // Downloads that are not in a backup move over, so they need not be fetched again.
-    for (const name of await fs.promises.readdir(aside)) {
-      if (['libraries', 'versions', 'cache'].includes(name) || isPaperJar(name)) {
-        await fs.promises.rename(path.join(aside, name), path.join(serverDir, name)).catch(() => {});
-      }
-    }
+    // Downloads that are not in a copy move over, so they need not be fetched again.
+    const keep = (await fs.promises.readdir(aside)).filter(isLeftOut).concat(path.join('plugins', 'Minecord', 'backups'));
+    for (const name of keep) await fs.promises.rename(path.join(aside, name), path.join(serverDir, name)).catch(() => {});
     return aside;
-  } catch (error) {
-    throw new UserError('The backup could not be put back. Your server is as it was.', { cause: error });
   } finally {
     await fs.promises.rm(fresh, { recursive: true, force: true });
   }
 }
 
-module.exports = { SKIP, archiveOf, create, list, remove, restore, stamp };
+async function restore(serverDir, backupDir, id) {
+  const archive = archiveOf(backupDir, id);
+  try {
+    return await swapIn(serverDir, async (fresh) => {
+      await run(TAR, ['-xzf', archive, '-C', fresh]);
+      const copy = path.join(fresh, 'minecord-live-copy.db');
+      if (fs.existsSync(copy)) {
+        await fs.promises.mkdir(path.dirname(path.join(fresh, DATABASE)), { recursive: true });
+        await fs.promises.rename(copy, path.join(fresh, DATABASE));
+      }
+    });
+  } catch (error) {
+    throw new UserError('The backup could not be put back. Your server is as it was.', { cause: error });
+  }
+}
+
+module.exports = { DATABASE, SKIP, archiveOf, copyDatabase, create, isLeftOut, list, remove, restore, stamp, swapIn };

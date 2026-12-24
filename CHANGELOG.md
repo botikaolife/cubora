@@ -44,6 +44,9 @@
 - Launcher: **bring in a server you already have**. It copies the worlds, plugins and settings, and recognises the Minecraft version.
 - Launcher: the setup asks for **one world or several**. Several worlds come with game modes and a lobby, and minigames if you want.
 - Launcher: a **Worlds** page with buttons for time, weather and rules such as "always day", for each world, and which features work there. Worlds can be added, renamed and taken off.
+- Launcher: **share your setup** as a code or a file, so that a friend makes the same server: features, worlds, their rules and settings. The bot token, players and buildings are never in it.
+- Launcher: **run one server in turns with friends**. When you are away, a friend goes on with the same world. It lives in a folder you share (Google Drive, OneDrive, Dropbox, Syncthing), and only one computer can run it at a time.
+- Launcher: **move a whole server** as one file between computers and hosting providers. It also brings in a `.zip` or `.tar.gz` you downloaded from a provider.
 - The profile `vanilla` (`/profiles`) switches every extra off.
 - Launcher: the **Players** page shows faces, and a "may join" switch for everyone the server knows.
 
