@@ -220,7 +220,7 @@ public final class ProfileService {
                 if (!on.get(need)) out.add(m.displayName() + " needs " + registry.module(need).displayName() + ", which would be off.");
             }
             for (String other : registry.conflicts(m.id())) {
-                if (on.get(other) && m.id().compareTo(other) < 0) {
+                if (on.get(other) && m.id().compareTo(other) < 0 && registry.clash(m.id(), other, on.getOrDefault("worlds", false))) {
                     out.add(m.displayName() + " cannot run together with " + registry.module(other).displayName() + ".");
                 }
             }

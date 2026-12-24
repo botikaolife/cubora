@@ -23,7 +23,7 @@ The app is not signed with a paid certificate, so Windows and macOS warn about i
 ## Set up a server
 
 1. Choose **Make a new server**.
-2. Choose **One world**, which is normal survival, or **Several worlds** with game modes such as Skyblock, Lifesteal or creative. Several worlds also get a lobby, where players choose where to go.
+2. Choose **One survival world**, which is normal survival, or **Lobby with game modes** such as Skyblock, Lifesteal or creative. Players arrive in the lobby and choose where to go.
 3. Add what you like. A new server is plain Minecraft until you switch on a group, such as Basics (homes, warps) or Money, or single features. Everything can be changed later.
 4. Enter your Minecraft name, the one you play with. You become the operator.
 5. Connect a Discord bot, or skip it. The app shows how to make one.
@@ -94,9 +94,9 @@ On the home page of a running server, **Quick buttons** set the time and clear t
 
 On the **Home** page, switch on **Desktop widget**. A small window shows the server's name, whether it is on, who plays, the memory it uses and the address for your local network. Drag it where you like; it stays there. It is off until you switch it on, and it closes with the launcher.
 
-With [Wallpaper Engine](https://www.wallpaperengine.io) or [Lively](https://github.com/rocksdanister/lively) on Windows, the Home page also offers **Add wallpaper**: a plain wallpaper with the same information in its corner. Then choose **Cubora widget** in that program; if it is not listed, close the program completely and open it again. It replaces your wallpaper while chosen (it can't be laid over another animated one). The launcher writes a small file into that wallpaper's folder every few seconds; it opens no network port. **Remove wallpaper** deletes that folder again.
+On Windows it belongs to the desktop: it is above your wallpaper, also a moving one from [Wallpaper Engine](https://www.wallpaperengine.io) or [Lively](https://github.com/rocksdanister/lively), and it stays when you show the desktop (Win+D). Your other windows cover it, unless you switch on **Keep it above other windows**.
 
-The wallpapers have not been tried inside either program yet. If yours stays on “The launcher is closed” while the launcher is open, please report it.
+Version 1.0.0-beta.2 had widget wallpapers instead, which took the place of your own. The launcher removes them; choose your own wallpaper again if you used one.
 
 ## Good to know
 

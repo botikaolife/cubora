@@ -68,7 +68,7 @@ An Electron app in plain JavaScript, without a build step. It only talks to the 
 | `src/main/core/turns.js`, `places.js`, `drive.js`, `google.js` | One server that friends run in turns: who has the turn, and where the newest world is (a folder, or one file on Google Drive through its API) |
 | `src/main/core/plugins.js`, `modrinth.js`, `zip.js` | The Plugins page: what a jar says about itself, adding and switching off, and finding plugins on Modrinth |
 | `src/main/core/sounds.js`, `sound-list.json` | Recorded sounds: trimming, encoding, and the resource pack made of them. **A new sound is one line in `sound-list.json`** |
-| `src/main/core/widget.js`, `src/main/widget-window.js`, `src/widget/` | The desktop widget: its window, and the Wallpaper Engine and Lively wallpapers, which read a `status.js` the launcher writes |
+| `src/main/core/widget.js`, `core/desktop.js`, `src/main/widget-window.js`, `src/widget/` | The desktop widget. `desktop.js` keeps it on the Windows desktop above live wallpapers; `tools/try-widget.js` tries that on Windows |
 | `src/main/core/resource-pack.js`, `stats.js` | Checking a resource pack address; memory, processor and tick speed for the home page |
 | `src/main/core/memory-table.js` | Suggested memory by number of players; the measurements are in `PERFORMANCE.md` |
 | `src/main/core/themes.js`, `src/renderer/themes/` | The looks. A new theme is a CSS file, its line in `index.html` and a line in `themes.js` |
