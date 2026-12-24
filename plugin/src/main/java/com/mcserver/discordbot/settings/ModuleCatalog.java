@@ -48,7 +48,7 @@ public final class ModuleCatalog {
         r.define(SettingDefinition.string("chat.format", "chat", com.mcserver.discordbot.game.chat.ChatFormat.DEFAULT, 200, null,
                 "Chat line: {rank}, {clan}, {name}, {world}, {message}; & colours."));
         r.define(SettingDefinition.integer("chat.local-radius", "chat", 0, 0, 10000, null, "Blocks local chat reaches (0 = no local channel)."));
-        r.define(SettingDefinition.bool("chat.colours", "chat", true, null, "Players with minecord.chat.colour may use & colours."));
+        r.define(SettingDefinition.bool("chat.colours", "chat", true, null, "Players with cubora.chat.colour may use & colours."));
         gameplay(r, "chatfilter", "Chat filter", "Blocked words, capitals, links and spam in Minecraft chat.", false);
         r.define(SettingDefinition.bool("chatfilter.words", "chatfilter", true, null, "Stars out gameplay.chatfilter.blocked-words."));
         r.define(SettingDefinition.bool("chatfilter.caps", "chatfilter", true, null, "Lowers messages that are mostly capitals."));
@@ -66,7 +66,7 @@ public final class ModuleCatalog {
         r.define(SettingDefinition.bool("staff.vanish", "staff", true, null, "/vanish hides staff from players."));
         r.define(SettingDefinition.bool("staff.staffchat", "staff", true, null, "/staffchat sends messages only staff see."));
         r.define(SettingDefinition.bool("staff.whitelist-requests", "staff", true, null, "Records players refused by the whitelist for /wlrequests."));
-        r.define(SettingDefinition.bool("staff.maintenance-mode", "staff", false, null, "Maintenance: only minecord.staff.maintenance.bypass may join."));
+        r.define(SettingDefinition.bool("staff.maintenance-mode", "staff", false, null, "Maintenance: only cubora.staff.maintenance.bypass may join."));
         r.define(SettingDefinition.bool("staff.restart-shutdown", "staff", true, null, "/restartwarn stops the server at zero (off = warn only)."));
         gameplay(r, "reports", "Player reports", "/report for players; /reports to claim, view and close them for staff.");
         r.define(SettingDefinition.integer("reports.cooldown-seconds", "reports", 60, 0, 3600, null, "Seconds a player waits between reports."));

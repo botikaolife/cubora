@@ -15,7 +15,7 @@ const { findIn } = require('../src/main/core/java');
 const importing = require('../src/main/core/importing');
 const { Store } = require('../src/main/core/store');
 
-const folder = () => fs.mkdtempSync(path.join(os.tmpdir(), 'minecord launcher '));
+const folder = () => fs.mkdtempSync(path.join(os.tmpdir(), 'cubora launcher '));
 
 test('server.properties keeps comments and unknown keys, and survives special characters', () => {
   const before = '#Minecraft server properties\nmotd=Old\nlevel-seed=\nunknown.key=a\\:b\n';
@@ -122,7 +122,7 @@ test('an old server is recognised and copied, and stays as it was', async () => 
   put('earth/region/r.0.0.mca', 'blocks');
   put('earth_nether/level.dat', levelDat('1.21.4'));
   put('plugins/Shop.jar');
-  put('plugins/minecord.jar');
+  put('plugins/cubora.jar');
   put('plugins/Shop/config.yml');
   put('libraries/big.jar');
   put('paper-1.20.4-499.jar');
@@ -135,7 +135,7 @@ test('an old server is recognised and copied, and stays as it was', async () => 
   await importing.copy(old, target);
   assert.equal(fs.readFileSync(path.join(target, 'earth', 'region', 'r.0.0.mca'), 'utf8'), 'blocks');
   assert.ok(fs.existsSync(path.join(target, 'plugins', 'Shop', 'config.yml')));
-  for (const left of ['earth/session.lock', 'libraries', 'paper-1.20.4-499.jar', 'plugins/minecord.jar', 'plugins/loop']) assert.equal(fs.existsSync(path.join(target, left)), false, left);
+  for (const left of ['earth/session.lock', 'libraries', 'paper-1.20.4-499.jar', 'plugins/cubora.jar', 'plugins/loop']) assert.equal(fs.existsSync(path.join(target, left)), false, left);
   assert.ok(fs.existsSync(path.join(old, 'libraries', 'big.jar')));
 
   assert.throws(() => importing.checkTarget(old, path.join(old, 'copy')), /outside of the old server/);

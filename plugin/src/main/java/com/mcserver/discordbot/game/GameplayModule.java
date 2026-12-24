@@ -673,7 +673,7 @@ public final class GameplayModule {
         bind("mydata", "privacy", ops.privacy);
         bind("datarequests", "privacy", ops.privacy);
 
-        bind("minecord", null, new AdminCommand());
+        bind("cubora", null, new AdminCommand());
         bind("help", null, new HelpMenuCommand(plugin, settings));
         SettingsAdmin settingsAdmin = new SettingsAdmin(settings, modules, msg -> plugin.getLogger().warning(msg));
         settingsAdmin.commandLookup(commandOwners::commandsOf);
@@ -807,11 +807,11 @@ public final class GameplayModule {
         }
     }
 
-    /** /minecord reload re-reads the files, check looks for things to fix and report writes a file for support. */
+    /** /cubora reload re-reads the files, check looks for things to fix and report writes a file for support. */
     private final class AdminCommand implements CommandExecutor, TabCompleter {
         @Override
         public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-            if (!sender.hasPermission("minecord.admin")) {
+            if (!sender.hasPermission("cubora.admin")) {
                 Msg.err(sender, "You don't have permission.");
                 return true;
             }
@@ -842,7 +842,7 @@ public final class GameplayModule {
             } else if (args.length == 1 && args[0].equalsIgnoreCase("report")) {
                 doctor.report(sender);
             } else {
-                Msg.info(sender, "Usage: /minecord <reload|check|report>");
+                Msg.info(sender, "Usage: /cubora <reload|check|report>");
             }
             return true;
         }

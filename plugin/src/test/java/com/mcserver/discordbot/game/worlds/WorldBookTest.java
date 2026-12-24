@@ -19,7 +19,7 @@ class WorldBookTest {
 
     private static final ModuleRegistry MODULES = ModuleCatalog.defaults();
     private static final WorldBook.Entry MAIN = new WorldBook.Entry("survival", "Survival", WorldKind.SURVIVAL, "world", false);
-    private static final WorldBook.Entry SKY = new WorldBook.Entry("skyblock", "Sky", WorldKind.SKYBLOCK, "minecord_islands", false);
+    private static final WorldBook.Entry SKY = new WorldBook.Entry("skyblock", "Sky", WorldKind.SKYBLOCK, "cubora_islands", false);
     private static final WorldBook.Entry FLAT = new WorldBook.Entry("creative", "Creative", WorldKind.CREATIVE, "cubora_creative", false);
 
     private static WorldBook book() {
@@ -49,21 +49,21 @@ class WorldBookTest {
     void knowsWhichWorldBelongsWhere() {
         WorldBook b = book();
         assertEquals("survival", b.idOf("world_nether"));
-        assertEquals("skyblock", b.idOf("minecord_islands"));
+        assertEquals("skyblock", b.idOf("cubora_islands"));
         assertEquals("survival", b.idOf("made_by_another_plugin"));
-        assertEquals("lobby", b.idOf("minecord_hub"));
+        assertEquals("lobby", b.idOf("cubora_hub"));
         b.put(SKY.removed(true));
-        assertEquals("survival", b.idOf("minecord_islands"));
+        assertEquals("survival", b.idOf("cubora_islands"));
     }
 
     @Test
     void whatNeedsASwitchedOffFeatureIsOffToo() {
         WorldBook b = book();
         b.set("skyblock", "economy", false);
-        assertTrue(b.off("minecord_islands", "economy"));
-        assertTrue(b.off("minecord_islands", "shop"));
-        assertFalse(b.off("minecord_islands", "homes"));
-        assertFalse(b.off("minecord_islands", "stats"), "profiles are for the whole server");
+        assertTrue(b.off("cubora_islands", "economy"));
+        assertTrue(b.off("cubora_islands", "shop"));
+        assertFalse(b.off("cubora_islands", "homes"));
+        assertFalse(b.off("cubora_islands", "stats"), "profiles are for the whole server");
         assertFalse(b.off("world", "shop"));
         assertTrue(b.off("cubora_creative", "shop"), "free items must not become money");
         assertFalse(b.offEverywhere("economy"));
@@ -93,8 +93,8 @@ class WorldBookTest {
             WorldBook b = new WorldBook(MODULES::requirements);
             store.load(b);
             assertEquals("Islands", b.get("skyblock").name());
-            assertTrue(b.off("minecord_islands", "shop"));
-            assertFalse(b.off("minecord_islands", "homes"));
+            assertTrue(b.off("cubora_islands", "shop"));
+            assertFalse(b.off("cubora_islands", "homes"));
             assertEquals("off", b.rule("skyblock", "pvp"));
             assertNull(b.rule("survival", "pvp"));
         }

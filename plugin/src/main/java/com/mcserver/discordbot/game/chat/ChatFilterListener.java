@@ -23,7 +23,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class ChatFilterListener implements Listener {
 
-    public static final String BYPASS = "minecord.chatfilter.bypass";
+    public static final String BYPASS = "cubora.chatfilter.bypass";
 
     private final SettingsService settings;
     private final GameConfig config;

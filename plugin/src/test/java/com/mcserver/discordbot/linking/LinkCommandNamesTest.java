@@ -35,8 +35,8 @@ class LinkCommandNamesTest {
         Map<String, Object> unlink = (Map<String, Object>) commands.get("unlink");
         assertNotNull(link);
         assertNotNull(unlink);
-        assertEquals("minecord.link", link.get("permission"));
-        assertEquals("minecord.unlink", unlink.get("permission"));
+        assertEquals("cubora.link", link.get("permission"));
+        assertEquals("cubora.unlink", unlink.get("permission"));
         assertFalse(link.containsKey("aliases"), "no alias for /link");
         assertFalse(unlink.containsKey("aliases"), "no alias for /unlink");
         for (Map.Entry<String, Object> e : commands.entrySet()) {
@@ -51,8 +51,8 @@ class LinkCommandNamesTest {
     @SuppressWarnings("unchecked")
     void permissionsAreDeclaredForEveryone() throws Exception {
         Map<String, Object> perms = (Map<String, Object>) yaml("/plugin.yml").get("permissions");
-        assertEquals(Boolean.TRUE, ((Map<String, Object>) perms.get("minecord.link")).get("default"));
-        assertEquals(Boolean.TRUE, ((Map<String, Object>) perms.get("minecord.unlink")).get("default"));
+        assertEquals(Boolean.TRUE, ((Map<String, Object>) perms.get("cubora.link")).get("default"));
+        assertEquals(Boolean.TRUE, ((Map<String, Object>) perms.get("cubora.unlink")).get("default"));
     }
 
     @Test

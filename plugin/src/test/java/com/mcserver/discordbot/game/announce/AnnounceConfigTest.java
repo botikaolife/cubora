@@ -96,13 +96,13 @@ class AnnounceConfigTest {
         Map<String, Object> plugin = yaml("/plugin.yml");
         Map<String, Object> commands = (Map<String, Object>) plugin.get("commands");
         Map<String, Object> permissions = (Map<String, Object>) plugin.get("permissions");
-        Map<String, Object> wildcard = (Map<String, Object>) ((Map<String, Object>) permissions.get("minecord.*")).get("children");
+        Map<String, Object> wildcard = (Map<String, Object>) ((Map<String, Object>) permissions.get("cubora.*")).get("children");
         Map<String, Object> declared = (Map<String, Object>) commands.get("announcements");
         assertNotNull(declared, "/announcements is not in plugin.yml");
         assertEquals(AnnounceCommand.PERMISSION, declared.get("permission"));
         Map<String, Object> node = (Map<String, Object>) permissions.get(AnnounceCommand.PERMISSION);
         assertNotNull(node, AnnounceCommand.PERMISSION + " is not declared");
         assertEquals("op", node.get("default"), "managing announcements is staff only");
-        assertTrue(wildcard.containsKey(AnnounceCommand.PERMISSION), "missing from minecord.*");
+        assertTrue(wildcard.containsKey(AnnounceCommand.PERMISSION), "missing from cubora.*");
     }
 }

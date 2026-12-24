@@ -9,7 +9,7 @@ const sounds = require('../src/main/core/sounds');
 const { withZip } = require('../src/main/core/zip');
 
 const temporary = () => fs.mkdtempSync(path.join(os.tmpdir(), 'cubora-'));
-const FOLDER = path.join('plugins', 'Minecord', 'sounds');
+const FOLDER = path.join('plugins', 'Cubora', 'sounds');
 
 /** Silence, then half a second of a tone, then silence. */
 function recording(loudness = 0.2) {

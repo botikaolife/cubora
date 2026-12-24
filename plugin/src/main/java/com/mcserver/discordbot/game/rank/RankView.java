@@ -38,7 +38,7 @@ public final class RankView {
 
     /**
      * The limits that apply to one player. {@code homesLimit} is what {@code /sethome} enforces (-1 = unlimited): it
-     * includes the {@code minecord.homes.<n>} permissions, which only the caller can read.
+     * includes the {@code cubora.homes.<n>} permissions, which only the caller can read.
      */
     public static List<String> effective(Optional<Rank> mine, int homesLimit, Baseline base) {
         List<String> lines = new ArrayList<>();

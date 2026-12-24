@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.game.ops;
 
+import com.mcserver.discordbot.OldName;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;
@@ -73,7 +74,7 @@ public final class BackupFiles {
 
     public static final String AUTO = "auto";
     public static final String MANUAL = "manual";
-    static final String DATABASE = "minecord.db";
+    static final String DATABASE = "cubora.db";
     /** A place next to the data for what replaces it at the next start. */
     static final String RESTORE = "restore";
     static final String READY = "READY";
@@ -261,7 +262,7 @@ public final class BackupFiles {
     }
 
     private static boolean skipped(String name) {
-        return SKIP.contains(name) || name.startsWith(BEFORE) || name.startsWith("minecord-before-upgrade-");
+        return SKIP.contains(name) || name.startsWith(BEFORE) || name.startsWith("cubora-before-upgrade-");
     }
 
     private long size(Path root, boolean own) throws IOException {
@@ -342,7 +343,7 @@ public final class BackupFiles {
             boolean found = false;
             try (ZipInputStream in = open(zip)) {
                 for (ZipEntry e = in.getNextEntry(); e != null; e = in.getNextEntry()) {
-                    if (e.getName().equals("data/" + DATABASE)) {
+                    if (e.getName().equals("data/" + DATABASE) || e.getName().equals("data/" + OldName.DATABASE)) {
                         Files.copy(in, db, StandardCopyOption.REPLACE_EXISTING);
                         found = true;
                     } else {
@@ -401,6 +402,7 @@ public final class BackupFiles {
         cancelRestore();
         Path to = data.resolve(RESTORE);
         extract(id, "data/", to);
+        OldName.files(to);
         Properties p = new Properties();
         p.setProperty("id", id);
         p.setProperty("by", by);

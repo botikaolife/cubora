@@ -30,7 +30,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-/** {@code /minecord check} looks at the server before and after launch; {@code /minecord report} writes a file for support. */
+/** {@code /cubora check} looks at the server before and after launch; {@code /cubora report} writes a file for support. */
 public final class Doctor {
 
     static final String REPORT = "support-report.txt";
@@ -71,7 +71,7 @@ public final class Doctor {
     /** Main thread for what Bukkit knows; the result reads the database. */
     private Supplier<Checkup.Facts> look() {
         String token = plugin.getConfig().getString("token", "");
-        String fromSystem = System.getenv(PluginConfig.TOKEN_VARIABLE);
+        String fromSystem = PluginConfig.systemToken();
         boolean inFile = token != null && !token.isBlank() && !token.equals(PluginConfig.TOKEN_PLACEHOLDER);
         boolean any = inFile || fromSystem != null && !fromSystem.isBlank();
         Checkup.Bot state = any ? bot.get() : Checkup.Bot.NO_TOKEN;
@@ -117,7 +117,7 @@ public final class Doctor {
         }
     }
 
-    // ---- /minecord check and report
+    // ---- /cubora check and report
 
     public void show(CommandSender to) {
         check(all -> {
@@ -158,7 +158,7 @@ public final class Doctor {
                 }
             }, ok -> {
                 if (ok == null) Msg.err(to, "The report could not be made. The console says why.");
-                else Msg.ok(to, "Written to plugins/Minecord/" + REPORT + ". It has no token, names, addresses or ids in it. Read it before you share it.");
+                else Msg.ok(to, "Written to plugins/Cubora/" + REPORT + ". It has no token, names, addresses or ids in it. Read it before you share it.");
             });
         });
     }

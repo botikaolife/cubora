@@ -44,7 +44,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class JoinGuardModule implements Listener, CommandExecutor, TabCompleter {
 
-    public static final String PERMISSION = "minecord.joinguard";
+    public static final String PERMISSION = "cubora.joinguard";
     private static final String KEY = "minecraft";
     private static final Set<String> WHISPERS = Set.of("msg", "tell", "w", "whisper", "m", "pm", "dm", "message");
     private static final Set<String> ANSWERS = Set.of("r", "reply");
@@ -114,7 +114,7 @@ public final class JoinGuardModule implements Listener, CommandExecutor, TabComp
             if (auto) lockedUntil = Math.max(lockedUntil, now + minutes * 60L);
             alerts.raise(Kind.RAID, "flood " + BackupFiles.stamp(now), settings.getInt("joinguard.joins") + " new players came within " + settings.getInt("joinguard.seconds") + " seconds. "
                     + (auto ? "Players who were never here can't join for " + minutes + " minutes. /joinguard unlock opens the door." : "/joinguard lock keeps strangers out for a while."));
-            if (auto) audit.record("minecord", "joinguard.lock", "", "join flood, " + minutes + " minutes");
+            if (auto) audit.record("cubora", "joinguard.lock", "", "join flood, " + minutes + " minutes");
         }
         if (lockedUntil > now) {
             refused++;

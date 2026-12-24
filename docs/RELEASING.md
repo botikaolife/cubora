@@ -7,7 +7,7 @@ Only the owner releases. Nothing here happens by itself: a pushed tag does not p
 1. All pull requests of the version are merged into `main`.
 2. In `plugin/pom.xml`, set `<version>` (the launcher takes it from the tag), and `project.build.outputTimestamp` to today.
 3. In `CHANGELOG.md`, write what is new for users under `## [<version>] - <date>`. This text becomes the release page.
-4. `cd plugin && mvn -B -q verify` passes. Building the same source twice gives the same jar (`sha256sum target/minecord.jar`).
+4. `cd plugin && mvn -B -q verify` passes. Building the same source twice gives the same jar (`sha256sum target/cubora.jar`).
 5. `python3 tools/list-permissions.py` names no problem.
 6. Go through the list below on a test server.
 7. Run **Launcher installers** under Actions on GitHub. It runs the plugin tests, installs the launcher on Windows, macOS and Linux and lets it start a real server. Its screenshots are at the bottom of the run.
@@ -16,7 +16,7 @@ Only the owner releases. Nothing here happens by itself: a pushed tag does not p
 
 Things that automatic tests can't show. Do them once with a real bot and at least two people.
 
-- [ ] A fresh Paper server: Cubora starts, `/setup` works, `/minecord check` has nothing to fix
+- [ ] A fresh Paper server: Cubora starts, `/setup` works, `/cubora check` has nothing to fix
 - [ ] A copy of a server with an older Cubora: it upgrades, homes and balances are still there
 - [ ] The bot comes online, `/setup` on Discord works, slash commands appear
 - [ ] Link and unlink from both sides; chat goes both ways

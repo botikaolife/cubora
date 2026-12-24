@@ -63,7 +63,7 @@ class GroupBookTest {
         assertEquals(true, in("w").get("fly"));
         assertEquals(false, in("w").get("shop.sell"));
         assertEquals(true, in("w").get("shop.buy"));
-        assertEquals(true, in("w").get("minecord.rank.vip"));
+        assertEquals(true, in("w").get("cubora.rank.vip"));
         for (String more : List.of("vip", "jail")) {
             join(more, 0);
             Map<String, Boolean> seen = new HashMap<>();

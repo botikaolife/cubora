@@ -12,7 +12,7 @@ You need JDK 17 or newer, and Maven.
 cd plugin && mvn -B -q verify
 ```
 
-This runs the unit tests and produces `plugin/target/minecord.jar`. Before opening a PR, try your change on Paper 1.20.1 and on the latest stable Paper when you can. The build uses the 1.20.1 API: do not raise it, and put calls that differ between versions in `compat/ServerCompat`.
+This runs the unit tests and produces `plugin/target/cubora.jar`. Before opening a PR, try your change on Paper 1.20.1 and on the latest stable Paper when you can. The build uses the 1.20.1 API: do not raise it, and put calls that differ between versions in `compat/ServerCompat`.
 
 ## Rules for code
 

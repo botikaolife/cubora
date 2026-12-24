@@ -33,7 +33,7 @@ import java.util.function.BiConsumer;
  *
  * <p>Hierarchy is checked when the action runs: nobody may act on themselves, an online target with
  * {@value ModCommands#EXEMPT_PERMISSION} is exempt, and a player may only act on someone with a strictly lower
- * staff level ({@code minecord.staff.level.<n>}). Every ban, kick and unban is written to the audit trail.
+ * staff level ({@code cubora.staff.level.<n>}). Every ban, kick and unban is written to the audit trail.
  */
 public final class SanctionCommands implements CommandExecutor, TabCompleter, Listener {
 
@@ -208,7 +208,7 @@ public final class SanctionCommands implements CommandExecutor, TabCompleter, Li
     private static void staffNotice(CommandSender sender, String line) {
         Msg.ok(sender, line);
         for (Player staff : Bukkit.getOnlinePlayers()) {
-            if (staff != sender && staff.hasPermission("minecord.ban")) Msg.info(staff, line);
+            if (staff != sender && staff.hasPermission("cubora.ban")) Msg.info(staff, line);
         }
         if (sender instanceof Player) Bukkit.getLogger().info("[Cubora] " + line);
     }

@@ -1148,8 +1148,25 @@ final class Migrations {
                             + " bed TEXT NOT NULL DEFAULT '',"
                             + " saved_at INTEGER NOT NULL,"
                             + " PRIMARY KEY (uuid, world_id))"
+            ),
+            // v23: the plugin's own name in what was saved before it was called Cubora. Worlds made before keep their name.
+            List.of(
+                    "UPDATE OR REPLACE mc_group_rules SET node = 'cubora.' || substr(node, 10) WHERE node LIKE 'minecord.%'",
+                    "UPDATE OR REPLACE dc_role_permissions SET permission = 'cubora.' || substr(permission, 10) WHERE permission LIKE 'minecord.%'",
+                    "UPDATE mc_audit SET actor = 'cubora' WHERE actor = 'minecord'",
+                    "UPDATE mc_audit SET actor = 'cubora-sync' WHERE actor = 'minecord-sync'",
+                    newName("module_settings", "value"),
+                    newName("mc_world_options", "value"),
+                    newName("mc_profile_revisions", "body")
             )
     );
+
+    private static String newName(String table, String column) {
+        String placeholders = "replace(" + column + ", '%minecord_', '%cubora_')";
+        String worldsAside = "replace(" + placeholders + ", 'minecord_', char(1))";
+        String renamed = "replace(replace(replace(" + worldsAside + ", 'minecord', 'cubora'), 'Minecord', 'Cubora'), 'MineCord', 'Cubora')";
+        return "UPDATE " + table + " SET " + column + " = replace(" + renamed + ", char(1), 'minecord_') WHERE " + column + " LIKE '%minecord%'";
+    }
 
     static int latestVersion() {
         return STEPS.size();

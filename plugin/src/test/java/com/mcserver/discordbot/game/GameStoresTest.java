@@ -208,9 +208,9 @@ class GameStoresTest {
 
     @Test
     void homeLimitUsesTheBiggestPermission() {
-        assertEquals(3, HomeStore.resolveLimit(3, false, List.of("minecord.pvp", "essentials.fly")));
-        assertEquals(10, HomeStore.resolveLimit(3, false, List.of("minecord.homes.5", "minecord.homes.10", "minecord.homes.unlimitedish")));
-        assertEquals(3, HomeStore.resolveLimit(3, false, List.of("minecord.homes.2")));
+        assertEquals(3, HomeStore.resolveLimit(3, false, List.of("cubora.pvp", "essentials.fly")));
+        assertEquals(10, HomeStore.resolveLimit(3, false, List.of("cubora.homes.5", "cubora.homes.10", "cubora.homes.unlimitedish")));
+        assertEquals(3, HomeStore.resolveLimit(3, false, List.of("cubora.homes.2")));
         assertEquals(-1, HomeStore.resolveLimit(3, true, List.of()));
     }
 

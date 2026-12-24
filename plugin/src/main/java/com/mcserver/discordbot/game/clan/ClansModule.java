@@ -64,7 +64,7 @@ import java.util.function.BooleanSupplier;
  */
 public final class ClansModule implements CommandExecutor, TabCompleter, Listener {
 
-    public static final String ADMIN = "minecord.clans.admin";
+    public static final String ADMIN = "cubora.clans.admin";
     private static final long INVITE_MILLIS = 300_000;
     private static final long DECLINED_MILLIS = 3600_000;
     private static final int LOG_PAGE = 10;

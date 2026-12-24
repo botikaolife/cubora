@@ -25,7 +25,7 @@ class CommandOwnersTest {
         ModuleRegistry registry = new ModuleRegistry();
         registry.register(new ModuleDefinition("homes", "Homes", "Personal homes.", ModuleSide.MINECRAFT, true, null));
         registry.register(new ModuleDefinition("economy", "Economy", "Money.", ModuleSide.MINECRAFT, true, null));
-        owners = new CommandOwners(registry, "Minecord");
+        owners = new CommandOwners(registry, "Cubora");
         owners.own("home", "homes");
         owners.own("sethome", "homes");
         owners.own("balance", "economy");
@@ -39,7 +39,7 @@ class CommandOwnersTest {
         assertEquals("homes", owners.owner("home"));
         assertEquals("homes", owners.owner("HOME"));
         assertEquals("homes", owners.owner("/home"));
-        assertEquals("homes", owners.owner("minecord:home"));
+        assertEquals("homes", owners.owner("cubora:home"));
         assertEquals("economy", owners.owner("bal"));
         assertNull(owners.owner("settings"), "unowned commands are always available");
         assertNull(owners.owner("other:home"), "another plugin's namespaced command is not ours");
@@ -56,8 +56,8 @@ class CommandOwnersTest {
 
     @Test
     void hiddenListsDisabledCommandsIncludingAliasesAndNamespacedForms() {
-        List<String> offered = List.of("home", "balance", "bal", "minecord:bal", "settings", "minecord:home");
-        assertEquals(List.of("balance", "bal", "minecord:bal"), owners.hidden(offered, state));
+        List<String> offered = List.of("home", "balance", "bal", "cubora:bal", "settings", "cubora:home");
+        assertEquals(List.of("balance", "bal", "cubora:bal"), owners.hidden(offered, state));
     }
 
     @Test

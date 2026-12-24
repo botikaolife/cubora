@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.mcserver</groupId>
-    <artifactId>minecord</artifactId>
+    <artifactId>cubora</artifactId>
     <version>1.0.0-beta.2</version>
     <name>Cubora</name>
     <packaging>jar</packaging>
@@ -162,7 +162,7 @@
                                     </excludes>
                                 </filter>
                                 <filter>
-                                    <artifact>com.mcserver:minecord</artifact>
+                                    <artifact>com.mcserver:cubora</artifact>
                                     <excludes>
                                         <exclude>me/clip/**</exclude>
                                     </excludes>

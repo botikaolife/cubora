@@ -44,7 +44,7 @@ final class ClanMenus {
     }
 
     private void bye(Player p, String command) {
-        p.chat("/minecord:" + command);
+        p.chat("/cubora:" + command);
         open(p);
     }
 
@@ -103,7 +103,7 @@ final class ClanMenus {
             m.set(33, Items.make(Material.TNT, "§cDisband the clan"), e -> MenuManager.push(p, GroupMenus.confirm("Disband the clan", "This ends the clan for all its members.", q -> {
                 MenuManager.close(q);
                 clans.confirmed(q, "disband " + c.id);
-                q.chat("/minecord:clan disband");
+                q.chat("/cubora:clan disband");
             })));
         } else {
             m.set(33, Items.make(Material.OAK_DOOR, "§cLeave the clan"), e -> MenuManager.push(p, GroupMenus.confirm("Leave the clan", "You leave the clan.", q -> bye(q, "clan leave"))));

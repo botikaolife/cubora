@@ -45,8 +45,8 @@ import java.util.UUID;
  */
 public final class PlotsModule extends LandGuard implements CommandExecutor, TabCompleter {
 
-    public static final String ADMIN = "minecord.plots.admin";
-    public static final String BYPASS = "minecord.plots.bypass";
+    public static final String ADMIN = "cubora.plots.admin";
+    public static final String BYPASS = "cubora.plots.bypass";
 
     private final Plugin plugin;
     private final Database db;

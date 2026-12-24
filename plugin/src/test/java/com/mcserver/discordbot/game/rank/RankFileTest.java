@@ -161,7 +161,7 @@ class RankFileTest {
     @Test
     void aRankOverridesOnlyWhatItLists() {
         RankSet set = load(FILE, new ArrayList<>());
-        Optional<Rank> vip = rank(set, "minecord.rank.vip");
+        Optional<Rank> vip = rank(set, "cubora.rank.vip");
         assertEquals(6, RankLimits.homes(vip, 3));
         assertEquals(1, RankLimits.warmup(vip, 3));
         assertEquals(120, RankLimits.cooldown(vip, "rtp", 300));
@@ -173,9 +173,9 @@ class RankFileTest {
     @Test
     void aListedZeroIsNotUnset() {
         RankSet set = load(FILE, new ArrayList<>());
-        Optional<Rank> vip = rank(set, "minecord.rank.vip");
+        Optional<Rank> vip = rank(set, "cubora.rank.vip");
         assertEquals(0, RankLimits.rtpCostCents(vip, 50), "rtp-cost: 0 makes it free even when config charges");
-        Optional<Rank> mvp = rank(set, "minecord.rank.mvp");
+        Optional<Rank> mvp = rank(set, "cubora.rank.mvp");
         assertEquals(0, RankLimits.warmup(mvp, 3));
         assertEquals(250, RankLimits.rtpCostCents(mvp, 0), "a rank can also charge more than config");
     }
@@ -183,8 +183,8 @@ class RankFileTest {
     @Test
     void highestWeightWinsAndDefaultCatchesTheRest() {
         RankSet set = load(FILE, new ArrayList<>());
-        assertEquals("mvp", rank(set, "minecord.rank.vip", "minecord.rank.mvp").orElseThrow().id());
-        assertEquals("vip", rank(set, "minecord.rank.vip").orElseThrow().id());
+        assertEquals("mvp", rank(set, "cubora.rank.vip", "cubora.rank.mvp").orElseThrow().id());
+        assertEquals("vip", rank(set, "cubora.rank.vip").orElseThrow().id());
         assertEquals("member", rank(set).orElseThrow().id());
         assertEquals(2, RankLimits.homes(rank(set), 3), "the default rank also overrides");
     }
@@ -192,17 +192,17 @@ class RankFileTest {
     @Test
     void unlimitedHomesSurvivePermissionExtras() {
         RankSet set = load(FILE, new ArrayList<>());
-        int base = RankLimits.homes(rank(set, "minecord.rank.mvp"), 3);
+        int base = RankLimits.homes(rank(set, "cubora.rank.mvp"), 3);
         assertEquals(-1, base);
-        assertEquals(-1, HomeStore.resolveLimit(base, false, List.of("minecord.homes.5")));
+        assertEquals(-1, HomeStore.resolveLimit(base, false, List.of("cubora.homes.5")));
     }
 
     @Test
     void homePermissionsStillCountWhenHigherThanTheRank() {
         RankSet set = load(FILE, new ArrayList<>());
-        int base = RankLimits.homes(rank(set, "minecord.rank.vip"), 3);
-        assertEquals(6, HomeStore.resolveLimit(base, false, List.of("minecord.homes.4")));
-        assertEquals(9, HomeStore.resolveLimit(base, false, List.of("minecord.homes.9")));
+        int base = RankLimits.homes(rank(set, "cubora.rank.vip"), 3);
+        assertEquals(6, HomeStore.resolveLimit(base, false, List.of("cubora.homes.4")));
+        assertEquals(9, HomeStore.resolveLimit(base, false, List.of("cubora.homes.9")));
         assertEquals(-1, HomeStore.resolveLimit(base, true, List.of()));
     }
 
@@ -225,10 +225,10 @@ class RankFileTest {
         RankSet set = load(FILE, new ArrayList<>());
         var op = RankLimits.holder(node -> false, node -> true);
         assertEquals("member", set.resolve(op).orElseThrow().id());
-        var vip = RankLimits.holder(node -> node.equals("minecord.rank.vip"), node -> true);
+        var vip = RankLimits.holder(node -> node.equals("cubora.rank.vip"), node -> true);
         assertEquals("vip", set.resolve(vip).orElseThrow().id());
         var denied = RankLimits.holder(node -> true, node -> false); // set to false by the permissions plugin
         assertEquals("member", set.resolve(denied).orElseThrow().id());
-        assertFalse(RankLimits.holder(node -> true, node -> false).test("minecord.rank.vip"));
+        assertFalse(RankLimits.holder(node -> true, node -> false).test("cubora.rank.vip"));
     }
 }

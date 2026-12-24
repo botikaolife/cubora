@@ -1,16 +1,16 @@
 package com.mcserver.discordbot.game.api;
 
 import com.mcserver.discordbot.api.LandGuard;
-import com.mcserver.discordbot.api.MinecordApi;
-import com.mcserver.discordbot.api.MinecordEconomy;
-import com.mcserver.discordbot.api.event.MinecordAchievementEvent;
-import com.mcserver.discordbot.api.event.MinecordClaimEvent;
-import com.mcserver.discordbot.api.event.MinecordEvent;
-import com.mcserver.discordbot.api.event.MinecordGameEventEvent;
-import com.mcserver.discordbot.api.event.MinecordLinkEvent;
-import com.mcserver.discordbot.api.event.MinecordMatchEndEvent;
-import com.mcserver.discordbot.api.event.MinecordModuleEvent;
-import com.mcserver.discordbot.api.event.MinecordPunishmentEvent;
+import com.mcserver.discordbot.api.CuboraApi;
+import com.mcserver.discordbot.api.CuboraEconomy;
+import com.mcserver.discordbot.api.event.CuboraAchievementEvent;
+import com.mcserver.discordbot.api.event.CuboraClaimEvent;
+import com.mcserver.discordbot.api.event.CuboraEvent;
+import com.mcserver.discordbot.api.event.CuboraGameEventEvent;
+import com.mcserver.discordbot.api.event.CuboraLinkEvent;
+import com.mcserver.discordbot.api.event.CuboraMatchEndEvent;
+import com.mcserver.discordbot.api.event.CuboraModuleEvent;
+import com.mcserver.discordbot.api.event.CuboraPunishmentEvent;
 import com.mcserver.discordbot.db.Database;
 import com.mcserver.discordbot.game.GameConfig;
 import com.mcserver.discordbot.game.arena.Match;
@@ -45,8 +45,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-/** The {@code api} module: {@link MinecordApi} as a Bukkit service, and the events other plugins can listen to. */
-public final class ApiModule implements MinecordApi, MinecordEconomy, Listener {
+/** The {@code api} module: {@link CuboraApi} as a Bukkit service, and the events other plugins can listen to. */
+public final class ApiModule implements CuboraApi, CuboraEconomy, Listener {
 
     private static final String LEDGER = "PLUGIN";
     private static final int MAX_REASON = 100;
@@ -76,15 +76,15 @@ public final class ApiModule implements MinecordApi, MinecordEconomy, Listener {
         this.claims = claims;
         this.facts = facts;
         this.outside = outside;
-        modules.onStateChange((id, state) -> send(() -> new MinecordModuleEvent(id, state == ModuleManager.State.RUNNING)));
+        modules.onStateChange((id, state) -> send(() -> new CuboraModuleEvent(id, state == ModuleManager.State.RUNNING)));
     }
 
     public void start() {
-        Bukkit.getServicesManager().register(MinecordApi.class, this, plugin, ServicePriority.Normal);
+        Bukkit.getServicesManager().register(CuboraApi.class, this, plugin, ServicePriority.Normal);
     }
 
     public void stop() {
-        Bukkit.getServicesManager().unregister(MinecordApi.class, this);
+        Bukkit.getServicesManager().unregister(CuboraApi.class, this);
         for (Plugin p : Bukkit.getPluginManager().getPlugins()) if (p != plugin) outside.unguard(p);
     }
 
@@ -101,7 +101,7 @@ public final class ApiModule implements MinecordApi, MinecordEconomy, Listener {
     }
 
     @Override
-    public Optional<MinecordEconomy> economy() {
+    public Optional<CuboraEconomy> economy() {
         return modules.isRunning("economy") ? Optional.of(this) : Optional.empty();
     }
 
@@ -208,34 +208,34 @@ public final class ApiModule implements MinecordApi, MinecordEconomy, Listener {
         return modules.isRunning("api") && settings.getBoolean("api.events");
     }
 
-    private void send(Supplier<MinecordEvent> event) {
+    private void send(Supplier<CuboraEvent> event) {
         if (sending()) Tasks.sync(plugin, () -> Bukkit.getPluginManager().callEvent(event.get()));
     }
 
     public void linked(UUID player, String discordId, boolean linked) {
-        send(() -> new MinecordLinkEvent(player, discordId, linked));
+        send(() -> new CuboraLinkEvent(player, discordId, linked));
     }
 
     public void punished(UUID player, String name, String kind, String by, String reason, Long expiresAt) {
-        send(() -> new MinecordPunishmentEvent(player, name, kind, by, reason, expiresAt));
+        send(() -> new CuboraPunishmentEvent(player, name, kind, by, reason, expiresAt));
     }
 
     public void achieved(UUID player, String id, String title) {
-        send(() -> new MinecordAchievementEvent(player, id, title));
+        send(() -> new CuboraAchievementEvent(player, id, title));
     }
 
     public void gameEvent(GameEvent e, boolean started) {
-        send(() -> new MinecordGameEventEvent(e.id, e.type.id(), e.title, started));
+        send(() -> new CuboraGameEventEvent(e.id, e.type.id(), e.title, started));
     }
 
     public void matchPlayed(Match.Result r) {
-        if (r.decided()) send(() -> new MinecordMatchEndEvent(r.arena().name, r.arena().game.id(), List.copyOf(r.standing().winners())));
+        if (r.decided()) send(() -> new CuboraMatchEndEvent(r.arena().name, r.arena().game.id(), List.copyOf(r.standing().winners())));
     }
 
     /** False when another plugin stopped the claim. Main thread. */
     public boolean mayClaim(Player player, Chunk chunk) {
         if (!sending()) return true;
-        MinecordClaimEvent e = new MinecordClaimEvent(player, chunk);
+        CuboraClaimEvent e = new CuboraClaimEvent(player, chunk);
         Bukkit.getPluginManager().callEvent(e);
         return !e.isCancelled();
     }

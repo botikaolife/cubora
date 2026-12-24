@@ -71,7 +71,7 @@ class RankViewTest {
 
     @Test
     void homesLimitComesFromTheCallerSoPermissionExtrasShow() {
-        // The rank says 6 but a minecord.homes.12 permission makes it 12: the caller passes what /sethome enforces.
+        // The rank says 6 but a cubora.homes.12 permission makes it 12: the caller passes what /sethome enforces.
         assertEquals("Homes: 12", RankView.effective(rank("vip"), 12, BASE).get(0));
         assertEquals("Homes: unlimited", RankView.effective(rank("mvp"), -1, BASE).get(0));
     }

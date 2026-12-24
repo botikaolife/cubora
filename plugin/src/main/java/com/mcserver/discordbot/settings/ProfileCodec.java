@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.settings;
 
+import com.mcserver.discordbot.OldName;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -48,7 +49,7 @@ public final class ProfileCodec {
 
     public static String encode(ServerProfile profile) {
         Map<String, Object> root = new LinkedHashMap<>();
-        root.put("minecord-profile", FORMAT);
+        root.put("cubora-profile", FORMAT);
         root.put("id", profile.id());
         root.put("name", profile.name());
         root.put("description", profile.description());
@@ -80,8 +81,8 @@ public final class ProfileCodec {
         } catch (YAMLException e) {
             throw new SettingException("That file is not valid YAML.");
         }
-        if (!(loaded instanceof Map<?, ?> root) || !(root.get("minecord-profile") instanceof Number format)) {
-            throw new SettingException("That file is not a Cubora profile (minecord-profile: 1 is missing).");
+        if (!(loaded instanceof Map<?, ?> root) || !(root.get(root.containsKey(OldName.PROFILE) ? OldName.PROFILE : "cubora-profile") instanceof Number format)) {
+            throw new SettingException("That file is not a Cubora profile (cubora-profile: 1 is missing).");
         }
         if (format.intValue() != FORMAT) {
             throw new SettingException("That profile uses format " + format + "; this version reads format " + FORMAT + ".");

@@ -97,7 +97,7 @@ class ModuleGuideTest {
             for (String node : ModuleGuide.find(id).permissions()) {
                 assertTrue(perms.containsKey(node), id + ": " + node + " is not declared in plugin.yml");
             }
-            for (String pattern : ModuleGuide.find(id).patterns()) assertTrue(pattern.startsWith("minecord."), pattern);
+            for (String pattern : ModuleGuide.find(id).patterns()) assertTrue(pattern.startsWith("cubora."), pattern);
         }
     }
 
@@ -129,7 +129,7 @@ class ModuleGuideTest {
         assertEquals("Homes (homes): on", homes.get(0));
         assertTrue(homes.get(1).contains("/sethome"));
         assertTrue(homes.contains("  gameplay.homes.default-limit = 5"));
-        assertTrue(homes.contains("  minecord.homes.unlimited"));
+        assertTrue(homes.contains("  cubora.homes.unlimited"));
         assertTrue(homes.contains("Kept when switched off (never deleted):"));
 
         List<String> tpa = ModuleGuide.text("Teleport requests", false, ModuleGuide.find("tpa"), key -> null);

@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * Typed access to the {@code gameplay:} section of config.yml. Values are read on every call,
- * so {@code /minecord reload} applies without restarting.
+ * so {@code /cubora reload} applies without restarting.
  *
  * <p>The feature switches ({@code homesEnabled()} and friends) come from the shared {@link SettingsService}, which
  * falls back to the old {@code gameplay.<x>.enabled} config.yml paths. A switch changed at runtime therefore

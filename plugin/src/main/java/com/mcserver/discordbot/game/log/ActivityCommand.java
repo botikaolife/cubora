@@ -28,7 +28,7 @@ import java.util.function.BiConsumer;
  */
 public final class ActivityCommand implements CommandExecutor, TabCompleter {
 
-    public static final String PERMISSION = "minecord.activity";
+    public static final String PERMISSION = "cubora.activity";
 
     private final Plugin plugin;
     private final Database db;

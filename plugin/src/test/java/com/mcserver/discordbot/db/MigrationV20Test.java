@@ -14,7 +14,7 @@ class MigrationV20Test {
 
     @Test
     void upgradesAV19DatabaseAndKeepsItsData() throws Exception {
-        File file = new File(Files.createTempDirectory("minecord-v20").toFile(), "minecord.db");
+        File file = new File(Files.createTempDirectory("cubora-v20").toFile(), "cubora.db");
         try (Connection c = new org.sqlite.JDBC().connect("jdbc:sqlite:" + file.getAbsolutePath(), new Properties());
              Statement st = c.createStatement()) {
             for (int i = 0; i < 19; i++) for (String sql : Migrations.STEPS.get(i)) st.execute(sql);

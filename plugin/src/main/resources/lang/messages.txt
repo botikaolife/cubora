@@ -731,9 +731,9 @@ menus.yml could not be read. The menus from before stay in use; see the console.
 Menus: §f{1}§7. Open one with /menu <name>.
 Mine {1} is gone.
 Mine {1} was refilled.
-Minecord help
-Minecord settings
-Minecord setup
+Cubora help
+Cubora settings
+Cubora setup
 minecraft:block.note_block.hat
 Mines
 Mines are marked by hand: /mine help.
@@ -1006,7 +1006,7 @@ Players can't sell here
 Players get your sounds when they join ({1} KB). /sounds reload sends a changed pack.
 Players sell {1} for {2}
 Players who were never here can't join for {1}. Everyone else can. A restart also opens the door.
-Players without one of these get {1}. Your own wording goes in plugins/Minecord/lang/.
+Players without one of these get {1}. Your own wording goes in plugins/Cubora/lang/.
 Players {1} to {2}, time {3} seconds, spawns {4}{5}, kit {6}{7}{8}{9}{10}
 players.
 Playtime: §f{1}
@@ -1188,7 +1188,7 @@ Show which special rules each world has
 Show who owns this chunk and your claims
 Show your or another player's balance
 Show your rank and the limits it gives you
-Shown for reading. Edit gameplay: in config.yml, then run /minecord reload.
+Shown for reading. Edit gameplay: in config.yml, then run /cubora reload.
 Shown in chat
 signed up
 Signed up: {1}{2}.
@@ -1377,7 +1377,7 @@ The check could not be done. The console says why.
 The chest is full.
 The chest of this shop is gone, so the shop is closed.
 The clan bank needs the economy, which is off on this server.
-The database from before is in plugins/Minecord/datamove. Delete it when you are happy with the result.
+The database from before is in plugins/Cubora/datamove. Delete it when you are happy with the result.
 The Discord bot is in no Discord server yet. Invite it first.
 The Discord bot is not connected right now.
 The Discord bot is not connected.
@@ -1735,7 +1735,7 @@ Usage: /menu {1} {2} <{3}{4}
 Usage: /messages [status | find <word> | reload]
 Usage: /messages find <word>
 Usage: /mine setrank <player> <rank> [prestige]
-Usage: /minecord <reload|check|report>
+Usage: /cubora <reload|check|report>
 Usage: /modhistory <player>
 Usage: /msg <player> <message>
 Usage: /mute <player> [length] [reason...]  (length: 30m, 12h, 7d, 1w or perm)
@@ -1859,9 +1859,9 @@ Write the time like 30m, 12h, 30d or 4w, or leave it out for forever.
 Write what a click does: {1}.
 Write yes or no.
 Written by {1}
-Written to plugins/Minecord/datamove/{1}: {2}.
-Written to plugins/Minecord/profiles/{1}.
-Written to plugins/Minecord/{1}. It has no token, names, addresses or ids in it. Read it before you share it.
+Written to plugins/Cubora/datamove/{1}: {2}.
+Written to plugins/Cubora/profiles/{1}.
+Written to plugins/Cubora/{1}. It has no token, names, addresses or ids in it. Read it before you share it.
 Wrote a banknote for {1}. You have {2} left.
 Yes
 You already asked {1}. They can answer whenever they are online.

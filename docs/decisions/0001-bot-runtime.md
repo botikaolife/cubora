@@ -8,7 +8,7 @@ The repository already contains a Java/JDA Discord bot integrated with the Paper
 
 ## Decision
 
-Keep Java + JDA and the embedded bot as the default deployment. One MineCord plugin jar hosts the Minecraft integration and Discord bot, using the server owner's bot token. The default installation does not require a separate bot host, web service, dashboard or shared MineCord account.
+Keep Java + JDA and the embedded bot as the default deployment. One Cubora plugin jar hosts the Minecraft integration and Discord bot, using the server owner's bot token. The default installation does not require a separate bot host, web service, dashboard or shared Cubora account.
 
 ## Consequences
 

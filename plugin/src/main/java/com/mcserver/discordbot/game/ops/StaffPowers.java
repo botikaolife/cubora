@@ -10,11 +10,11 @@ import java.util.function.Predicate;
 final class StaffPowers {
 
     static final String OP = "op";
-    private static final String PREFIX = "minecord.";
+    private static final String PREFIX = "cubora.";
     /** Permissions that are off for normal players but only make playing nicer. */
     private static final List<String> PERKS = List.of(".bypass-", ".unlimited", ".free", "chat.colour", "chatfilter.bypass", "social.nick.colour", "backpack.large", ".exempt",
             "teleport.unsafe", "social.msg.bypass", "protection.bypass");
-    private static final List<String> PERK_NODES = List.of("minecord.*", "minecord.kit.*", "minecord.social.nick");
+    private static final List<String> PERK_NODES = List.of("cubora.*", "cubora.kit.*", "cubora.social.nick");
 
     private StaffPowers() { }
 

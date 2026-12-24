@@ -49,7 +49,7 @@ public final class ScriptRunner {
 
     /** Things started by a run, that start another run, and so on: this many deep, then it is a loop. */
     public static final int MAX_DEPTH = 4;
-    public static final String STAFF = "minecord.automation.notify";
+    public static final String STAFF = "cubora.automation.notify";
     private static final int MAX_ACTIVE = 1000;
 
     /** Posts on Discord. {@code done} gets null, or why it did not work, on any thread. */

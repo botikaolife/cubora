@@ -56,7 +56,7 @@ class LinkPromptTest {
 
     @Test
     void skipSurvivesReopeningTheDatabaseFile() throws Exception {
-        java.io.File file = java.io.File.createTempFile("minecord-test", ".db");
+        java.io.File file = java.io.File.createTempFile("cubora-test", ".db");
         file.deleteOnExit();
         UUID uuid = UUID.randomUUID();
         try (Database db = Database.open(file)) {

@@ -37,7 +37,7 @@ class BetaRulesTest {
         assertNull(AdminRules.speed("11"));
         assertNull(AdminRules.speed("fast"));
         assertEquals("adminutils.fly", AdminRules.key("fly"));
-        assertEquals("minecord.adminutils.heal.others", AdminRules.othersPermission("heal"));
+        assertEquals("cubora.adminutils.heal.others", AdminRules.othersPermission("heal"));
     }
 
     @Test
@@ -92,7 +92,7 @@ class BetaRulesTest {
 
     @Test
     void staffLevelsAndRestartWarnings() {
-        assertEquals(3, StaffRules.level(p -> p.equals("minecord.staff.level.3") || p.equals("minecord.staff.level.1")));
+        assertEquals(3, StaffRules.level(p -> p.equals("cubora.staff.level.3") || p.equals("cubora.staff.level.1")));
         assertEquals(0, StaffRules.level(p -> false));
         assertTrue(StaffRules.outranks(true, false, 0, 10), "console always");
         assertFalse(StaffRules.outranks(false, true, 10, 0), "never yourself");

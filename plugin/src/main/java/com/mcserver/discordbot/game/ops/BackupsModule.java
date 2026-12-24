@@ -40,9 +40,9 @@ import java.util.function.Consumer;
  */
 public final class BackupsModule implements CommandExecutor, TabCompleter {
 
-    public static final String PERMISSION = "minecord.backups";
+    public static final String PERMISSION = "cubora.backups";
     /** Deleting a backup, and putting one back. */
-    public static final String RESTORE = "minecord.backups.restore";
+    public static final String RESTORE = "cubora.backups.restore";
     private static final long GB = 1024L * 1024 * 1024;
     private static final long RETRY_SECONDS = 3600;
     private static final long SETTLE_MILLIS = 5000;
@@ -85,7 +85,7 @@ public final class BackupsModule implements CommandExecutor, TabCompleter {
         String folder = config.string("backups.folder", "").strip();
         files = new BackupFiles(data, folder.isEmpty() ? data.resolve("backups") : Path.of(folder).toAbsolutePath());
         worker = Executors.newSingleThreadExecutor(r -> {
-            Thread t = new Thread(r, "Minecord-Backup");
+            Thread t = new Thread(r, "Cubora-Backup");
             t.setDaemon(true);
             t.setPriority(Thread.MIN_PRIORITY);
             return t;
@@ -117,7 +117,7 @@ public final class BackupsModule implements CommandExecutor, TabCompleter {
         long now = now();
         if (every <= 0 || working != null || now - failedAt < RETRY_SECONDS) return;
         long last = known.stream().filter(Info::automatic).mapToLong(Info::at).max().orElse(0);
-        if (now - last >= every) make(BackupFiles.AUTO, "minecord", "", settings.getBoolean("backups.worlds"), said -> { });
+        if (now - last >= every) make(BackupFiles.AUTO, "cubora", "", settings.getBoolean("backups.worlds"), said -> { });
     }
 
     public List<Info> known() {

@@ -12,7 +12,7 @@ import java.util.logging.Level;
 /**
  * What keeps the activity log running while its module is on: it gives {@link LogService} the config values, and it
  * removes rows older than the retention age once at start, every {@link LogRules#PRUNE_INTERVAL_HOURS} hours and
- * again after {@code /minecord reload}. All of this is on the main thread except the database work, which goes to
+ * again after {@code /cubora reload}. All of this is on the main thread except the database work, which goes to
  * the database thread. Switching the module off stops the timer and deletes nothing.
  */
 public final class LogRuntime {
@@ -47,7 +47,7 @@ public final class LogRuntime {
         }
     }
 
-    /** {@code /minecord reload}: apply the new values and remove rows a shorter retention has made too old. */
+    /** {@code /cubora reload}: apply the new values and remove rows a shorter retention has made too old. */
     public void reload() {
         if (pruneTask == null) return; // module off: start() reads the config when it is switched on
         applyConfig();

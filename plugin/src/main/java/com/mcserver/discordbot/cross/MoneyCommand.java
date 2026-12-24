@@ -187,7 +187,7 @@ public final class MoneyCommand implements CrossCommand, SlashCapable, Interacti
         String online = ctx.bridge.callSyncBlocking(() -> {
             Player payer = Bukkit.getPlayer(o.from().uuid());
             // The /pay permission can only be read while the player is online.
-            if (payer != null && !payer.hasPermission("minecord.pay")) return "You don't have permission to pay players on the Minecraft server.";
+            if (payer != null && !payer.hasPermission("cubora.pay")) return "You don't have permission to pay players on the Minecraft server.";
             if (payer == null && !ctx.setting("discordmoney.pay-offline")) return "Join the Minecraft server first; paying while you are offline is switched off.";
             if (receiverMustBeOnline && Bukkit.getPlayer(o.to().uuid()) == null) return "That player must be online to receive money.";
             return "";

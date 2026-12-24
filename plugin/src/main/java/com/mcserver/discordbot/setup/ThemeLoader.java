@@ -30,7 +30,7 @@ import java.util.regex.Pattern;
 /**
  * Reads the themes of {@code /setup}. A theme is one JSON file: usually a {@link Look} (names, emojis, colours), or a
  * whole layout with its own {@code roles} and {@code categories}. The shipped ones are read from the jar, so an update
- * brings new ones; files in {@code plugins/Minecord/themes/} are added, and one with a shipped id replaces it. A
+ * brings new ones; files in {@code plugins/Cubora/themes/} are added, and one with a shipped id replaces it. A
  * broken file is skipped with a warning and never stops the plugin.
  */
 public final class ThemeLoader {

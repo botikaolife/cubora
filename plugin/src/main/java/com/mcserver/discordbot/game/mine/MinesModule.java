@@ -58,7 +58,7 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class MinesModule implements Listener, CommandExecutor, TabCompleter {
 
-    public static final String ADMIN = "minecord.mines.admin";
+    public static final String ADMIN = "cubora.mines.admin";
 
     private static final List<String> STAFF = List.of("pos1", "pos2", "selection", "create", "delete", "fill", "rank", "timer", "setspawn", "refill", "info", "setrank", "help");
 

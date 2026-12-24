@@ -29,7 +29,7 @@ import java.util.UUID;
  */
 public final class HardcoreModule extends LifeModule {
 
-    public static final String ADMIN = "minecord.lives.admin";
+    public static final String ADMIN = "cubora.lives.admin";
 
     private final Confirm confirm = new Confirm();
 
@@ -111,7 +111,7 @@ public final class HardcoreModule extends LifeModule {
             return;
         }
         if (!Toggles.on(settings, sender, "hardcore.give", "Giving lives")) return;
-        if (!sender.hasPermission("minecord.lives.give")) {
+        if (!sender.hasPermission("cubora.lives.give")) {
             Msg.err(sender, "You don't have permission.");
             return;
         }

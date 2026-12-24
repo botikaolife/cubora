@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.game.hunt;
 
+import com.mcserver.discordbot.OldName;
 import com.mcserver.discordbot.compat.ServerCompat;
 import com.mcserver.discordbot.game.audit.AuditLog;
 import com.mcserver.discordbot.game.gui.Items;
@@ -71,8 +72,8 @@ import java.util.stream.Stream;
  */
 public final class ManhuntModule implements Listener, CommandExecutor, TabCompleter {
 
-    public static final String USE = "minecord.manhunt";
-    public static final String MANAGE = "minecord.manhunt.manage";
+    public static final String USE = "cubora.manhunt";
+    public static final String MANAGE = "cubora.manhunt.manage";
 
     private static final int TICKS = 20;
     /** Seconds everyone has to arrive with their items of this world. */
@@ -491,7 +492,7 @@ public final class ManhuntModule implements Listener, CommandExecutor, TabComple
     // ---- the compass
 
     private boolean isCompass(ItemStack item) {
-        return item != null && item.getType() == Material.COMPASS && item.hasItemMeta() && item.getItemMeta().getPersistentDataContainer().has(compassKey, PersistentDataType.BYTE);
+        return item != null && item.getType() == Material.COMPASS && item.hasItemMeta() && OldName.has(item.getItemMeta().getPersistentDataContainer(), compassKey, PersistentDataType.BYTE);
     }
 
     private ItemStack compass(Player p) {

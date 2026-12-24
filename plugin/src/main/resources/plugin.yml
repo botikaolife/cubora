@@ -1,4 +1,4 @@
-name: Minecord
+name: Cubora
 version: '${project.version}'
 main: com.mcserver.discordbot.DiscordBotPlugin
 api-version: '1.20'
@@ -12,1466 +12,1466 @@ commands:
     description: "Cubora command help"
     usage: "/help [topic|chat]"
     aliases: [mhelp]
-    permission: minecord.help
+    permission: cubora.help
   link:
     description: "Link your Minecraft account to Discord (no code = get one, a code from /link in Discord, or skip = stop asking)"
     usage: /link [code|skip]
-    permission: minecord.link
+    permission: cubora.link
   incall:
     description: "See who is in a Discord voice call"
     usage: /incall
   unlink:
     description: "Remove the link between your Minecraft account and Discord"
     usage: /unlink
-    permission: minecord.unlink
+    permission: cubora.unlink
   pvp:
     description: "Turn your PvP on or off (ops can also set it for another player)"
     usage: /pvp [on|off] [player]
-    permission: minecord.pvp
+    permission: cubora.pvp
 
   sethome:
     description: "Set a home at your location"
     usage: "/sethome [name]"
-    permission: minecord.homes
+    permission: cubora.homes
   home:
     description: "Teleport to one of your homes"
     usage: "/home [name]"
-    permission: minecord.homes
+    permission: cubora.homes
   homes:
     description: "List or open your homes"
     usage: "/homes"
-    permission: minecord.homes
+    permission: cubora.homes
   delhome:
     description: "Delete one of your homes"
     usage: "/delhome <name>"
-    permission: minecord.homes
+    permission: cubora.homes
   renamehome:
     description: "Rename one of your homes"
     usage: "/renamehome <old> <new>"
-    permission: minecord.homes
+    permission: cubora.homes
   warp:
     description: "Teleport to a warp or open the warp menu"
     usage: "/warp [name]"
-    permission: minecord.warp
+    permission: cubora.warp
   warps:
     description: "Open the warp menu"
     usage: "/warps"
-    permission: minecord.warp
+    permission: cubora.warp
   setwarp:
     description: "Create or move a warp"
     usage: "/setwarp <name> [icon]"
-    permission: minecord.warp.set
+    permission: cubora.warp.set
   delwarp:
     description: "Delete a warp"
     usage: "/delwarp <name>"
-    permission: minecord.warp.set
+    permission: cubora.warp.set
   spawn:
     description: "Teleport to the server spawn"
     usage: "/spawn"
-    permission: minecord.spawn
+    permission: cubora.spawn
   setspawn:
     description: "Set the server spawn to your location"
     usage: "/setspawn"
-    permission: minecord.setspawn
+    permission: cubora.setspawn
   tpa:
     description: "Ask to teleport to a player"
     usage: "/tpa <player>"
-    permission: minecord.tpa
+    permission: cubora.tpa
   tpahere:
     description: "Ask a player to teleport to you"
     usage: "/tpahere <player>"
-    permission: minecord.tpa
+    permission: cubora.tpa
   tpaccept:
     description: "Accept a teleport request"
     usage: "/tpaccept [player]"
-    permission: minecord.tpa
+    permission: cubora.tpa
   tpdeny:
     description: "Deny a teleport request"
     usage: "/tpdeny [player]"
-    permission: minecord.tpa
+    permission: cubora.tpa
   tpcancel:
     description: "Cancel your teleport request or pending teleport"
     usage: "/tpcancel"
-    permission: minecord.tpa
+    permission: cubora.tpa
   back:
     description: "Return to your previous location"
     usage: "/back"
-    permission: minecord.back
+    permission: cubora.back
   rtp:
     description: "Teleport to a random safe location"
     usage: "/rtp"
     aliases: [wild]
-    permission: minecord.rtp
+    permission: cubora.rtp
   balance:
     description: "Show your or another player's balance"
     usage: "/balance [player]"
     aliases: [bal, money]
-    permission: minecord.balance
+    permission: cubora.balance
   pay:
     description: "Pay another player"
     usage: "/pay <player> <amount>"
-    permission: minecord.pay
+    permission: cubora.pay
   baltop:
     description: "Richest players"
     usage: "/baltop [page]"
     aliases: [balancetop]
-    permission: minecord.balance
+    permission: cubora.balance
   eco:
     description: "Admin: give, take, set or reset a balance"
     usage: "/eco <give|take|set|reset> <player> [amount]"
-    permission: minecord.eco
+    permission: cubora.eco
   transactions:
     description: "Your recent money transactions"
     usage: "/transactions [page]"
     aliases: [history]
-    permission: minecord.balance
+    permission: cubora.balance
   ecolog:
     description: "Admin: a player's money history"
     usage: "/ecolog <player> [page]"
-    permission: minecord.eco.log
+    permission: cubora.eco.log
   trade:
     description: "Trade items and money safely with another player"
     usage: "/trade <player|accept|deny|cancel|money>"
-    permission: minecord.trade
+    permission: cubora.trade
   kit:
     description: "Claim a kit"
     usage: "/kit [name] | set <name> | add <name> <item> [amount] | remove <name> <item> | show <name> | join <name> <on|off>"
-    permission: minecord.kit
+    permission: cubora.kit
   kits:
     description: "Browse kits"
     usage: "/kits"
-    permission: minecord.kit
+    permission: cubora.kit
   ranks:
     description: "Show your rank and the limits it gives you"
     usage: "/ranks"
-    permission: minecord.ranks
+    permission: cubora.ranks
   profile:
     description: "Show a player's profile"
     usage: "/profile [player]"
-    permission: minecord.profile
+    permission: cubora.profile
   stats:
     description: "Show a player's statistics"
     usage: "/stats [player]"
-    permission: minecord.profile
+    permission: cubora.profile
   playtime:
     description: "Show playtime, or /playtime top"
     usage: "/playtime [player|top]"
     aliases: [pt]
-    permission: minecord.profile
+    permission: cubora.profile
   seen:
     description: "When a player was last online"
     usage: "/seen <player>"
-    permission: minecord.profile
-  minecord:
+    permission: cubora.profile
+  cubora:
     description: "Cubora administration"
-    usage: "/minecord <reload|check|report>"
-    permission: minecord.admin
+    usage: "/cubora <reload|check|report>"
+    permission: cubora.admin
   settings:
     description: "Turn Cubora features on or off and change their numbers"
     usage: "/settings [list [module]|set <key> <value>|reset <key>|discord]"
-    permission: minecord.settings
+    permission: cubora.settings
   setup:
     description: "Guided setup: choose which Minecraft features this server uses"
     usage: "/setup [status|presets|apply <preset>|module <module>|reset]"
-    permission: minecord.setup
+    permission: cubora.setup
   mute:
     description: "Mute a player in Minecraft chat (length like 30m, 12h, 7d or perm)"
     usage: "/mute <player> [length] [reason...]"
-    permission: minecord.mute
+    permission: cubora.mute
   unmute:
     description: "Lift every mute a player has"
     usage: "/unmute <player>"
-    permission: minecord.unmute
+    permission: cubora.unmute
   warn:
     description: "Warn a player; the warning stays on their record until it is revoked"
     usage: "/warn <player> [reason...]"
-    permission: minecord.warn
+    permission: cubora.warn
   punishments:
     description: "Show a player's mutes and warnings, or revoke one by its number"
     usage: "/punishments <player> | /punishments revoke <id>"
-    permission: minecord.punishments
+    permission: cubora.punishments
   freeze:
     description: "Freeze a player who is online: they cannot move away, use commands, build or fight until unfrozen"
     usage: "/freeze <player>"
-    permission: minecord.freeze
+    permission: cubora.freeze
   unfreeze:
     description: "End a freeze"
     usage: "/unfreeze <player>"
-    permission: minecord.unfreeze
+    permission: cubora.unfreeze
   kitreset:
     description: "Let a player claim a kit again (a kit name, or all)"
     usage: "/kitreset <player> <kit|all>"
-    permission: minecord.kitreset
+    permission: cubora.kitreset
   activity:
     description: "Show a player's recent joins, quits, deaths and logged commands"
     usage: "/activity <player>"
-    permission: minecord.activity
+    permission: cubora.activity
   announcements:
     description: "Show the automatic announcements, or send the next one now"
     usage: "/announcements [status|list|now]"
-    permission: minecord.announcements
+    permission: cubora.announcements
   protection:
     description: "Show what spawn protection stops"
     usage: "/protection [status]"
-    permission: minecord.protection
+    permission: cubora.protection
 
   fly:
     description: "Toggle flying for yourself or another player"
     usage: "/fly [player]"
-    permission: minecord.adminutils.fly
+    permission: cubora.adminutils.fly
   gamemode:
     description: "Change game mode"
     usage: "/gamemode <survival|creative|adventure|spectator> [player]"
     aliases: [gm]
-    permission: minecord.adminutils.gamemode
+    permission: cubora.adminutils.gamemode
   heal:
     description: "Restore health, hunger and put out fire"
     usage: "/heal [player]"
-    permission: minecord.adminutils.heal
+    permission: cubora.adminutils.heal
   feed:
     description: "Fill hunger"
     usage: "/feed [player]"
-    permission: minecord.adminutils.feed
+    permission: cubora.adminutils.feed
   god:
     description: "Toggle invulnerability"
     usage: "/god [player]"
-    permission: minecord.adminutils.god
+    permission: cubora.adminutils.god
   speed:
     description: "Set walking or flying speed (1-10)"
     usage: "/speed <1-10> [walk|fly] [player]"
-    permission: minecord.adminutils.speed
+    permission: cubora.adminutils.speed
   repair:
     description: "Repair the item in your hand, or everything"
     usage: "/repair [all]"
-    permission: minecord.adminutils.repair
+    permission: cubora.adminutils.repair
   hat:
     description: "Wear the item in your hand"
     usage: "/hat"
-    permission: minecord.adminutils.hat
+    permission: cubora.adminutils.hat
   workbench:
     description: "Open a crafting table"
     usage: "/workbench"
     aliases: [craft, wb]
-    permission: minecord.adminutils.workbench
+    permission: cubora.adminutils.workbench
   anvil:
     description: "Open an anvil"
     usage: "/anvil"
-    permission: minecord.adminutils.anvil
+    permission: cubora.adminutils.anvil
   enderchest:
     description: "Open your ender chest, or another player's"
     usage: "/enderchest [player]"
     aliases: [ec]
-    permission: minecord.adminutils.enderchest
+    permission: cubora.adminutils.enderchest
   invsee:
     description: "Look into an online player's inventory"
     usage: "/invsee <player>"
-    permission: minecord.adminutils.invsee
+    permission: cubora.adminutils.invsee
   near:
     description: "List players near you"
     usage: "/near"
-    permission: minecord.adminutils.near
+    permission: cubora.adminutils.near
   tpto:
     description: "Teleport straight to a player (staff)"
     usage: "/tpto <player>"
-    permission: minecord.adminutils.tpto
+    permission: cubora.adminutils.tpto
   tphere:
     description: "Bring a player to you (staff)"
     usage: "/tphere <player>"
-    permission: minecord.adminutils.tphere
+    permission: cubora.adminutils.tphere
   sky:
     description: "Set the time of day or the weather, with a menu"
     usage: "/sky [day|noon|evening|night|sun|rain|thunder] [world]"
-    permission: minecord.adminutils.sky
+    permission: cubora.adminutils.sky
   msg:
     description: "Send a private message"
     usage: "/msg <player> <message>"
     aliases: [m, tell, w, whisper, pm]
-    permission: minecord.social.msg
+    permission: cubora.social.msg
   reply:
     description: "Reply to your last private message"
     usage: "/reply <message>"
     aliases: [r]
-    permission: minecord.social.msg
+    permission: cubora.social.msg
   ignore:
     description: "Ignore a player, or list who you ignore"
     usage: "/ignore [player|list]"
-    permission: minecord.social.ignore
+    permission: cubora.social.ignore
   nick:
     description: "Set or remove a nickname"
     usage: "/nick <nickname|off> [player]"
-    permission: minecord.social.nick
+    permission: cubora.social.nick
   socialspy:
     description: "See private messages between other players"
     usage: "/socialspy"
-    permission: minecord.social.socialspy
+    permission: cubora.social.socialspy
   msgtoggle:
     description: "Stop or start receiving private messages"
     usage: "/msgtoggle"
-    permission: minecord.social.msg
+    permission: cubora.social.msg
   mail:
     description: "Send and read offline mail"
     usage: "/mail send <player> <text> | /mail read | /mail clear"
-    permission: minecord.mail
+    permission: cubora.mail
   channel:
     description: "Switch between global and local chat"
     usage: "/channel [global|local]"
     aliases: [ch]
-    permission: minecord.chat.channel
+    permission: cubora.chat.channel
   vanish:
     description: "Hide from players who cannot see vanished staff"
     usage: "/vanish"
     aliases: [v]
-    permission: minecord.staff.vanish
+    permission: cubora.staff.vanish
   staffchat:
     description: "Talk to staff only, or toggle staff chat mode"
     usage: "/staffchat [message]"
     aliases: [sc]
-    permission: minecord.staff.chat
+    permission: cubora.staff.chat
   maintenance:
     description: "Turn maintenance mode on or off"
     usage: "/maintenance [on|off]"
-    permission: minecord.staff.maintenance
+    permission: cubora.staff.maintenance
   restartwarn:
     description: "Warn players and restart after a countdown"
     usage: "/restartwarn <time> [reason] | cancel"
-    permission: minecord.staff.restart
+    permission: cubora.staff.restart
   wlrequests:
     description: "Review whitelist requests"
     usage: "/wlrequests [list] | approve <name> | deny <name>"
-    permission: minecord.staff.whitelist
+    permission: cubora.staff.whitelist
   kick:
     description: "Kick an online player"
     usage: "/kick <player> [reason...]"
-    permission: minecord.kick
+    permission: cubora.kick
   ban:
     description: "Ban a player permanently"
     usage: "/ban <player> [reason...]"
-    permission: minecord.ban
+    permission: cubora.ban
   tempban:
     description: "Ban a player for a time"
     usage: "/tempban <player> <length> [reason...]"
-    permission: minecord.ban
+    permission: cubora.ban
   unban:
     description: "Lift a ban"
     usage: "/unban <player>"
-    permission: minecord.unban
+    permission: cubora.unban
   modhistory:
     description: "Show a player's mutes, warnings, bans and kicks"
     usage: "/modhistory <player>"
     aliases: [mh]
-    permission: minecord.punishments
+    permission: cubora.punishments
   report:
     description: "Report a player to staff"
     usage: "/report <player> <what happened>"
-    permission: minecord.report
+    permission: cubora.report
   reports:
     description: "Review player reports"
     usage: "/reports [list] | view <id> | claim <id> | close <id> <resolution> | tp <id>"
-    permission: minecord.reports.staff
+    permission: cubora.reports.staff
   appeal:
     description: "Appeal one of your punishments"
     usage: "/appeal <case> <text>"
-    permission: minecord.appeal
+    permission: cubora.appeal
   appeals:
     description: "Review appeals"
     usage: "/appeals [list] | accept <id> [note] | deny <id> [note]"
-    permission: minecord.appeals.review
+    permission: cubora.appeals.review
   claim:
     description: "Claim the chunk you stand in"
     usage: "/claim"
-    permission: minecord.claims
+    permission: cubora.claims
   unclaim:
     description: "Give up the chunk you stand in"
     usage: "/unclaim"
-    permission: minecord.claims
+    permission: cubora.claims
   trust:
     description: "Let a player build on all your claims"
     usage: "/trust <player>"
-    permission: minecord.claims
+    permission: cubora.claims
   untrust:
     description: "Take back a player's access to your claims"
     usage: "/untrust <player>"
-    permission: minecord.claims
+    permission: cubora.claims
   claims:
     description: "Show who owns this chunk and your claims"
     usage: "/claims"
-    permission: minecord.claims
+    permission: cubora.claims
   claimflag:
     description: "Allow pvp, explosions or public containers on your claims"
     usage: "/claimflag <pvp|explosions|containers> <on|off>"
-    permission: minecord.claims
+    permission: cubora.claims
   blocklog:
     description: "Block history: inspect, lookup and rollback"
     usage: "/blocklog inspect | lookup <player> [time] | rollback <player> <time> [radius] | confirm"
     aliases: [bl]
-    permission: minecord.blocklog
+    permission: cubora.blocklog
   audit:
     description: "Show the staff audit trail"
     usage: "/audit [player]"
-    permission: minecord.audit
+    permission: cubora.audit
   daily:
     description: "Claim your daily reward or see the longest streaks"
     usage: "/daily [top]"
-    permission: minecord.daily
+    permission: cubora.daily
   withdraw:
     description: "Turn money into a banknote"
     usage: "/withdraw <amount>"
     aliases: [banknote]
-    permission: minecord.banknote
+    permission: cubora.banknote
   shop:
     description: "Open the server shop"
     usage: "/shop"
-    permission: minecord.shop
+    permission: cubora.shop
   sell:
     description: "Sell the item in your hand, or everything the shop buys"
     usage: "/sell hand|all"
-    permission: minecord.shop.sell
+    permission: cubora.shop.sell
   bounty:
     description: "Place, list, check or cancel bounties"
     usage: "/bounty set <player> <amount> | list | check <player> | cancel <player>"
-    permission: minecord.bounty
+    permission: cubora.bounty
   collect:
     description: "Collect items waiting in your delivery box"
     usage: "/collect"
   bank:
     description: "Your bank account: deposit, withdraw, interest"
     usage: "/bank [deposit|withdraw <amount|all>] | /bank top"
-    permission: minecord.bank
+    permission: cubora.bank
   ah:
     description: "The auction house"
     usage: "/ah | sell <price> | auction <start> [hours] | bid <id> <amount> | cancel <id> | mine"
     aliases: [auction, auctionhouse]
-    permission: minecord.auction
+    permission: cubora.auction
   jobs:
     description: "Join jobs and earn money and levels"
     usage: "/jobs [list | join <job> | leave <job> | stats | top <job>]"
-    permission: minecord.jobs
+    permission: cubora.jobs
   quests:
     description: "Your daily quests"
     usage: "/quests"
-    permission: minecord.quests
+    permission: cubora.quests
   achievements:
     description: "Your achievements"
     usage: "/achievements"
-    permission: minecord.achievements
+    permission: cubora.achievements
   season:
     description: "The seasonal reward track"
     usage: "/season [claim|top]"
-    permission: minecord.season
+    permission: cubora.season
   crate:
     description: "Crate keys, odds and opening"
     usage: "/crate [keys | list | odds <crate> | open <crate> | give <player> <crate> <n>]"
     aliases: [crates]
-    permission: minecord.crates
+    permission: cubora.crates
   events:
     description: "Discord events: see what is planned and answer"
     usage: "/events [going|maybe|no <number>]"
-    permission: minecord.events
+    permission: cubora.events
   backpack:
     description: "Open your backpack"
     usage: "/backpack"
     aliases: [bp]
-    permission: minecord.backpack
+    permission: cubora.backpack
   profiles:
     description: "Look at, preview, apply and undo server profiles"
     usage: "/profiles [list | preview <id> | apply <id> | status | undo | help]"
-    permission: minecord.profiles
+    permission: cubora.profiles
   worldrules:
     description: "Show which special rules each world has"
     usage: "/worldrules"
-    permission: minecord.worldrules
+    permission: cubora.worldrules
   hearts:
     description: "Your hearts, the top list, withdrawing and reviving"
     usage: "/hearts [player | top | withdraw [n] | revive <player>]"
-    permission: minecord.hearts
+    permission: cubora.hearts
   lives:
     description: "Your lives, and giving one away"
     usage: "/lives [player | top | give <player>]"
-    permission: minecord.lives
+    permission: cubora.lives
   plot:
     description: "Claim, visit, share and reset building plots"
     usage: "/plot [claim | auto | home | info | trust <player> | reset | help]"
     aliases: [plots]
-    permission: minecord.plots
+    permission: cubora.plots
   island:
     description: "Your skyblock island"
     usage: "/island [create | home | invite <player> | upgrade | challenges | top | help]"
     aliases: [is]
-    permission: minecord.islands
+    permission: cubora.islands
   mine:
     description: "List mines and go to one"
     usage: "/mine [list | <name>]"
     aliases: [mines]
-    permission: minecord.mines
+    permission: cubora.mines
   rankup:
     description: "Buy the next mine rank"
     usage: "/rankup [list | top]"
-    permission: minecord.mines
+    permission: cubora.mines
   prestige:
     description: "Start the mine ladder again with a higher prestige"
     usage: "/prestige"
-    permission: minecord.mines
+    permission: cubora.mines
   faction:
     description: "Factions: land, power, allies and enemies"
     usage: "/faction [create <name> | join <faction> | claim | info | list | map | help]"
     aliases: [f, factions]
-    permission: minecord.factions
+    permission: cubora.factions
   character:
     description: "Your roleplay characters"
     usage: "/character [create <name> | use <name> | set name|age|bio <text> | list | view <player>]"
     aliases: [char]
-    permission: minecord.roleplay
+    permission: cubora.roleplay
   ooc:
     description: "Talk out of character to everyone"
     usage: "/ooc <message>"
-    permission: minecord.roleplay
+    permission: cubora.roleplay
   emote:
     description: "Describe what your character does"
     usage: "/emote <action>"
-    permission: minecord.roleplay
+    permission: cubora.roleplay
   roll:
     description: "Roll dice for everyone nearby"
     usage: "/roll [dice, like d20 or 2d6]"
-    permission: minecord.roleplay
+    permission: cubora.roleplay
   friend:
     description: "Friend requests, your friend list and teleporting to friends"
     usage: "/friend [menu | list | add <player> | accept <player> | deny <player> | remove <player> | requests | tp <friend> | privacy]"
     aliases: [friends]
-    permission: minecord.friends
+    permission: cubora.friends
   party:
     description: "Play together in a party"
     usage: "/party [menu | invite <player> | join <player> | leave | chat [message] | tp <member> | summon | come | kick | leader | disband | privacy]"
     aliases: [parties]
-    permission: minecord.parties
+    permission: cubora.parties
   clan:
     description: "Clans: members, homes, bank, levels and leaderboards"
     usage: "/clan [menu | create <name> [tag] | join <clan> | info [clan] | top | chat [message] | home | bank | help]"
     aliases: [clans, guild]
-    permission: minecord.clans
+    permission: cubora.clans
   group:
     description: "Your permission groups; staff make groups and give them, also for a limited time"
     usage: "/group [list | info <group> | player <player> | give <player> <group> [time] [reason] | take <player> <group> | menu | help]"
     aliases: [groups, permgroup]
-    permission: minecord.groups
+    permission: cubora.groups
   chestshop:
     description: "Sell and buy items with a chest and a sign"
     usage: "/chestshop [create sell|buy <price> [amount] | set sell|buy <price|off> | remove | info | list | find <item> | log]"
     aliases: [cshop, chestshops]
-    permission: minecord.chestshops
+    permission: cubora.chestshops
   hub:
     description: "Go to the hub, where figures take you to the game modes; staff build it here"
     usage: "/hub [back | menu | parkour | top | help]"
     aliases: [lobby]
-    permission: minecord.hub
+    permission: cubora.hub
   worlds:
     description: "Go to another world of this server; staff make worlds and choose what works in each"
     usage: "/worlds [list | go <world>]"
     aliases: [world]
-    permission: minecord.worlds
+    permission: cubora.worlds
   twist:
     description: "The funny twist of a world, such as tiny players or random drops; staff choose it here"
     usage: "/twist [list | set <twist|random|off> [world] | roll [world]]"
     aliases: [twists]
-    permission: minecord.twist
+    permission: cubora.twist
   manhunt:
     description: "Manhunt: runners try to kill the dragon while hunters chase them"
     usage: "/manhunt [join | leave | status | start [runners | random <number>] | stop]"
-    permission: minecord.manhunt
+    permission: cubora.manhunt
   troll:
     description: "Harmless pranks for staff: sounds, songs, fake lag, chickens and more"
     usage: "/troll [player] [sound|song|lag|boom|ban|spin|chickens|stop]"
-    permission: minecord.troll
+    permission: cubora.troll
   sounds:
     description: "The sounds you recorded for this server"
     usage: "/sounds [reload]"
-    permission: minecord.sounds
+    permission: cubora.sounds
   arena:
     description: "Play minigames in arenas: queue, watch, results; staff build and set them up here"
     usage: "/arena [list | join <arena|game> | leave | watch <arena> | stats [player] | top <game> | help]"
     aliases: [arenas, minigame]
-    permission: minecord.arenas
+    permission: cubora.arenas
   duel:
     description: "Challenge a player to a duel in a free arena"
     usage: "/duel <player> | accept [player] | deny [player]"
-    permission: minecord.arenas
+    permission: cubora.arenas
   gameevent:
     description: "Server events: tournaments, treasure hunts, goals, bosses and seasons"
     usage: "/gameevent [list | info <number> | join <number> | leave <number> | top <number> | history | help]"
     aliases: [gevent, gevents]
-    permission: minecord.gameevents
+    permission: cubora.gameevents
   automation:
     description: "Make rules that run when something happens or at set times"
     usage: "/automation [list | info|test|run|pause|resume|history <rule> | create <name> <when> | template | help]"
     aliases: [automations]
-    permission: minecord.automation.admin
+    permission: cubora.automation.admin
   customcommand:
     description: "Make your own commands and short names"
     usage: "/customcommand [list | create <name> <answer> | alias <name> <command> | info|delete <name> | template | help]"
     aliases: [customcommands, ccmd]
-    permission: minecord.customcommands.admin
+    permission: cubora.customcommands.admin
   menu:
     description: "Open a menu of this server; staff make and edit them here"
     usage: "/menu [name]"
     aliases: [menus]
-    permission: minecord.menus
+    permission: cubora.menus
   bundle:
     description: "Make sets of rewards and give them to players"
     usage: "/bundle [list | create|add <name> <reward> | give <name> <player> | delete <name>]"
     aliases: [bundles]
-    permission: minecord.bundles.admin
+    permission: cubora.bundles.admin
   health:
     description: "How the server is doing: lag, memory, players, trends and alerts"
     usage: "/health [trend [6h|24h|7d] | days | alerts]"
     aliases: [serverhealth]
-    permission: minecord.health
+    permission: cubora.health
   backup:
     description: "Make, check and put back copies of Cubora's data and the worlds"
     usage: "/backup [list | create [note] | worlds [note] | info|verify|delete|restore|unpack <name> | cancel]"
     aliases: [backups]
-    permission: minecord.backups
+    permission: cubora.backups
   security:
     description: "Look at staff access, sensitive staff actions and warnings"
     usage: "/security [signals | handled|dismiss <number> | actions | ok <number> | access [player [ok]] | check]"
-    permission: minecord.security
+    permission: cubora.security
   joinguard:
     description: "Keep new players out for a while, for example during a bot attack"
     usage: "/joinguard [status | lock [time] | unlock]"
-    permission: minecord.joinguard
+    permission: cubora.joinguard
   mydata:
     description: "See, copy or ask to delete what Cubora stores about you"
     usage: "/mydata [show | export | delete | cancel]"
-    permission: minecord.mydata
+    permission: cubora.mydata
   datarequests:
     description: "Decide what players asked about their personal data"
     usage: "/datarequests [list | approve|deny|done <number> | export <player> | retention]"
-    permission: minecord.privacy.admin
+    permission: cubora.privacy.admin
   integrations:
     description: "Which other plugins Cubora works with, and whether they are connected"
     usage: "/integrations"
-    permission: minecord.admin
+    permission: cubora.admin
   messages:
     description: "Languages and your own wording of Cubora's messages"
     usage: "/messages [status | find <word> | reload]"
-    permission: minecord.messages
+    permission: cubora.messages
   datamove:
     description: "Take over data from EssentialsX or another money plugin, and export Cubora's"
     usage: "/datamove <essentials|vault> [replace] [confirm] | export [csv|json]"
-    permission: minecord.datamove
+    permission: cubora.datamove
 
 permissions:
-  minecord.*:
+  cubora.*:
     description: "Everything Cubora offers"
     default: op
     children:
-      minecord.help: true
-      minecord.link: true
-      minecord.events: true
-      minecord.unlink: true
-      minecord.pvp: true
-      minecord.pvp.others: true
-      minecord.pvp.bypass-cooldown: true
-      minecord.homes: true
-      minecord.homes.unlimited: true
-      minecord.homes.bypass-worlds: true
-      minecord.warp: true
-      minecord.warp.set: true
-      minecord.warp.*: true
-      minecord.spawn: true
-      minecord.setspawn: true
-      minecord.tpa: true
-      minecord.back: true
-      minecord.back.death: true
-      minecord.rtp: true
-      minecord.rtp.free: true
-      minecord.teleport.bypass-warmup: true
-      minecord.teleport.bypass-cooldown: true
-      minecord.teleport.unsafe: true
-      minecord.balance: true
-      minecord.balance.others: true
-      minecord.pay: true
-      minecord.eco: true
-      minecord.eco.log: true
-      minecord.trade: true
-      minecord.trade.bypass-distance: true
-      minecord.kit: true
-      minecord.kit.*: true
-      minecord.kit.free: true
-      minecord.kit.manage: true
-      minecord.kit.bypass-cooldown: true
-      minecord.kit.bypass-rank: true
-      minecord.ranks: true
-      minecord.profile: true
-      minecord.profile.others: true
-      minecord.admin: true
-      minecord.messages: true
-      minecord.datamove: true
-      minecord.settings: true
-      minecord.setup: true
-      minecord.mute: true
-      minecord.unmute: true
-      minecord.warn: true
-      minecord.punishments: true
-      minecord.punishments.revoke: true
-      minecord.mod.exempt: true
-      minecord.freeze: true
-      minecord.unfreeze: true
-      minecord.kitreset: true
-      minecord.activity: true
-      minecord.announcements: true
-      minecord.protection: true
-      minecord.protection.bypass: true
-      minecord.adminutils.fly: true
-      minecord.adminutils.gamemode: true
-      minecord.adminutils.heal: true
-      minecord.adminutils.feed: true
-      minecord.adminutils.god: true
-      minecord.adminutils.speed: true
-      minecord.adminutils.repair: true
-      minecord.adminutils.hat: true
-      minecord.adminutils.workbench: true
-      minecord.adminutils.anvil: true
-      minecord.adminutils.enderchest: true
-      minecord.adminutils.invsee: true
-      minecord.adminutils.near: true
-      minecord.adminutils.tpto: true
-      minecord.adminutils.tphere: true
-      minecord.adminutils.sky: true
-      minecord.adminutils.fly.others: true
-      minecord.adminutils.gamemode.others: true
-      minecord.adminutils.heal.others: true
-      minecord.adminutils.feed.others: true
-      minecord.adminutils.god.others: true
-      minecord.adminutils.speed.others: true
-      minecord.adminutils.enderchest.others: true
-      minecord.adminutils.invsee.modify: true
-      minecord.social.msg: true
-      minecord.social.msg.bypass: true
-      minecord.social.ignore: true
-      minecord.social.ignore.exempt: true
-      minecord.social.nick: true
-      minecord.social.nick.colour: true
-      minecord.social.nick.others: true
-      minecord.social.socialspy: true
-      minecord.mail: true
-      minecord.mail.send: true
-      minecord.chat.channel: true
-      minecord.chat.colour: true
-      minecord.chatfilter.bypass: true
-      minecord.staff.vanish: true
-      minecord.staff.vanish.see: true
-      minecord.staff.chat: true
-      minecord.staff.maintenance: true
-      minecord.staff.maintenance.bypass: true
-      minecord.staff.restart: true
-      minecord.staff.whitelist: true
-      minecord.kick: true
-      minecord.ban: true
-      minecord.unban: true
-      minecord.report: true
-      minecord.reports.staff: true
-      minecord.appeal: true
-      minecord.appeals.review: true
-      minecord.claims: true
-      minecord.claims.unlimited: true
-      minecord.claims.bypass: true
-      minecord.claims.admin: true
-      minecord.blocklog: true
-      minecord.blocklog.rollback: true
-      minecord.audit: true
-      minecord.teleport.bypass-worlds: true
-      minecord.daily: true
-      minecord.banknote: true
-      minecord.banknote.redeem: true
-      minecord.shop: true
-      minecord.shop.sell: true
-      minecord.bounty: true
-      minecord.bounty.set: true
-      minecord.bounty.claim: true
-      minecord.bounty.exempt: true
-      minecord.bank: true
-      minecord.auction: true
-      minecord.auction.sell: true
-      minecord.auction.buy: true
-      minecord.auction.admin: true
-      minecord.jobs: true
-      minecord.quests: true
-      minecord.achievements: true
-      minecord.season: true
-      minecord.crates: true
-      minecord.crates.open: true
-      minecord.crates.admin: true
-      minecord.backpack: true
-      minecord.backpack.large: true
-      minecord.profiles: true
-      minecord.worldrules: true
-      minecord.hearts: true
-      minecord.hearts.withdraw: true
-      minecord.hearts.revive: true
-      minecord.hearts.admin: true
-      minecord.lives: true
-      minecord.lives.give: true
-      minecord.lives.admin: true
-      minecord.plots: true
-      minecord.plots.admin: true
-      minecord.plots.bypass: true
-      minecord.islands: true
-      minecord.islands.admin: true
-      minecord.islands.bypass: true
-      minecord.mines: true
-      minecord.mines.admin: true
-      minecord.factions: true
-      minecord.factions.admin: true
-      minecord.factions.bypass: true
-      minecord.roleplay: true
-      minecord.roleplay.admin: true
-      minecord.friends: true
-      minecord.parties: true
-      minecord.clans: true
-      minecord.clans.admin: true
-      minecord.groups: true
-      minecord.groups.give: true
-      minecord.groups.admin: true
-      minecord.chestshops: true
-      minecord.chestshops.create: true
-      minecord.chestshops.unlimited: true
-      minecord.chestshops.admin: true
-      minecord.hub: true
-      minecord.hub.admin: true
-      minecord.worlds: true
-      minecord.worlds.admin: true
-      minecord.twist: true
-      minecord.twist.admin: true
-      minecord.manhunt: true
-      minecord.manhunt.manage: true
-      minecord.troll: true
-      minecord.troll.exempt: false
-      minecord.sounds: true
-      minecord.arenas: true
-      minecord.arenas.admin: true
-      minecord.gameevents: true
-      minecord.gameevents.admin: true
-      minecord.automation.admin: true
-      minecord.automation.commands: true
-      minecord.automation.notify: true
-      minecord.customcommands.admin: true
-      minecord.menus: true
-      minecord.menus.admin: true
-      minecord.bundles.admin: true
-      minecord.health: true
-      minecord.ops.alerts: true
-      minecord.backups: true
-      minecord.backups.restore: true
-      minecord.security: true
-      minecord.joinguard: true
-      minecord.mydata: true
-      minecord.privacy.admin: true
-  minecord.help:
+      cubora.help: true
+      cubora.link: true
+      cubora.events: true
+      cubora.unlink: true
+      cubora.pvp: true
+      cubora.pvp.others: true
+      cubora.pvp.bypass-cooldown: true
+      cubora.homes: true
+      cubora.homes.unlimited: true
+      cubora.homes.bypass-worlds: true
+      cubora.warp: true
+      cubora.warp.set: true
+      cubora.warp.*: true
+      cubora.spawn: true
+      cubora.setspawn: true
+      cubora.tpa: true
+      cubora.back: true
+      cubora.back.death: true
+      cubora.rtp: true
+      cubora.rtp.free: true
+      cubora.teleport.bypass-warmup: true
+      cubora.teleport.bypass-cooldown: true
+      cubora.teleport.unsafe: true
+      cubora.balance: true
+      cubora.balance.others: true
+      cubora.pay: true
+      cubora.eco: true
+      cubora.eco.log: true
+      cubora.trade: true
+      cubora.trade.bypass-distance: true
+      cubora.kit: true
+      cubora.kit.*: true
+      cubora.kit.free: true
+      cubora.kit.manage: true
+      cubora.kit.bypass-cooldown: true
+      cubora.kit.bypass-rank: true
+      cubora.ranks: true
+      cubora.profile: true
+      cubora.profile.others: true
+      cubora.admin: true
+      cubora.messages: true
+      cubora.datamove: true
+      cubora.settings: true
+      cubora.setup: true
+      cubora.mute: true
+      cubora.unmute: true
+      cubora.warn: true
+      cubora.punishments: true
+      cubora.punishments.revoke: true
+      cubora.mod.exempt: true
+      cubora.freeze: true
+      cubora.unfreeze: true
+      cubora.kitreset: true
+      cubora.activity: true
+      cubora.announcements: true
+      cubora.protection: true
+      cubora.protection.bypass: true
+      cubora.adminutils.fly: true
+      cubora.adminutils.gamemode: true
+      cubora.adminutils.heal: true
+      cubora.adminutils.feed: true
+      cubora.adminutils.god: true
+      cubora.adminutils.speed: true
+      cubora.adminutils.repair: true
+      cubora.adminutils.hat: true
+      cubora.adminutils.workbench: true
+      cubora.adminutils.anvil: true
+      cubora.adminutils.enderchest: true
+      cubora.adminutils.invsee: true
+      cubora.adminutils.near: true
+      cubora.adminutils.tpto: true
+      cubora.adminutils.tphere: true
+      cubora.adminutils.sky: true
+      cubora.adminutils.fly.others: true
+      cubora.adminutils.gamemode.others: true
+      cubora.adminutils.heal.others: true
+      cubora.adminutils.feed.others: true
+      cubora.adminutils.god.others: true
+      cubora.adminutils.speed.others: true
+      cubora.adminutils.enderchest.others: true
+      cubora.adminutils.invsee.modify: true
+      cubora.social.msg: true
+      cubora.social.msg.bypass: true
+      cubora.social.ignore: true
+      cubora.social.ignore.exempt: true
+      cubora.social.nick: true
+      cubora.social.nick.colour: true
+      cubora.social.nick.others: true
+      cubora.social.socialspy: true
+      cubora.mail: true
+      cubora.mail.send: true
+      cubora.chat.channel: true
+      cubora.chat.colour: true
+      cubora.chatfilter.bypass: true
+      cubora.staff.vanish: true
+      cubora.staff.vanish.see: true
+      cubora.staff.chat: true
+      cubora.staff.maintenance: true
+      cubora.staff.maintenance.bypass: true
+      cubora.staff.restart: true
+      cubora.staff.whitelist: true
+      cubora.kick: true
+      cubora.ban: true
+      cubora.unban: true
+      cubora.report: true
+      cubora.reports.staff: true
+      cubora.appeal: true
+      cubora.appeals.review: true
+      cubora.claims: true
+      cubora.claims.unlimited: true
+      cubora.claims.bypass: true
+      cubora.claims.admin: true
+      cubora.blocklog: true
+      cubora.blocklog.rollback: true
+      cubora.audit: true
+      cubora.teleport.bypass-worlds: true
+      cubora.daily: true
+      cubora.banknote: true
+      cubora.banknote.redeem: true
+      cubora.shop: true
+      cubora.shop.sell: true
+      cubora.bounty: true
+      cubora.bounty.set: true
+      cubora.bounty.claim: true
+      cubora.bounty.exempt: true
+      cubora.bank: true
+      cubora.auction: true
+      cubora.auction.sell: true
+      cubora.auction.buy: true
+      cubora.auction.admin: true
+      cubora.jobs: true
+      cubora.quests: true
+      cubora.achievements: true
+      cubora.season: true
+      cubora.crates: true
+      cubora.crates.open: true
+      cubora.crates.admin: true
+      cubora.backpack: true
+      cubora.backpack.large: true
+      cubora.profiles: true
+      cubora.worldrules: true
+      cubora.hearts: true
+      cubora.hearts.withdraw: true
+      cubora.hearts.revive: true
+      cubora.hearts.admin: true
+      cubora.lives: true
+      cubora.lives.give: true
+      cubora.lives.admin: true
+      cubora.plots: true
+      cubora.plots.admin: true
+      cubora.plots.bypass: true
+      cubora.islands: true
+      cubora.islands.admin: true
+      cubora.islands.bypass: true
+      cubora.mines: true
+      cubora.mines.admin: true
+      cubora.factions: true
+      cubora.factions.admin: true
+      cubora.factions.bypass: true
+      cubora.roleplay: true
+      cubora.roleplay.admin: true
+      cubora.friends: true
+      cubora.parties: true
+      cubora.clans: true
+      cubora.clans.admin: true
+      cubora.groups: true
+      cubora.groups.give: true
+      cubora.groups.admin: true
+      cubora.chestshops: true
+      cubora.chestshops.create: true
+      cubora.chestshops.unlimited: true
+      cubora.chestshops.admin: true
+      cubora.hub: true
+      cubora.hub.admin: true
+      cubora.worlds: true
+      cubora.worlds.admin: true
+      cubora.twist: true
+      cubora.twist.admin: true
+      cubora.manhunt: true
+      cubora.manhunt.manage: true
+      cubora.troll: true
+      cubora.troll.exempt: false
+      cubora.sounds: true
+      cubora.arenas: true
+      cubora.arenas.admin: true
+      cubora.gameevents: true
+      cubora.gameevents.admin: true
+      cubora.automation.admin: true
+      cubora.automation.commands: true
+      cubora.automation.notify: true
+      cubora.customcommands.admin: true
+      cubora.menus: true
+      cubora.menus.admin: true
+      cubora.bundles.admin: true
+      cubora.health: true
+      cubora.ops.alerts: true
+      cubora.backups: true
+      cubora.backups.restore: true
+      cubora.security: true
+      cubora.joinguard: true
+      cubora.mydata: true
+      cubora.privacy.admin: true
+  cubora.help:
     description: "Use /help"
     default: true
-  minecord.link:
+  cubora.link:
     description: "Use /link to link your Discord account"
     default: true
-  minecord.unlink:
+  cubora.unlink:
     description: "Use /unlink to remove your Discord link"
     default: true
-  minecord.pvp:
+  cubora.pvp:
     description: "Use /pvp to turn your own PvP on or off"
     default: true
-  minecord.pvp.others:
+  cubora.pvp.others:
     description: "Set another player's PvP with /pvp <on|off> <player>, ignoring cooldowns"
     default: op
-  minecord.pvp.bypass-cooldown:
+  cubora.pvp.bypass-cooldown:
     description: "Skip the /pvp toggle cooldown"
     default: op
 
   # --- gameplay
-  minecord.homes:
+  cubora.homes:
     description: "Use /sethome /home /homes /delhome /renamehome"
     default: true
-  minecord.homes.unlimited:
+  cubora.homes.unlimited:
     description: "No home limit"
     default: op
-  minecord.homes.bypass-worlds:
+  cubora.homes.bypass-worlds:
     description: "Set homes in worlds listed under gameplay.homes.blocked-worlds"
     default: op
-  minecord.warp.*:
-    description: "Use every warp when warps ask for their own permission, minecord.warp.<name>"
+  cubora.warp.*:
+    description: "Use every warp when warps ask for their own permission, cubora.warp.<name>"
     default: op
-  minecord.warp:
+  cubora.warp:
     description: "Use /warp and /warps"
     default: true
-  minecord.warp.set:
+  cubora.warp.set:
     description: "Create, move and delete warps"
     default: op
-  minecord.spawn:
+  cubora.spawn:
     description: "Use /spawn"
     default: true
-  minecord.setspawn:
+  cubora.setspawn:
     description: "Use /setspawn"
     default: op
-  minecord.tpa:
+  cubora.tpa:
     description: "Send and answer teleport requests"
     default: true
-  minecord.back:
+  cubora.back:
     description: "Use /back"
     default: true
-  minecord.back.death:
+  cubora.back.death:
     description: "/back also returns to the place you died"
     default: true
-  minecord.rtp:
+  cubora.rtp:
     description: "Use /rtp"
     default: true
-  minecord.rtp.free:
+  cubora.rtp.free:
     description: "Random teleport costs nothing"
     default: op
-  minecord.teleport.bypass-warmup:
+  cubora.teleport.bypass-warmup:
     description: "Teleport without the warm-up"
     default: op
-  minecord.teleport.bypass-cooldown:
+  cubora.teleport.bypass-cooldown:
     description: "Ignore teleport cooldowns"
     default: op
-  minecord.teleport.unsafe:
+  cubora.teleport.unsafe:
     description: "Skip the safe-destination check"
     default: op
-  minecord.balance:
+  cubora.balance:
     description: "Check your balance and history, see /baltop"
     default: true
-  minecord.balance.others:
+  cubora.balance.others:
     description: "Check other players' balances"
     default: true
-  minecord.events:
+  cubora.events:
     description: "See Discord events in Minecraft and answer them"
     default: true
-  minecord.pay:
+  cubora.pay:
     description: "Use /pay"
     default: true
-  minecord.eco:
+  cubora.eco:
     description: "Use /eco"
     default: op
-  minecord.eco.log:
+  cubora.eco.log:
     description: "Use /ecolog"
     default: op
-  minecord.trade:
+  cubora.trade:
     description: "Use /trade"
     default: true
-  minecord.trade.bypass-distance:
+  cubora.trade.bypass-distance:
     description: "Trade from any distance"
     default: op
-  minecord.kit:
+  cubora.kit:
     description: "Use /kit and /kits"
     default: true
-  minecord.kit.*:
+  cubora.kit.*:
     description: "Every kit"
     default: op
-  minecord.kit.manage:
+  cubora.kit.manage:
     description: "Change what is in kits with /kit set, add, remove and join"
     default: op
-  minecord.kit.free:
+  cubora.kit.free:
     description: "Kits cost nothing"
     default: op
-  minecord.kit.bypass-cooldown:
+  cubora.kit.bypass-cooldown:
     description: "Ignore kit cooldowns and one-time limits"
     default: op
-  minecord.kit.bypass-rank:
+  cubora.kit.bypass-rank:
     description: "Claim kits whatever rank they ask for"
     default: op
-  minecord.ranks:
+  cubora.ranks:
     description: "Use /ranks"
     default: true
-  minecord.profile:
+  cubora.profile:
     description: "Use /profile /stats /playtime /seen"
     default: true
-  minecord.profile.others:
+  cubora.profile.others:
     description: "Look at other players' profile and stats"
     default: true
-  minecord.admin:
-    description: "/minecord <reload|check|report>"
+  cubora.admin:
+    description: "/cubora <reload|check|report>"
     default: op
-  minecord.settings:
+  cubora.settings:
     description: "Use /settings: switch features, change their settings and those of your Discord server"
     default: op
-  minecord.setup:
+  cubora.setup:
     description: "Use /setup: run the Minecraft setup wizard and apply presets"
     default: op
-  minecord.mute:
+  cubora.mute:
     description: "Use /mute"
     default: op
-  minecord.unmute:
+  cubora.unmute:
     description: "Use /unmute"
     default: op
-  minecord.warn:
+  cubora.warn:
     description: "Use /warn, and see every warning staff issue"
     default: op
-  minecord.punishments:
+  cubora.punishments:
     description: "Use /punishments to read a player's record"
     default: op
-  minecord.punishments.revoke:
+  cubora.punishments.revoke:
     description: "Use /punishments revoke to lift a mute or warning by its number"
     default: op
-  minecord.mod.exempt:
+  cubora.mod.exempt:
     description: "Cannot be muted, warned or frozen by staff"
     default: op
-  minecord.freeze:
+  cubora.freeze:
     description: "Use /freeze, and see every freeze staff start or end"
     default: op
-  minecord.unfreeze:
+  cubora.unfreeze:
     description: "Use /unfreeze"
     default: op
-  minecord.kitreset:
+  cubora.kitreset:
     description: "Use /kitreset to let a player claim a kit again"
     default: op
-  minecord.activity:
+  cubora.activity:
     description: "Use /activity to read a player's activity log"
     default: op
-  minecord.announcements:
+  cubora.announcements:
     description: "Use /announcements to see the automatic announcements or send the next one now"
     default: op
-  minecord.protection:
+  cubora.protection:
     description: "Use /protection to see what spawn protection stops"
     default: op
-  minecord.protection.bypass:
+  cubora.protection.bypass:
     description: "Build, break and use blocks inside the spawn protection zone"
     default: op
 
   # --- BETA-02 / BETA-03
-  minecord.adminutils.fly:
+  cubora.adminutils.fly:
     description: "Use /fly"
     default: op
-  minecord.adminutils.gamemode:
+  cubora.adminutils.gamemode:
     description: "Use /gamemode"
     default: op
-  minecord.adminutils.heal:
+  cubora.adminutils.heal:
     description: "Use /heal"
     default: op
-  minecord.adminutils.feed:
+  cubora.adminutils.feed:
     description: "Use /feed"
     default: op
-  minecord.adminutils.god:
+  cubora.adminutils.god:
     description: "Use /god"
     default: op
-  minecord.adminutils.speed:
+  cubora.adminutils.speed:
     description: "Use /speed"
     default: op
-  minecord.adminutils.repair:
+  cubora.adminutils.repair:
     description: "Use /repair"
     default: op
-  minecord.adminutils.hat:
+  cubora.adminutils.hat:
     description: "Use /hat"
     default: op
-  minecord.adminutils.workbench:
+  cubora.adminutils.workbench:
     description: "Use /workbench"
     default: op
-  minecord.adminutils.anvil:
+  cubora.adminutils.anvil:
     description: "Use /anvil"
     default: op
-  minecord.adminutils.enderchest:
+  cubora.adminutils.enderchest:
     description: "Use /enderchest"
     default: op
-  minecord.adminutils.invsee:
+  cubora.adminutils.invsee:
     description: "Use /invsee"
     default: op
-  minecord.adminutils.near:
+  cubora.adminutils.near:
     description: "Use /near"
     default: op
-  minecord.adminutils.tpto:
+  cubora.adminutils.tpto:
     description: "Use /tpto"
     default: op
-  minecord.adminutils.sky:
+  cubora.adminutils.sky:
     description: "Set time and weather with /sky"
     default: op
-  minecord.adminutils.tphere:
+  cubora.adminutils.tphere:
     description: "Use /tphere"
     default: op
-  minecord.adminutils.fly.others:
+  cubora.adminutils.fly.others:
     description: "Use /fly on other players"
     default: op
-  minecord.adminutils.gamemode.others:
+  cubora.adminutils.gamemode.others:
     description: "Use /gamemode on other players"
     default: op
-  minecord.adminutils.heal.others:
+  cubora.adminutils.heal.others:
     description: "Use /heal on other players"
     default: op
-  minecord.adminutils.feed.others:
+  cubora.adminutils.feed.others:
     description: "Use /feed on other players"
     default: op
-  minecord.adminutils.god.others:
+  cubora.adminutils.god.others:
     description: "Use /god on other players"
     default: op
-  minecord.adminutils.speed.others:
+  cubora.adminutils.speed.others:
     description: "Use /speed on other players"
     default: op
-  minecord.adminutils.enderchest.others:
+  cubora.adminutils.enderchest.others:
     description: "Use /enderchest on other players"
     default: op
-  minecord.adminutils.invsee.modify:
+  cubora.adminutils.invsee.modify:
     description: "Change items in inventories and ender chests opened with /invsee or /enderchest <player>"
     default: op
-  minecord.social.msg:
+  cubora.social.msg:
     description: "Send private messages and use /reply and /msgtoggle"
     default: true
-  minecord.social.msg.bypass:
+  cubora.social.msg.bypass:
     description: "Message players who turned messages off or ignore you"
     default: op
-  minecord.social.ignore:
+  cubora.social.ignore:
     description: "Use /ignore"
     default: true
-  minecord.social.ignore.exempt:
+  cubora.social.ignore.exempt:
     description: "Cannot be ignored (staff)"
     default: op
-  minecord.social.nick:
+  cubora.social.nick:
     description: "Set your own nickname"
     default: op
-  minecord.social.nick.colour:
+  cubora.social.nick.colour:
     description: "Use & colours in nicknames"
     default: op
-  minecord.social.nick.others:
+  cubora.social.nick.others:
     description: "Set other players' nicknames"
     default: op
-  minecord.social.socialspy:
+  cubora.social.socialspy:
     description: "Use /socialspy"
     default: op
-  minecord.mail:
+  cubora.mail:
     description: "Read your mail"
     default: true
-  minecord.mail.send:
+  cubora.mail.send:
     description: "Send mail"
     default: true
-  minecord.chat.channel:
+  cubora.chat.channel:
     description: "Switch between global and local chat"
     default: true
-  minecord.chat.colour:
+  cubora.chat.colour:
     description: "Use & colours in chat"
     default: op
-  minecord.chatfilter.bypass:
+  cubora.chatfilter.bypass:
     description: "Chat is not filtered"
     default: op
-  minecord.staff.vanish:
+  cubora.staff.vanish:
     description: "Use /vanish"
     default: op
-  minecord.staff.vanish.see:
+  cubora.staff.vanish.see:
     description: "See vanished staff"
     default: op
-  minecord.staff.chat:
+  cubora.staff.chat:
     description: "Read and write staff chat"
     default: op
-  minecord.staff.maintenance:
+  cubora.staff.maintenance:
     description: "Use /maintenance"
     default: op
-  minecord.staff.maintenance.bypass:
+  cubora.staff.maintenance.bypass:
     description: "Join while maintenance is on"
     default: op
-  minecord.staff.restart:
+  cubora.staff.restart:
     description: "Use /restartwarn"
     default: op
-  minecord.staff.whitelist:
+  cubora.staff.whitelist:
     description: "Review whitelist requests and be told about new ones"
     default: op
-  minecord.kick:
+  cubora.kick:
     description: "Use /kick"
     default: op
-  minecord.ban:
+  cubora.ban:
     description: "Use /ban and /tempban and see ban notices"
     default: op
-  minecord.unban:
+  cubora.unban:
     description: "Use /unban"
     default: op
-  minecord.report:
+  cubora.report:
     description: "Use /report"
     default: true
-  minecord.reports.staff:
+  cubora.reports.staff:
     description: "Review reports and be told about new ones"
     default: op
-  minecord.appeal:
+  cubora.appeal:
     description: "Use /appeal"
     default: true
-  minecord.appeals.review:
+  cubora.appeals.review:
     description: "Review appeals and be told about new ones"
     default: op
-  minecord.claims:
+  cubora.claims:
     description: "Claim land and manage your claims"
     default: true
-  minecord.claims.unlimited:
+  cubora.claims.unlimited:
     description: "No limit on claimed chunks"
     default: op
-  minecord.claims.bypass:
+  cubora.claims.bypass:
     description: "Build and open containers in anyone's claim"
     default: op
-  minecord.claims.admin:
+  cubora.claims.admin:
     description: "Remove anyone's claim with /unclaim (audited)"
     default: op
-  minecord.blocklog:
+  cubora.blocklog:
     description: "Inspect and look up block history"
     default: op
-  minecord.blocklog.rollback:
+  cubora.blocklog.rollback:
     description: "Roll back a player's block changes (preview, then confirm)"
     default: op
-  minecord.audit:
+  cubora.audit:
     description: "Read the staff audit trail"
     default: op
-  minecord.teleport.bypass-worlds:
+  cubora.teleport.bypass-worlds:
     description: "Teleport into worlds listed under gameplay.teleport.blocked-worlds"
     default: op
-  minecord.daily:
+  cubora.daily:
     description: "Claim the daily reward"
     default: true
-  minecord.banknote:
+  cubora.banknote:
     description: "Write banknotes with /withdraw"
     default: true
-  minecord.banknote.redeem:
+  cubora.banknote.redeem:
     description: "Cash banknotes by right-clicking them"
     default: true
-  minecord.shop:
+  cubora.shop:
     description: "Open and buy from the server shop"
     default: true
-  minecord.shop.sell:
+  cubora.shop.sell:
     description: "Sell items to the server shop"
     default: true
-  minecord.bounty:
+  cubora.bounty:
     description: "List and check bounties"
     default: true
-  minecord.bounty.set:
+  cubora.bounty.set:
     description: "Place and cancel bounties"
     default: true
-  minecord.bounty.claim:
+  cubora.bounty.claim:
     description: "Collect bounties by killing their target"
     default: true
-  minecord.bounty.exempt:
+  cubora.bounty.exempt:
     description: "Nobody can place a bounty on you"
     default: false
-  minecord.bank:
+  cubora.bank:
     description: "Use the bank"
     default: true
-  minecord.auction:
+  cubora.auction:
     description: "Browse the auction house"
     default: true
-  minecord.auction.sell:
+  cubora.auction.sell:
     description: "List items on the auction house"
     default: true
-  minecord.auction.buy:
+  cubora.auction.buy:
     description: "Buy and bid on the auction house"
     default: true
-  minecord.auction.admin:
+  cubora.auction.admin:
     description: "Cancel any listing (refunds the bidder)"
     default: op
-  minecord.jobs:
+  cubora.jobs:
     description: "Have jobs and earn from them"
     default: true
-  minecord.quests:
+  cubora.quests:
     description: "Do daily quests"
     default: true
-  minecord.achievements:
+  cubora.achievements:
     description: "See achievements"
     default: true
-  minecord.season:
+  cubora.season:
     description: "See and claim the season track"
     default: true
-  minecord.crates:
+  cubora.crates:
     description: "See crates, odds and keys"
     default: true
-  minecord.crates.open:
+  cubora.crates.open:
     description: "Open crates"
     default: true
-  minecord.crates.admin:
+  cubora.crates.admin:
     description: "Give crate keys"
     default: op
-  minecord.backpack:
+  cubora.backpack:
     description: "Use a backpack"
     default: true
-  minecord.backpack.large:
+  cubora.backpack.large:
     description: "A 54-slot backpack"
     default: op
-  minecord.profiles:
+  cubora.profiles:
     description: "Look at, edit, apply and undo server profiles"
     default: op
-  minecord.worldrules:
+  cubora.worldrules:
     description: "See the rules of each world"
     default: op
-  minecord.hearts:
+  cubora.hearts:
     description: "See hearts"
     default: true
-  minecord.hearts.withdraw:
+  cubora.hearts.withdraw:
     description: "Turn a heart into an item"
     default: true
-  minecord.hearts.revive:
+  cubora.hearts.revive:
     description: "Revive an eliminated player with your hearts"
     default: true
-  minecord.hearts.admin:
+  cubora.hearts.admin:
     description: "Set hearts and revive players"
     default: op
-  minecord.lives:
+  cubora.lives:
     description: "See lives"
     default: true
-  minecord.lives.give:
+  cubora.lives.give:
     description: "Give one of your lives to someone"
     default: true
-  minecord.lives.admin:
+  cubora.lives.admin:
     description: "Set lives"
     default: op
-  minecord.plots:
+  cubora.plots:
     description: "Claim and use plots"
     default: true
-  minecord.plots.admin:
+  cubora.plots.admin:
     description: "Make the plot world and manage any plot"
     default: op
-  minecord.plots.bypass:
+  cubora.plots.bypass:
     description: "Build on every plot"
     default: op
-  minecord.islands:
+  cubora.islands:
     description: "Have an island"
     default: true
-  minecord.islands.admin:
+  cubora.islands.admin:
     description: "Make the island world and delete islands"
     default: op
-  minecord.islands.bypass:
+  cubora.islands.bypass:
     description: "Build on every island"
     default: op
-  minecord.mines:
+  cubora.mines:
     description: "Use mines, /rankup and /prestige"
     default: true
-  minecord.mines.admin:
+  cubora.mines.admin:
     description: "Make and change mines, and set mine ranks"
     default: op
-  minecord.factions:
+  cubora.factions:
     description: "Join and run a faction"
     default: true
-  minecord.factions.admin:
+  cubora.factions.admin:
     description: "Disband factions, take land and set power"
     default: op
-  minecord.factions.bypass:
+  cubora.factions.bypass:
     description: "Build on every faction's land"
     default: op
-  minecord.roleplay:
+  cubora.roleplay:
     description: "Characters, /ooc, /emote and /roll"
     default: true
-  minecord.roleplay.admin:
+  cubora.roleplay.admin:
     description: "Clear offensive characters"
     default: op
-  minecord.friends:
+  cubora.friends:
     description: "Have friends with /friend"
     default: true
-  minecord.parties:
+  cubora.parties:
     description: "Start and join parties"
     default: true
-  minecord.clans:
+  cubora.clans:
     description: "Join and run a clan"
     default: true
-  minecord.clans.admin:
+  cubora.clans.admin:
     description: "Disband, restore and rename clans, and set their leader"
     default: op
-  minecord.groups:
+  cubora.groups:
     description: "See your own permission groups"
     default: true
-  minecord.groups.give:
+  cubora.groups.give:
     description: "Give and take permission groups. Without operator rights only groups whose permissions they have themselves"
     default: op
-  minecord.groups.admin:
+  cubora.groups.admin:
     description: "Make permission groups and decide what they allow. Without operator rights only what they have themselves"
     default: op
-  minecord.chestshops:
+  cubora.chestshops:
     description: "Buy from and sell to chest shops"
     default: true
-  minecord.chestshops.create:
+  cubora.chestshops.create:
     description: "Make chest shops"
     default: true
-  minecord.chestshops.unlimited:
+  cubora.chestshops.unlimited:
     description: "No limit and no price for making chest shops"
     default: op
-  minecord.chestshops.admin:
+  cubora.chestshops.admin:
     description: "Open, change and remove anyone's chest shop"
     default: op
-  minecord.hub:
+  cubora.hub:
     description: "Go to the hub and use its figures and parkour"
     default: true
-  minecord.hub.admin:
+  cubora.hub.admin:
     description: "Build and change the hub and its figures"
     default: op
-  minecord.worlds:
+  cubora.worlds:
     description: "Go to the worlds of the server"
     default: true
-  minecord.worlds.admin:
+  cubora.worlds.admin:
     description: "Make, change and remove worlds"
     default: op
-  minecord.twist:
+  cubora.twist:
     description: "See which funny twist a world has"
     default: true
-  minecord.twist.admin:
+  cubora.twist.admin:
     description: "Choose and draw the funny twist of a world"
     default: op
-  minecord.manhunt:
+  cubora.manhunt:
     description: "Play Manhunt"
     default: true
-  minecord.manhunt.manage:
+  cubora.manhunt.manage:
     description: "Start and stop a Manhunt and choose who runs"
     default: op
-  minecord.troll:
+  cubora.troll:
     description: "Prank players with /troll"
     default: op
-  minecord.troll.exempt:
+  cubora.troll.exempt:
     description: "Can't be pranked"
     default: false
-  minecord.sounds:
+  cubora.sounds:
     description: "See and send the server's own sounds"
     default: op
-  minecord.arenas:
+  cubora.arenas:
     description: "Play in arenas and duel other players"
     default: true
-  minecord.arenas.admin:
+  cubora.arenas.admin:
     description: "Build, change, open and delete arenas and stop matches"
     default: op
-  minecord.gameevents:
+  cubora.gameevents:
     description: "See and take part in server events"
     default: true
-  minecord.gameevents.admin:
+  cubora.gameevents.admin:
     description: "Plan, start, end and call off server events and set their rewards"
     default: op
-  minecord.automation.admin:
+  cubora.automation.admin:
     description: "Make, change, run and pause automations"
     default: op
-  minecord.automation.commands:
+  cubora.automation.commands:
     description: "Write automations, custom commands and menu items that run commands. Whoever has this can make the console run commands"
     default: op
-  minecord.automation.notify:
+  cubora.automation.notify:
     description: "Get messages for staff from automations, and see when one fails"
     default: op
-  minecord.customcommands.admin:
+  cubora.customcommands.admin:
     description: "Make and change custom commands"
     default: op
-  minecord.menus:
+  cubora.menus:
     description: "Open custom menus"
     default: true
-  minecord.menus.admin:
+  cubora.menus.admin:
     description: "Make and change custom menus"
     default: op
-  minecord.bundles.admin:
+  cubora.bundles.admin:
     description: "Make reward bundles and give them to players"
     default: op
-  minecord.health:
+  cubora.health:
     description: "See how the server is doing with /health"
     default: op
-  minecord.ops.alerts:
+  cubora.ops.alerts:
     description: "Get warnings about lag, backups and security in the game"
     default: op
-  minecord.backups:
+  cubora.backups:
     description: "Make, list and check backups"
     default: op
-  minecord.backups.restore:
+  cubora.backups.restore:
     description: "Delete backups and put one back. Whoever has this can replace all of Cubora's data"
     default: op
-  minecord.security:
+  cubora.security:
     description: "Look at staff access, staff actions and warnings, and tick them off"
     default: op
-  minecord.joinguard:
+  cubora.joinguard:
     description: "Close the server for players who were never here, and open it again"
     default: op
-  minecord.mydata:
+  cubora.mydata:
     description: "See, copy or ask to delete your own data"
     default: true
-  minecord.privacy.admin:
+  cubora.privacy.admin:
     description: "Decide requests about personal data and write copies of it"
     default: op
-  minecord.messages:
+  cubora.messages:
     description: "Look up Cubora's messages and load your own wording again"
     default: op
-  minecord.datamove:
+  cubora.datamove:
     description: "Bring in homes, warps and money from other plugins and export everyone's. Whoever has this can overwrite balances"
     default: op

@@ -11,15 +11,15 @@ RESOURCES = ROOT / "plugin/src/main/resources"
 SOURCES = ROOT / "plugin/src/main/java"
 # Whoever has one of these can change money, data or access for the whole server.
 POWERFUL = {
-    "minecord.*": "everything below",
-    "minecord.admin": "reload, checks and reports",
-    "minecord.settings": "switch every feature on or off and change its settings",
-    "minecord.setup": "switch many features at once",
-    "minecord.eco": "create and remove money",
-    "minecord.automation.commands": "make the console run commands",
-    "minecord.backups.restore": "replace all of Cubora's data",
-    "minecord.datamove": "overwrite balances, homes and warps, and export everyone's",
-    "minecord.privacy.admin": "read and delete a player's data",
+    "cubora.*": "everything below",
+    "cubora.admin": "reload, checks and reports",
+    "cubora.settings": "switch every feature on or off and change its settings",
+    "cubora.setup": "switch many features at once",
+    "cubora.eco": "create and remove money",
+    "cubora.automation.commands": "make the console run commands",
+    "cubora.backups.restore": "replace all of Cubora's data",
+    "cubora.datamove": "overwrite balances, homes and warps, and export everyone's",
+    "cubora.privacy.admin": "read and delete a player's data",
 }
 
 
@@ -31,11 +31,11 @@ def main():
     problems = [f"{p} is used by a command but not declared" for p in commands if p and p not in nodes]
     used = set()
     for f in SOURCES.rglob("*.java"):
-        used |= set(re.findall(r'(?<!startsWith\()"(minecord\.[a-z][a-z.*-]*[a-z*])"', f.read_text(encoding="utf-8")))
+        used |= set(re.findall(r'(?<!startsWith\()"(cubora\.[a-z][a-z.*-]*[a-z*])"', f.read_text(encoding="utf-8")))
     problems += [f"{p} is in the code but not declared" for p in sorted(used - set(nodes)) if not p.endswith((".yml", ".db"))]
     problems += [f"{p} is powerful but not for operators only" for p in POWERFUL if str(nodes[p].get("default")) != "op"]
-    everyone = set(nodes["minecord.*"]["children"])
-    problems += [f"{p} is missing under minecord.*" for p in nodes if p not in everyone and p != "minecord.*"]
+    everyone = set(nodes["cubora.*"]["children"])
+    problems += [f"{p} is missing under cubora.*" for p in nodes if p not in everyone and p != "cubora.*"]
     out = ["# Permissions", "", "Made by `tools/list-permissions.py` from `plugin.yml`.", "",
            "Give these with any permission plugin, for example LuckPerms. \"Everyone\" means that players have it from the start;",
            "\"operators\" means that only operators have it until you give it to someone. A switched off feature refuses its commands",

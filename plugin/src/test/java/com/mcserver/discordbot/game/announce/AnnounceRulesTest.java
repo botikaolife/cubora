@@ -73,10 +73,10 @@ class AnnounceRulesTest {
     @Test
     void aSectionReadsTextPermissionAndWorldsAndLowerCasesThem() {
         AnnounceRules.Parsed p = AnnounceRules.parse(List.of(
-                section("text", "VIP sale!", "permission", " Minecord.VIP ", "worlds", List.of("World", "Survival_Nether"))));
+                section("text", "VIP sale!", "permission", " Cubora.VIP ", "worlds", List.of("World", "Survival_Nether"))));
         assertTrue(p.problems().isEmpty(), p.problems().toString());
         Announcement a = p.messages().get(0);
-        assertEquals("minecord.vip", a.permission());
+        assertEquals("cubora.vip", a.permission());
         assertEquals(Set.of("world", "survival_nether"), a.worlds());
     }
 
@@ -120,7 +120,7 @@ class AnnounceRulesTest {
 
     @Test
     void anUnknownKeySkipsTheMessageSoARestrictionIsNeverHalfRead() {
-        AnnounceRules.Parsed p = AnnounceRules.parse(List.of(section("text", "staff only", "permisson", "minecord.staff")));
+        AnnounceRules.Parsed p = AnnounceRules.parse(List.of(section("text", "staff only", "permisson", "cubora.staff")));
         assertTrue(p.messages().isEmpty());
         assertTrue(p.problems().get(0).contains("permisson"), p.problems().get(0));
     }
@@ -251,10 +251,10 @@ class AnnounceRulesTest {
     @Test
     void canSeeChecksWorldAndPermission() {
         Announcement open = Announcement.of("x");
-        Announcement vip = new Announcement("x", "minecord.vip", Set.of());
+        Announcement vip = new Announcement("x", "cubora.vip", Set.of());
         Announcement nether = new Announcement("x", null, Set.of("nether"));
-        Announcement both = new Announcement("x", "minecord.vip", Set.of("nether"));
-        java.util.function.Predicate<String> holds = "minecord.vip"::equals;
+        Announcement both = new Announcement("x", "cubora.vip", Set.of("nether"));
+        java.util.function.Predicate<String> holds = "cubora.vip"::equals;
         java.util.function.Predicate<String> none = n -> false;
 
         assertTrue(AnnounceRules.canSee(open, "anything", none));

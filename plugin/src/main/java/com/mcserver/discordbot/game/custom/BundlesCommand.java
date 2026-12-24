@@ -18,7 +18,7 @@ import java.util.Locale;
 /** The {@code bundles} module: {@code /bundle} makes named sets of rewards and gives them, also to players who are offline. For staff. */
 public final class BundlesCommand implements CommandExecutor, TabCompleter {
 
-    public static final String ADMIN = "minecord.bundles.admin";
+    public static final String ADMIN = "cubora.bundles.admin";
     private static final List<String> SUBS = List.of("list", "create", "add", "remove", "name", "give", "template", "copy", "delete", "reload");
 
     private final Plugin plugin;

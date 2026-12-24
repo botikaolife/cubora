@@ -149,7 +149,7 @@ public final class WorldRulesModule implements Listener, CommandExecutor, TabCom
             List<String> active = RULES.entrySet().stream().filter(r -> on(r.getKey(), w)).map(Map.Entry::getValue).toList();
             Msg.raw(sender, "§a" + w.getName() + "§7: " + (active.isEmpty() ? "no special rules" : String.join(", ", active)));
         }
-        if (sender.hasPermission("minecord.settings")) Msg.info(sender, "Change them in /settings, module World rules. Separate worlds with commas; * means all.");
+        if (sender.hasPermission("cubora.settings")) Msg.info(sender, "Change them in /settings, module World rules. Separate worlds with commas; * means all.");
         return true;
     }
 

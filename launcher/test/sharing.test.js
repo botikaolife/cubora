@@ -34,7 +34,7 @@ function person(name, { server = true, google } = {}) {
     const root = temporary();
     write(path.join(root, 'server'), {
       'server.properties': 'motd=Ours\nlevel-name=world\nserver-ip=10.0.0.5\nrcon.password=hunter2\nenable-rcon=true\n', 'world/level.dat': 'x', 'world/region/r.0.0.mca': 'built once',
-      'plugins/minecord.jar': 'jar', 'plugins/Minecord/config.yml': `# bot\ntoken: "${TOKEN}"\nother: 1\n`, 'plugins/Minecord/backups/old.zip': 'big',
+      'plugins/cubora.jar': 'jar', 'plugins/Cubora/config.yml': `# bot\ntoken: "${TOKEN}"\nother: 1\n`, 'plugins/Cubora/backups/old.zip': 'big',
       'logs/latest.log': 'log', 'paper-1.21.11-1.jar': 'paper', 'eula.txt': 'eula=true', 'world/session.lock': '',
     });
     launcher.open(launcher.adopt(launcher.store.add({ name: 'Ours', installed: true, root, paper: PAPER, plugin: { version: '1', sha256: '' }, token: 'saved' })).id);
@@ -71,10 +71,10 @@ test('a packed server has everything but secrets, downloads and logs', async () 
   await archive.unpack(file, to);
   assert.deepEqual(fs.readdirSync(to).sort(), ['plugins', 'server.properties', 'world']);
   assert.equal(read(to, 'world/region/r.0.0.mca'), 'built once');
-  assert.ok(!fs.existsSync(path.join(to, 'plugins/Minecord/backups')) && !fs.existsSync(path.join(to, 'world/session.lock')));
-  assert.equal(read(to, 'plugins/Minecord/config.yml'), '# bot\ntoken: "YOUR_BOT_TOKEN_HERE"\nother: 1\n');
+  assert.ok(!fs.existsSync(path.join(to, 'plugins/Cubora/backups')) && !fs.existsSync(path.join(to, 'world/session.lock')));
+  assert.equal(read(to, 'plugins/Cubora/config.yml'), '# bot\ntoken: "YOUR_BOT_TOKEN_HERE"\nother: 1\n');
   assert.equal(read(to, 'server.properties'), 'motd=Ours\nlevel-name=world\nserver-ip=\nrcon.password=\nenable-rcon=false\n');
-  assert.ok(read(from, 'plugins/Minecord/config.yml').includes(TOKEN), 'the original keeps it');
+  assert.ok(read(from, 'plugins/Cubora/config.yml').includes(TOKEN), 'the original keeps it');
 });
 
 test('a file from elsewhere is unpacked, found in its folders, and can not reach outside', async () => {
@@ -132,7 +132,7 @@ test('friends run one server in turns, and only one at a time', async () => {
   await take(quick(anna));
   assert.equal(read(world(anna)), 'Béla built');
   assert.equal(read(anna.current.store.serverDir, 'eula.txt').includes('eula=true'), true);
-  assert.equal(read(anna.current.store.serverDir, 'plugins/Minecord/backups/old.zip'), 'big', 'what does not travel stays here');
+  assert.equal(read(anna.current.store.serverDir, 'plugins/Cubora/backups/old.zip'), 'big', 'what does not travel stays here');
   assert.ok(fs.existsSync(path.join(anna.current.store.serverDir, PAPER.jar)));
   assert.deepEqual(fs.readdirSync(anna.current.store.data.root), ['server'], 'nothing is left beside it');
   await anna.current.turns.release();

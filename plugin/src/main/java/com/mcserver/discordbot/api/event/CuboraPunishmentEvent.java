@@ -5,7 +5,7 @@ import org.bukkit.event.HandlerList;
 import java.util.UUID;
 
 /** Staff punished a player in Minecraft, or from Discord on the Minecraft server. It already happened. */
-public final class MinecordPunishmentEvent extends MinecordEvent {
+public final class CuboraPunishmentEvent extends CuboraEvent {
 
     private static final HandlerList HANDLERS = new HandlerList();
 
@@ -16,7 +16,7 @@ public final class MinecordPunishmentEvent extends MinecordEvent {
     private final String reason;
     private final Long expiresAt;
 
-    public MinecordPunishmentEvent(UUID player, String playerName, String kind, String staffName, String reason, Long expiresAt) {
+    public CuboraPunishmentEvent(UUID player, String playerName, String kind, String staffName, String reason, Long expiresAt) {
         this.player = player;
         this.playerName = playerName;
         this.kind = kind;

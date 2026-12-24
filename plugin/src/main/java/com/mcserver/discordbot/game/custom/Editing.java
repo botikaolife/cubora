@@ -22,7 +22,7 @@ import java.util.function.Function;
 final class Editing<T> {
 
     /** Needed to write, change or remove anything that runs commands. */
-    static final String COMMANDS = "minecord.automation.commands";
+    static final String COMMANDS = "cubora.automation.commands";
 
     private final CustomFile<T> file;
     private final Templates templates;

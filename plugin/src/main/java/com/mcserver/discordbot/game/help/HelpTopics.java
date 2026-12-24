@@ -90,7 +90,7 @@ public final class HelpTopics {
                     of("privacy", "datarequests"),
                     of(null, "audit"))),
             new Topic("admin", "Administration", "COMMAND_BLOCK", join(
-                    of(null, "minecord", "settings", "setup", "profiles", "integrations"),
+                    of(null, "cubora", "settings", "setup", "profiles", "integrations"),
                     of("language", "messages"),
                     of("datamove", "datamove"),
                     of("automation", "automation"),

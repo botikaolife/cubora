@@ -147,6 +147,6 @@ function movePanel() {
         h('li', `In their panel choose Paper ${paper.version}, start it once and stop it.`),
         h('li', 'In the file manager delete the world folders, upload the file into the main folder and choose Extract or Unarchive.'),
         h('li', 'If they gave you a port of your own, enter it again as ', h('code', 'server-port'), ' in ', h('code', 'server.properties'), '.'),
-        h('li', 'For the bot, put its token into ', h('code', 'plugins/Minecord/config.yml'), '. Then start.')))),
+        h('li', 'For the bot, put its token into ', h('code', 'plugins/Cubora/config.yml'), '. Then start.')))),
     h('p.help', 'And back again: ', h('button.link', { onclick: () => go('bring') }, 'bring it in from the provider'), '.'));
 }
