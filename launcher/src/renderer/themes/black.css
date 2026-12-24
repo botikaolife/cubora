@@ -1,0 +1,19 @@
+/* Fully black: for OLED screens and dark rooms. A theme is one file that changes the colours in style.css. */
+:root[data-theme="black"] {
+  --ground: #000000;
+  --panel: #0a0b0b;
+  --raised: #151818;
+  --hover: #1e2222;
+  --edge: #2a2f30;
+  --nav: #000000;
+  --log: #000000;
+  --selected: #0e1a0a;
+  --edge-strong: #2a2f30;
+}
+/* Panels are almost as black as the page, so they get an edge. */
+:root[data-theme="black"] :is(.panel, .hero, .modules, .choice, .agree) { border: 1px solid var(--edge); }
+:root[data-theme="black"] .hero { border-top-width: 8px; border-top-color: #4c5956; }
+:root[data-theme="black"] .hero.running { border-top-color: var(--grass); }
+:root[data-theme="black"] .hero:is(.starting, .stopping) { border-top-color: var(--amber); }
+:root[data-theme="black"] .panel.warn { border-color: var(--amber); }
+:root[data-theme="black"] nav { border-right: 1px solid var(--edge); }

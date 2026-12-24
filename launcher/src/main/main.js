@@ -1,11 +1,12 @@
 'use strict';
 
-const { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, net, powerSaveBlocker, safeStorage, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, nativeTheme, net, powerSaveBlocker, safeStorage, session, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const network = require('./core/net');
 const hosts = require('./core/hosts');
+const { theme } = require('./core/themes');
 const { Launcher } = require('./core/launcher');
 const { UserError } = network;
 
@@ -22,6 +23,10 @@ const LINKS = {
   project: 'https://github.com/botikaolife/minecord',
   problems: 'https://github.com/botikaolife/minecord/issues',
   releases: 'https://github.com/botikaolife/minecord/releases',
+  apiDocs: 'https://github.com/botikaolife/minecord/blob/main/docs/API.md',
+  codeMap: 'https://github.com/botikaolife/minecord/blob/main/docs/CODE_MAP.md',
+  firstTasks: 'https://github.com/botikaolife/minecord/blob/main/docs/FIRST_TASKS.md',
+  contributing: 'https://github.com/botikaolife/minecord/blob/main/CONTRIBUTING.md',
   discordApps: 'https://discord.com/developers/applications',
   playit: 'https://playit.gg',
   playitPlugin: 'https://hangar.papermc.io/playit/playit',
@@ -78,6 +83,7 @@ const forServer = {
   updatePaper: (server, version) => server.updatePaper(String(version)),
   updatePlugin: (server) => server.updatePlugin(),
   stats: (server) => server.stats(),
+  developerInfo: (server) => server.developerInfo(),
   plugins: (server) => server.plugins(),
   addPlugins: (server, files) => server.addPlugins(Array.isArray(files) ? files.slice(0, 50) : []),
   removePlugin: (server, file) => server.removePlugin(String(file)),
@@ -96,6 +102,11 @@ const actions = {
   lines: () => launcher.opened?.server.lines || [],
   open: (id) => launcher.open(id === null ? null : String(id)),
   forget: (id) => launcher.forget(String(id)),
+  setPreferences: (changes) => {
+    const saved = launcher.setPreferences(changes);
+    applyTheme(saved.theme);
+    return saved;
+  },
   versions: () => launcher.versions(),
   suggestRoot: (name, from) => launcher.suggestRoot(String(name), from || null),
   prepareBot: (token) => launcher.prepareBot(token),
@@ -127,7 +138,10 @@ const actions = {
   },
   async openFolder(which) {
     const { store } = launcher.current;
-    const folders = { server: store.serverDir, plugins: path.join(store.serverDir, 'plugins'), backups: store.backupDir };
+    const folders = {
+      server: store.serverDir, plugins: path.join(store.serverDir, 'plugins'), backups: store.backupDir,
+      logs: path.join(store.serverDir, 'logs'), cubora: path.join(store.serverDir, 'plugins', 'Minecord'),
+    };
     if (!Object.hasOwn(folders, which)) throw new UserError('Unknown folder.');
     fs.mkdirSync(folders[which], { recursive: true });
     const problem = await shell.openPath(folders[which]);
@@ -153,6 +167,12 @@ ipcMain.handle('minecord', async (event, action, ...args) => {
     return { ok: false, error: error instanceof UserError ? error.message : `Something went wrong: ${error.message}` };
   }
 });
+
+/** The window frame, its own dialogs and the background follow the launcher's theme. */
+function applyTheme(id) {
+  nativeTheme.themeSource = id === 'light' ? 'light' : 'dark';
+  window?.setBackgroundColor(theme(id).window);
+}
 
 function connect() {
   launcher.on('state', (state) => {
@@ -253,5 +273,6 @@ if (!app.requestSingleInstanceLock()) {
     });
     connect();
     createWindow();
+    applyTheme(launcher.preferences().theme);
   });
 }

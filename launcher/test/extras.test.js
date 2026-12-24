@@ -102,3 +102,28 @@ test('settings Minecraft has not written yet show their usual value', () => {
   server.saveSettings({ hardcore: 'true', autoUpdate: true });
   assert.deepEqual([server.snapshot().settings.hardcore, server.snapshot().autoUpdate], ['true', true]);
 });
+
+test('every theme has its file, and the launcher remembers the chosen one', () => {
+  const { THEMES } = require('../src/main/core/themes');
+  const renderer = path.join(__dirname, '..', 'src', 'renderer');
+  const page = fs.readFileSync(path.join(renderer, 'index.html'), 'utf8');
+  for (const { id } of THEMES.slice(1)) {
+    assert.ok(page.includes(`themes/${id}.css`), id);
+    assert.ok(fs.readFileSync(path.join(renderer, 'themes', `${id}.css`), 'utf8').includes(`data-theme="${id}"`), id);
+  }
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cubora-prefs-'));
+  const launcher = new Launcher({ dataDir, version: '1.0.0' });
+  assert.deepEqual(launcher.preferences(), { theme: 'dark', developer: false });
+  assert.throws(() => launcher.setPreferences({ theme: '../x' }), /Unknown theme/);
+  launcher.setPreferences({ theme: 'black', developer: true });
+  assert.deepEqual(new Launcher({ dataDir, version: '1.0.0' }).preferences(), { theme: 'black', developer: true });
+});
+
+test('a game rule is only offered where Minecraft has it', () => {
+  const world = require('../src/main/core/world');
+  const ids = (version) => world.rulesFor(version).map(([id]) => id);
+  assert.ok(!ids('1.20.1').includes('pvp'));
+  assert.ok(ids('1.21.11').includes('pvp') && ids('26.3').includes('pvp'));
+  assert.equal(world.ruleName(world.RULES.fallDamage, '1.20.1'), 'fallDamage');
+  assert.equal(world.ruleName(world.RULES.fallDamage, '26.3'), 'fall_damage');
+});

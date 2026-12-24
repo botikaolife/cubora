@@ -9,6 +9,7 @@ const discord = require('./discord');
 const hosts = require('./hosts');
 const importing = require('./importing');
 const paper = require('./paper');
+const themes = require('./themes');
 const worlds = require('./worlds');
 const { GameServer, memoryLimits } = require('./game-server');
 const { UserError } = require('./net');
@@ -66,6 +67,8 @@ class Launcher extends EventEmitter {
   snapshot() {
     return {
       version: this.version,
+      app: this.preferences(),
+      themes: themes.THEMES,
       platform: process.platform,
       memory: memoryLimits(),
       hosts,
@@ -76,6 +79,25 @@ class Launcher extends EventEmitter {
       open: this.opened?.id || null,
       ...this.opened?.snapshot(),
     };
+  }
+
+  /** What counts for the launcher itself, whichever server is open. */
+  preferences() {
+    const saved = this.store.data.app || {};
+    return { theme: themes.theme(saved.theme).id, developer: saved.developer === true };
+  }
+
+  setPreferences(changes) {
+    const next = this.preferences();
+    if (changes?.theme !== undefined) {
+      if (!themes.THEMES.some((one) => one.id === changes.theme)) throw new UserError('Unknown theme.');
+      next.theme = changes.theme;
+    }
+    if (changes?.developer !== undefined) next.developer = changes.developer === true;
+    this.store.data.app = next;
+    this.store.save();
+    this.changed();
+    return next;
   }
 
   /** The server the window shows. */

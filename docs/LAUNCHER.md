@@ -49,6 +49,12 @@ Turn the old server off, choose **Bring in a server you have** and point to its 
 
 With one server, the launcher opens it at once. With several it asks which one. **All servers**, at the top of the menu, brings you back to the list. Servers can be on at the same time if each has its own port under Server settings. **Take off** on that page removes a server from the list and leaves its folder alone.
 
+## Looks and developer mode
+
+The **Launcher** page (also under **Themes** before a server is open) has three themes: dark, fully black and light. **Developer mode** on the same page adds a **Developer** page with technical details of the server, its warnings and errors, its folders and links to the developer documents.
+
+On the home page of a running server, **Quick buttons** set the time and clear the weather, and you can make someone who is playing an operator. A server with one plain world has its game rules on the **Worlds** page.
+
 ## Good to know
 
 - The server and the bot are on while the launcher is open. Closing it saves and stops the server. The computer does not fall asleep while the server runs.

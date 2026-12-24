@@ -43,6 +43,14 @@ function plainWorldPanels() {
       rule('sameWeather', 'Always clear weather', 'No rain or storms.'),
       rule('keepInventory', 'Keep items on death', 'Players keep what they carry when they die.'),
       rule('noGriefing', 'Mobs do not damage blocks', 'Creepers leave your house alone. Villagers then stop farming too.'),
+      // Only newer Minecraft has this as a rule; older versions have it under Server settings.
+      !('pvp' in settings) && rule('pvp', 'Players can hurt each other', 'Also called PvP.'),
+      rule('mobSpawning', 'Animals and monsters appear', 'Off: no new ones appear by themselves.'),
+      rule('fallDamage', 'Falling hurts', 'Off: no damage from heights.'),
+      rule('healing', 'Health comes back by itself', 'When players have eaten enough.'),
+      rule('quickRespawn', 'Respawn at once', 'No death screen.'),
+      rule('phantoms', 'Phantoms', 'They attack players who do not sleep for days.'),
+      rule('advancements', 'Tell everyone about advancements', 'The message in the chat.'),
       h('div.line', h('div', h('strong', 'Difficulty'), h('p.help', 'Peaceful removes the monsters.')),
         select({ id: 'world-difficulty', value: settings.difficulty, options: ['peaceful', 'easy', 'normal', 'hard'], onchange: (e) => act(null, () => call('saveSettings', { difficulty: e.target.value })) }))),
     h('p.small', 'To use more commands in the game, make yourself an operator on the Players page.')];

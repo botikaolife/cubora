@@ -339,7 +339,7 @@ class GameServer extends EventEmitter {
     this.needInstalled();
     if (this.server.state !== 'running') return;
     const { version } = this.store.data.paper;
-    const entries = Object.entries(world.RULES).map(([id, rule]) => [id, rule, world.ruleName(rule, version)]);
+    const entries = world.rulesFor(version).map(([id, rule]) => [id, rule, world.ruleName(rule, version)]);
     const lines = await this.server.ask(entries.map(([, , name]) => `gamerule ${name}`), (text) => world.ANSWER.test(text));
     const values = Object.fromEntries(lines.map((line) => world.ANSWER.exec(line).slice(1)));
     for (const [id, rule, name] of entries) {
@@ -350,7 +350,7 @@ class GameServer extends EventEmitter {
 
   async setRule(id, on) {
     this.needInstalled();
-    if (!Object.hasOwn(world.RULES, id)) throw new UserError('Unknown setting.');
+    if (!world.rulesFor(this.store.data.paper.version).some(([one]) => one === id)) throw new UserError('Unknown setting.');
     const rule = world.RULES[id];
     this.server.command(`gamerule ${world.ruleName(rule, this.store.data.paper.version)} ${Boolean(on) !== rule.reversed}`);
     if (id === 'alwaysDay' && on) this.server.command(world.COMMANDS.noon);
@@ -926,6 +926,25 @@ class GameServer extends EventEmitter {
       if (line) tps = Math.min(20, Number(stats.TPS.exec(line)[1]));
     }
     return { memory: used?.memory ?? null, processor: before && now ? stats.processor(before, now) : null, tps };
+  }
+
+  /** What someone who works on the server or on Cubora wants to see. */
+  developerInfo() {
+    this.needInstalled();
+    const { data } = this.store;
+    return {
+      Minecraft: data.paper.version,
+      'Paper build': String(data.paper.build),
+      'Cubora plugin': `${data.plugin.version} (sha256 ${data.plugin.sha256.slice(0, 12)})`,
+      Launcher: this.version,
+      Java: data.javaPath || 'not downloaded yet',
+      'Java needed': String(data.paper.javaMinimum),
+      'Java arguments': this.arguments().join(' '),
+      'Process id': this.server.pid ? String(this.server.pid) : 'the server is off',
+      Port: String(this.port()),
+      System: `${os.type()} ${os.release()} ${process.arch}, ${os.availableParallelism()} processor threads, ${Math.round(os.totalmem() / 1024 ** 3)} GB memory`,
+      Folder: this.store.serverDir,
+    };
   }
 
   // ---- updates -------------------------------------------------------------------------------------
