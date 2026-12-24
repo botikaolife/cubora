@@ -60,24 +60,78 @@ test('a stop is expected, a crash is not', async () => {
   assert.throws(() => server.command('list'), /Start the server first/);
 });
 
+const temporary = () => fs.mkdtempSync(path.join(os.tmpdir(), 'cubora-'));
+const launcherIn = (dataDir) => new Launcher({ dataDir, version: '1.0.0', bundledPlugin: 'none', protect: (x) => x, reveal: (x) => x });
+const PAPER = { version: '1.21.11', build: 1 };
+
 test('nothing is installed without the EULA, and names can not carry commands', async () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'minecord-'));
-  const launcher = new Launcher({ dataDir, version: '1.0.0', bundledPlugin: 'none', protect: (x) => x, reveal: (x) => x });
+  const dataDir = temporary();
+  const launcher = launcherIn(dataDir);
   await assert.rejects(launcher.install({ root: path.join(dataDir, 'x'), eula: false }), /EULA/);
   assert.equal(fs.existsSync(path.join(dataDir, 'x')), false);
-  launcher.store.set({ installed: true, root: dataDir });
-  assert.throws(() => launcher.player('op', 'Alma\nstop'), /not a Minecraft name/);
-  assert.throws(() => launcher.player('constructor', 'Alma'), /Unknown action/);
+  assert.equal(launcher.store.data.servers.length, 0);
+  const server = launcher.adopt(launcher.store.add({ installed: true, root: dataDir, paper: PAPER }));
+  assert.throws(() => server.player('op', 'Alma\nstop'), /not a Minecraft name/);
+  assert.throws(() => server.player('constructor', 'Alma'), /Unknown action/);
 });
 
 test('what waits for the next start already shows on the player lists', () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'minecord-'));
-  const launcher = new Launcher({ dataDir, version: '1.0.0', bundledPlugin: 'none', protect: (x) => x, reveal: (x) => x });
-  launcher.store.set({ installed: true, root: dataDir, paper: { version: '1.21.11', build: 1 } });
-  launcher.player('allow', 'Alma');
-  launcher.player('allow', 'Korte');
-  launcher.player('op', 'Alma');
-  launcher.player('disallow', 'korte');
-  const people = launcher.people();
+  const launcher = launcherIn(temporary());
+  const server = launcher.adopt(launcher.store.add({ installed: true, root: temporary(), paper: PAPER }));
+  server.player('allow', 'Alma');
+  server.player('allow', 'Korte');
+  server.player('op', 'Alma');
+  server.player('disallow', 'korte');
+  const people = server.people();
   assert.deepEqual([people.whitelist, people.operators, people.everyone], [['Alma'], ['Alma'], ['Alma']]);
+});
+
+test('a launcher from before several servers keeps its one server and opens it', () => {
+  const dataDir = temporary();
+  const root = temporary();
+  fs.writeFileSync(path.join(dataDir, 'launcher.json'), JSON.stringify({ root, installed: true, paper: PAPER, memoryMb: 2048, token: 'safe:x', bot: { id: '1', name: 'Bot' } }));
+  const launcher = launcherIn(dataDir);
+  const state = launcher.snapshot();
+  assert.deepEqual([state.servers.length, state.root, state.memoryMb, state.bot.name], [1, root, 2048, 'Bot']);
+  assert.equal(state.open, state.servers[0].id);
+  launcher.current.store.set({ memoryMb: 3072 });
+  assert.equal(launcherIn(dataDir).snapshot().memoryMb, 3072, 'and is saved in the new form');
+});
+
+test('with several servers one is chosen, and each keeps its own things', () => {
+  const dataDir = temporary();
+  const launcher = launcherIn(dataDir);
+  const [a, b] = ['A', 'B'].map((name) => launcher.adopt(launcher.store.add({ name, installed: true, root: temporary(), paper: PAPER })));
+  assert.equal(launcherIn(dataDir).snapshot().open, null);
+  assert.throws(() => launcher.current, /Open a server/);
+  launcher.open(a.id);
+  launcher.current.player('op', 'Alma');
+  launcher.open(b.id);
+  assert.deepEqual(launcher.snapshot().operators, []);
+  b.server.state = 'running';
+  assert.equal(launcher.portUser(25565, a), 'B');
+  assert.throws(() => launcher.forget(b.id), /Stop the server/);
+  b.server.state = 'stopped';
+  launcher.forget(b.id);
+  assert.deepEqual([launcher.snapshot().open, launcherIn(dataDir).snapshot().servers.map((one) => one.name)], [null, ['A']]);
+  assert.ok(fs.existsSync(b.store.data.root), 'its folder stays');
+});
+
+test('the setup becomes work for the first start, from plain vanilla', () => {
+  const launcher = launcherIn(temporary());
+  const server = launcher.adopt(launcher.store.add({}));
+  const options = { root: temporary(), version: '1.21.11', name: 'My §aserver', maxPlayers: 5, difficulty: 'easy', whitelist: true, memoryMb: 2048, eula: true };
+  const plan = server.plan({ ...options, owner: 'Alma', features: ['shop', 'nonsense'], games: true, worlds: [{ kind: 'skyblock' }, { kind: 'survival', name: 'Survival' }] });
+  assert.deepEqual(Object.keys(plan.pendingSettings), ['economy.enabled', 'shop.enabled', 'arenas.enabled']);
+  assert.deepEqual(plan.pendingWorlds.map((one) => one.id), ['skyblock', 'survival_2']);
+  assert.equal(plan.settings.motd, 'My server');
+  assert.throws(() => server.plan({ ...options, worlds: [{ kind: 'lifesteal' }, { kind: 'hardcore' }] }), /not be on one server/);
+  assert.throws(() => server.plan({ ...options, worlds: [{ kind: 'x' }] }), /Unknown kind/);
+});
+
+test('every server gets a folder of its own', () => {
+  const launcher = launcherIn(temporary());
+  assert.equal(path.basename(launcher.suggestRoot('Árvíz: ../tükör')), 'Arviz tukor');
+  assert.equal(path.basename(launcher.suggestRoot('CON')), 'CON server');
+  assert.equal(path.basename(launcher.suggestRoot('🙂')), 'server');
 });

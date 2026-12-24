@@ -1,6 +1,6 @@
 # Cubora Launcher
 
-An app for Windows, macOS and Linux that sets up a Minecraft server with Cubora and its Discord bot on your own computer. You don't need to know anything about servers.
+An app for Windows, macOS and Linux that sets up Minecraft servers with Cubora and its Discord bot on your own computer. You don't need to know anything about servers.
 
 If your server is at a hosting provider, you don't need the launcher, only the plugin: see [INSTALL.md](../INSTALL.md).
 
@@ -22,15 +22,32 @@ The app is not signed with a paid certificate, so Windows and macOS warn about i
 
 ## Set up a server
 
-1. Choose **On this computer**.
-2. Pick a server style, such as Friends or Survival, and a Minecraft version. Every feature can be changed later.
-3. Enter your Minecraft name, the one you play with. You become the operator.
-4. Connect a Discord bot, or skip it. The app shows how to make one.
-5. Choose the folder and memory, read and accept the Minecraft EULA, press **Install**, then **Start**.
+1. Choose **Make a new server**.
+2. Choose **One world**, which is normal survival, or **Several worlds** with game modes such as Skyblock, Lifesteal or creative. Several worlds also get a lobby, where players choose where to go.
+3. Add what you like. A new server is plain Minecraft until you switch on a group, such as Basics (homes, warps) or Money, or single features. Everything can be changed later.
+4. Enter your Minecraft name, the one you play with. You become the operator.
+5. Connect a Discord bot, or skip it. The app shows how to make one.
+6. Choose the folder and memory, read and accept the Minecraft EULA, press **Install**, then **Start**.
 
-After the setup, the **Players** page decides who may join and who is an operator, and the **World** page sets the time, the weather, the difficulty and a few game rules.
+Extra worlds are made at the first start, which then takes some minutes.
+
+After the setup, the **Players** page decides who may join and who is an operator. **Features** and **Server settings** count for the whole server. The **Worlds** page has what belongs to one world: time, weather, rules and which features work there. You also add worlds there.
 
 On the same computer you join with the address `localhost`. The page **How friends join** explains the rest.
+
+## Bring in a server you have
+
+Turn the old server off, choose **Bring in a server you have** and point to its folder, the one with the file `server.properties` in it. A server at a hosting provider has to be downloaded first.
+
+- You get a copy with the worlds, plugins, players and settings. The old folder is not changed.
+- The launcher finds out the Minecraft version and stays on it unless you choose a newer one. Worlds can't go back to an older version.
+- Cubora is added with every extra switched off, so the server plays as before. If it had Cubora already, its settings stay.
+- The copy uses the normal port 25565, not the address a hosting provider gave it.
+- Mods for Fabric or Forge don't run on Paper. The launcher warns you when it finds some.
+
+## Several servers
+
+With one server, the launcher opens it at once. With several it asks which one. **All servers**, at the top of the menu, brings you back to the list. Servers can be on at the same time if each has its own port under Server settings. **Take off** on that page removes a server from the list and leaves its folder alone.
 
 ## Good to know
 
@@ -39,7 +56,6 @@ On the same computer you join with the address `localhost`. The page **How frien
 - The bot token is stored encrypted by Windows, macOS or the key ring of your Linux desktop. Without a key ring it is in a file only your user can read. It never goes into the server folder or a backup.
 - A backup holds worlds, plugins and settings. Restoring keeps what was there in a folder beside the server. Backups are on the same disk, so copy important ones elsewhere.
 - The launcher sends no statistics. It contacts papermc.io (Paper), adoptium.net (Java), discord.com (your bot) github.com (updates) and Mojang (the faces on the Players page, asked by account id), when it needs something there. Paper itself also contacts Mojang.
-- To move an existing server, set up a new one and copy your world folders over the new ones while the server is off.
 
 ## When something does not work
 
@@ -47,6 +63,7 @@ On the same computer you join with the address `localhost`. The page **How frien
 |---|---|
 | The server does not start | The Console page says why in its last lines |
 | "Something else already uses port 25565" | Another Minecraft server is running. Close it, or change the port under Server settings |
+| "... is already on, and both use port 25565" | Stop the other server, or give one of them another port under Server settings |
 | Friends at home can't join | Allow Java in the firewall, and check that everyone has the same Minecraft version |
 | Friends elsewhere can't join | They need another address than those at home: see How friends join |
 | "You are not whitelisted" | Add the name on the Players page |

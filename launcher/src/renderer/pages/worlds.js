@@ -1,0 +1,130 @@
+'use strict';
+
+/* Settings that belong to one world, and making more worlds. */
+
+const readWorlds = () => app.state.server.state === 'running' && act(null, async () => { await call('readWorlds'); await call('readWorld'); });
+
+function worldsPage() {
+  const { worlds, server } = app.state;
+  const all = worlds?.list.filter((one) => !one.removed) || [];
+  const world = all.find((one) => one.id === app.values.world) || all[0];
+  const adding = app.values.addWorld;
+  return h('section', head('Worlds', !adding && h('button', { id: 'add-world', disabled: ['starting', 'stopping'].includes(server.state), onclick: () => { app.values.addWorld = {}; render(); } }, 'Add a world')),
+    adding && addWorldPanel(adding),
+    waitingWorldsPanel(),
+    worlds && h('div.row.tabs', { role: 'tablist', 'aria-label': 'Worlds' }, all.map((one) => h('button', {
+      id: `world-${one.id}`, role: 'tab', 'aria-selected': String(one === world), onclick: () => { app.values.world = one.id; render(); },
+    }, one.name))),
+    worlds?.lobby === 'building' && h('p.hint', 'The lobby is still being built. This takes about a minute.'),
+    server.state !== 'running'
+      ? h('div.panel', h('p', server.state === 'stopped' ? 'Start the server to change its worlds.' : 'One moment…'), h('div.row', server.state === 'stopped' && powerButtons()))
+      : world ? worldPanels(world) : plainWorldPanels(),
+    removedWorldsPanel());
+}
+
+const pressIn = (id) => (action, text) => h('button', { id: `do-${action}`, onclick: (event) => act(event, () => call('world', action, id)) }, text);
+
+function skyPanel(id) {
+  const press = pressIn(id);
+  return h('div.columns',
+    h('div.panel', h('h2', 'Time of day'), h('div.row', press('morning', 'Morning'), press('noon', 'Noon'), press('evening', 'Evening'), press('night', 'Night'))),
+    h('div.panel', h('h2', 'Weather'), h('div.row', press('clear', 'Clear'), press('rain', 'Rain'), press('thunder', 'Thunder'))));
+}
+
+/** A server with one plain world: the buttons and switches Minecraft has itself. */
+function plainWorldPanels() {
+  const { rules, settings } = app.state;
+  const rule = (id, title, text) => h('div.line', h('div', h('strong', title), h('p.help', text)),
+    toggle({ id: `rule-${id}`, checked: rules[id], disabled: !(id in rules), label: title, onchange: (event) => act(null, () => call('setRule', id, event.target.checked)) }));
+  return [
+    skyPanel(),
+    h('div.panel.lines',
+      rule('alwaysDay', 'Always day', 'The sun stays up.'),
+      rule('sameWeather', 'Always clear weather', 'No rain or storms.'),
+      rule('keepInventory', 'Keep items on death', 'Players keep what they carry when they die.'),
+      rule('noGriefing', 'Mobs do not damage blocks', 'Creepers leave your house alone. Villagers then stop farming too.'),
+      h('div.line', h('div', h('strong', 'Difficulty'), h('p.help', 'Peaceful removes the monsters.')),
+        select({ id: 'world-difficulty', value: settings.difficulty, options: ['peaceful', 'easy', 'normal', 'hard'], onchange: (e) => act(null, () => call('saveSettings', { difficulty: e.target.value })) }))),
+    h('p.small', 'To use more commands in the game, make yourself an operator on the Players page.')];
+}
+
+/** One of several worlds, as Cubora describes it. */
+function worldPanels(world) {
+  const set = async (key, value) => {
+    const answer = await act(null, () => call('setInWorld', world.id, key, value));
+    if (answer) notice('ok', answer);
+    render(); // also puts a switch back that was refused
+  };
+  const control = (rule) => (rule.type === 'choice'
+    ? select({ id: `rule-${rule.id}`, value: rule.value, options: rule.options, onchange: (e) => set(rule.id, e.target.value) })
+    : toggle({ id: `rule-${rule.id}`, checked: rule.value === 'on', label: rule.name, onchange: (e) => set(rule.id, e.target.checked) }));
+  const search = (app.values.worldSearch || '').toLowerCase();
+  const features = world.features.map((one) => ({ ...one, ...describe(one.id, { name: one.name, text: one.about }) }))
+    .filter((one) => !search || `${one.id} ${one.name} ${one.text}`.toLowerCase().includes(search))
+    .sort((a, b) => b.on - a.on);
+  return [
+    skyPanel(world.id),
+    h('div.panel.lines', h('h2', `Rules in ${world.name}`), world.rules.map((rule) => h('div.line', h('div', h('strong', rule.name), h('p.help', rule.about)), control(rule)))),
+    h('div.panel.lines', h('h2', `Features in ${world.name}`),
+      h('p.help', 'These switches only change this world. How a feature works is set for the whole server on the Features page.'),
+      h('input', { id: 'world-search', type: 'search', placeholder: 'Search features', value: app.values.worldSearch || '', oninput: (e) => { app.values.worldSearch = e.target.value; render(); } }),
+      features.map((one) => h('div.line', h('div', h('strong', one.name), h('p.help', one.locked ? 'Does not fit this kind of world.' : one.text)),
+        toggle({ id: `in-world-${one.id}`, checked: one.on, disabled: one.locked, label: `${one.name} in ${world.name}`, onchange: (e) => set(one.id, e.target.checked) })))),
+    !world.main && h('div.panel', h('h2', 'This world'), h('div.row',
+      h('input', { id: 'world-name', maxLength: 32, value: app.values.worldName ?? world.name, 'aria-label': 'Name of the world', oninput: (e) => { app.values.worldName = e.target.value; } }),
+      h('button', { id: 'rename-world', onclick: (event) => worldTask(event, 'rename', world.id, $('world-name').value) }, 'Rename'),
+      h('button', {
+        id: 'remove-world',
+        onclick: async (event) => {
+          const button = { currentTarget: event.currentTarget };
+          if (await confirmFirst({ title: `Take ${world.name} off the server?`, text: 'Nobody can go there any more. Its files stay, and you can bring it back here.', yes: 'Take off', danger: true })) worldTask(button, 'remove', world.id);
+        },
+      }, 'Take off the server')))];
+}
+
+async function worldTask(event, task, id, name) {
+  const answer = await act(event, () => call('worldTask', task, id, name));
+  if (!answer) return;
+  app.values.worldName = undefined;
+  notice('ok', answer);
+  render();
+}
+
+function addWorldPanel(adding) {
+  const { worldKinds, worlds, waitingWorlds, server, busy } = app.state;
+  // A running Cubora says itself what it can make; plain words for it come from the launcher.
+  const kinds = (worlds ? worlds.kinds.map((kind) => ({ id: kind.id, name: kind.name, text: kind.about, ...worldKinds.find((one) => one.id === kind.id), exists: kind.exists })) : worldKinds)
+    .filter((kind) => kind.many || (!kind.exists && !waitingWorlds.some((one) => one.kind === kind.id)));
+  const kind = kinds.find((one) => one.id === adding.kind) || kinds[0];
+  return h('form.panel.form', {
+    onsubmit: async (event) => {
+      event.preventDefault();
+      const answer = await act({ currentTarget: $('make-world') }, () => call('createWorld', kind.id, $('new-world-name').value));
+      if (!answer) return;
+      app.values.addWorld = null;
+      notice('ok', answer);
+      render();
+    },
+  }, h('h2', 'Add a world'),
+  !worlds && !waitingWorlds.length && h('p', 'With a second world your server also gets a lobby: a village where players arrive and choose where to go.'),
+  field('Kind', select({ id: 'new-world-kind', value: kind.id, options: kinds.map((one) => [one.id, one.name]), onchange: (e) => { app.values.addWorld = { kind: e.target.value }; render(); } }), kind.text),
+  field('Name', h('input', { id: 'new-world-name', maxLength: 32, value: adding.name ?? kind.name, oninput: (e) => { adding.name = e.target.value; } })),
+  h('div.row', h('button.primary', { id: 'make-world', disabled: Boolean(busy) }, server.state === 'stopped' ? 'Make it at the next start' : 'Make the world'),
+    h('button', { type: 'button', onclick: () => { app.values.addWorld = null; render(); } }, 'Cancel')));
+}
+
+function waitingWorldsPanel() {
+  const { waitingWorlds, server } = app.state;
+  if (!waitingWorlds.length) return null;
+  return h('div.panel.lines', h('h2', server.state === 'stopped' ? 'Made at the next start' : 'Being made'),
+    waitingWorlds.map((one) => h('div.line', h('span', one.name),
+      server.state === 'stopped' && h('button.small', { onclick: (event) => act(event, () => call('dropWaitingWorld', one.id)) }, 'Leave out'))));
+}
+
+function removedWorldsPanel() {
+  const { worlds, server } = app.state;
+  const removed = worlds?.list.filter((one) => one.removed) || [];
+  if (!removed.length || server.state !== 'running') return null;
+  return h('div.panel.lines', h('h2', 'Taken off the server'),
+    removed.map((one) => h('div.line', h('span', one.name), h('button.small', { onclick: (event) => worldTask(event, 'restore', one.id) }, 'Bring back'))));
+}

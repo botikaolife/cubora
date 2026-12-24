@@ -1,0 +1,78 @@
+'use strict';
+
+/* Who may join, who is an operator, who is banned. */
+
+/** The face from a skin: the head, with the hat layer on top. A letter until, or unless, there is one. */
+function playerHead(name) {
+  const heads = (app.heads ||= {});
+  if (!(name in heads)) {
+    heads[name] = null;
+    call('head', name).then((url) => {
+      if (!url) return;
+      const image = new Image();
+      image.onload = () => { heads[name] = image; render(); };
+      image.src = url;
+    }).catch(() => {});
+  }
+  if (!heads[name]) return h('span.head-icon', { 'aria-hidden': 'true' }, name.replace(/^\./, '')[0].toUpperCase());
+  const canvas = h('canvas.head-icon', { width: 8, height: 8, 'aria-hidden': 'true' });
+  const paint = canvas.getContext('2d');
+  paint.drawImage(heads[name], 8, 8, 8, 8, 0, 0, 8, 8);
+  paint.drawImage(heads[name], 40, 8, 8, 8, 0, 0, 8, 8);
+  return canvas;
+}
+
+function playersPage() {
+  const { server, whitelist, operators, banned, everyone, settings } = app.state;
+  const closed = settings['white-list'] === 'true';
+  const has = (list, name) => list.some((one) => one.toLowerCase() === name.toLowerCase());
+  const run = async (event, action, name) => {
+    const answer = await act(event, () => call('player', action, name));
+    if (answer && server.state !== 'running') notice('ok', answer);
+    if (!answer) render(); // puts a switch back that could not be changed
+    return answer;
+  };
+  const button = (action, name, text, question) => h('button.small', {
+    onclick: async (event) => {
+      const target = event.currentTarget;
+      if (question && !(await confirmFirst({ title: question, text: action === 'ban' ? 'They can not join again until you unban them.' : 'Operators can use every command, also those that stop the server.', yes: text, danger: action === 'ban' }))) return;
+      run({ currentTarget: target }, action, name);
+    },
+  }, text);
+  const online = new Set(server.players.map((player) => player.name.toLowerCase()));
+  const row = (name) => {
+    const operator = has(operators, name);
+    const out = has(banned, name);
+    const on = online.has(name.toLowerCase());
+    // Operators get in without being on the list, and banned players never do.
+    const may = !out && (operator || has(whitelist, name));
+    return h('li',
+      h('div.who', playerHead(name), h('div', h('strong', name),
+        h('p.help', [on && 'playing now', operator && 'operator', out && 'banned'].filter(Boolean).join(' · ') || 'not playing'))),
+      h('div.row',
+        h('label.may', h('span.help', 'May join'), toggle({
+          id: `may-${name}`, checked: may, disabled: operator || out, label: `${name} may join`,
+          onchange: (event) => run(null, event.target.checked ? 'allow' : 'disallow', name),
+        })),
+        operator ? button('deop', name, 'Remove operator') : !out && button('op', name, 'Make operator', `Make ${name} an operator?`),
+        on && button('kick', name, 'Kick'),
+        out ? button('pardon', name, 'Unban') : button('ban', name, 'Ban', `Ban ${name}?`)));
+  };
+  const add = (event) => {
+    event.preventDefault();
+    const input = $('friend');
+    act(null, async () => {
+      const answer = await call('player', 'allow', input.value.trim());
+      app.values.friend = '';
+      $('friend').value = '';
+      notice('ok', server.state === 'running' ? 'Added.' : answer);
+    });
+  };
+  const ordered = [...everyone].sort((a, b) => online.has(b.toLowerCase()) - online.has(a.toLowerCase()));
+  return h('section', head('Players'),
+    h('div.panel', h('div.line', h('div', h('h2', 'Only people I allow can join'), h('p.help', closed ? 'Operators can always join.' : 'Off: anyone who knows the address can join, whatever the switches below say.')),
+      toggle({ id: 'whitelist-on', checked: closed, label: 'Only allowed people can join',
+        onchange: (event) => act(null, () => call('saveSettings', { 'white-list': event.target.checked })) })),
+    h('form.row', { onsubmit: add }, h('input', { id: 'friend', placeholder: "A friend's Minecraft name", maxLength: 17, value: app.values.friend || '', oninput: (e) => { app.values.friend = e.target.value; } }), h('button', 'Add'))),
+    h('div.panel', ordered.length ? h('ul.people', ordered.map(row)) : h('p.help', 'Nobody yet. Add your friends by their Minecraft name.')));
+}

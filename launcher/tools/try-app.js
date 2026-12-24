@@ -72,7 +72,7 @@ async function main() {
     console.log(`Launcher ${version} opened on ${process.platform} ${process.arch}`);
 
     const root = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'minecord-')), 'My server'); // a space, as many users have
-    await page.call('install', { root, version: MINECRAFT, style: 'friends', memoryMb: 2048, motd: 'Test', maxPlayers: 5, difficulty: 'easy', whitelist: true, owner: '', eula: true });
+    await page.call('install', { root, version: MINECRAFT, name: 'Test', features: ['homes'], worlds: [{ kind: 'lifesteal' }], memoryMb: 2048, maxPlayers: 5, difficulty: 'easy', whitelist: true, owner: '', eula: true });
     console.log(`Paper ${MINECRAFT}, Java and Cubora installed`);
 
     await page.call('start');
@@ -80,15 +80,23 @@ async function main() {
     const state = await until('the server and its features', 300, async () => {
       const now = await page.call('state');
       if (now.server.state === 'stopped') throw new Error('The server stopped by itself');
-      return now.server.state === 'running' && now.features?.length && !now.waiting ? now : null;
+      return now.server.state === 'running' && now.features?.length && !now.waiting && now.worlds ? now : null;
     });
-    console.log(`Server on, ${state.features.length} features`);
+    if (!state.worlds.list.some((one) => one.kind === 'lifesteal')) throw new Error('The second world is missing');
+    console.log(`Server on, ${state.features.length} features, ${state.worlds.list.length} worlds`);
     await sleep(2000);
     await page.shot('2-running');
 
     await page.call('stop');
     await until('the server to stop', 90, async () => (await page.call('state')).server.state === 'stopped');
     console.log('Server stopped');
+
+    const copy = path.join(path.dirname(root), 'Copy');
+    await page.call('install', { root: copy, from: path.join(root, 'server'), version: MINECRAFT, name: 'Copy', memoryMb: 2048, eula: true });
+    const { servers } = await page.call('state');
+    if (servers.length !== 2 || !fs.existsSync(path.join(copy, 'server', 'world', 'level.dat'))) throw new Error('The server was not brought in');
+    await page.shot('3-brought-in');
+    console.log('The server was brought in as a second one');
   } catch (error) {
     if (page) {
       await page.shot('failed').catch(() => {});
