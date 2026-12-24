@@ -9,7 +9,7 @@ public final class AdminRules {
     /** Every command of the {@code adminutils} module; each also has its own on/off setting {@code adminutils.<name>}. */
     public static final List<String> COMMANDS = List.of(
             "fly", "gamemode", "heal", "feed", "god", "speed", "repair", "hat", "workbench", "anvil", "enderchest",
-            "invsee", "near", "tpto", "tphere");
+            "invsee", "near", "tpto", "tphere", "sky");
 
     public static final int MAX_SPEED = 10;
 

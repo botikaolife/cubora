@@ -252,7 +252,7 @@ public final class GameplayModule {
         kits.reload();
         KitService kitService = new KitService(plugin, db, config, kits, new KitStore(db), economy, ranks);
         modules.bind("kits", listenerModule("kits", kitService, () -> { }, () -> { }));
-        KitCommands kitCommands = new KitCommands(config, kitService);
+        KitCommands kitCommands = new KitCommands(config, kitService, audit);
         bind("kit", "kits", kitCommands);
         bind("kits", "kits", kitCommands);
         bind("kitreset", "kits", new KitResetCommand(plugin, db, config, kitService, directory));
@@ -301,7 +301,7 @@ public final class GameplayModule {
 
         // ---- BETA-02 -----------------------------------------------------------------------------------------
         AdminUtilCommands adminUtils = new AdminUtilCommands(settings);
-        modules.bind("adminutils", listenerModule("adminutils", adminUtils, () -> { }, adminUtils::shutdown));
+        modules.bind("adminutils", listenerModule("adminutils", adminUtils, adminUtils::start, adminUtils::shutdown));
         for (String name : com.mcserver.discordbot.game.admin.AdminRules.COMMANDS) bind(name, "adminutils", adminUtils);
 
         SocialModule social = new SocialModule(plugin, db, settings, new SocialStore(db), directory);
@@ -589,6 +589,15 @@ public final class GameplayModule {
         worlds.players(stays, matchKeeper::busy);
         modules.bind("hub", listenerModule("hub", hub.listeners(), hub::start, hub::stop));
         bind("hub", "hub", hub);
+        com.mcserver.discordbot.game.troll.TrollModule troll = new com.mcserver.discordbot.game.troll.TrollModule(plugin, settings, audit, p -> {
+            if (matchKeeper.busy(p) || hunts.test(p)) return "In a match.";
+            if (hub.onParkour(p.getUniqueId())) return "On the parkour.";
+            if (running("hearts") && hearts.fighting(p)) return "In a fight.";
+            if (running("staff") && staff.isVanished(p.getUniqueId())) return "Vanished.";
+            return null;
+        });
+        modules.bind("troll", listenerModule("troll", troll, troll::start, troll::stop));
+        bind("troll", "troll", troll);
         com.mcserver.discordbot.game.gameevent.EventsModule gameEvents = new com.mcserver.discordbot.game.gameevent.EventsModule(plugin, db, config, settings,
                 new com.mcserver.discordbot.game.gameevent.EventStore(db, com.mcserver.discordbot.game.gameevent.EventsModule::isItem), arenas, playRewards, progression, audit, this::running);
         modules.bind("gameevents", listenerModule("gameevents", gameEvents, gameEvents::start, gameEvents::stop));

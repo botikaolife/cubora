@@ -71,6 +71,9 @@ public final class CommandGate implements Listener {
     @EventHandler
     public void onCommandSend(PlayerCommandSendEvent event) {
         event.getCommands().removeAll(owners.hidden(event.getCommands(), modules::state));
+        // Every command is also known as minecord:<name>. Suggesting both doubles the list for nothing.
+        String own = plugin.getName().toLowerCase(java.util.Locale.ROOT) + ":";
+        event.getCommands().removeIf(name -> name.startsWith(own));
     }
 
     private void refreshPlayers() {

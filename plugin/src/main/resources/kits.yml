@@ -1,4 +1,6 @@
 # Cubora kits. Edit, then run /minecord reload.
+# Or in the game: carry the items and type /kit set starter (also /kit add, remove, show, join).
+# An item with a "data:" line was saved that way; delete the line to edit the item by hand.
 #
 # cooldown:             "once" (one claim ever), "none", or a time: 30m, 24h, 7d
 # permission-required:  true = players need minecord.kit.<name> (default); false = everyone may claim it

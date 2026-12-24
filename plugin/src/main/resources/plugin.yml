@@ -135,7 +135,7 @@ commands:
     permission: minecord.trade
   kit:
     description: "Claim a kit"
-    usage: "/kit [name]"
+    usage: "/kit [name] | set <name> | add <name> <item> [amount] | remove <name> <item> | show <name> | join <name> <on|off>"
     permission: minecord.kit
   kits:
     description: "Browse kits"
@@ -278,6 +278,10 @@ commands:
     description: "Bring a player to you (staff)"
     usage: "/tphere <player>"
     permission: minecord.adminutils.tphere
+  sky:
+    description: "Set the time of day or the weather, with a menu"
+    usage: "/sky [day|noon|evening|night|sun|rain|thunder] [world]"
+    permission: minecord.adminutils.sky
   msg:
     description: "Send a private message"
     usage: "/msg <player> <message>"
@@ -573,6 +577,10 @@ commands:
     description: "Manhunt: runners try to kill the dragon while hunters chase them"
     usage: "/manhunt [join | leave | status | start [runners | random <number>] | stop]"
     permission: minecord.manhunt
+  troll:
+    description: "Harmless pranks for staff: sounds, songs, fake lag, chickens and more"
+    usage: "/troll [player] [sound|song|lag|boom|ban|spin|chickens|stop]"
+    permission: minecord.troll
   arena:
     description: "Play minigames in arenas: queue, watch, results; staff build and set them up here"
     usage: "/arena [list | join <arena|game> | leave | watch <arena> | stats [player] | top <game> | help]"
@@ -684,6 +692,7 @@ permissions:
       minecord.kit: true
       minecord.kit.*: true
       minecord.kit.free: true
+      minecord.kit.manage: true
       minecord.kit.bypass-cooldown: true
       minecord.kit.bypass-rank: true
       minecord.ranks: true
@@ -722,6 +731,7 @@ permissions:
       minecord.adminutils.near: true
       minecord.adminutils.tpto: true
       minecord.adminutils.tphere: true
+      minecord.adminutils.sky: true
       minecord.adminutils.fly.others: true
       minecord.adminutils.gamemode.others: true
       minecord.adminutils.heal.others: true
@@ -829,6 +839,8 @@ permissions:
       minecord.twist.admin: true
       minecord.manhunt: true
       minecord.manhunt.manage: true
+      minecord.troll: true
+      minecord.troll.exempt: false
       minecord.arenas: true
       minecord.arenas.admin: true
       minecord.gameevents: true
@@ -946,6 +958,9 @@ permissions:
   minecord.kit.*:
     description: "Every kit"
     default: op
+  minecord.kit.manage:
+    description: "Change what is in kits with /kit set, add, remove and join"
+    default: op
   minecord.kit.free:
     description: "Kits cost nothing"
     default: op
@@ -1055,6 +1070,9 @@ permissions:
     default: op
   minecord.adminutils.tpto:
     description: "Use /tpto"
+    default: op
+  minecord.adminutils.sky:
+    description: "Set time and weather with /sky"
     default: op
   minecord.adminutils.tphere:
     description: "Use /tphere"
@@ -1380,6 +1398,12 @@ permissions:
   minecord.manhunt.manage:
     description: "Start and stop a Manhunt and choose who runs"
     default: op
+  minecord.troll:
+    description: "Prank players with /troll"
+    default: op
+  minecord.troll.exempt:
+    description: "Can't be pranked"
+    default: false
   minecord.arenas:
     description: "Play in arenas and duel other players"
     default: true
