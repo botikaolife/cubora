@@ -1,0 +1,59 @@
+[
+  {"group": "Animals", "sounds": [
+    {"id": "pig", "name": "Pig", "hint": "Oink!", "events": ["entity.pig.ambient", "entity.pig_big.ambient", "entity.pig_mini.ambient", "entity.baby_pig.ambient"]},
+    {"id": "pig-hurt", "name": "Pig that gets hit", "hint": "An offended oink", "events": ["entity.pig.hurt", "entity.pig_big.hurt", "entity.pig_mini.hurt", "entity.baby_pig.hurt"]},
+    {"id": "cow", "name": "Cow", "hint": "Moo!", "events": ["entity.cow.ambient", "entity.cow_moody.ambient"]},
+    {"id": "sheep", "name": "Sheep", "hint": "Baa!", "events": ["entity.sheep.ambient"]},
+    {"id": "chicken", "name": "Chicken", "hint": "Cluck cluck", "events": ["entity.chicken.ambient", "entity.chicken_picky.ambient", "entity.baby_chicken.ambient"]},
+    {"id": "dog", "name": "Dog", "hint": "Woof!", "events": ["entity.wolf.ambient", "entity.wolf_angry.ambient", "entity.wolf_big.ambient", "entity.wolf_cute.ambient", "entity.wolf_grumpy.ambient", "entity.wolf_puglin.ambient", "entity.wolf_sad.ambient", "entity.baby_wolf.ambient"]},
+    {"id": "cat", "name": "Cat", "hint": "Meow!", "events": ["entity.cat.ambient", "entity.cat.stray_ambient", "entity.cat_royal.ambient", "entity.cat_royal.stray_ambient", "entity.baby_cat.ambient", "entity.baby_cat.stray_ambient"]},
+    {"id": "horse", "name": "Horse", "hint": "Neigh!", "events": ["entity.horse.ambient", "entity.baby_horse.ambient"]},
+    {"id": "donkey", "name": "Donkey", "hint": "Hee-haw!", "events": ["entity.donkey.ambient"]},
+    {"id": "goat", "name": "Screaming goat", "hint": "Scream like a goat", "events": ["entity.goat.screaming.ambient"]},
+    {"id": "frog", "name": "Frog", "hint": "Ribbit", "events": ["entity.frog.ambient"]}
+  ]},
+  {"group": "Villagers", "sounds": [
+    {"id": "villager", "name": "Villager", "hint": "Hmm.", "events": ["entity.villager.ambient"]},
+    {"id": "villager-yes", "name": "Villager who likes the deal", "hint": "A happy hmm", "events": ["entity.villager.yes"]},
+    {"id": "villager-no", "name": "Villager who does not", "hint": "An annoyed hmm", "events": ["entity.villager.no"]},
+    {"id": "villager-hurt", "name": "Villager that gets hit", "hint": "Ouch!", "events": ["entity.villager.hurt"]},
+    {"id": "golem", "name": "Iron golem that gets hit", "hint": "Clang", "events": ["entity.iron_golem.hurt"]}
+  ]},
+  {"group": "Monsters", "sounds": [
+    {"id": "creeper", "name": "Creeper", "hint": "Tssss...", "events": ["entity.creeper.primed"]},
+    {"id": "zombie", "name": "Zombie", "hint": "Groan as if you just got up", "events": ["entity.zombie.ambient"]},
+    {"id": "skeleton", "name": "Skeleton", "hint": "Rattle your bones", "events": ["entity.skeleton.ambient"]},
+    {"id": "spider", "name": "Spider", "hint": "A creepy hiss", "events": ["entity.spider.ambient"]},
+    {"id": "enderman", "name": "Enderman", "hint": "Mumble something strange", "events": ["entity.enderman.ambient"]},
+    {"id": "enderman-angry", "name": "Enderman you looked at", "hint": "Scream!", "events": ["entity.enderman.scream", "entity.enderman.stare"]},
+    {"id": "witch", "name": "Witch", "hint": "An evil giggle", "events": ["entity.witch.ambient"]},
+    {"id": "slime", "name": "Slime", "hint": "Squish", "events": ["entity.slime.squish", "entity.slime.squish_small"]},
+    {"id": "ghast", "name": "Ghast", "hint": "Cry like a baby", "events": ["entity.ghast.ambient"]},
+    {"id": "piglin", "name": "Piglin", "hint": "A grumpy snort", "events": ["entity.piglin.ambient"]},
+    {"id": "warden", "name": "Warden", "hint": "A deep, terrible roar", "events": ["entity.warden.roar"]},
+    {"id": "dragon", "name": "Ender dragon", "hint": "Roar!", "events": ["entity.ender_dragon.growl"]},
+    {"id": "wither", "name": "The Wither appears", "hint": "The end is near", "events": ["entity.wither.spawn"]}
+  ]},
+  {"group": "Players", "sounds": [
+    {"id": "hurt", "name": "Player that gets hit", "hint": "Ow!", "events": ["entity.player.hurt"]},
+    {"id": "death", "name": "Player that dies", "hint": "Nooooo!", "events": ["entity.player.death"]},
+    {"id": "eat", "name": "Eating", "hint": "Munch munch", "events": ["entity.generic.eat"]},
+    {"id": "burp", "name": "Burp after a meal", "hint": "Burp!", "events": ["entity.player.burp"]},
+    {"id": "level", "name": "New level", "hint": "Ta-da!", "events": ["entity.player.levelup"]},
+    {"id": "pickup", "name": "Picking something up", "hint": "Pop! Keep it very short", "events": ["entity.item.pickup"]},
+    {"id": "totem", "name": "Saved by a totem", "hint": "Hallelujah!", "events": ["item.totem.use"]}
+  ]},
+  {"group": "The world", "sounds": [
+    {"id": "explosion", "name": "Explosion", "hint": "Boom!", "events": ["entity.generic.explode"]},
+    {"id": "tnt", "name": "Lit TNT", "hint": "Hiss like a fuse", "events": ["entity.tnt.primed"]},
+    {"id": "door", "name": "Opening a wooden door", "hint": "Creak...", "subtitle": "block.door.toggle", "events": ["block.wooden_door.open"]},
+    {"id": "chest", "name": "Opening a chest", "hint": "Oooh, what is inside?", "events": ["block.chest.open"]},
+    {"id": "anvil", "name": "Falling anvil", "hint": "Clonk!", "events": ["block.anvil.land"]},
+    {"id": "bell", "name": "Bell", "hint": "Ding dong", "events": ["block.bell.use"]},
+    {"id": "bow", "name": "Shooting a bow", "hint": "Pew!", "events": ["entity.arrow.shoot"]},
+    {"id": "firework", "name": "Firework going up", "hint": "Wheeee!", "events": ["entity.firework_rocket.launch"]},
+    {"id": "teleport", "name": "Teleporting", "hint": "Whoosh", "events": ["entity.enderman.teleport"]},
+    {"id": "thunder", "name": "Thunder", "hint": "Rumble", "events": ["entity.lightning_bolt.thunder"]},
+    {"id": "cave", "name": "Creepy cave", "hint": "Whisper something scary", "events": ["ambient.cave"]}
+  ]}
+]

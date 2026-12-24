@@ -207,6 +207,7 @@ to everyone, whatever they may do.
 | `minecord.social.nick.colour` | Use & colours in nicknames |  |
 | `minecord.social.nick.others` | Set other players' nicknames |  |
 | `minecord.social.socialspy` | Use /socialspy | `/socialspy` |
+| `minecord.sounds` | See and send the server's own sounds | `/sounds` |
 | `minecord.staff.chat` | Read and write staff chat | `/staffchat` |
 | `minecord.staff.maintenance` | Use /maintenance | `/maintenance` |
 | `minecord.staff.maintenance.bypass` | Join while maintenance is on |  |

@@ -73,6 +73,7 @@ Statuses say what is in source and what was tested; nothing here is live-verifie
 | `auction` | Listings, bids, buy-now, fees, expiry, search, history and notifications |
 | `hub` | Ready-made lobby world, clickable figures for game modes, endless parkour with records (built) |
 | `worlds` | Several worlds on one server (survival, Lifesteal, hardcore, creative, plots, Skyblock, fun, Manhunt), each with its own features, rules and items (built) |
+| `sounds` | Players hear sounds recorded in the launcher (built) |
 | `twists` | A funny twist for a world, chosen or random: tiny or giant players, random drops, lava floor and more (built) |
 | `manhunt` | Runners against hunters with a tracking compass, a new map each round (built) |
 | `chestshops` | Player shops in chests and barrels: sell, buy, find, sales log (built) |

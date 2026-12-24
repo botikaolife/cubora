@@ -75,6 +75,9 @@
         }
       ],
       "category": "public.app-category.games",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "To record your own sounds for the game."
+      },
       "identity": "-",
       "hardenedRuntime": false,
       "artifactName": "MineCord-Launcher-macOS-${arch}.${ext}"
@@ -104,6 +107,7 @@
   },
   "desktopName": "minecord-launcher.desktop",
   "dependencies": {
+    "wasm-media-encoders": "0.7.0",
     "yauzl": "3.4.0",
     "yazl": "3.3.1"
   }

@@ -17,6 +17,7 @@ const PAGES = {
   worlds: { draw: worldsPage, name: 'Worlds', open: readWorlds },
   features: { draw: featuresPage, name: 'Features', open: readSettings },
   kit: { draw: kitPage, name: 'Starter kit', open: readKit },
+  sounds: { draw: soundsPage, name: 'Sounds' },
   plugins: { draw: pluginsPage, name: 'Plugins', open: readPlugins },
   console: { draw: consolePage, name: 'Console' },
   discord: { draw: discordPage, name: 'Discord bot', open: readDiscord },

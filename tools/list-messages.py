@@ -20,7 +20,7 @@ CALLS = {r"\bMsg\.(?:ok|err|info|raw|tr)\(": 1, r"\bItems\.make\(": 1, r"\bLoreW
 MORE = ["{1} is turned off on this server.", "{1} could not start, so this command is unavailable. Please tell a staff member.",
         # Lines of the group and shop menus that are collected in a list first.
         "Click for more", "Officer", "In stock: {1}", "Room for: {1}", "You have {1}", "Click to teleport", "Shift-click to remove it", "Anyone can join",
-        "Level {1}, {2} kills", "Members: {1} of {2}",
+        "Level {1}, {2} kills", "Members: {1} of {2}", "This server has its own sounds. Do you want to hear them?",
         # What the hub shows above its figures; the descriptions are in HubModule's list of modes.
         "Survival", "Back to where you were", "All games", "Choose from everything that is open", "Islands", "Your own island in the sky", "Plots",
         "Build in creative mode", "Mines", "Dig, sell and rank up", "Factions", "Land, power and allies", "The way never ends. How far can you get?",

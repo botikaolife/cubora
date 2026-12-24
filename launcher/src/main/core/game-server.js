@@ -21,6 +21,7 @@ const properties = require('./properties');
 const releases = require('./releases');
 const resourcePack = require('./resource-pack');
 const setups = require('./setups');
+const sounds = require('./sounds');
 const stats = require('./stats');
 const world = require('./world');
 const worlds = require('./worlds');
@@ -117,6 +118,7 @@ class GameServer extends EventEmitter {
     this.server.on('state', (state) => {
       if (state !== 'running') this.rules = {};
       if (state === 'stopped' || state === 'starting') this.botOnline = false;
+      if (state === 'starting') this.soundsGiven = sounds.stamp(this.store.serverDir);
       this.changed();
     });
     this.server.on('players', () => this.changed());
@@ -193,6 +195,7 @@ class GameServer extends EventEmitter {
       waitingWorlds: data.pendingWorlds,
       worlds: data.worlds,
       kit: this.kit || null,
+      sounds: { list: sounds.list, takes: sounds.takes(this.store.serverDir), waiting: this.soundsWait() },
       discordSettings: this.discordSettings || null,
       ...this.people(),
       rules: this.rules,
@@ -1195,6 +1198,65 @@ class GameServer extends EventEmitter {
     this.needInstalled();
     this.writeProperties({ 'resource-pack': '', 'resource-pack-sha1': '', 'require-resource-pack': 'false' });
     this.changed();
+  }
+
+  // ---- own sounds ----------------------------------------------------------------------------------
+
+  /** Whether the running server still hands out the recordings from before the last change. */
+  soundsWait() {
+    return this.server.state === 'running' && this.soundsGiven !== sounds.stamp(this.store.serverDir);
+  }
+
+  soundsModule() {
+    return this.store.data.features?.find((module) => module.id === 'sounds');
+  }
+
+  /** Keeps a recording. The first one also switches the feature on. */
+  async keepSound(id, samples) {
+    this.needInstalled();
+    const { name } = sounds.find(id);
+    if (this.store.data.features && !this.soundsModule()) throw new UserError('The Cubora of this server is too old for own sounds. Update it on the Updates page and start the server once.');
+    await sounds.add(this.store.serverDir, id, samples);
+    this.turns.touch();
+    if (!this.store.data.features) this.store.set({ pendingSettings: { ...this.store.data.pendingSettings, 'sounds.enabled': 'on' } });
+    else if (this.soundsModule().status === 'off') {
+      await this.setFeature('sounds.enabled', true);
+      // A feature that starts reads the pack and gives it to everyone.
+      if (this.server.state === 'running') this.soundsGiven = sounds.stamp(this.store.serverDir);
+    }
+    this.changed();
+    return `${name}: kept.`;
+  }
+
+  async removeTake(file) {
+    this.needInstalled();
+    await sounds.remove(this.store.serverDir, file);
+    this.turns.touch();
+    this.changed();
+  }
+
+  readTake(file) {
+    this.needInstalled();
+    return fs.promises.readFile(sounds.takeFile(this.store.serverDir, file));
+  }
+
+  /** Lets the running server read the pack again and send it to everyone who is on. */
+  async giveSounds() {
+    this.needInstalled();
+    if (this.server.state !== 'running') throw new UserError('Start the server first.');
+    const now = sounds.stamp(this.store.serverDir);
+    const [line] = await this.server.ask(['sounds reload'], sounds.isAnswer, { idleMs: 50 });
+    if (!line) throw new UserError('Cubora did not answer. The console may say why.');
+    const { ok, text } = sounds.answer(line);
+    if (!ok) throw new UserError(`The sounds could not be sent: ${text}`);
+    this.soundsGiven = now;
+    this.changed();
+    return 'Sent. Players hear them in a moment.';
+  }
+
+  playForAll(id) {
+    this.needInstalled();
+    this.server.command(`execute as @a at @s run playsound minecraft:${sounds.find(id).events[0]} master @s`);
   }
 
   // ---- how it runs ---------------------------------------------------------------------------------
