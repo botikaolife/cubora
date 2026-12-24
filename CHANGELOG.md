@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## [1.0.0-beta.4] - 2026-12-24
+
+Everything from the first tries of beta 3. Still a **beta**.
+
+### Updating from beta 3
+- **Back up your server first** (Backups page in the launcher). This version changes the database, so going back to beta 3 needs that backup.
+- Download the launcher in full once more. From the next version on it can update itself and fetch only what changed.
+
 ### Added
 - **Translate everything:** the launcher, the game and the Discord bot can each be translated. Every language is a folder in `translations/`, see docs/TRANSLATING.md.
 - The launcher asks for your language at the first start and has a language list on the Launcher page.
@@ -19,7 +27,7 @@
 - The bot answers when someone asks for the IP or the version. It can be switched off per Discord server.
 - First messages in the support and staff channels.
 - Launcher: **phones and Windows (Bedrock edition) can join.** One switch under How friends join installs Geyser and Floodgate. On the same Wi-Fi that is all; from elsewhere you copy your settings from playit.gg once. Consoles can not type a server address and are not covered yet.
-- Launcher: **updates without the full download.** On Windows and Linux the launcher can update itself and fetch only what changed. This works from the version after the one that brings it.
+- Launcher: **updates without the full download.** On Windows and Linux the launcher can update itself and fetch only what changed. This works from the next version on.
 - Launcher: the home page lists what is worth doing now, **Add a world** asks what should be in it (for example survival with Lifesteal hearts), and the Plugins page starts with adding your own.
 - Launcher: each world's settings are split into tabs, "Take off the server" is now **Close this world**, tabs stand out more, and the Developer page is always there.
 - Launcher: **let a friend run your server with just their email address.** They sign in with Google, choose the server, and press Start; the newest world travels by itself. It appears once the project is registered at Google.
