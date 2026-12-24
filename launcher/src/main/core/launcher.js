@@ -10,6 +10,7 @@ const hosts = require('./hosts');
 const importing = require('./importing');
 const paper = require('./paper');
 const worlds = require('./worlds');
+const { Friends } = require('./friends');
 const { GameServer, memoryLimits } = require('./game-server');
 const { UserError } = require('./net');
 const { Store } = require('./store');
@@ -22,7 +23,7 @@ const { Store } = require('./store');
 class Launcher extends EventEmitter {
   /**
    * @param {{ dataDir: string, version: string, bundledPlugin: string, protect: (text: string) => string,
-   *   reveal: (text: string) => string }} options
+   *   reveal: (text: string) => string, openPage: (url: string) => void }} options
    */
   constructor(options) {
     super();
@@ -32,6 +33,11 @@ class Launcher extends EventEmitter {
     this.servers = new Map();
     this.opened = null;
     this.installing = null;
+    this.friends = new Friends({
+      store: this.store, servers: () => this.installed(), folder: path.join(options.dataDir, 'playit'), openPage: options.openPage,
+    });
+    this.friends.on('state', () => this.changed());
+    this.friends.on('notice', (notice) => this.emit('notice', notice));
     this.setupBot = null; // a checked token, until the server it is for exists
     for (const record of this.store.records()) this.adopt(record);
     const ready = this.installed();
@@ -42,6 +48,7 @@ class Launcher extends EventEmitter {
     const server = new GameServer(record, { ...this.options, portUser: (port) => this.portUser(port, server) });
     this.servers.set(server.id, server);
     server.on('state', () => this.changed());
+    server.server.on('state', () => this.friends.sync());
     server.on('line', (line) => server === this.opened && this.emit('line', line));
     server.on('progress', (progress) => server === (this.installing || this.opened) && this.emit('progress', progress));
     server.on('notice', ({ kind, text }) => {
@@ -75,6 +82,7 @@ class Launcher extends EventEmitter {
       installing: Boolean(this.installing),
       open: this.opened?.id || null,
       ...this.opened?.snapshot(),
+      friends: this.opened && this.friends.snapshot(this.opened),
     };
   }
 
@@ -98,6 +106,7 @@ class Launcher extends EventEmitter {
     const server = this.servers.get(id);
     if (!server) throw new UserError('Unknown server.');
     if (server.server.state !== 'stopped' || server.busy) throw new UserError('Stop the server first.');
+    this.friends.drop(server);
     this.servers.delete(id);
     this.store.remove(id);
     if (this.opened === server) this.open(null);
@@ -195,6 +204,7 @@ class Launcher extends EventEmitter {
       server.cancel();
     }
     await Promise.all(this.running().map((server) => server.stop()));
+    await this.friends.close();
   }
 }
 

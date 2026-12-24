@@ -31,6 +31,7 @@
 - Launcher: **bring in a server you already have**. It copies the worlds, plugins and settings, and recognises the Minecraft version.
 - Launcher: the setup asks for **one world or several**. Several worlds come with game modes and a lobby, and minigames if you want.
 - Launcher: a **Worlds** page with buttons for time, weather and rules such as "always day", for each world, and which features work there. Worlds can be added, renamed and taken off.
+- Launcher: **one address for your friends**. Press Get an address, approve the computer once on playit.gg, and copy the address from the Home page. No router settings, no plugin to install, and it stays the same.
 - The profile `vanilla` (`/profiles`) switches every extra off.
 - Launcher: the **Players** page shows faces, and a "may join" switch for everyone the server knows.
 

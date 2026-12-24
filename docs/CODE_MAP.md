@@ -56,6 +56,7 @@ An Electron app in plain JavaScript, without a build step. It only talks to the 
 | `src/main/core/feature-categories.json` | The features in plain words, by category, for the setup and the Features page. `LauncherCategoriesTest` in the plugin checks it against `ModuleCatalog` |
 | `src/main/core/worlds.js` | The kinds of worlds in the setup, and the console format of `/worlds json` (see `WORLDS.md`) |
 | `src/main/core/importing.js`, `nbt.js` | Recognises and copies a server made elsewhere |
+| `src/main/core/friends.js`, `playit.js` | The address for friends. `playit.js` talks to playit.gg and its program (version and checksums are at the top); `friends.js` decides which server's address is open. `tools/try-playit.js` checks both against the real thing, without an account |
 | `src/main/core/` others | One job each: `java`, `paper`, `backups`, `discord`, `releases`, `properties`, `net`; `sources` has every outside address |
 | `src/main/main.js`, `preload.js` | The window, and the list of actions a page may call |
 | `src/renderer/pages/` | One file for each page. A new page also needs a line in `index.html` and in `PAGES` in `app.js` |

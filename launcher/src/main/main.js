@@ -24,7 +24,8 @@ const LINKS = {
   releases: 'https://github.com/botikaolife/minecord/releases',
   discordApps: 'https://discord.com/developers/applications',
   playit: 'https://playit.gg',
-  playitPlugin: 'https://hangar.papermc.io/playit/playit',
+  playitTunnels: 'https://playit.gg/account/tunnels',
+  playitComputers: 'https://playit.gg/account/agents',
   ...Object.fromEntries(hosts.map((host) => [`host-${host.id}`, host.url])),
 };
 
@@ -76,6 +77,8 @@ const forServer = {
   checkUpdates: (server) => server.checkUpdates(),
   updatePaper: (server, version) => server.updatePaper(String(version)),
   updatePlugin: (server) => server.updatePlugin(),
+  getAddress: (server) => launcher.friends.turnOn(server),
+  dropAddress: (server) => launcher.friends.turnOff(server),
 };
 
 const actions = {
@@ -89,6 +92,8 @@ const actions = {
   suggestRoot: (name, from) => launcher.suggestRoot(String(name), from || null),
   prepareBot: (token) => launcher.prepareBot(token),
   dropSetupBot: () => launcher.dropSetupBot(),
+  cancelPlayit: () => launcher.friends.cancelClaim(),
+  leavePlayit: () => launcher.friends.leave(),
   install: (options) => launcher.install(options),
   cancel: () => launcher.cancelInstall(),
 
@@ -123,7 +128,9 @@ const actions = {
     const bot = launcher.opened?.store.data.bot?.id;
     const url = name === 'invite' ? launcher.current.invite()
       : name === 'botPage' && /^\d+$/.test(bot || '') ? `https://discord.com/developers/applications/${bot}/bot`
-        : Object.hasOwn(LINKS, name) ? LINKS[name] : null;
+        : name === 'playitClaim' ? launcher.friends.claim?.url
+          : name === 'playitSave' ? launcher.friends.loginLink()
+            : Object.hasOwn(LINKS, name) ? LINKS[name] : null;
     if (!url) throw new UserError('Unknown page.');
     return shell.openExternal(url);
   },
@@ -235,6 +242,7 @@ if (!app.requestSingleInstanceLock()) {
     const resources = app.isPackaged ? process.resourcesPath : path.join(__dirname, '..', '..', 'resources');
     launcher = new Launcher({
       dataDir: app.getPath('userData'), version: app.getVersion(), bundledPlugin: path.join(resources, 'minecord.jar'), protect, reveal,
+      openPage: (url) => shell.openExternal(url),
     });
     connect();
     createWindow();
