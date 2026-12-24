@@ -22,7 +22,7 @@ public final class Checkup {
      * @param databaseProblem what SQLite says is wrong, or null
      * @param failed modules that are on but could not start, with the reason
      */
-    public record Facts(String version, String game, int java, Bot bot, boolean tokenReadable, boolean onlineMode, boolean behindProxy, boolean backupsOn, long lastBackup,
+    public record Facts(String version, String game, int java, Bot bot, boolean tokenReadable, boolean onlineMode, boolean behindProxy, boolean passwords, boolean backupsOn, long lastBackup,
                         String databaseProblem, long freeMb, long maxMemoryMb, int operators, boolean setupDone, boolean consoleFromDiscord, List<String> failed,
                         List<HooksWiring.State> plugins, List<String> rivals, long now) { }
 
@@ -52,7 +52,8 @@ public final class Checkup {
         if (f.tokenReadable) fix(out, "Everyone with an account on this machine can read the bot token in config.yml.", "Run chmod 600 on config.yml, or use the environment variable CUBORA_TOKEN.");
         if (f.onlineMode) good(out, "Minecraft accounts are checked (online-mode).");
         else if (f.behindProxy) note(out, "Accounts are checked by your proxy, not here.", "Make sure nobody can reach this server without going through the proxy.");
-        else fix(out, "Minecraft accounts are not checked (online-mode is false), so anyone can join as an operator.", "Set online-mode=true in server.properties, or put a proxy in front that checks.");
+        else if (f.passwords) good(out, "Minecraft accounts are not checked (online-mode is false), but everyone logs in with a password.");
+        else fix(out, "Minecraft accounts are not checked (online-mode is false), so anyone can join as an operator.", "Set online-mode=true in server.properties, switch on password login (/settings set login.enabled on), or put a proxy in front that checks.");
         backups(out, f);
         if (f.databaseProblem == null) good(out, "The database is healthy.");
         else fix(out, "The database has a problem: " + f.databaseProblem + ".", "Stop the server, keep a copy of plugins/Cubora and restore a backup.");

@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.bridge;
 
+import com.mcserver.discordbot.game.login.LoggedInEvent;
 import io.papermc.paper.advancement.AdvancementDisplay;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.Component;
@@ -43,6 +44,12 @@ public class MinecraftBridgeListener implements Listener {
     public void onJoin(PlayerJoinEvent event) {
         if (!bridge.relays(BridgeEvent.JOIN_QUIT) || event.joinMessage() == null) return;
         bridge.sendEvent(BridgeFormat.joined(event.getPlayer().getName()));
+    }
+
+    /** On a server with password login the join message comes once they are logged in. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onLoggedIn(LoggedInEvent event) {
+        if (bridge.relays(BridgeEvent.JOIN_QUIT)) bridge.sendEvent(BridgeFormat.joined(event.getPlayer().getName()));
     }
 
     // A plugin that blanks the quit message (vanish) is hiding the player, so Discord stays quiet too.

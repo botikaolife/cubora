@@ -25,7 +25,7 @@ A resource pack is downloaded from the address you typed. Plugins you add yourse
 
 ## Players on your server
 
-You run the server, so you decide what is kept about its players. With the feature **Personal data** they can see and delete what the Cubora plugin stores about them.
+You run the server, so you decide what is kept about its players. With the feature **Password login** the passwords of your players are saved with the server, only in a scrambled form that can't be turned back. With the feature **Personal data** they can see and delete what the Cubora plugin stores about them.
 
 ## Deleting everything
 

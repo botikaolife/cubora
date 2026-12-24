@@ -63,6 +63,19 @@ Press **Get an address** on the Home page. Your browser opens [playit.gg](https:
 - **How friends join** has the switch to close the server to the internet again, and the ways without playit.gg: on the same Wi-Fi, or through your router.
 - playit.gg belongs to someone else and has its own terms. As a guest there you can lose the address, so make it an account.
 
+## Online mode and password login
+
+Under **Server settings**, **Accounts and passwords**, you can switch online mode off. Minecraft then no longer checks who somebody is, so anyone can join under anyone's name. The launcher says so and offers **password login**:
+
+- At the first join a player types a new password in the chat, twice. At each later join they type it again, in the lobby or, on a server with one world, right there. Until then they can't move, use anything or type other commands. Nobody else sees what they type.
+- **Operators need a code** for their first password, or a stranger could take their name first. On the **Players** page press **Password code** while the server is on, and type the code in the chat. The same code helps who forgot their password. It works once, for an hour. In the console it is `/password code <player>`.
+- Everyone else can choose a password for a name that has none yet, also for the name of a friend who played before. If you don't want that, switch on `login.code-for-known` under Features, Password login.
+- With `/password` players change their password. They can also choose one before you switch online mode off.
+- Who played here while accounts were checked keeps their things, rights and place on the list, as long as password login is on. If you later switch online mode on again, those who first joined without it start from the beginning.
+- After five wrong passwords the name has to wait, from one minute up to 15.
+
+**What it protects, and what it doesn't.** Passwords are only saved in a scrambled form (a salted PBKDF2 hash) that can't be turned back. They are not written to the console, the log or Discord. But the scrambled form is part of the server, so when you [share the server](#share) it is on the computer of every friend who runs it, and in every copy and backup. They could guess short passwords with it, give anyone a new password, or change the server so that it writes down what is typed. So only share it with people you trust, and use a password that you use nowhere else.
+
 ## Bring in a server you have
 
 Turn the old server off, choose **Bring in a server you have** and point to its folder, the one with the file `server.properties` in it. **In one file** takes a `.zip` or `.tar.gz` instead, such as a backup you downloaded from a hosting provider.

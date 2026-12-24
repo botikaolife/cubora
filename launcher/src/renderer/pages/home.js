@@ -8,6 +8,7 @@ function homePage() {
   const todo = [
     !bot && ['Connect your Discord bot', 'discord'],
     settings['white-list'] === 'true' && whitelist.length < 2 && ['Allow your friends to join', 'players'],
+    settings['online-mode'] === 'false' && !passwordLoginOn() && ['Switch on password login: anyone can join under any name', 'settings'],
   ].filter(Boolean);
   return h('section.home',
     h('div.hero', { className: `hero ${server.state}` },

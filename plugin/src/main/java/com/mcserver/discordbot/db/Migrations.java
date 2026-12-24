@@ -1158,6 +1158,15 @@ final class Migrations {
                     newName("module_settings", "value"),
                     newName("mc_world_options", "value"),
                     newName("mc_profile_revisions", "body")
+            ),
+            // v24: password login on servers that do not check Minecraft accounts. Only hashes, never the password.
+            List.of(
+                    "CREATE TABLE mc_passwords ("
+                            + " key TEXT PRIMARY KEY,"
+                            + " name TEXT NOT NULL,"
+                            + " uuid TEXT NOT NULL,"
+                            + " hash TEXT NOT NULL,"
+                            + " set_at INTEGER NOT NULL)"
             )
     );
 

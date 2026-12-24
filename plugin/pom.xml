@@ -54,6 +54,14 @@
             <scope>provided</scope>
         </dependency>
 
+        <!-- Part of every Minecraft server. Keeps typed passwords out of the console and the log file. -->
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-core</artifactId>
+            <version>2.17.1</version>
+            <scope>provided</scope>
+        </dependency>
+
         <!-- JDA - must be bundled into the jar since Paper doesn't ship it -->
         <dependency>
             <groupId>net.dv8tion</groupId>

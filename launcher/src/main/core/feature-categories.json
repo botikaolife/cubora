@@ -46,7 +46,8 @@
     {"id":"protection","name":"Spawn protection","text":"Only operators build around the spawn."},
     {"id":"worldrules","name":"World rules","text":"Fighting, hunger, explosions and lost items, set for each world."},
     {"id":"chatfilter","name":"Chat filter","text":"Stops bad words, spam and links."},
-    {"id":"joinguard","name":"Join protection","text":"Notices when many strangers join at once."}
+    {"id":"joinguard","name":"Join protection","text":"Notices when many strangers join at once."},
+    {"id":"login","name":"Password login","text":"Everyone types their own password when they join. For servers with online mode off: /password."}
   ]},
   {"id":"modes","name":"Game modes","text":"Rules that change survival. Some do not go together in one world.", "features": [
     {"id":"hearts","name":"Lifesteal","text":"Every kill takes a heart. Lose the last one and you are out.","clashes":["hardcore"]},

@@ -35,11 +35,13 @@ class MinecraftSetupTest {
     }
 
     /** Minecraft modules in the catalog, and how many of them ship switched on. */
-    private static final int MC_MODULES = 76;
+    private static final int MC_MODULES = 77;
     /** Which worlds there are is no question of a preset, so none switches the worlds module on. */
     private static final int WORLDS = 3;
     /** Pranks, hide among the sheep and own sounds are for those who ask for them: no preset switches them on. */
     private static final int PRANKS = 3;
+    /** Every preset leaves password login as it is. */
+    private static final int LOGIN = 1;
     private static final int ON_BY_DEFAULT = 20;
     /** The MAJOR-IV modes; no setup preset turns them on, a profile does. */
     private static final int MODES = 8;
@@ -143,7 +145,7 @@ class MinecraftSetupTest {
         setup.choose(again, "full");
         MinecraftSetup.Outcome back = setup.apply(again, "Alex");
         assertTrue(back.completed());
-        assertEquals(MC_MODULES - MODES - CONNECT - WORLDS - PRANKS - 2, back.changed().size());
+        assertEquals(MC_MODULES - MODES - CONNECT - WORLDS - PRANKS - LOGIN - 2, back.changed().size());
         assertTrue(on("economy"));
         assertEquals(2, fakes.get("economy").enabled, "started once at boot, once more by setup");
     }
@@ -228,7 +230,7 @@ class MinecraftSetupTest {
         // Economy fails, and the twelve economy add-ons the full preset turns on cannot start without it.
         assertEquals(13, out.failed().size(), out.failed().toString());
         assertTrue(out.failed().stream().anyMatch(f -> f.startsWith("Economy:")), out.failed().toString());
-        assertEquals(MC_MODULES - MODES - CONNECT - WORLDS - PRANKS - 15, out.changed().size(), "the other modules still switched");
+        assertEquals(MC_MODULES - MODES - CONNECT - WORLDS - PRANKS - LOGIN - 15, out.changed().size(), "the other modules still switched");
         assertFalse(on("economy"), "the failed module keeps its old state");
         assertFalse(setup.status().completed());
     }
@@ -319,7 +321,7 @@ class MinecraftSetupTest {
                 "adminutils", "social", "mail", "chat", "chatfilter", "visuals", "staff", "reports", "appeals", "claims", "blocklog",
                 "rewards", "banknotes", "shop", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks",
                 "worldrules", "hearts", "hardcore", "plots", "islands", "mines", "factions", "roleplay", "friends", "parties", "clans", "arenas", "gameevents", "bundles", "menus", "automation", "customcommands", "health", "backups", "security", "joinguard", "privacy",
-                "vault", "placeholders", "luckperms", "bedrock", "worldedit", "regions", "api", "language", "datamove", "groups", "chestshops", "worlds", "hub", "twists", "manhunt", "sheep", "troll", "sounds"), setup.moduleIdList());
+                "vault", "placeholders", "luckperms", "bedrock", "worldedit", "regions", "api", "language", "datamove", "groups", "chestshops", "worlds", "hub", "twists", "manhunt", "sheep", "troll", "sounds", "login"), setup.moduleIdList());
     }
 
     @Test

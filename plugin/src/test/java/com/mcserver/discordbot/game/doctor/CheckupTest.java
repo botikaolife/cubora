@@ -12,7 +12,7 @@ class CheckupTest {
     private static final long NOW = 2_000_000;
 
     private static Checkup.Facts facts(String version, String game, Checkup.Bot bot, boolean online, boolean proxy, long backup, String database, List<String> failed, List<HooksWiring.State> plugins) {
-        return new Checkup.Facts(version, game, 21, bot, false, online, proxy, true, backup, database, 50_000, 4096, 1, true, false, failed, plugins, List.of(), NOW);
+        return new Checkup.Facts(version, game, 21, bot, false, online, proxy, false, true, backup, database, 50_000, 4096, 1, true, false, failed, plugins, List.of(), NOW);
     }
 
     private static long count(List<Checkup.Finding> all, Checkup.Level level) {

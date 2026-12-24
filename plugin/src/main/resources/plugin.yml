@@ -588,6 +588,13 @@ commands:
     description: "The sounds you recorded for this server"
     usage: "/sounds [reload]"
     permission: cubora.sounds
+  login:
+    description: "Log in with your password on a server that does not check Minecraft accounts"
+    usage: "/login <password>"
+    aliases: [register]
+  password:
+    description: "Choose or change your password; staff make a code for who forgot theirs"
+    usage: "/password [code <player>]"
   arena:
     description: "Play minigames in arenas: queue, watch, results; staff build and set them up here"
     usage: "/arena [list | join <arena|game> | leave | watch <arena> | stats [player] | top <game> | help]"
@@ -851,6 +858,7 @@ permissions:
       cubora.troll: true
       cubora.troll.exempt: false
       cubora.sounds: true
+      cubora.login.code: true
       cubora.arenas: true
       cubora.arenas.admin: true
       cubora.gameevents: true
@@ -1422,6 +1430,9 @@ permissions:
     default: false
   cubora.sounds:
     description: "See and send the server's own sounds"
+    default: op
+  cubora.login.code:
+    description: "Make a code with which a player chooses a new password"
     default: op
   cubora.arenas:
     description: "Play in arenas and duel other players"

@@ -34,6 +34,7 @@
 - Launcher: on Windows the desktop widget stays on your desktop **above live wallpapers** such as Wallpaper Engine and Lively, also after Win+D. The widget wallpapers of beta 2, which replaced your own wallpaper, are gone; the launcher removes them.
 
 ### Added
+- **Password login** for servers with online mode off: everyone chooses a password at their first join and types it at each later one, in the lobby or in your world. The launcher's Server settings can switch online mode off, say what that means and offer it. Operators, and who forgot theirs, get a code on the Players page. See [LAUNCHER.md](docs/LAUNCHER.md#online-mode-and-password-login).
 - Launcher: the home page is a dashboard with players, speed, memory out of the allowed amount, processor and the addresses. The quick buttons are gone from it; time and weather are on the **Worlds** page.
 - Launcher: when a server's port is taken, **Start** offers to stop the other server or to use a free port.
 - Launcher: three more themes (ocean, nether, end).
