@@ -26,6 +26,9 @@ const PAGES = {
   backups: { draw: backupsPage, name: 'Backups' },
   settings: { draw: settingsPage, name: 'Server settings' },
   updates: { draw: updatesPage, name: 'Updates', open: () => !app.state.updates && !app.state.busy && act(null, () => call('checkUpdates')) },
+  developer: { draw: developerPage, name: 'Developer', open: readDeveloper, shown: () => app.state.app.developer },
+  // Also there without an open server.
+  launcher: { draw: launcherPage, name: 'Launcher', anywhere: true },
 };
 
 const STEP_NAMES = { copy: 'Copying your server', java: 'Downloading Java', paper: 'Downloading Paper', addon: 'Downloading', plugin: 'Installing Cubora', backup: 'Making a backup', pack: 'Packing the server', unpack: 'Unpacking the server', send: 'Sharing the world', fetch: 'Fetching the newest world' };
@@ -52,14 +55,14 @@ async function openServer(id, event = null) {
 function drawNav() {
   const nav = $('nav');
   const { name, server, servers } = app.state;
-  nav.hidden = !PAGES[app.page].name;
+  nav.hidden = !PAGES[app.page].name || !app.state.open;
   if (nav.hidden) return;
   const others = servers.filter((one) => one.id !== app.state.open && one.state !== 'stopped').length;
   nav.replaceChildren(
     h('div.brand', h('img', { src: 'logo.svg', alt: '' }), h('span', 'Cubora')),
     h('button.switcher', { id: 'nav-servers', title: 'Choose or add a server', onclick: () => openServer(null) },
       h('span', h('strong', name), h('span.help', others ? `All servers · ${others} more on` : 'All servers'))),
-    ...Object.entries(PAGES).filter(([, page]) => page.name).map(([id, page]) => h('button', {
+    ...Object.entries(PAGES).filter(([, page]) => page.name && (page.shown?.() ?? true)).map(([id, page]) => h('button', {
       id: `nav-${id}`, 'aria-current': id === app.page ? 'page' : undefined, onclick: () => go(id),
     }, page.name, id === 'players' && server.players.length > 0 && h('span.count', String(server.players.length)))),
     h('p.state', { className: `state ${server.state}` }, h('i.dot'), STATES[server.state]),
@@ -82,7 +85,9 @@ function drawWork() {
 /** Draws everything again. Focus, cursor and scroll position stay, unless it is a new page. */
 function render(fresh = false) {
   if (!app.state) return;
-  if (PAGES[app.page].name && !app.state.open) app.page = startPage();
+  document.documentElement.dataset.theme = app.state.app.theme;
+  const current = PAGES[app.page];
+  if ((current.name && !current.anywhere && !app.state.open) || (current.shown && !current.shown())) app.page = startPage();
   drawNav();
   drawWork();
   const page = $('page');

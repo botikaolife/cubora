@@ -257,8 +257,8 @@ function botStep() {
 }
 
 function finishStep() {
-  const { memory } = app.state;
-  draft.memoryMb ||= memory.suggested;
+  // Follows the number of players until the slider is moved.
+  if (!draft.memoryChosen) draft.memoryMb = memoryFor(draft.maxPlayers).mb;
   if (draft.rootFor !== draft.name) {
     draft.rootFor = draft.name;
     act(null, async () => { draft.root = await call('suggestRoot', draft.name, draft.found?.from || draft.shared?.from); render(); });
@@ -268,7 +268,7 @@ function finishStep() {
     field('Folder', h('div.row', h('code.path', draft.root || '…'), h('button', {
       type: 'button', id: 'folder', onclick: (event) => act(event, async () => { const chosen = await call('chooseFolder'); if (chosen) { draft.root = chosen; render(); } }),
     }, 'Change')), draft.found ? `Needs about ${size(draft.found.size + 1024 ** 3)} of free space.` : 'Needs about 2 GB of free space, and more as the world grows.'),
-    memoryField(draft.memoryMb, (value) => { draft.memoryMb = value; }),
+    memoryField(draft.memoryMb, (value) => { draft.memoryMb = value; draft.memoryChosen = true; }, draft.maxPlayers),
     h('label.agree', h('input', { id: 'eula', type: 'checkbox', checked: draft.eula, onchange: (e) => change({ eula: e.target.checked }) }),
       h('span', 'I have read the ', link('eula', 'Minecraft End User License Agreement'), ' and agree to it. Mojang requires this from everyone who runs a server.')),
     h('p.small', 'The launcher downloads Paper from papermc.io and, if this computer has no fitting Java, Eclipse Temurin from adoptium.net.'));

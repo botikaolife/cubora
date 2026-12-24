@@ -68,6 +68,8 @@ An Electron app in plain JavaScript, without a build step. It only talks to the 
 | `src/main/core/sounds.js`, `sound-list.json` | Recorded sounds: trimming, encoding, and the resource pack made of them. **A new sound is one line in `sound-list.json`** |
 | `src/main/core/widget.js`, `src/main/widget-window.js`, `src/widget/` | The desktop widget: its window, and the Wallpaper Engine and Lively wallpapers, which read a `status.js` the launcher writes |
 | `src/main/core/resource-pack.js`, `stats.js` | Checking a resource pack address; memory, processor and tick speed for the home page |
+| `src/main/core/memory-table.js` | Suggested memory by number of players; the measurements are in `PERFORMANCE.md` |
+| `src/main/core/themes.js`, `src/renderer/themes/` | The looks. A new theme is a CSS file, its line in `index.html` and a line in `themes.js` |
 | `src/main/core/` others | One job each: `java`, `paper`, `backups`, `discord`, `releases`, `properties`, `net`; `sources` has every outside address |
 | `src/main/main.js`, `preload.js` | The window, and the list of actions a page may call |
 | `src/renderer/pages/` | One file for each page. A new page also needs a line in `index.html` and in `PAGES` in `app.js` |

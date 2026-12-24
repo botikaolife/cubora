@@ -21,9 +21,10 @@ function homePage() {
     waitingWorlds.length > 0 && server.state === 'stopped' && h('p.hint', `${waitingWorlds.length === 1 ? 'One world is' : `${waitingWorlds.length} worlds are`} made at the next start, and a lobby where players choose between them. This can take some minutes.`),
     waiting > waitingWorlds.length && features && server.state === 'stopped' && h('p.hint', `${waiting - waitingWorlds.length} ${waiting - waitingWorlds.length === 1 ? 'change is' : 'changes are'} waiting for the next start.`),
     on && statsPanel(),
+    on && quickPanel(),
     h('div.columns',
       h('div.panel', h('h2', `Players ${on ? `${server.players.length} of ${settings['max-players'] || '?'}` : ''}`),
-        server.players.length ? h('ul.plain', server.players.map((player) => h('li', h('strong', player.name), h('span.help', duration(Date.now() - player.since)))))
+        server.players.length ? h('ul.plain', server.players.map(onlinePlayer))
           : h('p.help', on ? 'Nobody is on right now.' : 'The server is off.')),
       h('div.panel', h('h2', 'Join on this computer'), h('p.help', 'Minecraft, Multiplayer, Add Server:'),
         copyable(addresses.port === 25565 ? 'localhost' : `localhost:${addresses.port}`))),
@@ -40,6 +41,26 @@ function homePage() {
       h('button.link', { onclick: () => { app.values.world = one.id; go('worlds'); } }, one.name), on && h('span.help', one.online === 1 ? '1 player' : `${one.online} players`))))),
     widgetPanel(),
     h('div.panel', h('h2', 'Next steps'), h('ul.plain', todo.map(([text, page]) => h('li', h('button.link', { onclick: () => go(page) }, text))))));
+}
+
+function onlinePlayer(player) {
+  const operator = app.state.operators.some((one) => one.toLowerCase() === player.name.toLowerCase());
+  return h('li', h('span', h('strong', player.name), h('span.help', ` ${duration(Date.now() - player.since)}`)),
+    operator ? h('span.help', 'operator') : h('button.small', {
+      id: `op-${player.name}`,
+      onclick: async (event) => {
+        const button = { currentTarget: event.currentTarget };
+        if (await confirmFirst({ title: `Make ${player.name} an operator?`, text: 'Operators can use every command, also those that stop the server.', yes: 'Make operator' })) act(button, () => call('player', 'op', player.name));
+      },
+    }, 'Make operator'));
+}
+
+/** What is wanted most while playing, without going to another page. Counts for the main world. */
+function quickPanel() {
+  const press = (action, text) => h('button.small', { id: `quick-${action}`, onclick: (event) => act(event, () => call('world', action)) }, text);
+  return h('div.panel', h('h2', 'Quick buttons'),
+    h('div.row', press('morning', 'Morning'), press('night', 'Night'), press('clear', 'Clear weather'),
+      h('button.link', { onclick: () => go('worlds') }, 'Always day, keep items and more rules')));
 }
 
 /** How the running server is doing, asked every few seconds while this page shows. */
