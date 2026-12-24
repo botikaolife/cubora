@@ -105,6 +105,7 @@ public final class PersonalData {
             delete("mc_link_history", "Earlier Discord links").mc("uuid").dc("discord_id").hide("actor"),
             delete("mc_account_prefs", "Player card choices").mc("uuid"),
             delete("link_prompt", "Link question").mc("uuid"),
+            delete("mc_passwords", "Password for this server").mc("uuid").hide("hash"),
             delete("mc_whitelist_requests", "Whitelist requests").mc("uuid").hide("decided_by"),
             // Playing
             delete("pvp", "PvP switch").mc("uuid"),

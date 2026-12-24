@@ -108,6 +108,8 @@
 /mydata [show | export | delete | cancel]
 /party invite
 /party menu | invite <player> | join <player> | deny <player> | leave | info | chat [message] | tp <member> | summon | come | kick <member> | leader <member> | disband | privacy
+/password code <player>
+/password code <player> makes a code with which a player can choose a new password.
 /plot admin createworld | setowner <player>
 /plot auto | claim | home [number] | visit <player> [number] | list | info | trust <player> | untrust <player> | reset | delete
 /prestige starts the ladder again.
@@ -288,10 +290,12 @@ Check these first
 Checkpoint {1} of {2}.
 Choose a kind: {1}, lobby.
 Choose a number from 1 to {1}.
+Choose a password for this server and type it in chat. Nobody else sees it. Take one that you use nowhere else.
 Choose a rank from gameplay.mines.ladder, or none.
 Choose a starting point
 Choose from everything that is open
 Choose one from /island challenges.
+Choose or change your password; staff make a code for who forgot theirs
 Choose the new place
 Choose which Minecraft features this server uses. You review everything before anything changes.
 Claim a kit
@@ -701,6 +705,8 @@ List players near you
 Listed {1} as #{2}{3}{4}{5}.
 Listing #{1} cancelled. The item is in /collect.
 Lobby
+Log in first.
+Log in with your password on a server that does not check Minecraft accounts
 Look at staff access, sensitive staff actions and warnings
 Look at the chest or barrel the shop should use.
 Look at the chest or the sign of a shop.
@@ -915,6 +921,7 @@ One safe block
 Online
 online
 Online: §a{1}
+Only an operator can do that for an operator.
 Only plain items sell (no names, enchantments or damage).
 Only players can answer events. Staff manage them with /event on Discord.
 Only players can appeal.
@@ -979,6 +986,7 @@ Only the leader{1} can take money out.
 Only the owner of the island can do that.
 Only the party leader can do that.
 Only the party leader can invite.
+Only type /password. You are then asked for the rest, so that nobody sees it.
 open
 Open a crafting table
 Open a menu of this server; staff make and edit them here
@@ -1025,6 +1033,7 @@ Players can't buy here
 Players can't sell here
 Players get your sounds when they join ({1} KB). /sounds reload sends a changed pack.
 Players sell {1} for {2}
+Players type this in the game.
 Players who were never here can't join for {1}. Everyone else can. A restart also opens the door.
 Players without one of these get {1}. Your own wording goes in plugins/Cubora/lang/.
 Players {1} to {2}, time {3} seconds, spawns {4}{5}, kit {6}{7}{8}{9}{10}
@@ -1032,6 +1041,7 @@ players.
 Playtime: §f{1}
 Playtime: §f{1} §8| §7Logins: §f{2}
 Please answer on Discord; answering in game is switched off.
+Please join again.
 Please wait {1} before sending another report.
 plot
 Plot {1},{2} belongs to {3}. Trusted: {4}.
@@ -1234,6 +1244,7 @@ Someone left the line, so {1} waits for more players.
 Something did not work. Staff can see why.
 Something is in the way above you, at {1} {2} {3}. It needs {4}x{5} blocks of air from 10 blocks above you.
 Something stopped the way back. Join again to try once more.
+Something went wrong. Please try again.
 Songs: ode, twinkle, birthday
 Sounds: {1}
 Spawn protection is turned off on this server.
@@ -1378,6 +1389,7 @@ That report has no place in a loaded world.
 That reward is already there. For more, remove it with clear and set a higher amount.
 That trade can't start right now.
 That was a real sheep. Wrong guesses left: {1}
+That was not the same.
 That was stopped, because commands and menus started each other in a loop.
 That was your last life.
 That world does not draw its twists. /twist set random {1} changes that.
@@ -1404,6 +1416,7 @@ The check could not be done. The console says why.
 The chest is full.
 The chest of this shop is gone, so the shop is closed.
 The clan bank needs the economy, which is off on this server.
+The code for {1} is {2}. It works once, for an hour. Send it only to them: with it they choose a new password.
 The database from before is in plugins/Cubora/datamove. Delete it when you are happy with the result.
 The Discord bot is in no Discord server yet. Invite it first.
 The Discord bot is not connected right now.
@@ -1597,6 +1610,7 @@ This land is protected and cannot be claimed.
 This makes a new empty world for islands. The server pauses for a few seconds. Type it again within 30 seconds to confirm.
 This makes a new world with plots of {1} blocks and roads of {2}. The size cannot be changed later, and the server pauses for a few seconds. Type it again within 30 seconds to confirm.
 This mine opens at rank {1}. See /rankup.
+This name needs a code to choose a password. The owner gets one in the launcher under Players, or with /password code {1} in the console. Type the code in chat.
 This plot belongs to {1}.
 This plot is already being reset.
 This plot is being reset.
@@ -1614,6 +1628,7 @@ This server has no Discord bot yet. The launcher's Discord page helps with that.
 This server has no island challenges.
 This server has no local chat (chat.local-radius is 0).
 This server has no mine ranks (gameplay.mines.ladder is empty).
+This server has password login now. Type /password to choose yours, before someone else does it with your name.
 This shop is closed.
 This world has no day or weather. Name another one: /sky {1} <world>
 This world has no Nether and no End.
@@ -1627,6 +1642,8 @@ Toggle flying for yourself or another player
 Toggle invulnerability
 too few players are left
 Too many wrong codes. Wait a few minutes and try again.
+Too many wrong passwords. Nothing was changed.
+Too many wrong passwords. Try again in {1}.
 took
 Took back your request to {1}.
 Took this chunk from {1}.
@@ -1649,6 +1666,9 @@ Turn your PvP on or off (ops can also set it for another player)
 Twists for this world
 Type /blocklog confirm within {1} seconds to do it. Nothing has changed yet.
 Type it in chat. §fdefault §7goes back to the default, §fcancel §7leaves it as it is.
+Type the same password again.
+Type your old password in chat, or cancel.
+Type your password in chat. Nobody else sees it. Forgotten? Ask the owner of the server for a code and type that instead.
 Type {1} or {2}.
 Undoing {1} would change:
 Unknown command.
@@ -1857,6 +1877,7 @@ Warps
 was
 Wear the item in your hand
 Weight {1}, {2} permissions
+Welcome!
 What happened
 What happened in {1}, page {2}
 What is the new tag?
@@ -1901,6 +1922,7 @@ Written by {1}
 Written to plugins/Cubora/datamove/{1}: {2}.
 Written to plugins/Cubora/profiles/{1}.
 Written to plugins/Cubora/{1}. It has no token, names, addresses or ids in it. Read it before you share it.
+Wrong passwords typed for your name since last time: {1}. If that was not you, choose a longer one with /password.
 Wrote a banknote for {1}. You have {2} left.
 Yes
 You already asked {1}. They can answer whenever they are online.
@@ -1938,6 +1960,8 @@ You are in the group {1} now.
 You are in the line for {1} ({2}), {3} waiting{4}
 You are in this round already.
 You are in {1} already.
+You are logged in. /password changes your password.
+You are logged in. Have fun!
 You are muted.
 You are no longer in the group {1}.
 You are not at the hub.
@@ -1969,6 +1993,7 @@ You bid {1} on #{2}. It is held until you are outbid or win.
 You called everyone a moment ago.
 You can build in the hub now. /hub edit again ends it. In creative mode you always can.
 You can chat again.
+You can choose a password for this server with /password. It counts when Minecraft accounts are not checked any more.
 You can do that again in {1}.
 You can have at most {1} jobs. Leave one first.
 You can have {1} characters. Delete one first.
@@ -2008,6 +2033,7 @@ You claimed {1} in bounties on {2}.
 You could not join: the island is full or gone.
 You deleted an island not long ago. Wait before starting another, or join a friend's.
 You did not arrive in time, so this round starts without you.
+You did not log in in time. Join again to try once more.
 You don't have access to the {1} kit.
 You don't have permission to bid.
 You don't have permission to buy on the auction house.
@@ -2197,6 +2223,7 @@ Your own island in the sky
 Your party
 Your party ({1} of {2}): {3}
 Your party is full.
+Your password is saved.
 Your permission groups; staff make groups and give them, also for a limited time
 your permissions plugin
 Your rank changed meanwhile. Try again.

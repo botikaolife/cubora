@@ -11,6 +11,8 @@ import com.mcserver.discordbot.game.custom.ScriptRunner.Target;
 import com.mcserver.discordbot.game.custom.Trigger.Kind;
 import com.mcserver.discordbot.game.gameevent.EventRules;
 import com.mcserver.discordbot.game.gameevent.GameEvent;
+import com.mcserver.discordbot.game.login.LoggedInEvent;
+import com.mcserver.discordbot.game.login.LoginModule;
 import com.mcserver.discordbot.game.util.Durations;
 import com.mcserver.discordbot.game.util.Tasks;
 import com.mcserver.discordbot.settings.SettingsService;
@@ -258,6 +260,16 @@ public final class AutomationModule implements Listener {
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
         loadRank(p);
+        if (!LoginModule.waiting(p)) arrived(p);
+    }
+
+    /** With password login, arriving is having logged in. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onLoggedIn(LoggedInEvent e) {
+        arrived(e.getPlayer());
+    }
+
+    private void arrived(Player p) {
         boolean first = !p.hasPlayedBefore();
         // One tick later the player really is in the world, and can get titles and menus.
         Bukkit.getScheduler().runTask(plugin, () -> {

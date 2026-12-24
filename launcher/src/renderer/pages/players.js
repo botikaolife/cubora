@@ -22,6 +22,19 @@ function playerHead(name) {
   return canvas;
 }
 
+/** The code stays here until it is closed: it is shown only once. */
+function showCode(name, code) {
+  const dialog = $('dialog');
+  return new Promise((resolve) => {
+    dialog.replaceChildren(h('h2', `Code for ${name}`),
+      h('p', copyable(code)),
+      h('p', `Send it only to ${name}. When they join, they type it in the chat instead of a password and choose a new one. It works once, for an hour.`),
+      h('div.row.end', h('button.primary', { onclick: () => dialog.close() }, 'Done')));
+    dialog.onclose = () => resolve();
+    dialog.showModal();
+  });
+}
+
 function playersPage() {
   const { server, whitelist, operators, banned, everyone, settings } = app.state;
   const closed = settings['white-list'] === 'true';
@@ -39,6 +52,11 @@ function playersPage() {
       run({ currentTarget: target }, action, name);
     },
   }, text);
+  const passwords = settings['online-mode'] === 'false' && passwordLoginOn();
+  const giveCode = async (event, name) => {
+    const code = await act(event, () => call('passwordCode', name));
+    if (code) await showCode(name, code);
+  };
   const online = new Set(server.players.map((player) => player.name.toLowerCase()));
   const row = (name) => {
     const operator = has(operators, name);
@@ -55,6 +73,7 @@ function playersPage() {
           onchange: (event) => run(null, event.target.checked ? 'allow' : 'disallow', name),
         })),
         operator ? button('deop', name, 'Remove operator') : !out && button('op', name, 'Make operator', `Make ${name} an operator?`),
+        passwords && !out && h('button.small', { title: 'For a first password of an operator, or a forgotten one', disabled: server.state !== 'running', onclick: (event) => giveCode(event, name) }, 'Password code'),
         on && button('kick', name, 'Kick'),
         out ? button('pardon', name, 'Unban') : button('ban', name, 'Ban', `Ban ${name}?`)));
   };
@@ -74,5 +93,6 @@ function playersPage() {
       toggle({ id: 'whitelist-on', checked: closed, label: 'Only allowed people can join',
         onchange: (event) => act(null, () => call('saveSettings', { 'white-list': event.target.checked })) })),
     h('form.row', { onsubmit: add }, h('input', { id: 'friend', placeholder: "A friend's Minecraft name", maxLength: 17, value: app.values.friend || '', oninput: (e) => { app.values.friend = e.target.value; } }), h('button', 'Add'))),
+    passwords && h('p.hint', 'Everyone logs in with their own password. Operators need a code for their first one, and so does who forgot theirs: ', h('b', 'Password code'), server.state === 'running' ? '.' : ', once the server is on.'),
     h('div.panel', ordered.length ? h('ul.people', ordered.map(row)) : h('p.help', 'Nobody yet. Add your friends by their Minecraft name.')));
 }

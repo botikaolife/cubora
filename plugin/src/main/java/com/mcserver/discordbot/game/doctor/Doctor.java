@@ -82,6 +82,7 @@ public final class Doctor {
         List<String> rivals = RIVALS.stream().filter(r -> Bukkit.getPluginManager().isPluginEnabled(r)).toList();
         boolean online = Bukkit.getOnlineMode();
         boolean proxy = behindProxy();
+        boolean passwords = modules.isRunning("login");
         int operators = Bukkit.getOperators().size();
         List<HooksWiring.State> states = hooks.states();
         String game = Bukkit.getMinecraftVersion();
@@ -89,7 +90,7 @@ public final class Doctor {
         long memory = Runtime.getRuntime().maxMemory() >> 20;
         boolean console = plugin.getConfig().getBoolean("server-admin.allow-console", false);
         String version = version();
-        return () -> new Checkup.Facts(version, game, Runtime.version().feature(), state, inFile && FileAccess.othersCanRead(plugin.getDataFolder().toPath().resolve("config.yml")), online, proxy,
+        return () -> new Checkup.Facts(version, game, Runtime.version().feature(), state, inFile && FileAccess.othersCanRead(plugin.getDataFolder().toPath().resolve("config.yml")), online, proxy, passwords,
                 backups, last, databaseProblem(), free, memory, operators, setupDone.getAsBoolean(), console, failed, states, rivals, Instant.now().getEpochSecond());
     }
 

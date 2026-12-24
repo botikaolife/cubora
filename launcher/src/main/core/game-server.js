@@ -36,6 +36,8 @@ const DAY = 24 * 60 * 60 * 1000;
 const GB = 1024;
 const PLAYER = /^\.?[A-Za-z0-9_]{1,17}$/;
 const MAX_CRASHES = 3;
+// What Cubora answers to "password code <name>".
+const LOGIN_ANSWER = /^Cubora login (?:code for \S+: ([A-Z0-9]+)|failed: (.*))$/;
 // What the plugin writes once its bot is on a Discord server. Anchored, so chat can not fake it.
 const BOT_ONLINE = /^\[[^\]]*INFO\]: \[Cubora\] (Bot is in [1-9]\d* server|Registered \d+ slash commands in )/;
 const VANILLA = 'vanilla'; // the profile of Cubora that switches every extra off
@@ -66,6 +68,8 @@ const SERVER_SETTINGS = {
   'hide-online-players': { type: 'switch', default: 'false' },
   // A game rule since Minecraft 1.21.9, so it is only offered where the file still has it.
   pvp: { type: 'switch' },
+  // Off, everyone can join with any name. The page that switches it says so and offers password login.
+  'online-mode': { type: 'switch', default: 'true' },
 };
 
 function memoryLimits() {
@@ -934,6 +938,30 @@ class GameServer extends EventEmitter {
     this.store.set({ pendingCommands: [...this.store.data.pendingCommands.filter((one) => one !== commands[action]), commands[action]] });
     this.changed();
     return 'This happens at the next start.';
+  }
+
+  /** A code with which one player chooses a new password. Kept out of the console view; it works once, for an hour. */
+  async passwordCode(name) {
+    this.needInstalled();
+    if (!PLAYER.test(name)) throw new UserError('That is not a Minecraft name.');
+    if (this.server.state !== 'running') throw new UserError('Start the server first.');
+    const [line] = await this.server.ask([`password code ${name}`], (text) => LOGIN_ANSWER.test(text), { idleMs: 50, firstMs: 5000 });
+    const [, code, problem] = LOGIN_ANSWER.exec(line || '') || [];
+    if (!code) throw new UserError(problem || 'Cubora did not answer. Is password login switched on?');
+    return code;
+  }
+
+  /** Switches password login. Also before the first start, when Cubora has not said yet what it can do. */
+  async setPasswordLogin(on) {
+    this.needInstalled();
+    const key = 'login.enabled';
+    if (this.store.data.features) {
+      if (!features.find(this.store.data.features, key)) throw new UserError('The Cubora of this server is too old for password login. Update it on the Updates page and start the server once.');
+      return this.setFeature(key, on);
+    }
+    this.store.set({ pendingSettings: { ...this.store.data.pendingSettings, [key]: on ? 'on' : 'off' } });
+    this.changed();
+    return { ok: true, text: 'Saved. It applies at the next start.' };
   }
 
   // ---- settings ------------------------------------------------------------------------------------

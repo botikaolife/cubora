@@ -424,6 +424,8 @@ gameplay:
     enabled: false             # /troll: harmless pranks for staff; each prank has its own switch in /settings
   sounds:
     enabled: false             # Players hear sounds you recorded in the launcher; it switches this on by itself
+  login:
+    enabled: false             # Players log in with a password; for servers with online-mode=false in server.properties
   arenas:
     enabled: false             # /arena and /duel: minigames with queues, spectators and results
     # What the winner of a match gets: "<game or any> <reward>". Rewards: MONEY <amount>, ITEM <MATERIAL> <count>,

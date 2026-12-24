@@ -8,6 +8,7 @@ import com.mcserver.discordbot.game.audit.AuditLog;
 import com.mcserver.discordbot.game.gui.Items;
 import com.mcserver.discordbot.game.gui.MenuManager;
 import com.mcserver.discordbot.game.mode.BlockJobs;
+import com.mcserver.discordbot.game.login.LoginModule;
 import com.mcserver.discordbot.game.mode.ModeWorlds;
 import com.mcserver.discordbot.game.teleport.SafeLocation;
 import com.mcserver.discordbot.game.teleport.TeleportService;
@@ -356,7 +357,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
 
     void click(Player p, String key) {
         HubNpc n = npcs.get(key);
-        if (n != null && !inMatch.test(p) && once(p)) act(p, n);
+        if (n != null && !LoginModule.waiting(p) && !inMatch.test(p) && once(p)) act(p, n);
     }
 
     private boolean once(Player p) {

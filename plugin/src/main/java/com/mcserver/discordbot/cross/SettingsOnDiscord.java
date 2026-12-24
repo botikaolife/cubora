@@ -59,7 +59,7 @@ public final class SettingsOnDiscord implements CrossCommand, SlashCapable, Auto
      * the console change these.
      */
     static final Set<String> GUARDED = Set.of("remote", "ranksync", "modsync", "discordmoney", "accounts", "discordsettings", "groups", "luckperms",
-            "security", "privacy", "mydata", "staff", "customcommands", "automation", "autocast", "menus", "bundles", "api", "vault", "joinguard", "datamove", "backups");
+            "security", "privacy", "mydata", "staff", "customcommands", "automation", "autocast", "menus", "bundles", "api", "vault", "joinguard", "datamove", "backups", "login");
 
     /** Discord's limits for a menu: how many lines, and how long each text in it. */
     private static final int PER_MENU = 25;

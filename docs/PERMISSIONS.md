@@ -84,6 +84,7 @@ to everyone, whatever they may do.
 | `cubora.roleplay` | Characters, /ooc, /emote and /roll | `/character` `/ooc` `/emote` `/roll` |
 | `cubora.rtp` | Use /rtp | `/rtp` |
 | `cubora.season` | See and claim the season track | `/season` |
+| `cubora.sheep` | Play hide among the sheep | `/sheep` |
 | `cubora.shop` | Open and buy from the server shop | `/shop` |
 | `cubora.shop.sell` | Sell items to the server shop | `/sell` |
 | `cubora.social.ignore` | Use /ignore | `/ignore` |
@@ -177,6 +178,7 @@ to everyone, whatever they may do.
 | `cubora.kit.manage` | Change what is in kits with /kit set, add, remove and join |  |
 | `cubora.kitreset` | Use /kitreset to let a player claim a kit again | `/kitreset` |
 | `cubora.lives.admin` | Set lives |  |
+| `cubora.login.code` | Make a code with which a player chooses a new password |  |
 | `cubora.manhunt.manage` | Start and stop a Manhunt and choose who runs |  |
 | `cubora.menus.admin` | Make and change custom menus |  |
 | `cubora.messages` | Look up Cubora's messages and load your own wording again | `/messages` |
@@ -201,6 +203,7 @@ to everyone, whatever they may do.
 | `cubora.setspawn` | Use /setspawn | `/setspawn` |
 | `cubora.settings` | Use /settings: switch features, change their settings and those of your Discord server | `/settings` |
 | `cubora.setup` | Use /setup: run the Minecraft setup wizard and apply presets | `/setup` |
+| `cubora.sheep.manage` | Start and stop a round of hide among the sheep |  |
 | `cubora.social.ignore.exempt` | Cannot be ignored (staff) |  |
 | `cubora.social.msg.bypass` | Message players who turned messages off or ignore you |  |
 | `cubora.social.nick` | Set your own nickname | `/nick` |

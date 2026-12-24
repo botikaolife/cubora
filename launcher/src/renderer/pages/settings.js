@@ -53,6 +53,60 @@ function resourcePackPanel() {
       } })));
 }
 
+/** Whether password login is on, or will be at the next start. */
+function passwordLoginOn() {
+  const waiting = app.state.waitingSettings['login.enabled'];
+  const module = app.state.features?.find((one) => one.id === 'login');
+  return waiting ? waiting === 'on' : Boolean(module) && isOn(module);
+}
+
+/** Minecraft's online mode, and the passwords that take its place when it is off. */
+function accountsPanel() {
+  const { settings, server } = app.state;
+  const checked = settings['online-mode'] !== 'false';
+  const passwords = passwordLoginOn();
+  const running = server.state !== 'stopped';
+  const setPasswords = async (on) => {
+    const answer = await act(null, () => call('setPasswordLogin', on));
+    if (answer && !answer.ok) notice('warn', answer.text);
+    render();
+    return Boolean(answer?.ok);
+  };
+  const setChecked = async (on) => {
+    let choice = null;
+    if (!on) {
+      choice = await askWhich({
+        title: 'Switch online mode off?',
+        text: 'Minecraft then no longer checks who somebody is. Anyone can join under anyone’s name, also under yours. We recommend password login: everyone chooses a password when they first join, and types it each time after that.',
+        choices: [['open', 'Without passwords'], ['passwords', 'Use password login']],
+      });
+      // Passwords first: if they can't be switched on, the server stays as safe as it was.
+      if (!choice || (choice === 'passwords' && !passwords && !(await setPasswords(true)))) { render(); return; }
+    }
+    if (await act(null, async () => { await call('saveSettings', { 'online-mode': on }); return true; })) {
+      notice('ok', running ? 'Saved. Restart the server to use it.' : 'Saved.');
+    }
+    render();
+  };
+  return h('div.panel.form', { id: 'accounts' }, h('h2', 'Accounts and passwords'),
+    h('label.line', h('span', 'Check Minecraft accounts (online mode)', h('span.help.block', 'Minecraft makes sure that everyone is who they say. Leave it on if all of you can join that way.')),
+      toggle({ id: 'online-mode', checked, label: 'Check Minecraft accounts', onchange: (e) => setChecked(e.target.checked) })),
+    !checked && !passwords && h('p.hint.warn', 'Anyone can join under anyone’s name, also under an operator’s, and use their things. ',
+      h('button.link', { id: 'use-passwords', onclick: () => setPasswords(true) }, 'Switch on password login')),
+    (!checked || passwords) && h('label.line', h('span', 'Password login', h('span.help.block', checked
+      ? 'Nobody has to log in while accounts are checked, but players can already choose a password with /password.'
+      : 'Everyone types their own password in the chat when they join, in the lobby or in your world. Until then they can do nothing. Nobody else sees it.')),
+    toggle({ id: 'password-login', checked: passwords, label: 'Password login', onchange: async (e) => {
+      const on = e.target.checked;
+      if (!on && !checked && !(await confirmFirst({ title: 'Switch password login off?', text: 'Anyone can then join under anyone’s name. The passwords are kept for when you switch it on again.', yes: 'Switch off', danger: true }))) { render(); return; }
+      setPasswords(on);
+    } })),
+    passwords && [
+      h('p.help', 'An operator needs a code to choose the first password, so nobody can take the name before them. So does anyone who forgot theirs. You make the code on the ', h('button.link', { onclick: () => go('players') }, 'Players page'), '.'),
+      h('p.help', h('b', 'Who can see the passwords? '), 'Nobody can simply read them, not even you: only a scrambled form is saved, and they are kept out of the console and of Discord. But it is saved with the server, so a friend who runs the server too has it on their computer. They could try to guess short passwords, give anyone a new one, or change the server. So let only people you trust run it, and use a password that you use nowhere else.'),
+    ]);
+}
+
 function settingsPage() {
   const { id, name, settings, limits, memoryMb, restartAfterCrash, server, root, worlds, busy } = app.state;
   const edits = (app.values.edits ||= {});
@@ -81,6 +135,7 @@ function settingsPage() {
         ? h('label.line', h('span', label, help && h('span.help.block', help)), control(key))
         : field(label, control(key), help))),
     title === 'Speed' && memoryField(edits.memoryMb ?? memoryMb, (value) => { edits.memoryMb = value; $('save').disabled = false; }, edits['max-players'] ?? settings['max-players']))),
+  accountsPanel(),
   resourcePackPanel(),
   h('div.panel.line', h('div', h('strong', 'Start again after a crash'), h('p.help', 'At most twice in 15 minutes.')),
     toggle({ id: 'crash', checked: restartAfterCrash, label: 'Start again after a crash', onchange: (e) => act(null, () => call('saveSettings', { restartAfterCrash: e.target.checked })) })),
