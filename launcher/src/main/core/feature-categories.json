@@ -53,6 +53,8 @@
     {"id":"arenas","name":"Minigames","text":"Duels, spleef, TNT run and more in arenas: /arena."},
     {"id":"gameevents","name":"Events","text":"Tournaments, treasure hunts and bosses: /gameevent."},
     {"id":"plots","name":"Creative plots","text":"A world where everyone builds on their own plot: /plot.","later":true},
+    {"id":"twists","name":"Funny twists","text":"Something is different in a world: tiny players, random drops and more: /twist.","needs":["worlds"],"later":true},
+    {"id":"manhunt","name":"Manhunt","text":"One runs, the others hunt: /manhunt.","needs":["worlds"],"later":true},
     {"id":"islands","name":"Skyblock","text":"A world where every team grows its own island: /island.","later":true},
     {"id":"mines","name":"Prison mines","text":"Mines that refill, and ranks to climb: /mine.","later":true},
     {"id":"hub","name":"Lobby","text":"A village where players choose where to go: /hub.","later":true}

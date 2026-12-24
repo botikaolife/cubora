@@ -56,7 +56,7 @@ function worldPanels(world) {
     render(); // also puts a switch back that was refused
   };
   const control = (rule) => (rule.type === 'choice'
-    ? select({ id: `rule-${rule.id}`, value: rule.value, options: rule.options, onchange: (e) => set(rule.id, e.target.value) })
+    ? select({ id: `rule-${rule.id}`, value: rule.value, options: rule.labels ? rule.options.map((one) => [one, rule.labels[one] || one]) : rule.options, onchange: (e) => set(rule.id, e.target.value) })
     : toggle({ id: `rule-${rule.id}`, checked: rule.value === 'on', label: rule.name, onchange: (e) => set(rule.id, e.target.checked) }));
   const search = (app.values.worldSearch || '').toLowerCase();
   const features = world.features.map((one) => ({ ...one, ...describe(one.id, { name: one.name, text: one.about }) }))

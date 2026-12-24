@@ -20,16 +20,18 @@ The server pauses for 5 to 20 seconds while a world is made, and its log may say
 | `creative` | Flat land where everyone builds in creative mode | money, claims, achievements |
 | `plots` | Creative building on plots (module `plots`), once per server | money, claims, achievements |
 | `skyblock` | An island for each team (module `islands`), once per server | money, claims, random teleport, backpacks |
+| `fun` | Survival with a funny twist (module `twists`), drawn by chance at first: [TWISTS.md](TWISTS.md) | money, claims, spawn protection |
+| `manhunt` | Runners against hunters on a new map each round (module `manhunt`), once per server: [TWISTS.md](TWISTS.md) | homes, warps, teleport requests, random teleport, money, trading, kits, claims, spawn protection, daily rewards, achievements |
 
 - `/worlds create <kind> [id] [name]` makes a world. The id becomes part of its folder name, `cubora_<id>`.
 - `/worlds set <world> <feature> on|off` switches a feature for one world. What needs that feature follows: without `economy` there is no shop. If the feature was off on the whole server, it is switched on and stays off in the other worlds.
-- `/worlds set <world> <rule> <value>` changes `pvp`, `difficulty`, `keep-inventory`, `always-day`, `clear-weather`, `monsters`, `mob-damage` or `fall-damage`.
+- `/worlds set <world> <rule> <value>` changes `pvp`, `difficulty`, `keep-inventory`, `always-day`, `clear-weather`, `monsters`, `mob-damage`, `fall-damage` or `twist`.
 - `/worlds info <world>` shows what is on. `/worlds rename`, `/worlds remove` and `/worlds restore` do what they say; removing never deletes files.
 - Players use `/worlds` or the figures in the lobby. They come back to where they last were in that world.
 
-**Every world has its own** items, ender chest, XP, health, game mode and bed. `worlds.separate-items` switches that off, except for creative worlds: free items never leave them. In creative worlds the shop, chest shops, auctions, banknotes, backpacks and crates can't be switched on, because free items would become money.
+**Every world has its own** items, ender chest, XP, health, game mode and bed. `worlds.separate-items` switches that off, except for creative, fun and Manhunt worlds: their items never leave them. In these worlds the shop, chest shops, auctions, banknotes, backpacks and crates can't be switched on, because free items would become money.
 
-**All worlds share** profiles, friends, clans, chat, moderation, and also the balance and the list of homes: money can be off in a world, but there is one wallet. Things waiting in `/collect` can be picked up in every world that is not creative.
+**All worlds share** profiles, friends, clans, chat, moderation, and also the balance and the list of homes: money can be off in a world, but there is one wallet. Things waiting in `/collect` can be picked up in every other world.
 
 Switching the module off gives everyone their survival items back. The worlds and what players have in them stay stored.
 
@@ -45,10 +47,11 @@ Typed on the console, every command that changes something ends with exactly one
  "key":"minecraft:minecord_islands","worlds":["minecord_islands"],
  "features":[{"id":"economy","name":"Economy","about":"...","on":false,"server":true}],
  "rules":[{"id":"pvp","name":"Players can fight","about":"...","type":"switch","value":"on"},
-          {"id":"difficulty","name":"Difficulty","about":"...","type":"choice","options":["peaceful","easy","normal","hard"],"value":"easy"}]}
+          {"id":"difficulty","name":"Difficulty","about":"...","type":"choice","options":["peaceful","easy","normal","hard"],"value":"easy"},
+          {"id":"twist","name":"Funny twist","about":"...","type":"choice","options":["off","random","tiny"],"labels":{"off":"No twist","random":"Random","tiny":"Tiny players"},"value":"random"}]}
 ```
 
-`on` says whether a feature works in this world right now, `server` whether its module runs at all, and `"locked":true` that it can't be changed here. `key` is what Minecraft's own `execute in` takes. The order of the fields is not fixed. Within one `version` fields are only added.
+`on` says whether a feature works in this world right now, `server` whether its module runs at all, and `"locked":true` that it can't be changed here. `labels` holds names to show for options and is only there when they differ from the ids. `options` has only what works on this version of Minecraft. Setting `twist` also switches the module `twists` on. `key` is what Minecraft's own `execute in` takes. The order of the fields is not fixed. Within one `version` fields are only added.
 
 ## In the code
 
