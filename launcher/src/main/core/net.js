@@ -38,15 +38,17 @@ async function getJson(url, options = {}) {
   return response.json();
 }
 
-async function sha256(file) {
-  const hash = crypto.createHash('sha256');
+async function checksum(file, algorithm) {
+  const hash = crypto.createHash(algorithm);
   for await (const chunk of fs.createReadStream(file)) hash.update(chunk);
   return hash.digest('hex');
 }
 
-async function matches(file, expected) {
+const sha256 = (file) => checksum(file, 'sha256');
+
+async function matches(file, algorithm, expected) {
   try {
-    return (await sha256(file)) === expected.toLowerCase();
+    return (await checksum(file, algorithm)) === expected.toLowerCase();
   } catch {
     return false;
   }
@@ -56,16 +58,17 @@ async function matches(file, expected) {
  * Downloads to `file`, which only ever holds a complete download with the right checksum.
  * A file that is already there and correct is kept.
  */
-async function download(url, file, { sha256: expected, size = 0, onProgress = () => {}, signal } = {}) {
-  if (!/^[0-9a-f]{64}$/i.test(expected || '')) throw new UserError(`No checksum was given for ${path.basename(file)}, so it was not downloaded.`);
-  if (await matches(file, expected)) return file;
+async function download(url, file, { sha256: short, sha512: long, size = 0, onProgress = () => {}, signal } = {}) {
+  const [algorithm, expected] = long ? ['sha512', long] : ['sha256', short];
+  if (!new RegExp(`^[0-9a-f]{${long ? 128 : 64}}$`, 'i').test(expected || '')) throw new UserError(`No checksum was given for ${path.basename(file)}, so it was not downloaded.`);
+  if (await matches(file, algorithm, expected)) return file;
   await fs.promises.mkdir(path.dirname(file), { recursive: true });
 
   const stall = new AbortController();
   let timer = setTimeout(() => stall.abort(), STALL_MS);
   const stop = signal ? AbortSignal.any([signal, stall.signal]) : stall.signal;
   const part = `${file}.part`;
-  const hash = crypto.createHash('sha256');
+  const hash = crypto.createHash(algorithm);
   let done = 0;
   let out;
   try {
