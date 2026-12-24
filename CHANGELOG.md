@@ -64,7 +64,7 @@ This is what is new. [Everything Cubora can do](https://github.com/botikaolife/c
 - A whitelist request is settled when the player gets in.
 
 ### Good to know
-- **Not tried with a real Discord server or a group of real players yet.** Please [report](https://github.com/botikaolife/cubora/issues) what does not work.
+- **Not tried with a group of real players yet.** Building the Discord server was tried on a real one; the rest of the bot, such as chat both ways, tickets and linking, was not. Please [report](https://github.com/botikaolife/cubora/issues) what does not work.
 - The launcher is not signed, so Windows shows a warning. Press **More info**, then **Run anyway**.
 - There is no Mac download yet.
 
