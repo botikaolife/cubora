@@ -4,7 +4,7 @@
   "version": "1.0.0-beta.2",
   "private": true,
   "description": "Run your own Minecraft server with friends in a few clicks.",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "author": "Cubora contributors",
   "homepage": "https://github.com/botikaolife/minecord",
   "main": "src/main/main.js",
@@ -24,12 +24,20 @@
   "build": {
     "appId": "io.github.botikaolife.cubora",
     "productName": "Cubora Launcher",
-    "copyright": "MIT License, Cubora contributors",
+    "copyright": "Copyright (C) 2026 botikaolife and Cubora contributors, AGPL-3.0-or-later",
     "files": [
       "src/**/*",
       "package.json"
     ],
     "extraResources": [
+      {
+        "from": "../LICENSE",
+        "to": "LICENSE"
+      },
+      {
+        "from": "../NOTICE.md",
+        "to": "NOTICE.md"
+      },
       {
         "from": "resources/cubora.jar",
         "to": "cubora.jar"

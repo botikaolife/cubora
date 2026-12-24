@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Cubora backend: plugin WebSocket gateway and internal link API",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "engines": { "node": ">=22.18" },
   "scripts": {

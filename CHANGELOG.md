@@ -9,6 +9,8 @@
 
 ### Changed
 - Launcher: **Share and move is now Share**, and simpler. It is about the open server, the rarely needed parts are folded away, and a server can be shared while it is on. While a friend runs a shared server, you see the address to join them at, if they have one.
+- **New licence: AGPL, version 3 or later** (it was MIT). Who shares Cubora or a changed version of it, or lets others use a changed version over a network, gives the source code and keeps the credit. Selling is allowed, and addons of your own may have any licence. 1.0.0-beta.1 and beta.2 stay under MIT. See [NOTICE.md](https://github.com/botikaolife/minecord/blob/main/NOTICE.md).
+- `/cubora about` (for everyone) and the launcher's Licence box show the credit and where the source code is.
 - **The setup in the launcher is clearer:** the first step shows the choice between one survival world and a lobby with game modes, only Minecraft versions that Paper has finished are offered, and a wrong number of players or a folder that is already used is told right there.
 - **Feature groups have been sorted again,** and switching a group on switches on everything in it.
 - **Lifesteal and Hardcore can be on one server,** each in a world of its own. The "Fun" world is called "Challenges" in the launcher.
