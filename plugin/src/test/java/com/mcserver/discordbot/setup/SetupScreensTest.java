@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.dv8tion.jda.api.components.buttons.Button;
@@ -160,5 +161,17 @@ class SetupScreensTest {
         SetupSession s = new SetupSession("abc", "1", SetupChoices.usual(Blueprint.Audience.FRIENDS, Blueprint.Size.SMALL).withLook("layout"));
         SetupPlanner.Plan plan = SetupPlanner.plan(library.theme(s.choices), Set.copyOf(Theme.FEATURES), (t, k, n) -> null);
         new SetupScreens(library).draw(s, new SetupRunner.Draft(plan, new SetupPreflight.Result(List.of(), List.of()), List.of(), false, List.of()));
+    }
+
+    @Test
+    void oldOnesMayGoWhenEveryNewOneHasItsPlace() {
+        SetupChoices choices = SetupChoices.usual(Blueprint.Audience.FRIENDS, Blueprint.Size.SMALL);
+        SetupPlanner.Plan plan = SetupPlanner.plan(LIBRARY.theme(choices), Set.copyOf(Theme.FEATURES), (t, k, n) -> null);
+        Map<String, String> ids = plan.items().stream().collect(Collectors.toMap(SetupPlanner.Item::key, SetupPlanner.Item::key));
+        ServerBuilder.Result built = new ServerBuilder.Result(List.of(), List.of(), List.of(), List.of("a new name was refused"),
+                List.of(), ids, Map.of(), Set.of());
+        assertTrue(SetupRunner.complete(plan, built));
+        ids.remove(plan.items().get(0).key());
+        assertFalse(SetupRunner.complete(plan, built));
     }
 }
