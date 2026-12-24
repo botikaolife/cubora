@@ -39,10 +39,10 @@ public final class ThemeLoader {
 
     /** Everything {@code /setup} can offer. */
     public record Library(List<Look> looks, List<Theme> layouts) {
-        /** The look with this id, or null. */
+        /** The look with this id, or null. A shipped one that is gone gives the default. */
         public Look look(String id) {
             for (Look look : looks) if (look.id().equals(id)) return look;
-            return null;
+            return GONE.contains(id) && layout(id) == null ? look(SetupChoices.DEFAULT_LOOK) : null;
         }
 
         public Theme layout(String id) {
@@ -70,6 +70,9 @@ public final class ThemeLoader {
             "9fcae54ff6fd632b0f89ea7a935b830671be64ee47f0d410c857d95ec27635da",
             "7f33413e665f9daa7e2dd24f32ee5236bf41db6fe008337b34405a6e5c81c13e",
             "f1fcfaf65125d9e93d7959afab25984fdd2c8fe5cb3950f85729cb67300b2305");
+
+    /** Themes of 1.0.0-beta.2 that are not shipped any more; servers built with one still name it. */
+    private static final Set<String> GONE = Set.of("arcade", "cozy", "kingdom", "nether", "starlight");
 
     private static final Pattern ID = Pattern.compile("[a-z0-9-]{1,32}");
 

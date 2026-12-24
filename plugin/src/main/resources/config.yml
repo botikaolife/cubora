@@ -58,10 +58,8 @@ pvp:
   action-bar: true
 
 setup:
-  # Build a brand new, empty Discord server as soon as the bot joins it. A server with anything in it is never
-  # touched without /setup.
-  auto-build: true
-  # DM the server owner once, when the bot joins a server that has not been set up, to point them at /setup.
+  # When the bot joins a Discord server, it asks there once whether it should build the channels and roles.
+  # Nothing is made before an Administrator says yes.
   first-run-dm: true
 
 leveling:

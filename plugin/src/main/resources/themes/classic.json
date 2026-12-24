@@ -1,11 +1,11 @@
 {
   "id": "classic",
-  "name": "Cubora Classic",
-  "emoji": "💬",
-  "description": "Bright and tidy, with an emoji for every channel. Fits any server.",
+  "name": "Cubora",
+  "emoji": "💠",
+  "description": "The Cubora look: an arrow, then the emoji in brackets.",
   "color": "#4f8cff",
-  "text": "{emoji}」{name}",
-  "voice": "{emoji}」{name}",
-  "category": "╭─ {emoji} {name}",
+  "text": "⨠「{emoji}」{name}",
+  "voice": "⨠「{emoji}」{name}",
+  "category": "⨠ {emoji} {name}",
   "welcome": "👋 Welcome to **{server}**, {mention}! You are member number **{count}**."
 }

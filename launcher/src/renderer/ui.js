@@ -188,15 +188,6 @@ function askWhich({ title, text, choices }) {
   });
 }
 
-function botSteps(value, oninput) {
-  return h('ol.steps',
-    h('li', 'Open the ', link('discordApps', 'Discord Developer Portal'), ', press ', h('b', 'New Application'), ' and give it a name.'),
-    h('li', 'On its ', h('b', 'Bot'), ' page switch on ', h('b', 'Server Members Intent'), ' and ', h('b', 'Message Content Intent'), ', then save.'),
-    h('li', 'On the same page press ', h('b', 'Reset Token'), ', copy the token and paste it here:',
-      h('input', { id: 'token', type: 'password', autocomplete: 'off', placeholder: 'Bot token', value, oninput: (e) => oninput(e.target.value) }),
-      h('span.help', 'The token is the password of your bot. It is stored on this computer and only sent to Discord. Never show it to anyone: the bot is invited as Administrator, so whoever has the token can do anything on your Discord server.')));
-}
-
 /** What the measurements suggest for this many players at once. */
 function memoryFor(players) {
   return app.state.memory.table.find((row) => row.players === null || (Number(players) || 1) <= row.players);

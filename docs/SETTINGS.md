@@ -8,7 +8,9 @@ The launcher, Minecraft and Discord change the same settings. What you change in
 | Rules and features of one world | Worlds | `/settings`, `/worlds set` | `/settings` |
 | Channels, roles, welcome, log, AutoMod and more of a Discord server | Features > Your Discord | `/settings discord` | `/setup`, `/modules` and the command of each feature |
 | `server.properties` (difficulty, view distance and others) | Server settings | no | no |
-| Things posted in a channel: ticket panel, verify button, role menus | no | no | the command of each feature |
+| Building the Discord server | Discord bot > Build the server | `/settings discord build` | `/setup` |
+| Messages of `/setup` (welcome, tutorial, ticket buttons) | Discord bot > Build the server | no | `/setup` |
+| Other things posted in a channel: verify button, role menus | no | no | the command of each feature |
 
 ## Who may
 
@@ -44,5 +46,14 @@ Cubora discord server: {"id":"…","channels":[…],"categories":[…],"roles":[
 Cubora discord done: Welcome channel: #hello.
 Cubora discord failed: The bot can't write in #hello.
 ```
+
+Building the server, as `/setup` does. Only the console may use the lines with ids; in the game it is `/settings discord build`, which never deletes.
+
+- `settings discord setup <server id> [answers]` answers with one line, `Cubora discord setup: {…}`: the `choices`, what can be chosen (`audiences`, `sizes`, `uses`, `looks` with a `sample`), the `plan` (`does` is `new`, `rename` or `keep`), the `old` things that are no part of it, `problems`, `working` (a line while a build runs, or null) and `last` (the summary of the last build).
+- `settings discord build <server id> <answers> [delete=id,id]` starts it. Ask `setup` for `working` until it is null. Only ids that are still in `old` are deleted, and none if something could not be made.
+- `settings discord post <server id> <welcome|rules|how-to-join|tutorial|tickets> <channel id>` posts that message again.
+- `settings discord address <address>` is what the launcher says after a start. A Discord server with an address set by hand keeps that.
+
+Answers look like `audience=friends;size=small;uses=voice,tickets;look=classic;names=new`, or `same`. What is left out stays as it was.
 
 The features and their settings come from `settings list`, and the worlds from `worlds json` ([WORLDS.md](WORLDS.md)).

@@ -15,7 +15,18 @@ final class GameLines {
             "register", "reg", "changepassword", "changepass", "link", "report", "appeal", "staffchat", "sc", "clanchat", "cc",
             "partychat", "pc", "gc", "groupchat", "f", "faction", "clan", "party", "p", "friend");
 
+    /** Commands that change who may do what, or that throw people out. */
+    private static final Set<String> STAFF = Set.of("op", "deop", "ban", "ban-ip", "tempban", "pardon", "pardon-ip", "unban", "kick", "mute", "tempmute", "unmute",
+            "whitelist", "gamemode", "gm", "stop", "restart", "reload", "groups", "lp", "luckperms");
+
     private GameLines() { }
+
+    /** The name of a typed command when it belongs in the operators' log, else null. */
+    static String staffCommand(String typed) {
+        String name = typed.strip().replaceFirst("^/", "").split(" ", 2)[0].toLowerCase(Locale.ROOT);
+        name = name.substring(name.lastIndexOf(':') + 1);
+        return STAFF.contains(name) ? name : null;
+    }
 
     /** A typed command, with what must not be copied to Discord left out. */
     static String command(String typed) {

@@ -19,6 +19,7 @@ import com.mcserver.discordbot.guild.profile.ProfileStore;
 import com.mcserver.discordbot.guild.roles.RoleMenuCommand;
 import com.mcserver.discordbot.guild.roles.RoleMenuStore;
 import com.mcserver.discordbot.guild.starboard.StarboardCommand;
+import com.mcserver.discordbot.guild.status.BotActivity;
 import com.mcserver.discordbot.guild.status.StatusBoardCommand;
 import com.mcserver.discordbot.guild.suggest.SuggestionCommand;
 import com.mcserver.discordbot.guild.suggest.SuggestionStore;
@@ -74,6 +75,7 @@ public final class CommunityWiring {
     private Plugin plugin;
     private Supplier<List<String>> playing;
     private EventCommand events;
+    private Supplier<String> activity = () -> "";
 
     public CommunityWiring(Database db, SettingsAccess settings, ModuleManager manager, ModuleCommands moduleCommands,
                            LinkStore links, LevelingStore levels, ModerationStore moderation, Supplier<JDA> jda,
@@ -109,6 +111,11 @@ public final class CommunityWiring {
     /** Who is playing, for {@code /voice who}. Call before {@link #start()}. */
     public void playing(Supplier<List<String>> players) {
         this.playing = players;
+    }
+
+    /** What the bot is "playing"; read again every minute. Call before {@link #start()}. */
+    public void activity(Supplier<String> text) {
+        this.activity = text;
     }
 
     public GuildModules modules() { return modules; }
@@ -156,7 +163,7 @@ public final class CommunityWiring {
         listeners.add(antiraid);
         bind("antiraid", null, antiraid);
 
-        LogsCommand logs = new LogsCommand(config, modules, audit);
+        LogsCommand logs = new LogsCommand(config, modules, audit, plugin == null ? line -> { } : line -> plugin.getLogger().info(line));
         audit.onRecord(e -> logs.auditPosted(jda, e));
         listeners.add(logs);
         // The Minecraft side of the log: a listener and a timer that live with the module. Absent without a plugin.
@@ -202,7 +209,9 @@ public final class CommunityWiring {
         bind(VoiceCommand.MODULE, tasks.repeating("Voice room cleanup", 300, voice::cleanup), voice);
 
         StatusBoardCommand status = new StatusBoardCommand(config, modules, audit, jda, minecraft);
-        bind(StatusBoardCommand.MODULE, tasks.repeating("Status boards", 60, status::tick), status);
+        BotActivity playingNow = new BotActivity(jda, activity, minecraft);
+        bind(StatusBoardCommand.MODULE, DiscordTasks.all(playingNow, tasks.repeating("Status boards", 60, status::tick),
+                tasks.repeating("Bot activity", 20, playingNow::tick)), status);
 
         listeners.add(0, interactions);
         return new ModulesCommand(modules, config, audit, resync);

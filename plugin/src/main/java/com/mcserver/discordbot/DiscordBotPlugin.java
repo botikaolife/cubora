@@ -283,6 +283,7 @@ public class DiscordBotPlugin extends JavaPlugin {
         ChatBridge chatBridge = new ChatBridge(this, bridgeChannel,
                 new BridgeSwitches(() -> moduleManager.isRunning(BridgeEvent.MODULE), sharedSettings::getBoolean), config.playerHeads());
         bridgeForNotices = chatBridge;
+        new com.mcserver.discordbot.linking.SkinWatch(this).start();
 
         CommunitySettings community = new CommunitySettings(settingsStore);
         MemberListener memberListener = new MemberListener(community, linkStore, linkedRoles, msg -> getLogger().warning(msg));
@@ -304,6 +305,7 @@ public class DiscordBotPlugin extends JavaPlugin {
                         Bukkit.getOnlinePlayers().size(), Bukkit.getMaxPlayers(), ServerNotice.shortVersion(Bukkit.getBukkitVersion()))),
                 msg -> getLogger().warning(msg), this::syncSlashCommands);
         communityWiring.plugin(this);
+        communityWiring.activity(() -> sharedSettings.get("statusboard.activity"));
         communityWiring.playing(() -> serverBridge.callSyncBlocking(() -> Bukkit.getOnlinePlayers().stream()
                 // Vanished staff stay hidden.
                 .filter(p -> gameplay == null || gameplay.services() == null || !gameplay.services().staff().isVanished(p.getUniqueId()))
@@ -311,8 +313,9 @@ public class DiscordBotPlugin extends JavaPlugin {
         // The old ticket staff role in config.yml still counts as a staff role for every community module.
         communityWiring.config().fallback(com.mcserver.discordbot.guild.Staff.LEGACY_TICKET_ROLE, config::ticketStaffRoleId);
         com.mcserver.discordbot.guild.GuildModules guildModules = communityWiring.modules();
-        SetupRunner setupRunner = SetupRunner.create(new File(getDataFolder(), "themes"), setupService,
-                new RulesService(communityWiring.config().store()), communityWiring.audit(), msg -> getLogger().warning(msg));
+        SetupRunner setupRunner = SetupRunner.create(new File(getDataFolder(), "themes"), setupService, settingsStore,
+                new RulesService(communityWiring.config().store()), communityWiring.audit(), g -> guildModules.isOn(g, "tickets"),
+                ServerNotice.shortVersion(Bukkit.getBukkitVersion()), getDescription().getWebsite(), msg -> getLogger().warning(msg));
         SetupCommand setupCommand = new SetupCommand(setupRunner, config.ownerUserIds());
         slashRegistration.setFilter(guildModules::commandAllowed);
         registerCommands(config, settingsStore, moderationStore, levelingStore, linkStore, pvpStore, afkManager, reminderManager, chatBridge,
@@ -365,9 +368,8 @@ public class DiscordBotPlugin extends JavaPlugin {
                             confirmManager);
             builder.addEventListeners(communityWiring.listeners().toArray());
             if (crossWiring != null) builder.addEventListeners(crossWiring.listeners().toArray());
-            if (config.firstRunDm() || config.autoBuild()) {
-                builder.addEventListeners(new FirstRunListener(settingsStore, setupRunner, config.autoBuild(), config.firstRunDm(),
-                        msg -> getLogger().warning(msg)));
+            if (config.firstRunDm()) {
+                builder.addEventListeners(new FirstRunListener(settingsStore, setupRunner, msg -> getLogger().warning(msg)));
             }
             jda = builder.build();
             if (gameplay != null && gameplay.services() != null) gameplay.services().doctor().bot(this::botState);
@@ -556,7 +558,7 @@ public class DiscordBotPlugin extends JavaPlugin {
             com.mcserver.discordbot.cross.CrossContext cross = new com.mcserver.discordbot.cross.CrossContext(this, database, game,
                     linkStore, linkEffects, adminGuard, serverBridge, moduleManager, communityWiring.modules(), communityWiring.config(),
                     communityWiring.audit(), communityWiring.tasks(), () -> jda, msg -> getLogger().warning(msg));
-            gameplay.discordSettings(new com.mcserver.discordbot.cross.DiscordSettings(cross, settings, chatBridge, autoModStore, this::syncSlashCommands));
+            gameplay.discordSettings(new com.mcserver.discordbot.cross.DiscordSettings(cross, settings, chatBridge, autoModStore, this::syncSlashCommands, setupCommand.runner()));
             crossWiring = new com.mcserver.discordbot.cross.CrossWiring(cross, moduleCommands, communityWiring.interactions(), moderationStore);
             crossWiring.start(gameplay, communityWiring.events(), link, config.prefix(),
                     name -> config.prefixCommands() && commands.containsKey(name));
