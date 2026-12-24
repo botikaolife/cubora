@@ -2,7 +2,7 @@
 
 /**
  * Cubora's features in plain words, sorted for the setup and the Features page. The setup needs them before a server
- * exists to ask. "pick" marks what a category starts with, "needs" and "clashes" follow the plugin's ModuleCatalog
+ * exists to ask. "needs" and "clashes" follow the plugin's ModuleCatalog
  * (LauncherCategoriesTest compares them). A feature that is missing here still shows on the Features page, under Others.
  */
 const list = require('./feature-categories.json');

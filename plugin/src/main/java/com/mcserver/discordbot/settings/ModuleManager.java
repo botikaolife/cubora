@@ -191,7 +191,8 @@ public final class ModuleManager {
 
     /** The first running module that cannot run together with {@code moduleId}, or null. */
     public synchronized String runningConflict(String moduleId) {
-        for (String other : registry.conflicts(moduleId)) if (states.get(other) == State.RUNNING) return other;
+        boolean several = registry.module("worlds") != null && settings.isModuleEnabled("worlds");
+        for (String other : registry.conflicts(moduleId)) if (states.get(other) == State.RUNNING && registry.clash(moduleId, other, several)) return other;
         return null;
     }
 
