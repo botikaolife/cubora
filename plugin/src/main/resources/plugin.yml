@@ -576,9 +576,13 @@ commands:
     description: "Manhunt: runners try to kill the dragon while hunters chase them"
     usage: "/manhunt [join | leave | status | start [runners | random <number>] | stop]"
     permission: cubora.manhunt
+  sheep:
+    description: "Hide among the sheep: look like one and don't get found"
+    usage: "/sheep [join | leave | start [seekers] | stop]"
+    permission: cubora.sheep
   troll:
     description: "Harmless pranks for staff: sounds, songs, fake lag, chickens and more"
-    usage: "/troll [player] [sound|song|lag|boom|ban|spin|chickens|stop]"
+    usage: "/troll [player] [sound|song|lag|boom|ban|spin|chickens|vanish|stop]"
     permission: cubora.troll
   sounds:
     description: "The sounds you recorded for this server"
@@ -842,6 +846,8 @@ permissions:
       cubora.twist.admin: true
       cubora.manhunt: true
       cubora.manhunt.manage: true
+      cubora.sheep: true
+      cubora.sheep.manage: true
       cubora.troll: true
       cubora.troll.exempt: false
       cubora.sounds: true
@@ -1032,7 +1038,7 @@ permissions:
     description: "Build, break and use blocks inside the spawn protection zone"
     default: op
 
-  # --- BETA-02 / BETA-03
+  # --- Staff tools, chat and moderation
   cubora.adminutils.fly:
     description: "Use /fly"
     default: op
@@ -1401,6 +1407,12 @@ permissions:
     default: true
   cubora.manhunt.manage:
     description: "Start and stop a Manhunt and choose who runs"
+    default: op
+  cubora.sheep:
+    description: "Play hide among the sheep"
+    default: true
+  cubora.sheep.manage:
+    description: "Start and stop a round of hide among the sheep"
     default: op
   cubora.troll:
     description: "Prank players with /troll"

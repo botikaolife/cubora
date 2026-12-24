@@ -37,7 +37,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 
 /**
- * The {@code twists} module: runs the funny twist that was chosen for a world, or draws one from time to time.
+ * The {@code twists} module: runs the funny twists that were ticked for a world, or draws one from time to time.
  * {@code /twist}. The choice itself is a rule of the world, kept by {@link WorldsModule}. Main thread only.
  */
 public final class TwistsModule implements Listener, CommandExecutor, TabCompleter {
@@ -55,7 +55,8 @@ public final class TwistsModule implements Listener, CommandExecutor, TabComplet
     /** A twist that runs in a world. */
     private static final class Show {
         final WorldsModule.Ground ground;
-        final String choice;
+        /** Drawn by chance, and replaced by another after a while. */
+        final boolean random;
         final Twist.Info info;
         final Twist twist;
         /** Who was told to {@link Twist#enter}. */
@@ -64,9 +65,9 @@ public final class TwistsModule implements Listener, CommandExecutor, TabComplet
         int seconds;
         boolean on = true;
 
-        Show(WorldsModule.Ground ground, String choice, Twist.Info info) {
+        Show(WorldsModule.Ground ground, boolean random, Twist.Info info) {
             this.ground = ground;
-            this.choice = choice;
+            this.random = random;
             this.info = info;
             this.twist = info.maker().get();
         }
@@ -100,22 +101,37 @@ public final class TwistsModule implements Listener, CommandExecutor, TabComplet
 
     private void second() {
         Map<WorldsModule.Ground, String> wanted = worlds.twisted();
-        for (Show s : List.copyOf(shows.values())) if (!s.choice.equals(wanted.get(s.ground))) end(s); // changed, removed or a new map
+        for (Show s : List.copyOf(shows.values())) if (!wants(wanted.get(s.ground), s)) end(s); // changed, removed or a new map
         wanted.forEach((ground, choice) -> {
-            Show s = shows.get(ground.id());
-            if (s == null) s = begin(ground, choice, null);
+            if (choice.equals(Twists.RANDOM)) run(ground, choice, null);
+            else for (String id : Twists.picked(choice)) run(ground, choice, id);
+        });
+    }
+
+    private static boolean wants(String choice, Show s) {
+        if (choice == null) return false;
+        return s.random ? choice.equals(Twists.RANDOM) : Twists.picked(choice).contains(s.info.id());
+    }
+
+    private static String key(String world, String twist) {
+        return world + "/" + twist;
+    }
+
+    /** One second of one twist in a world; {@code id} is null for the drawn one. */
+    private void run(WorldsModule.Ground ground, String choice, String id) {
+        Show s = shows.get(key(ground.id(), id == null ? Twists.RANDOM : id));
+        if (s == null) s = begin(ground, id, null);
+        if (s == null) return;
+        meet(s);
+        int minutes = (int) settings.getInt("twists.random-minutes");
+        if (!s.inside.isEmpty()) s.seconds++; // nobody misses a twist
+        if (s.random && minutes > 0 && s.seconds >= minutes * 60) {
+            end(s);
+            s = begin(ground, null, s.info);
             if (s == null) return;
             meet(s);
-            int minutes = (int) settings.getInt("twists.random-minutes");
-            if (!s.inside.isEmpty()) s.seconds++; // nobody misses a twist
-            if (choice.equals(Twists.RANDOM) && minutes > 0 && s.seconds >= minutes * 60) {
-                end(s);
-                s = begin(ground, choice, s.info);
-                if (s == null) return;
-                meet(s);
-            }
-            safely(s, s.twist::second);
-        });
+        }
+        safely(s, s.twist::second);
     }
 
     /** One broken twist must not stop the others, or fill the log every second. */
@@ -130,20 +146,20 @@ public final class TwistsModule implements Listener, CommandExecutor, TabComplet
         }
     }
 
-    private Show begin(WorldsModule.Ground ground, String choice, Twist.Info last) {
-        Twist.Info info = choice.equals(Twists.RANDOM) ? Twists.draw(Twists.here(), last, ThreadLocalRandom.current()) : Twists.find(choice);
+    private Show begin(WorldsModule.Ground ground, String id, Twist.Info last) {
+        Twist.Info info = id == null ? Twists.draw(Twists.here(), last, ThreadLocalRandom.current()) : Twists.find(id);
         if (info == null || !info.works()) return null; // made with a newer version
-        Show s = new Show(ground, choice, info);
+        Show s = new Show(ground, id == null, info);
         s.stage = new Stage(plugin, settings, ground.worlds(), worlds::settled, () -> s.on);
         s.twist.stage = s.stage;
-        shows.put(ground.id(), s);
+        shows.put(key(ground.id(), id == null ? Twists.RANDOM : id), s);
         gate.register(s.twist, world -> !s.stage.has(world));
         safely(s, s.twist::start);
         return s;
     }
 
     private void end(Show s) {
-        shows.remove(s.ground.id());
+        shows.remove(key(s.ground.id(), s.random ? Twists.RANDOM : s.info.id()));
         for (UUID u : List.copyOf(s.inside)) {
             Player p = Bukkit.getPlayer(u);
             if (p != null) out(s, p);
@@ -206,6 +222,19 @@ public final class TwistsModule implements Listener, CommandExecutor, TabComplet
             for (Twist.Info t : Twists.ALL) Msg.info(sender, "§f" + t.id() + "§7: " + t.about() + (t.works() ? "" : " §8(" + t.since() + "+)"));
             return true;
         }
+        if (sub.equals("add") || sub.equals("remove")) {
+            String world = args.length > 2 ? args[2].toLowerCase(Locale.ROOT) : worldFor(sender);
+            Twist.Info twist = args.length > 1 ? Twists.find(args[1]) : null;
+            if (!staff) Msg.err(sender, "You don't have permission.");
+            else if (twist == null) Msg.err(sender, "Usage: /twist add|remove <twist> [world]");
+            else if (world == null) Msg.err(sender, "Name a world too. See /worlds list.");
+            else {
+                String now = worlds.choice(world);
+                if (Twists.picked(now).contains(twist.id()) == sub.equals("add")) Msg.info(sender, "Nothing to change.");
+                else worlds.twist(sender, world, Twists.toggle(now, twist.id()));
+            }
+            return true;
+        }
         if (sub.equals("set") || sub.equals("roll")) {
             if (!staff) {
                 Msg.err(sender, "You don't have permission.");
@@ -213,7 +242,7 @@ public final class TwistsModule implements Listener, CommandExecutor, TabComplet
             }
             int at = sub.equals("set") ? 2 : 1;
             String world = args.length > at ? args[at].toLowerCase(Locale.ROOT) : worldFor(sender);
-            if (args.length < at) Msg.err(sender, "Usage: /twist set <twist|random|off> [world]");
+            if (args.length < at) Msg.err(sender, "Usage: /twist set <twist,twist|random|off> [world]");
             else if (world == null) Msg.err(sender, "Name a world too. See /worlds list.");
             else if (sub.equals("set")) worlds.twist(sender, world, args[1]);
             else roll(sender, world);
@@ -222,33 +251,34 @@ public final class TwistsModule implements Listener, CommandExecutor, TabComplet
         if (sender instanceof Player p && staff && worldFor(p) != null) menu(p, worldFor(p));
         else if (shows.isEmpty()) Msg.info(sender, "No world has a twist right now.");
         for (Show s : shows.values()) Msg.info(sender, "§f" + s.ground.name() + "§7: " + s.info.name() + ". " + s.info.about());
-        if (staff) Msg.info(sender, "Staff: /twist set <twist|random|off> [world] | roll [world] | list. /worlds create fun makes a world for it.");
+        if (staff) Msg.info(sender, "Staff: /twist add|remove <twist> [world] | set <random|off> [world] | roll [world] | list. /worlds create fun makes a world for it.");
         return true;
     }
 
     /** The world someone means who names none: where they stand, or the only one with a twist. */
     private String worldFor(CommandSender sender) {
         if (sender instanceof Player p && worlds.ids().contains(worlds.at(p))) return worlds.at(p);
-        return shows.size() == 1 ? shows.keySet().iterator().next() : null;
+        List<String> with = shows.values().stream().map(s -> s.ground.id()).distinct().toList();
+        return with.size() == 1 ? with.get(0) : null;
     }
 
     private void roll(CommandSender by, String world) {
-        Show s = shows.get(world);
-        if (s == null || !s.choice.equals(Twists.RANDOM)) {
+        Show s = shows.get(key(world, Twists.RANDOM));
+        if (s == null) {
             Msg.err(by, "That world does not draw its twists. /twist set random " + world + " changes that.");
             return;
         }
         end(s);
-        Show now = begin(s.ground, s.choice, s.info);
+        Show now = begin(s.ground, null, s.info);
         if (now == null) return;
         meet(now);
         Msg.ok(by, "The new twist: " + now.info.name() + ".");
     }
 
+    /** Tick as many twists as you like; a click changes one and the menu stays open. */
     private void menu(Player p, String world) {
-        MenuManager.open(p, MenuManager.paged("Twist for this world", () -> {
-            Show s = shows.get(world);
-            String choice = s == null ? Twists.OFF : s.choice;
+        MenuManager.open(p, MenuManager.paged("Twists for this world", () -> {
+            String choice = worlds.choice(world);
             List<MenuManager.Entry> out = new ArrayList<>();
             out.add(entry(p, world, Twists.OFF, "BARRIER", "Everything is as usual.", choice));
             out.add(entry(p, world, Twists.RANDOM, "ENDER_EYE", "A new twist is drawn from time to time.", choice));
@@ -258,22 +288,29 @@ public final class TwistsModule implements Listener, CommandExecutor, TabComplet
     }
 
     private MenuManager.Entry entry(Player p, String world, String id, String icon, String about, String now) {
+        boolean single = id.equals(Twists.OFF) || id.equals(Twists.RANDOM);
+        boolean ticked = single ? id.equals(now) : Twists.picked(now).contains(id);
         Material m = Material.matchMaterial(icon);
         List<String> lore = new ArrayList<>(LoreWrap.wrap("§7" + about, WRAP));
-        lore.add(id.equals(now) ? "§aChosen" : "§eClick to choose");
-        return new MenuManager.Entry(Items.make(m == null || !m.isItem() ? Material.PAPER : m, 1, "§d" + Twists.label(id), lore), click -> {
-            MenuManager.close(p);
-            if (p.hasPermission(ADMIN)) worlds.twist(p, world, id);
-            else Msg.err(p, "You don't have permission.");
+        lore.add(ticked ? "§a✔ Chosen" : single ? "§eClick to choose" : "§eClick to add");
+        return new MenuManager.Entry(Items.make(m == null || !m.isItem() ? Material.PAPER : m, 1, (ticked ? "§a✔ " : "§d") + Twists.label(id), lore), click -> {
+            if (!p.hasPermission(ADMIN)) {
+                Msg.err(p, "You don't have permission.");
+                return;
+            }
+            // Asked again here: somebody else may have changed it while the menu was open.
+            worlds.twist(p, world, single ? id : Twists.toggle(worlds.choice(world), id));
+            menu(p, world);
         });
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (!sender.hasPermission(ADMIN)) return args.length == 1 ? Lookup.matching(List.of("list"), args) : List.of();
-        if (args.length == 1) return Lookup.matching(List.of("list", "set", "roll"), args);
+        if (args.length == 1) return Lookup.matching(List.of("list", "add", "remove", "set", "roll"), args);
+        if (args.length == 2 && (args[0].equalsIgnoreCase("add") || args[0].equalsIgnoreCase("remove"))) return Lookup.matching(Twists.here().stream().map(Twist.Info::id).toList(), args);
         if (args.length == 2 && args[0].equalsIgnoreCase("set")) return Lookup.matching(Twists.choicesHere(), args);
-        if (args.length == 3 && args[0].equalsIgnoreCase("set") || args.length == 2 && args[0].equalsIgnoreCase("roll")) return Lookup.matching(worlds.ids(), args);
+        if (args.length == 3 && !args[0].equalsIgnoreCase("roll") && !args[0].equalsIgnoreCase("list") || args.length == 2 && args[0].equalsIgnoreCase("roll")) return Lookup.matching(worlds.ids(), args);
         return List.of();
     }
 }

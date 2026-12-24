@@ -301,8 +301,9 @@ public final class GameplayModule {
         // Spawn protection: one listener that refuses break, place and interact near a world spawn. The listener is the
         // module: switching it off unregisters it. Nothing is stored in the database.
         ProtectService protectService = new ProtectService();
+        ProtectListener protectListener = new ProtectListener(protectService);
         protectRuntime = new ProtectRuntime(plugin, config, protectService);
-        modules.bind("protection", listenerModule("protection", new ProtectListener(protectService), protectRuntime::start, protectRuntime::stop));
+        modules.bind("protection", listenerModule("protection", protectListener, protectRuntime::start, protectRuntime::stop));
         bind("protection", "protection", new ProtectCommand(config, protectService));
 
         // ---- BETA-02 -----------------------------------------------------------------------------------------
@@ -448,6 +449,8 @@ public final class GameplayModule {
         // The arena keeper is always on too: whoever left the server mid-match gets their things back on joining.
         com.mcserver.discordbot.game.arena.PlayerKeeper matchKeeper = new com.mcserver.discordbot.game.arena.PlayerKeeper(plugin, db);
         plugin.getServer().getPluginManager().registerEvents(matchKeeper, plugin);
+        // Always on: what a prank took out of sight is given back, also after a crash with the module off by now.
+        plugin.getServer().getPluginManager().registerEvents(new com.mcserver.discordbot.game.troll.HiddenItems(), plugin);
         commandGate.playerRule((player, command, moduleId) -> matchKeeper.busy(player) && !"arenas".equals(moduleId) && CreativeKeeper.handsOut(command, moduleId)
                 ? "That is closed during a match. /arena leave ends it for you."
                 : keeper.busy(player) ? keeper.refusal(player, command, moduleId) : worlds.refusal(player, command, moduleId));
@@ -475,8 +478,21 @@ public final class GameplayModule {
             keeper.check(p);
             hearts.changedWorld(p);
             hardcore.changedWorld(p);
+            if (running("kits")) kitService.arrived(p);
         });
         elimination.worldSpawn(worlds::spawnFor);
+        protectListener.radius(worlds::protectedBlocks);
+        worlds.usualProtection(() -> protectService.settings().radius());
+        // Gifts wait until someone is in a world where they belong, and never land in the lobby.
+        java.util.function.BiPredicate<Player, String> worksHere = (p, module) -> {
+            String world = p.getWorld().getName();
+            return running(module) && !world.equals(ModeWorlds.hub()) && !worlds.off(world, module) && !config.moduleOffInWorld(world, module) && !moneyOff.test(world, module);
+        };
+        kitService.places(p -> worksHere.test(p, "kits") && worlds.itemsReady(p), worlds::inMain);
+        daily.places(p -> worksHere.test(p, "rewards"));
+        worldKeeper.onFirst((p, world) -> {
+            if (running("kits")) kitService.begins(p, world);
+        });
         islands.moneyOff(p -> worlds.off(p.getWorld().getName(), "economy"));
         trades.apart(worlds::apart);
         warpCommands.worldSpawns(worlds::spawnFor, worlds::setSpawn);
@@ -595,8 +611,17 @@ public final class GameplayModule {
         worlds.players(stays, matchKeeper::busy);
         modules.bind("hub", listenerModule("hub", hub.listeners(), hub::start, hub::stop));
         bind("hub", "hub", hub);
+        com.mcserver.discordbot.game.sheep.SheepModule sheep = new com.mcserver.discordbot.game.sheep.SheepModule(plugin, settings, audit, p -> {
+            if (matchKeeper.busy(p) || hunts.test(p)) return "Not during a match.";
+            if (hub.onParkour(p.getUniqueId())) return "Not from the parkour.";
+            if (running("hearts") && hearts.fighting(p)) return "Finish your fight first.";
+            if (running("staff") && staff.isVanished(p.getUniqueId())) return "You are vanished. Use /vanish first.";
+            return null;
+        });
+        modules.bind("sheep", listenerModule("sheep", sheep, sheep::start, sheep::stop));
+        bind("sheep", "sheep", sheep);
         com.mcserver.discordbot.game.troll.TrollModule troll = new com.mcserver.discordbot.game.troll.TrollModule(plugin, settings, audit, p -> {
-            if (matchKeeper.busy(p) || hunts.test(p)) return "In a match.";
+            if (matchKeeper.busy(p) || hunts.test(p) || sheep.playing(p)) return "In a match.";
             if (hub.onParkour(p.getUniqueId())) return "On the parkour.";
             if (running("hearts") && hearts.fighting(p)) return "In a fight.";
             if (running("staff") && staff.isVanished(p.getUniqueId())) return "Vanished.";
@@ -605,6 +630,13 @@ public final class GameplayModule {
         modules.bind("troll", listenerModule("troll", troll, troll::start, troll::stop));
         bind("troll", "troll", troll);
         com.mcserver.discordbot.game.sound.SoundsModule sounds = new com.mcserver.discordbot.game.sound.SoundsModule(plugin, settings);
+        sounds.only(() -> {
+            java.util.Set<String> out = new java.util.HashSet<>();
+            if (running("twists")) worlds.twisted().forEach((ground, choice) -> {
+                if (com.mcserver.discordbot.game.twist.Twists.picked(choice).contains(com.mcserver.discordbot.game.twist.Twists.VOICES)) out.addAll(ground.worlds());
+            });
+            return out;
+        });
         modules.bind("sounds", listenerModule("sounds", sounds, sounds::start, sounds::stop));
         bind("sounds", "sounds", sounds);
         com.mcserver.discordbot.game.gameevent.EventsModule gameEvents = new com.mcserver.discordbot.game.gameevent.EventsModule(plugin, db, config, settings,

@@ -24,6 +24,7 @@ import java.util.List;
 public record KeptState(ItemStack[] items, int level, float exp, int food, float saturation, double health, GameMode mode, List<PotionEffect> effects) {
 
     public static KeptState of(Player p) {
+        com.mcserver.discordbot.game.troll.HiddenItems.giveBack(p); // items a prank has out of sight belong to them
         ItemStack[] contents = p.getInventory().getContents();
         ItemStack[] copy = new ItemStack[contents.length];
         for (int i = 0; i < contents.length; i++) copy[i] = contents[i] == null ? null : contents[i].clone();

@@ -17,7 +17,8 @@ const PAGES = {
   worlds: { draw: worldsPage, name: 'Worlds', open: readWorlds },
   features: { draw: featuresPage, name: 'Features', open: readSettings },
   kit: { draw: kitPage, name: 'Starter kit', open: readKit },
-  sounds: { draw: soundsPage, name: 'Sounds' },
+  // Not in the menu: it is opened from the Worlds page, as one of the fun things a world can have.
+  sounds: { draw: soundsPage, name: 'Sounds', hidden: true },
   plugins: { draw: pluginsPage, name: 'Plugins', open: readPlugins },
   console: { draw: consolePage, name: 'Console' },
   discord: { draw: discordPage, name: 'Discord bot', open: openDiscordPage },
@@ -62,8 +63,8 @@ function drawNav() {
     h('div.brand', h('img', { src: 'logo.svg', alt: '' }), h('span', 'Cubora')),
     h('button.switcher', { id: 'nav-servers', title: 'Choose or add a server', onclick: () => openServer(null) },
       h('span', h('strong', name), h('span.help', others ? `All servers · ${others} more on` : 'All servers'))),
-    ...Object.entries(PAGES).filter(([, page]) => page.name && (page.shown?.() ?? true)).map(([id, page]) => h('button', {
-      id: `nav-${id}`, 'aria-current': id === app.page ? 'page' : undefined, onclick: () => go(id),
+    ...Object.entries(PAGES).filter(([, page]) => page.name && !page.hidden && (page.shown?.() ?? true)).map(([id, page]) => h('button', {
+      id: `nav-${id}`, 'aria-current': id === app.page || (id === 'worlds' && PAGES[app.page].hidden) ? 'page' : undefined, onclick: () => go(id),
     }, page.name, id === 'players' && server.players.length > 0 && h('span.count', String(server.players.length)))),
     h('p.state', { className: `state ${server.state}` }, h('i.dot'), STATES[server.state]),
   );

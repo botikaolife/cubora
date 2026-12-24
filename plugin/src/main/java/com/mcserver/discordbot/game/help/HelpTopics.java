@@ -62,6 +62,7 @@ public final class HelpTopics {
                     of("arenas", "arena", "duel"),
                     of("manhunt", "manhunt"),
                     of("twists", "twist"),
+                    of("sheep", "sheep"),
                     of("troll", "troll"),
                     of("sounds", "sounds"),
                     of("gameevents", "gameevent"),

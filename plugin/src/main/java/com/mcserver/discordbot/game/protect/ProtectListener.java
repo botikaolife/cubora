@@ -25,8 +25,15 @@ public final class ProtectListener implements Listener {
 
     private final ProtectService service;
 
+    private java.util.function.Function<String, Integer> radius = world -> null;
+
     public ProtectListener(ProtectService service) {
         this.service = service;
+    }
+
+    /** @param radius the radius chosen for a world, or null for the usual one */
+    public void radius(java.util.function.Function<String, Integer> radius) {
+        this.radius = radius;
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
@@ -54,7 +61,8 @@ public final class ProtectListener implements Listener {
 
     private void check(Cancellable event, Player player, Block block, ProtectAction action) {
         Location spawn = block.getWorld().getSpawnLocation();
-        boolean refused = service.refuses(action, block.getWorld().getName(), spawn.getBlockX(), spawn.getBlockZ(),
+        Integer own = radius.apply(block.getWorld().getName());
+        boolean refused = service.refuses(own == null ? service.settings().radius() : own, action, block.getWorld().getName(), spawn.getBlockX(), spawn.getBlockZ(),
                 block.getX(), block.getZ(), player.hasPermission(BYPASS_PERMISSION));
         if (!refused) return;
         event.setCancelled(true);

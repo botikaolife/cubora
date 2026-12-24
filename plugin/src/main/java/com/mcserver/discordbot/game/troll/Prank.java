@@ -10,7 +10,8 @@ public enum Prank {
     BOOM("An explosion that isn't one", "TNT"),
     BAN("A fake ban, then \"just kidding\"", "BARRIER"),
     SPIN("Their view spins round", "COMPASS"),
-    CHICKENS("It rains chickens", "EGG");
+    CHICKENS("It rains chickens", "EGG"),
+    VANISH("Their things are gone for a few seconds", "CHEST");
 
     private final String description;
     private final String icon;

@@ -74,6 +74,31 @@ class WorldBookTest {
     }
 
     @Test
+    void aWorldMadeAnewHasItsOwnItems() {
+        WorldBook b = book();
+        assertEquals("survival", b.itemsOf(MAIN));
+        b.rule("survival", WorldBook.ROUND, "2");
+        assertEquals("survival#2", b.itemsOf(MAIN));
+        b.rule("survival", WorldBook.ROUND, "x");
+        assertEquals("survival", b.itemsOf(MAIN));
+        assertEquals("lobby", b.itemsOf(null));
+        assertFalse(MAIN.made());
+        assertTrue(SKY.made());
+        assertTrue(new WorldBook.Entry("survival", "Survival", WorldKind.SURVIVAL, "cubora_survival_2", false).made());
+        assertEquals("2", WorldsModule.nextSeason("1"));
+        assertEquals("summer-2", WorldsModule.nextSeason("summer"));
+        assertEquals("summer-3", WorldsModule.nextSeason("summer-2"));
+    }
+
+    @Test
+    void rulesOnlyShowWhereTheyMatter() {
+        assertTrue(WorldRule.ISLANDS.fits(WorldKind.SKYBLOCK));
+        assertFalse(WorldRule.ISLANDS.fits(WorldKind.SURVIVAL));
+        assertTrue(WorldRule.SPAWN_PROTECTION.fits(WorldKind.SURVIVAL));
+        assertFalse(WorldRule.SPAWN_PROTECTION.fits(WorldKind.PLOTS));
+    }
+
+    @Test
     void idsAreSafeAsFolderNames() {
         assertTrue(WorldBook.validId("sky-2"));
         for (String bad : List.of("", "..", "a/b", "Lobby".toLowerCase(), "a_nether", "x".repeat(25), "a b", "_a")) assertFalse(WorldBook.validId(bad), bad);

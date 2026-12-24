@@ -126,10 +126,34 @@ public final class DailyCommand implements CommandExecutor, TabCompleter, Listen
         });
     }
 
+    private java.util.function.Predicate<Player> worksHere = p -> true;
+    /** Who came online and was not told yet, because rewards are off where they are. */
+    private final Set<UUID> untold = new java.util.HashSet<>();
+
+    /** @param worksHere rewards are on where the player is */
+    public void places(java.util.function.Predicate<Player> worksHere) {
+        this.worksHere = worksHere;
+    }
+
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
+        untold.add(event.getPlayer().getUniqueId());
+        org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> remind(event.getPlayer()), 20L); // after the way to the lobby
+    }
+
+    @EventHandler
+    public void onWorld(org.bukkit.event.player.PlayerChangedWorldEvent event) {
+        remind(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+        untold.remove(event.getPlayer().getUniqueId());
+    }
+
+    private void remind(Player player) {
+        if (!player.isOnline() || !worksHere.test(player) || !untold.remove(player.getUniqueId())) return;
         if (!settings.getBoolean("rewards.join-reminder")) return;
-        Player player = event.getPlayer();
         UUID id = player.getUniqueId();
         long today = today();
         Tasks.db(plugin, db, () -> store.last(id), last -> {
@@ -142,6 +166,7 @@ public final class DailyCommand implements CommandExecutor, TabCompleter, Listen
     /** Module stop: forget claims in flight; their database work still finishes and pays. */
     public void clear() {
         pending.clear();
+        untold.clear();
     }
 
     @Override

@@ -142,10 +142,16 @@ public final class ModeWorlds {
 
     /** Paper 26.1 moved worlds from the server folder into the main world's {@code dimensions/minecraft} folder. */
     public static boolean folderExists(String world) {
+        return folder(world) != null;
+    }
+
+    /** The folder of a world that exists on the disk, or null. */
+    public static File folder(String world) {
         File container = Bukkit.getWorldContainer();
-        String main = Bukkit.getWorlds().get(0).getName();
-        return new File(container, world).exists()
-                || new File(container, main + "/dimensions/minecraft/" + world).exists();
+        File old = new File(container, world);
+        if (old.exists()) return old;
+        File now = new File(container, Bukkit.getWorlds().get(0).getName() + "/dimensions/minecraft/" + world);
+        return now.exists() ? now : null;
     }
 
     /** The block the plot world has at a place before anyone builds there. */

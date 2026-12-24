@@ -11,9 +11,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The ready-made hub: a village in a valley with forest all around it. An old oak stands on the square, twelve houses
- * with open stalls wait for the game modes, and around them lie homes, fields, a barn, two mills and a river. A road
- * leads through the clock tower to a clearing where the endless parkour begins. Pure and always the same: it only says
+ * The ready-made hub: a village in a valley with forest all around it. Players arrive on a round terrace in the south,
+ * with the figures of all game modes side by side in a half circle around them and the start of the endless parkour in
+ * the middle. Stairs lead down to the village: an old oak on the square, houses with stalls, homes, fields, a barn, two
+ * mills, a river, and a clearing with old pillars behind the clock tower. Pure and always the same: it only says
  * which block goes where, in the words of {@code /setblock}. Only blocks whose name is the same from Minecraft 1.20.1
  * to the newest version are used. A plan takes a second to work out and some memory, so nobody should keep one.
  */
@@ -24,17 +25,29 @@ public final class HubPlan {
 
     /** The ground of the village. Players walk on {@code GROUND + 1}. */
     public static final int GROUND = 64;
-    /** Middle of the parkour clearing, on the z axis. */
-    public static final int PARKOUR_Z = -84;
+    /** Goes up when the plan changes so much that hubs which stand already are built anew. */
+    public static final int VERSION = 2;
+    /** Middle of the terrace where players arrive, on the z axis; its floor is {@code TERRACE} above the ground. */
+    private static final int ARRIVAL_Z = 67;
+    private static final int TERRACE = 4;
+    private static final int TERRACE_RADIUS = 13;
+    /** The start plate of the parkour, on the z axis. */
+    public static final int PARKOUR_Z = 56;
+    public static final int PARKOUR_Y = GROUND + TERRACE + 1;
+    /** The clearing with the pillars in the north. */
+    private static final int RUIN_Z = -84;
+    /** How far the figures stand from the middle of the terrace, and the angles between them, seen from there. */
+    private static final double RING = 10.5;
+    private static final double FIRST = 20, STEP = 16;
 
     public static final int MIN_X = -136, MAX_X = 136, MIN_Y = 25, MAX_Y = 125, MIN_Z = -150, MAX_Z = 122;
 
-    /** Where players arrive, looking at the village. */
-    public static final Pad SPAWN = new Pad(0.5, GROUND + 5, 60.5, 180, "");
+    /** Where players arrive, looking at the parkour, the figures and the village behind them. */
+    public static final Pad SPAWN = new Pad(0.5, PARKOUR_Y, ARRIVAL_Z + 0.5, 180, "");
     /** The floating welcome text. */
-    public static final Pad WELCOME = new Pad(0.5, GROUND + 9.5, 50.5, 0, "");
-    /** The figure that starts the parkour, on the square next to the north road. */
-    public static final Pad PARKOUR_FIGURE = new Pad(4.5, GROUND + 1, -17.5, 0, "aqua");
+    public static final Pad WELCOME = new Pad(0.5, PARKOUR_Y + 5.2, PARKOUR_Z - 1.5, 0, "");
+    /** The figure that starts the parkour, beside its plate. */
+    public static final Pad PARKOUR_FIGURE = new Pad(-1.5, PARKOUR_Y, PARKOUR_Z + 0.5, 0, "aqua");
 
     private static final String[] COLOURS = {"lime", "light_blue", "cyan", "yellow", "orange", "red", "magenta", "purple", "blue", "pink", "white", "green"};
 
@@ -45,7 +58,7 @@ public final class HubPlan {
         }
     }
 
-    /** The houses for the game modes. Those at the square come first, so a server with few modes looks lively too. */
+    /** Houses with an open stall, each in a colour of its own. */
     private static final Site[] STALLS = {
         new Site(-12, -25, Front.SOUTH), new Site(12, -25, Front.SOUTH), new Site(-26, 0, Front.EAST), new Site(26, 1, Front.WEST),
         new Site(-24, -13, Front.EAST), new Site(24, -12, Front.WEST), new Site(-24, 13, Front.EAST), new Site(24, 14, Front.WEST),
@@ -53,7 +66,7 @@ public final class HubPlan {
     };
     private static final Site[] HOMES = {
         new Site(-46, -22, Front.EAST), new Site(47, -20, Front.WEST), new Site(-44, -41, Front.SOUTH), new Site(42, -44, Front.SOUTH), new Site(-19, -48, Front.EAST),
-        new Site(21, -52, Front.WEST), new Site(-27, 57, Front.NORTH), new Site(28, 58, Front.NORTH), new Site(-62, -6, Front.EAST),
+        new Site(21, -52, Front.WEST), new Site(-34, 57, Front.NORTH), new Site(35, 58, Front.NORTH), new Site(-62, -6, Front.EAST),
     };
 
     /** Roads as x1, z1, x2, z2 and half their width. */
@@ -61,14 +74,14 @@ public final class HubPlan {
         {0, 62, 0, 14, 2.6}, {0, -14, 0, -78, 2.4}, {-14, -6, -21, -6, 2}, {-14, 6, -20, 6.5, 2}, {14, -6, 21, -5, 2}, {14, 7, 20, 7, 2},
         {-17, -16, -22, -20, 2}, {17, -16, 22, -20, 2}, {-6, -18, -28, -20.5, 2.2}, {6, -18, 28, -21, 2.2}, {-10, 13, -15, 30, 2.2}, {10, 13, 15, 31, 2.2},
         {-15, 31, 15, 31, 1.7}, {-21, 6.5, -58, 7, 1.7}, {21, 7.5, 62, 7.5, 1.7}, {-28, -20.5, -42, -19, 1.5}, {28, -21, 43, -17, 1.5}, {-39, -19, -40, -36, 1.4},
-        {-44, 7, -56, -4, 1.4}, {39, -18, 42, -38, 1.4}, {0, -46, -15, -47, 1.4}, {0, -50, 17, -51, 1.4}, {0, 54, -27, 53, 1.5}, {0, 54, 28, 54, 1.5}, {62, 7.5, 74, -10, 1.6},
+        {-44, 7, -56, -4, 1.4}, {39, -18, 42, -38, 1.4}, {0, -46, -15, -47, 1.4}, {0, -50, 17, -51, 1.4}, {0, 49.5, -34, 54, 1.5}, {0, 49.5, 35, 55, 1.5}, {62, 7.5, 74, -10, 1.6},
         {36, 7.5, 40, 30, 1.5}, {-40, -36, -56, -44, 1.3}, {58, 7.5, 57, -3, 1.6},
     };
     /** Even ground as x1, z1, x2, z2, height and how far the land takes to reach it. */
     private static final double[][] EVEN = {
         {-36, -36, 36, 34, 0, 14}, {-58, -30, 60, 34, 0, 12}, {-78, 6, -40, 32, 0, 10}, {38, 4, 82, 34, 0, 10}, {-50, -50, -36, -34, 1, 8}, {36, -53, 48, -36, 1, 8}, {-28, -54, 28, -40, 0, 8},
-        {-34, 54, -20, 66, 2, 8}, {21, 54, 35, 67, 2, 8}, {48, -22, 66, 2, 0, 6}, {68, -18, 84, -4, 4, 8}, {-72, -12, -60, 0, 1, 7}, {-64, -50, -52, -40, 3, 8}, {-5, 56, 5, 66, 4, 9},
-        {-14, PARKOUR_Z - 14, 14, PARKOUR_Z + 14, 0, 30},
+        {-41, 54, -27, 66, 2, 8}, {28, 54, 42, 67, 2, 8}, {48, -22, 66, 2, 0, 6}, {68, -18, 84, -4, 4, 8}, {-72, -12, -60, 0, 1, 7}, {-64, -50, -52, -40, 3, 8}, {-12, 55, 12, 80, TERRACE, 7},
+        {-14, RUIN_Z - 14, 14, RUIN_Z + 14, 0, 30},
     };
     private static final int RIVER_FROM = -96, LAKE_X = 84, LAKE_Z = 43;
 
@@ -92,7 +105,7 @@ public final class HubPlan {
         waterfall();
         bridge();
         arrival();
-        parkour();
+        ruin();
         lumber();
         lamps();
         forest();
@@ -106,13 +119,14 @@ public final class HubPlan {
         return new HubPlan();
     }
 
-    /** Places for the game modes, the best ones first. */
+    /** Places for the game modes, side by side around the arrival. The middle ones come first, one left, one right. */
     public static List<Pad> pads() {
         List<Pad> out = new ArrayList<>();
-        for (int i = 0; i < STALLS.length; i++) {
-            Site s = STALLS[i];
-            Frame f = s.frame(null, 0);
-            out.add(new Pad(f.x(0, 1) + 0.5, GROUND + 1.5, f.z(0, 1) + 0.5, s.front().yaw, COLOURS[i]));
+        for (int i = 0; i < COLOURS.length; i++) {
+            double angle = Math.toRadians((FIRST + i / 2 * STEP) * (i % 2 == 0 ? -1 : 1));
+            double x = Math.sin(angle) * RING;
+            double z = -Math.cos(angle) * RING;
+            out.add(new Pad(Math.floor(x) + 0.5, PARKOUR_Y + 0.5, ARRIVAL_Z + Math.floor(z) + 0.5, (float) Math.toDegrees(Math.atan2(x, -z)), COLOURS[i]));
         }
         return out;
     }
@@ -413,56 +427,86 @@ public final class HubPlan {
         }
     }
 
-    /** The hill in the south where players arrive: a round of stone under a wooden gate. */
+    /** The terrace in the south where players arrive: figures around them, the parkour before them, a wooden gate behind. */
     private void arrival() {
-        int y = GROUND + 4;
-        for (int x = -6; x <= 6; x++) {
-            for (int z = 54; z <= 66; z++) {
-                double r = Math.hypot(x, z - 60);
-                if (r > 6.4) continue;
+        int y = GROUND + TERRACE;
+        for (int x = -TERRACE_RADIUS; x <= TERRACE_RADIUS; x++) {
+            for (int z = ARRIVAL_Z - TERRACE_RADIUS; z <= ARRIVAL_Z + TERRACE_RADIUS; z++) {
+                double r = Math.hypot(x, z - ARRIVAL_Z);
+                if (r > TERRACE_RADIUS + 0.4) continue;
                 keep(x, z);
-                for (int h = 1; h <= 8; h++) c.set(x, y + h, z, null);
-                c.set(x, y, z, r > 5.3 ? pick(x, 80, z, "cobblestone", "mossy_cobblestone") : r > 3.4 && r < 4.5 ? "polished_andesite" : r < 1 ? "chiseled_stone_bricks" : pick(x, 81, z, "stone_bricks", "stone_bricks", "cobblestone", "andesite", "mossy_stone_bricks"));
-                for (int h = 1; h <= 3; h++) c.set(x, y - h, z, "stone");
-                if (r > 5.3 && z > 57 && Math.abs(x) > 2) c.set(x, y + 1, z, Math.floorMod(x * 3 + z, 4) == 0 ? "cobblestone" : "cobblestone_wall");
+                for (int h = 1; h <= 12; h++) c.set(x, y + h, z, null);
+                boolean edge = r > TERRACE_RADIUS - 0.7;
+                c.set(x, y, z, edge ? pick(x, 80, z, "cobblestone", "mossy_cobblestone") : r > 6.4 && r < 7.6 || r < 1.5 ? "polished_andesite"
+                        : pick(x, 81, z, "stone_bricks", "stone_bricks", "cobblestone", "andesite", "mossy_stone_bricks"));
+                for (int down = y - 1; down >= GROUND - 3; down--) c.set(x, down, z, edge ? pick(x, down, z, "stone_bricks", "cobblestone", "mossy_cobblestone") : "stone");
+                // A low wall all around, open towards the village.
+                if (edge && (Math.abs(x) > 3 || z > ARRIVAL_Z)) {
+                    boolean post = Math.floorMod(x * 3 + z, 7) == 0;
+                    c.set(x, y + 1, z, post ? "stone_bricks" : "cobblestone_wall");
+                    if (post) c.set(x, y + 2, z, "lantern");
+                }
+            }
+        }
+        for (Pad p : pads()) {
+            int x = (int) Math.floor(p.x());
+            int z = (int) Math.floor(p.z());
+            for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) if (Math.abs(a) + Math.abs(b) < 2) c.set(x + a, y, z + b, p.colour() + "_terracotta");
+            c.set(x, y + 1, z, "spruce_slab");
+        }
+        // The plate of the parkour shines in the middle of it all.
+        for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) c.set(a, y, PARKOUR_Z + b, a == 0 && b == 0 ? "gold_block" : Math.abs(a) + Math.abs(b) == 1 ? "polished_deepslate" : "chiseled_stone_bricks");
+        c.set(0, y + 1, PARKOUR_Z, "light_weighted_pressure_plate");
+        // Stairs down to the bridge.
+        for (int step = 0; step < TERRACE; step++) {
+            int z = ARRIVAL_Z - TERRACE_RADIUS - 1 - step;
+            for (int x = -4; x <= 4; x++) {
+                keep(x, z);
+                boolean rail = Math.abs(x) == 4;
+                int top = y - step;
+                for (int h = GROUND - 2; h < top; h++) c.set(x, h, z, "stone_bricks");
+                for (int h = top; h <= y + 8; h++) c.set(x, h, z, null);
+                c.set(x, top, z, rail ? "stone_bricks" : "stone_brick_stairs[facing=south]");
+                if (rail) c.set(x, top + 1, z, step == 0 || step == TERRACE - 1 ? "stone_bricks" : "cobblestone_wall");
+                if (rail && (step == 0 || step == TERRACE - 1)) c.set(x, top + 2, z, "lantern");
             }
         }
         // The gate behind the players, with a roof.
+        int back = ARRIVAL_Z + 11;
         for (int x : new int[] {-3, 3}) {
-            c.fill(x, y + 1, 65, x, y + 6, 65, "dark_oak_log");
-            c.set(x, y + 1, 64, "mossy_cobblestone");
-            c.set(x, y + 5, 64, "dark_oak_stairs[half=top,facing=south]");
+            c.fill(x, y + 1, back, x, y + 6, back, "dark_oak_log");
+            c.set(x, y + 1, back - 1, "mossy_cobblestone");
+            c.set(x, y + 5, back - 1, "dark_oak_stairs[half=top,facing=south]");
         }
-        c.fill(-4, y + 7, 65, 4, y + 7, 65, "stripped_dark_oak_log[axis=x]");
+        c.fill(-4, y + 7, back, 4, y + 7, back, "stripped_dark_oak_log[axis=x]");
         for (int x = -5; x <= 5; x++) {
-            c.set(x, y + 8, 64, "spruce_stairs[facing=south]");
-            c.set(x, y + 8, 66, "spruce_stairs[facing=north]");
-            c.set(x, y + 8, 65, "spruce_planks");
-            c.set(x, y + 9, 65, "spruce_slab");
+            c.set(x, y + 8, back - 1, "spruce_stairs[facing=south]");
+            c.set(x, y + 8, back + 1, "spruce_stairs[facing=north]");
+            c.set(x, y + 8, back, "spruce_planks");
+            c.set(x, y + 9, back, "spruce_slab");
         }
-        for (int x : new int[] {-2, 2}) c.set(x, y + 6, 65, "lantern[hanging=true]");
+        for (int x : new int[] {-2, 2}) c.set(x, y + 6, back, "lantern[hanging=true]");
     }
 
-    /** The clearing in the north: a ring of broken pillars around the plate. */
-    private void parkour() {
+    /** The clearing in the north: a ring of broken pillars. */
+    private void ruin() {
         for (int x = -13; x <= 13; x++) {
             for (int z = -13; z <= 13; z++) {
                 double r = Math.hypot(x, z) + (HubCanvas.noise(x / 3.0, z / 3.0 + 90) - 0.5) * 1.5;
                 if (r > 12.5) continue;
-                keep(x, PARKOUR_Z + z);
+                keep(x, RUIN_Z + z);
                 if (r > 9) continue;
-                int h = height(x, PARKOUR_Z + z);
+                int h = height(x, RUIN_Z + z);
                 boolean ring = Math.hypot(x, z) > 4.4 && Math.hypot(x, z) < 5.5;
-                c.set(x, GROUND + h, PARKOUR_Z + z, ring ? "chiseled_stone_bricks" : Math.hypot(x, z) < 1.5 ? "gold_block" : Math.hypot(x, z) < 2.5 ? "polished_deepslate"
+                c.set(x, GROUND + h, RUIN_Z + z, ring ? "chiseled_stone_bricks" : Math.hypot(x, z) < 1.5 ? "chiseled_stone_bricks" : Math.hypot(x, z) < 2.5 ? "polished_deepslate"
                         : pick(x, 82, z, "stone_bricks", "mossy_stone_bricks", "cracked_stone_bricks", "cobblestone", "mossy_cobblestone", "moss_block"));
             }
         }
-        c.set(0, GROUND + 1, PARKOUR_Z, "light_weighted_pressure_plate");
         int[] tall = {7, 3, 6, 8, 2, 7, 5, 8};
         for (int i = 0; i < 8; i++) {
             double a = Math.PI / 8 + i * Math.PI / 4;
             int x = (int) Math.round(Math.cos(a) * 9.5);
-            int z = PARKOUR_Z + (int) Math.round(Math.sin(a) * 9.5);
+            int z = RUIN_Z + (int) Math.round(Math.sin(a) * 9.5);
             for (int p = 0; p <= 1; p++) for (int q = 0; q <= 1; q++) for (int h = 0; h <= tall[i] - (p + q) % 2 * (i % 2); h++) c.set(x + p, GROUND + h, z + q, pick(x + p, h, z + q, "stone_bricks", "mossy_stone_bricks", "cracked_stone_bricks", "mossy_cobblestone"));
             if (tall[i] >= 5) c.set(x, GROUND + tall[i] + 1, z, "lantern");
         }
@@ -488,7 +532,7 @@ public final class HubPlan {
     }
 
     private void lamps() {
-        for (int[] p : new int[][] {{4, 50}, {-4, 50}, {-4, 34}, {4, 27}, {-4, 20}, {-4, -21}, {4, -42}, {-4, -50}, {4, -58}, {-4, -66}, {-18, 9}, {18, 3}, {-34, 9}, {-50, 9}, {34, 5}, {50, 5}, {66, 5},
+        for (int[] p : new int[][] {{-4, 34}, {4, 27}, {-4, 20}, {-4, -21}, {4, -42}, {-4, -50}, {4, -58}, {-4, -66}, {-18, 9}, {18, 3}, {-34, 9}, {-50, 9}, {34, 5}, {50, 5}, {66, 5},
             {-18, -18}, {18, -18}, {-37, -23}, {37, -21}, {-16, 34}, {16, 34}, {-16, 55}, {16, 56}}) {
             if (!isKept(p[0], p[1]) || shore(p[0], p[1]) > 1) lamp(p[0], p[1]);
         }
@@ -529,13 +573,13 @@ public final class HubPlan {
                 double thick = 0.16 + 0.84 * smooth(56, 76, far(x, z));
                 if (d < 34) thick = 0.1;
                 // Players see the village when they arrive.
-                if (Math.abs(x) < 17 && z > 14 && z < 68) continue;
+                if (Math.abs(x) < 17 && z > 14 && z < 84) continue;
                 if (chance(gx, 92, gz) > thick || !room(x, z, 2, 9)) continue;
                 int h = height(x, z);
                 int y = GROUND + h;
                 // Under the parkour trees stay low.
                 double field = Math.hypot(x, z - PARKOUR_Z);
-                int most = field < JumpCourse.RADIUS + 5 ? JumpCourse.LOW - 2 - h : 99;
+                int most = field < JumpCourse.RADIUS + 5 ? TERRACE + JumpCourse.LOW - 2 - h : 99;
                 if (most < 5) {
                     continue;
                 }

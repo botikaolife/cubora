@@ -83,6 +83,14 @@ public class IslandStore {
         });
     }
 
+    /** Nobody has to wait for a new island after this one. */
+    public void deleteAll() {
+        db.transaction(() -> {
+            db.update("UPDATE mc_islands SET deleted_at = 1 WHERE deleted_at IS NULL");
+            db.update("DELETE FROM mc_island_members");
+        });
+    }
+
     public void setHome(long island, String home) {
         db.update("UPDATE mc_islands SET home = ? WHERE id = ?", home, island);
     }

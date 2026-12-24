@@ -2,6 +2,7 @@ package com.mcserver.discordbot.game.arena;
 
 import com.mcserver.discordbot.db.Database;
 import com.mcserver.discordbot.game.SavedLocation;
+import com.mcserver.discordbot.game.hub.HubPerks;
 import com.mcserver.discordbot.game.mode.KeptState;
 import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.game.util.Places;
@@ -106,7 +107,7 @@ public final class PlayerKeeper implements Listener {
             then.accept(false);
             return;
         }
-        Held now = new Held(KeptState.of(player), SavedLocation.of(player.getLocation()), player.getAllowFlight());
+        Held now = new Held(KeptState.of(player), SavedLocation.of(player.getLocation()), player.getAllowFlight() && !HubPerks.lent(player));
         String data;
         try {
             data = now.state().encode();

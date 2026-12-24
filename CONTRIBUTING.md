@@ -2,7 +2,7 @@
 
 Thanks for helping. **New here?** Start with [your first contribution](docs/FIRST_CONTRIBUTION.md) and pick one of the [first tasks](docs/FIRST_TASKS.md). Many need no Java. Only have an idea? See [ideas](docs/IDEAS.md).
 
-This page has the rules for code. The plugin lives in `plugin/`. Planned work is in [`docs/ROADMAP.md`](docs/ROADMAP.md), and source locations are in [`docs/CODE_MAP.md`](docs/CODE_MAP.md).
+This page has the rules for code. The plugin lives in `plugin/`. Source locations are in [`docs/CODE_MAP.md`](docs/CODE_MAP.md).
 
 ## Build and test
 

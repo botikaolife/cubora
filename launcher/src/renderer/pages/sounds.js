@@ -10,12 +10,16 @@ const MAX_SOUND_FILE = 30 * 1024 * 1024;
 const studio = { phase: 'idle', id: null, samples: null, stop: null, playing: null };
 
 const allSounds = () => app.state.sounds.list.flatMap((group) => group.sounds);
-const takesOf = (id) => app.state.sounds.takes.filter((take) => take.sound === id);
+/* Whose recordings the page shows: '' for what the game itself plays, or a friend's name in small letters. */
+const voice = () => app.values.voice || '';
+const takesOf = (id) => app.state.sounds.takes.filter((take) => take.sound === id && take.voice === voice());
+const offeredSounds = () => allSounds().filter((sound) => !voice() || app.state.sounds.voiced.includes(sound.id));
 
 /** One that nobody has recorded yet, by chance. */
 function nextSound() {
-  const free = allSounds().filter((sound) => !takesOf(sound.id).length && sound.id !== studio.id);
-  return free.length ? free[Math.floor(Math.random() * free.length)].id : allSounds()[0].id;
+  const all = offeredSounds();
+  const free = all.filter((sound) => !takesOf(sound.id).length && sound.id !== studio.id);
+  return free.length ? free[Math.floor(Math.random() * free.length)].id : all[0].id;
 }
 
 function setStudio(changes) {
@@ -135,7 +139,7 @@ function studioPanel(sound) {
   } else if (phase === 'ready') {
     controls = h('div.row',
       h('button.primary.big', { id: 'sound-keep', onclick: async (event) => {
-        const text = await act(event, () => call('keepSound', sound.id, samples));
+        const text = await act(event, () => call('keepSound', sound.id, samples, voice()));
         if (!text) return;
         notice('ok', text);
         chooseSound(nextSound());
@@ -160,7 +164,7 @@ function studioPanel(sound) {
 
 function soundsPage() {
   const { sounds, server, features } = app.state;
-  const all = allSounds();
+  const all = offeredSounds();
   if (!all.some((sound) => sound.id === studio.id)) studio.id = nextSound();
   const chosen = all.find((sound) => sound.id === studio.id);
   const done = all.filter((sound) => takesOf(sound.id).length).length;
@@ -179,18 +183,28 @@ function soundsPage() {
             if (await confirmFirst({ title: 'Delete this recording?', text: own.length > 1 ? 'The other recordings of this sound stay.' : 'The game then plays its own sound again.', yes: 'Delete', danger: true })) act(button, () => call('removeTake', take.file));
           } }, 'Delete')))),
       h('div.row',
-        running && server.players.length > 0 && own.length > 0 && h('button.small', { id: `sound-all-${sound.id}`, title: 'Everyone on the server hears it once', onclick: (event) => act(event, () => call('playForAll', sound.id)) }, 'Play in game'),
+        running && !voice() && server.players.length > 0 && own.length > 0 && h('button.small', { id: `sound-all-${sound.id}`, title: 'Everyone on the server hears it once', onclick: (event) => act(event, () => call('playForAll', sound.id)) }, 'Play in game'),
         h('button.small', { id: `sound-choose-${sound.id}`, disabled: !still, onclick: () => { chooseSound(sound.id); $('page').scrollTop = 0; } }, own.length ? 'Add another' : 'Record')));
   };
-  return h('section', head('Sounds'),
-    h('p.lead', 'Be the pig. What you record here replaces the sound in the game, for everyone on your server.'),
+  // Friends who are on now, and those who have recordings already.
+  const friends = [...new Set([...app.state.sounds.takes.map((take) => take.voice), ...server.players.map((name) => name.toLowerCase())])].filter(Boolean).sort();
+  if (voice() && !friends.includes(voice())) friends.push(voice());
+  const whose = (name) => { app.values.voice = name; chooseSound(null); render(); };
+  return h('section', head('Own sounds', h('button', { id: 'sounds-back', onclick: () => go('worlds') }, 'Back to Worlds')),
+    h('p.lead', 'Be the pig. What you record here is heard in the game: in the worlds with the twist “Our own sounds”, or everywhere when no world has it.'),
+    h('div.panel.lines', h('h2', 'Whose sounds?'),
+      h('div.row',
+        select({ id: 'sound-voice', value: voice(), options: [['', 'The game’s: pigs, doors, creepers…'], ...friends.map((name) => [name, `${name}’s own voice`])], onchange: (e) => whose(e.target.value) }),
+        h('input', { id: 'sound-friend', maxLength: 16, placeholder: 'A friend’s Minecraft name', 'aria-label': 'Minecraft name of a friend', onkeydown: (e) => { if (e.key === 'Enter') $('sound-friend-add').click(); } }),
+        h('button', { id: 'sound-friend-add', onclick: () => { const name = $('sound-friend').value.trim().toLowerCase(); if (/^[a-z0-9_]{1,16}$/.test(name)) whose(name); else notice('error', 'That is not a Minecraft name.'); } }, 'Add')),
+      h('p.help', 'Each friend can have their own ouch, death cry, munching and new-level cheer. These play in worlds with the twist.')),
     off && done > 0 && h('div.panel.warn', h('p', 'Own sounds are switched off, so players hear the usual ones.'),
       h('div.row', h('button.primary', { id: 'sounds-on', onclick: (event) => act(event, () => call('setFeature', 'sounds.enabled', true)) }, 'Switch them on'))),
     !off && sounds.waiting && h('div.panel.line', h('div', h('strong', 'Players do not have your last changes yet'), h('p.help', 'Their game stands still for a few seconds while it loads them, so send them once you are done.')),
       h('div.row', h('button.primary', { id: 'sounds-give', onclick: async (event) => { const text = await act(event, () => call('giveSounds')); if (text) notice('ok', text); } }, 'Send now'))),
     studioPanel(chosen),
-    h('div.panel', h('h2', `${done} of ${all.length} sounds are yours`),
+    h('div.panel', h('h2', voice() ? `${done} of ${all.length} sounds in ${voice()}’s voice` : `${done} of ${all.length} sounds are yours`),
       h('progress', { value: done, max: all.length, 'aria-label': 'Sounds recorded' }),
       h('p.help', 'When a player joins, Minecraft asks whether to download the sounds of this server. They have to press Yes. Your recordings go to everyone who joins, so ask your friends before you use their voice.')),
-    sounds.list.map((group) => h('div.panel.lines', h('h2', group.group), group.sounds.map(row))));
+    sounds.list.map((group) => ({ ...group, sounds: group.sounds.filter((sound) => all.some((one) => one.id === sound.id)) })).filter((group) => group.sounds.length).map((group) => h('div.panel.lines', h('h2', group.group), group.sounds.map(row))));
 }

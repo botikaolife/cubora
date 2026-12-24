@@ -109,7 +109,7 @@ const forServer = {
   botProfile: (server) => server.botProfile(),
   readKit: (server) => server.readKit(),
   changeKit: (server, change, value, amount) => server.changeKit(String(change), value, amount),
-  createWorld: (server, kind, name) => server.createWorld(String(kind), String(name)),
+  createWorld: (server, kind, name, twists) => server.createWorld(String(kind), String(name), Array.isArray(twists) ? twists.map(String) : []),
   dropWaitingWorld: (server, id) => server.dropWaitingWorld(String(id)),
   setInWorld: (server, id, key, value) => server.setInWorld(String(id), String(key), value),
   copySetup: (server) => clipboard.writeText(setups.toCode(server.setup())),
@@ -118,6 +118,11 @@ const forServer = {
   shareNow: (server) => server.shareNow(),
   leaveShared: (server) => server.turns.leave(),
   worldTask: (server, task, id, name) => server.worldTask(String(task), String(id), name),
+  renewWorld: (server, id, same) => server.renewWorld(String(id), same === true),
+  plainWorld: (server, id) => server.plainWorld(String(id)),
+  placeBuild: (server, id, file) => server.placeBuild(String(id), String(file)),
+  villageLobby: (server) => server.villageLobby(),
+  startOver: (server) => server.startOver(),
   connectBot: (server, token) => server.connectBot(token),
   checkBot: (server) => server.checkBot(),
   forgetBot: (server) => server.forgetBot(),
@@ -146,7 +151,7 @@ const forServer = {
   requireResourcePack: (server, required) => server.requireResourcePack(required),
   removeResourcePack: (server) => server.removeResourcePack(),
   trySound: (_, samples) => sounds.prepare(samples),
-  keepSound: (server, id, samples) => server.keepSound(String(id), samples),
+  keepSound: (server, id, samples, voice) => server.keepSound(String(id), samples, String(voice || '')),
   removeTake: (server, file) => server.removeTake(String(file)),
   readTake: (server, file) => server.readTake(String(file)),
   giveSounds: (server) => server.giveSounds(),
@@ -222,6 +227,10 @@ const actions = {
   shareWith: (email) => launcher.shareWith(email),
   sharedPeople: () => launcher.people(),
   uninvite: (id) => launcher.uninvite(String(id)),
+  async chooseBuild() {
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'A building', properties: ['openFile'], filters: [{ name: 'Building', extensions: ['schem', 'nbt'] }] });
+    return canceled ? null : filePaths[0];
+  },
   async choosePlugins() {
     const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'Plugin files', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Plugin', extensions: ['jar'] }] });
     return canceled ? [] : filePaths;

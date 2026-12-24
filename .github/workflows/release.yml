@@ -119,6 +119,8 @@ jobs:
           {
             echo "# [⬇️ Download for Windows]($FILES/Cubora-Launcher-Windows.exe)"
             echo
+            echo "Windows 11 blocks it without a **Run anyway** button? That is Smart App Control: [why, and what you can do]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/docs/LAUNCHER.md#if-smart-app-control-blocks-it)."
+            echo
             echo "Linux: [Ubuntu, Debian, Mint]($FILES/Cubora-Launcher-Linux.deb) · [other]($FILES/Cubora-Launcher-Linux.AppImage). Server at a hosting provider: [cubora.jar]($FILES/cubora.jar)."
             echo
             echo "**Everything is open source. Let's revive peak Minecraft.**"

@@ -55,26 +55,32 @@ class HubPlanTest {
         for (HubPlan.Pad p : HubPlan.pads()) {
             int x = (int) Math.floor(p.x());
             int z = (int) Math.floor(p.z());
-            assertEquals("spruce_slab", PLAN.at(x, HubPlan.GROUND + 1, z));
-            for (int y = HubPlan.GROUND + 2; y <= HubPlan.GROUND + 5; y++) assertNull(PLAN.at(x, y, z), p.toString());
+            assertEquals("spruce_slab", PLAN.at(x, HubPlan.PARKOUR_Y, z));
+            for (int y = HubPlan.PARKOUR_Y + 1; y <= HubPlan.PARKOUR_Y + 5; y++) assertNull(PLAN.at(x, y, z), p.toString());
             // Players can stand in front of it.
             int fx = x - (int) Math.round(Math.sin(Math.toRadians(p.yaw())) * 3);
             int fz = z + (int) Math.round(Math.cos(Math.toRadians(p.yaw())) * 3);
-            assertNotNull(PLAN.at(fx, HubPlan.GROUND, fz), p.toString());
-            for (int y = 1; y <= 2; y++) assertTrue(open(PLAN.at(fx, HubPlan.GROUND + y, fz)), p + " " + PLAN.at(fx, HubPlan.GROUND + y, fz));
+            assertNotNull(PLAN.at(fx, HubPlan.PARKOUR_Y - 1, fz), p.toString());
+            for (int y = 0; y <= 1; y++) assertTrue(open(PLAN.at(fx, HubPlan.PARKOUR_Y + y, fz)), p + " " + PLAN.at(fx, HubPlan.PARKOUR_Y + y, fz));
             assertTrue(places.add(x + " " + z));
             assertTrue(colours.add(p.colour()));
         }
+        // Side by side, near enough to find every one at a glance, and nobody inside another.
+        for (HubPlan.Pad a : HubPlan.pads()) {
+            assertTrue(Math.hypot(a.x() - HubPlan.SPAWN.x(), a.z() - HubPlan.SPAWN.z()) < 12, a.toString());
+            double next = HubPlan.pads().stream().filter(b -> !b.equals(a)).mapToDouble(b -> Math.hypot(a.x() - b.x(), a.z() - b.z())).min().orElseThrow();
+            assertTrue(next > 2.2 && next < 4.5, a + " " + next);
+        }
         HubPlan.Pad figure = HubPlan.PARKOUR_FIGURE;
-        for (int y = 1; y <= 3; y++) assertTrue(open(PLAN.at((int) Math.floor(figure.x()), HubPlan.GROUND + y, (int) Math.floor(figure.z()))));
+        for (int y = 0; y <= 2; y++) assertTrue(open(PLAN.at((int) Math.floor(figure.x()), HubPlan.PARKOUR_Y + y, (int) Math.floor(figure.z()))));
     }
 
-    /** Follows the floor from the arrival over the bridge, around the oak and through the tower to the plate. */
+    /** Follows the floor from the arrival past the plate, over the bridge, around the oak and through the tower to the clearing. */
     @Test
-    void playersCanWalkFromTheSpawnToTheParkour() {
+    void playersCanWalkFromTheSpawnThroughTheVillage() {
         int feet = (int) HubPlan.SPAWN.y();
-        for (int z = (int) HubPlan.SPAWN.z(); z > HubPlan.PARKOUR_Z; z--) {
-            int x = z <= 9 && z >= -9 ? -8 : 0;
+        for (int z = (int) HubPlan.SPAWN.z(); z > -84; z--) {
+            int x = z <= 9 && z >= -9 ? -8 : z > 50 && z < 60 ? 2 : 0;
             int best = Integer.MIN_VALUE;
             for (int y = feet + 1; y >= feet - 3; y--) {
                 String floor = PLAN.at(x, y - 1, z);
@@ -87,13 +93,13 @@ class HubPlanTest {
             for (int y = 0; y <= 1; y++) assertTrue(open(PLAN.at(x, best + y, z)), "room at " + x + " " + (best + y) + " " + z + ": " + PLAN.at(x, best + y, z));
             feet = best;
         }
-        assertEquals("light_weighted_pressure_plate", PLAN.at(0, HubPlan.GROUND + 1, HubPlan.PARKOUR_Z));
+        assertEquals("light_weighted_pressure_plate", PLAN.at(0, HubPlan.PARKOUR_Y, HubPlan.PARKOUR_Z));
     }
 
     @Test
     void theParkourFieldIsEmpty() {
-        all((x, y, z, b) -> assertFalse(Math.hypot(x, z - HubPlan.PARKOUR_Z) <= JumpCourse.RADIUS + 1 && y >= HubPlan.GROUND + 1 + JumpCourse.LOW
-                && y <= HubPlan.GROUND + 3 + JumpCourse.HIGH, x + " " + y + " " + z + " " + b));
+        all((x, y, z, b) -> assertFalse(Math.hypot(x, z - HubPlan.PARKOUR_Z) <= JumpCourse.RADIUS + 1 && y >= HubPlan.PARKOUR_Y + JumpCourse.LOW
+                && y <= HubPlan.PARKOUR_Y + 2 + JumpCourse.HIGH, x + " " + y + " " + z + " " + b));
     }
 
     @Test

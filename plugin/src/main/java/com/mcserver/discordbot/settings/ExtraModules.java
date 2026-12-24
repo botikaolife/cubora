@@ -2,11 +2,11 @@ package com.mcserver.discordbot.settings;
 
 import java.util.List;
 
-/** Permission groups, chest shops, worlds, the hub, twists, Manhunt, trolls and own sounds: modules on top of the finished roadmap phases. All ship switched off. */
+/** Permission groups, chest shops, worlds, the hub, twists, Manhunt, hide among the sheep, trolls and own sounds: modules on top of the others. All ship switched off. */
 public final class ExtraModules {
 
     /** Ids in registration order. */
-    public static final List<String> IDS = List.of("groups", "chestshops", "worlds", "hub", "twists", "manhunt", "troll", "sounds");
+    public static final List<String> IDS = List.of("groups", "chestshops", "worlds", "hub", "twists", "manhunt", "sheep", "troll", "sounds");
 
     private ExtraModules() { }
 
@@ -26,14 +26,18 @@ public final class ExtraModules {
         module(r, "worlds", "Worlds", "Several worlds on one server, each with its own features, rules and items: /worlds.");
         bool(r, "worlds.lobby", true, "The first extra world also switches on the hub and builds it.");
         bool(r, "worlds.separate-items", true, "Every world has its own items, ender chest, XP and health. Creative worlds always do.");
+        bool(r, "worlds.show-mode", true, "The player list shows who is in which world, and a title says where you arrive.");
 
         module(r, "hub", "Hub", "A lobby world with figures for the game modes and an endless parkour: /hub.");
         bool(r, "hub.on-join", true, "Players arrive at the hub when they join. The hub remembers where they were.");
         bool(r, "hub.auto-npcs", true, "Game modes that are switched on get a figure in the ready-made hub by themselves.");
-        bool(r, "hub.protect", true, "Nobody can change the ready-made hub, except staff with /hub edit.");
+        bool(r, "hub.protect", true, "Nobody can change the ready-made hub, except staff in creative mode or with /hub edit.");
+        bool(r, "hub.compass", true, "Players in the hub have a compass that opens the list of game modes.");
+        bool(r, "hub.double-jump", true, "In the hub, pressing jump twice throws you forward.");
+        integer(r, "hub.speed", 2, 0, 5, "How fast players run in the hub (0 = as usual).");
         bool(r, "hub.parkour", true, "The endless parkour, where new blocks appear as you jump.");
         bool(r, "hub.parkour-announce", true, "Everyone at the hub hears about a new parkour record.");
-        r.define(SettingDefinition.string("hub.welcome", "hub", "&b&lWelcome!", 100, null, "The floating text at the fountain, with & colours."));
+        r.define(SettingDefinition.string("hub.welcome", "hub", "&b&lWelcome!", 100, null, "The floating text in front of arriving players, with & colours."));
         r.suggests("worlds", "hub");
 
         module(r, "twists", "Funny twists", "Something is different in a world: tiny players, random drops, a floor of lava and more: /twist.");
@@ -51,6 +55,13 @@ public final class ExtraModules {
         bool(r, "manhunt.keep-maps", false, "Keeps the map of a round on the disk when the next one gets a new map. Otherwise it is deleted.");
         r.requires("manhunt", "worlds");
 
+        module(r, "sheep", "Hide among the sheep", "Players look like sheep in a flock and a seeker has to find them: /sheep.");
+        integer(r, "sheep.flock", 30, 5, 100, "Real sheep that graze around the hidden players.");
+        integer(r, "sheep.radius", 14, 6, 48, "How far from the start the flock stays, in blocks.");
+        integer(r, "sheep.minutes", 4, 1, 30, "How long the sheep have to stay hidden.");
+        integer(r, "sheep.head-start", 15, 0, 120, "Seconds the seeker is blind at the start.");
+        integer(r, "sheep.guesses", 5, 1, 50, "Real sheep a seeker may hit before they are out.");
+
         module(r, "troll", "Troll commands", "Harmless pranks for staff: scary sounds, songs, fake lag, chicken rain and more: /troll.");
         bool(r, "troll.sound", true, "A scary sound behind somebody's back.");
         bool(r, "troll.song", true, "A short tune only they hear.");
@@ -59,6 +70,8 @@ public final class ExtraModules {
         bool(r, "troll.ban", true, "A fake ban message, followed by \"just kidding\".");
         bool(r, "troll.spin", true, "Their view spins round for a moment.");
         bool(r, "troll.chickens", true, "Baby chickens rain on them and vanish again.");
+        bool(r, "troll.vanish", true, "Their things disappear for a few seconds and come back. Nothing is lost.");
+        integer(r, "troll.vanish-seconds", 5, 1, 30, "How long their things are gone.");
         integer(r, "troll.lag-seconds", 10, 2, 60, "How long fake lag lasts.");
         integer(r, "troll.cooldown-seconds", 10, 0, 3600, "Seconds before the same player can be pranked again.");
 

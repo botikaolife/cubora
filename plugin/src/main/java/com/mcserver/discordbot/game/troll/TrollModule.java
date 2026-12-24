@@ -26,6 +26,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -42,7 +44,7 @@ import java.util.function.Function;
 
 /**
  * The {@code troll} module: harmless pranks for staff, {@code /troll <player> <prank>}. Sounds and messages reach only
- * the one who is pranked. Nothing is damaged, given or taken, and whatever moves a player leaves them on safe ground.
+ * the one who is pranked. Nothing is damaged, given or taken for good, and whatever moves a player leaves them on safe ground.
  * Main thread only.
  */
 public final class TrollModule implements Listener, CommandExecutor, TabCompleter {
@@ -56,14 +58,18 @@ public final class TrollModule implements Listener, CommandExecutor, TabComplete
     private static final int CHICKENS = 16;
     private static final int CHICKEN_SECONDS = 10;
     private static final int SPIN_TICKS = 50;
-    private static final Map<String, String> SOUNDS = Map.of(
-            "creeper", "entity.creeper.primed",
-            "tnt", "entity.tnt.primed",
-            "ghast", "entity.ghast.scream",
-            "enderman", "entity.enderman.stare",
-            "cave", "ambient.cave",
-            "door", "entity.zombie.attack_wooden_door",
-            "warden", "entity.warden.nearby_closest");
+    private static final Map<String, String> SOUNDS = Map.ofEntries(
+            Map.entry("creeper", "entity.creeper.primed"),
+            Map.entry("tnt", "entity.tnt.primed"),
+            Map.entry("ghast", "entity.ghast.scream"),
+            Map.entry("enderman", "entity.enderman.stare"),
+            Map.entry("cave", "ambient.cave"),
+            Map.entry("door", "entity.zombie.attack_wooden_door"),
+            Map.entry("pig", "entity.pig.ambient"),
+            Map.entry("goat", "entity.goat.screaming.ambient"),
+            Map.entry("burp", "entity.player.burp"),
+            Map.entry("no", "entity.villager.no"),
+            Map.entry("warden", "entity.warden.nearby_closest"));
     private static final List<String> SOUND_NAMES = SOUNDS.keySet().stream().sorted().toList();
 
     private final Plugin plugin;
@@ -95,6 +101,7 @@ public final class TrollModule implements Listener, CommandExecutor, TabComplete
     }
 
     private void stopAll() {
+        for (Player p : Bukkit.getOnlinePlayers()) HiddenItems.giveBack(p);
         running.values().forEach(BukkitTask::cancel);
         running.clear();
         last.clear();
@@ -137,7 +144,7 @@ public final class TrollModule implements Listener, CommandExecutor, TabComplete
     }
 
     private void usage(CommandSender sender) {
-        Msg.info(sender, "Usage: /troll <player> <sound|song|lag|boom|ban|spin|chickens|stop>");
+        Msg.info(sender, "Usage: /troll <player> <sound|song|lag|boom|ban|spin|chickens|vanish|stop>");
     }
 
     private void play(CommandSender sender, Player target, Prank prank, String which) {
@@ -184,6 +191,7 @@ public final class TrollModule implements Listener, CommandExecutor, TabComplete
             case BAN -> ban(target);
             case SPIN -> spin(target);
             case CHICKENS -> chickens(target);
+            case VANISH -> vanish(target);
         }
         audit.record(sender.getName(), "troll." + prank.word(), target.getName(), "");
         Msg.ok(sender, "Pranked " + target.getName() + ": " + prank.word() + ".");
@@ -192,6 +200,8 @@ public final class TrollModule implements Listener, CommandExecutor, TabComplete
     private void cancel(UUID uuid) {
         BukkitTask task = running.remove(uuid);
         if (task != null) task.cancel();
+        Player p = Bukkit.getPlayer(uuid);
+        if (p != null) HiddenItems.giveBack(p);
     }
 
     // ---- the pranks
@@ -301,6 +311,18 @@ public final class TrollModule implements Listener, CommandExecutor, TabComplete
         }, CHICKEN_SECONDS * (long) TICKS);
     }
 
+    /** Their things are out of sight for a moment; {@link HiddenItems} keeps them safe whatever happens. */
+    private void vanish(Player p) {
+        UUID uuid = p.getUniqueId();
+        if (!HiddenItems.hide(p)) return;
+        p.playSound(p.getLocation(), "entity.item.pickup", SoundCategory.MASTER, 1f, 0.5f);
+        Msg.err(p, "Where are your things?");
+        running.put(uuid, Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            running.remove(uuid);
+            if (p.isOnline()) HiddenItems.giveBack(p);
+        }, settings.getInt("troll.vanish-seconds") * TICKS));
+    }
+
     /** On the ground and on their own feet: the only time it is safe to move somebody. */
     @SuppressWarnings("deprecation") // isOnGround is what the client says; here that is good enough
     private static boolean standing(Player p) {
@@ -316,19 +338,25 @@ public final class TrollModule implements Listener, CommandExecutor, TabComplete
                 && under.getType().isSolid() && under.getType() != Material.MAGMA_BLOCK;
     }
 
-    // ---- menus
+    // ---- menus: who, then what, then which one
 
     private void choosePlayer(Player staff) {
         List<MenuManager.Entry> entries = new ArrayList<>();
         for (Player target : Bukkit.getOnlinePlayers()) {
             if (!staff.canSee(target)) continue;
             UUID id = target.getUniqueId();
-            entries.add(new MenuManager.Entry(Items.make(Material.PLAYER_HEAD, 1, "§e" + target.getName(), List.of("§7Click to choose a prank")), click -> {
+            ItemStack head = Items.make(Material.PLAYER_HEAD, 1, "§e" + target.getName(), List.of("§7Click to choose a prank"));
+            if (head.getItemMeta() instanceof SkullMeta skull) {
+                skull.setOwningPlayer(target);
+                head.setItemMeta(skull);
+            }
+            entries.add(new MenuManager.Entry(head, click -> {
                 Player now = Bukkit.getPlayer(id);
                 if (now != null) choosePrank(staff, now);
                 else staff.closeInventory();
             }));
         }
+        entries.add(stopEntry(staff));
         MenuManager.openPaged(staff, "Troll whom?", entries, 0);
     }
 
@@ -337,13 +365,46 @@ public final class TrollModule implements Listener, CommandExecutor, TabComplete
         List<MenuManager.Entry> entries = new ArrayList<>();
         for (Prank prank : Prank.values()) {
             if (!settings.getBoolean(prank.key())) continue;
-            entries.add(new MenuManager.Entry(Items.make(Material.valueOf(prank.icon()), 1, "§e" + prank.word(), List.of("§7" + prank.description())), click -> {
-                staff.closeInventory();
+            boolean more = prank == Prank.SOUND || prank == Prank.SONG;
+            entries.add(new MenuManager.Entry(Items.make(Material.valueOf(prank.icon()), 1, "§e" + prank.word(),
+                    more ? List.of("§7" + prank.description(), "§eClick to choose which") : List.of("§7" + prank.description())), click -> {
                 Player now = Bukkit.getPlayer(id);
-                if (now != null) play(staff, now, prank, null);
+                if (now == null) staff.closeInventory();
+                else if (more) chooseWhich(staff, now, prank);
+                else play(staff, now, prank, null); // the menu stays, for the next prank
             }));
         }
+        entries.add(new MenuManager.Entry(Items.make(Material.ARROW, 1, "§7Somebody else", List.of()), click -> choosePlayer(staff)));
+        entries.add(stopEntry(staff));
         MenuManager.openPaged(staff, "Troll " + target.getName(), entries, 0);
+    }
+
+    private void chooseWhich(Player staff, Player target, Prank prank) {
+        UUID id = target.getUniqueId();
+        List<String> names = prank == Prank.SOUND ? SOUND_NAMES : java.util.Arrays.stream(Tune.values()).map(Tune::word).toList();
+        List<MenuManager.Entry> entries = new ArrayList<>();
+        for (String name : names) {
+            entries.add(new MenuManager.Entry(Items.make(prank == Prank.SOUND ? Material.NOTE_BLOCK : Material.JUKEBOX, 1, "§e" + name, List.of()), click -> {
+                Player now = Bukkit.getPlayer(id);
+                if (now != null) play(staff, now, prank, name);
+                else staff.closeInventory();
+            }));
+        }
+        entries.add(new MenuManager.Entry(Items.make(Material.ARROW, 1, "§7Back", List.of()), click -> {
+            Player now = Bukkit.getPlayer(id);
+            if (now != null) choosePrank(staff, now);
+            else choosePlayer(staff);
+        }));
+        MenuManager.openPaged(staff, "Which " + prank.word() + "?", entries, 0);
+    }
+
+    private MenuManager.Entry stopEntry(Player staff) {
+        return new MenuManager.Entry(Items.make(Material.BARRIER, 1, "§cStop all pranks", List.of()), click -> {
+            staff.closeInventory();
+            if (!staff.hasPermission(USE)) return;
+            stopAll();
+            Msg.ok(staff, "All pranks stopped.");
+        });
     }
 
     // ---- events

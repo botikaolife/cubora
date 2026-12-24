@@ -324,6 +324,13 @@ public final class ArenasModule implements CommandExecutor, TabCompleter {
         if (p != null) Msg.info(p, text);
     }
 
+    void wentAway(Player p) {
+        Long arena = queue.of(p.getUniqueId());
+        if (arena == null) return;
+        unqueue(p.getUniqueId());
+        Msg.info(p, "You left the line, because you went to another world.");
+    }
+
     private void unqueue(UUID player) {
         Long arena = queue.leave(player);
         if (arena == null) return;

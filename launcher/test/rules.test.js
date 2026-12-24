@@ -145,6 +145,9 @@ test('the list of worlds is only taken when it is whole, and only listed things 
   assert.throws(() => worlds.change(known, 'skyblock', 'shop', true), /does not fit/);
   assert.throws(() => worlds.change(known, 'skyblock', 'x', true), /Unknown setting/);
   assert.equal(worlds.inside(worlds.find(known, 'skyblock'), 'time set day'), 'execute in minecraft:cubora_skyblock run time set day');
+  assert.equal(worlds.buildName('C:\\Users\\a\\My cástle; stop.SCHEM'), 'My-ca-stle-stop.schem');
+  assert.equal(worlds.buildName('/x/../ .nbt'), 'build.nbt');
+  assert.throws(() => worlds.buildName('/x/evil.jar'), /\.schem or \.nbt/);
   assert.deepEqual(worlds.answer('Cubora worlds failed: No.'), { ok: false, text: 'No.' });
 });
 

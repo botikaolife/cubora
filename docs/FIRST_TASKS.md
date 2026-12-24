@@ -190,7 +190,7 @@ Owners copy these from `plugin/src/main/resources/custom/templates.yml`. Done wh
 
 | Task | Add | Where | Done when |
 |---|---|---|---|
-| S1 | A scary sound for `/troll <player> sound` | `SOUNDS` in `game/troll/TrollModule.java`. `Map.of` holds ten; use `Map.ofEntries` for more | You heard it in game |
+| S1 | A scary sound for `/troll <player> sound` | `SOUNDS` in `game/troll/TrollModule.java` | You heard it in game |
 | S2 | A tune for `/troll <player> song`, old enough to belong to everyone | `game/troll/Tune.java` | `TrollTest` passes and you heard it |
 | S3 | A new prank that damages, gives and takes nothing | `game/troll/Prank.java` and `TrollModule.java` | It has its own switch and you tried it |
 | S4 | A style for the welcome picture, such as snow or ocean | `STYLES` and `style()` in `community/WelcomePicture.java` | `WelcomePictureTest` passes and you looked at the picture |
