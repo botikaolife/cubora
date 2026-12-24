@@ -69,6 +69,17 @@ jobs:
             exit 1
           fi
 
+      - name: Check that the download links on the front page lead to the files of this release
+        working-directory: .
+        run: |
+          set -euo pipefail
+          grep -oh 'releases/latest/download/[^)"]*' README.md INSTALL.md | sed 's#.*/##' | sort -u | while read -r file; do
+            case "$file" in
+              cubora.jar|Cubora-Launcher-Windows.exe|Cubora-Launcher-Linux.deb|Cubora-Launcher-Linux.AppImage) ;;
+              *) echo "README.md or INSTALL.md links to $file, which this release does not have."; exit 1 ;;
+            esac
+          done
+
       - name: Hand the version on
         id: version
         env:

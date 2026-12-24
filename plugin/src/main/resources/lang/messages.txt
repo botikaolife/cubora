@@ -423,6 +423,7 @@ Create or move a warp
 Creative building on a plot of your own
 Cubora administration
 Cubora command help
+Cubora help
 Cubora settings
 Cubora setup
 Cubora {1} on Minecraft {2}:
@@ -731,9 +732,6 @@ menus.yml could not be read. The menus from before stay in use; see the console.
 Menus: §f{1}§7. Open one with /menu <name>.
 Mine {1} is gone.
 Mine {1} was refilled.
-Cubora help
-Cubora settings
-Cubora setup
 minecraft:block.note_block.hat
 Mines
 Mines are marked by hand: /mine help.
@@ -1682,6 +1680,7 @@ Usage: /crate [keys | list | odds <crate> | open <crate> | give <player> <crate>
 Usage: /crate give <player> <{1}> <count>
 Usage: /crate odds <{1}>
 Usage: /crate open <{1}>
+Usage: /cubora <reload|check|report>
 Usage: /customcommand alias <new name> <command>. For example: /customcommand alias hub warp hub
 Usage: /customcommand copy <name> <new name>
 Usage: /customcommand create <name> <answer>. For example: /customcommand create rules &eBe kind and have fun!
@@ -1735,7 +1734,6 @@ Usage: /menu {1} {2} <{3}{4}
 Usage: /messages [status | find <word> | reload]
 Usage: /messages find <word>
 Usage: /mine setrank <player> <rank> [prestige]
-Usage: /cubora <reload|check|report>
 Usage: /modhistory <player>
 Usage: /msg <player> <message>
 Usage: /mute <player> [length] [reason...]  (length: 30m, 12h, 7d, 1w or perm)

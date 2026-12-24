@@ -8,9 +8,10 @@ Only the owner releases. Nothing here happens by itself: a pushed tag does not p
 2. In `plugin/pom.xml`, set `<version>` (the launcher takes it from the tag), and `project.build.outputTimestamp` to today.
 3. In `CHANGELOG.md`, write what is new for users under `## [<version>] - <date>`. This text becomes the release page.
 4. `cd plugin && mvn -B -q verify` passes. Building the same source twice gives the same jar (`sha256sum target/cubora.jar`).
-5. `python3 tools/list-permissions.py` names no problem.
-6. Go through the list below on a test server.
-7. Run **Launcher installers** under Actions on GitHub. It runs the plugin tests, installs the launcher on Windows, macOS and Linux and lets it start a real server. Its screenshots are at the bottom of the run.
+5. The download links in `README.md` and `INSTALL.md` name the files this release makes (`Cubora-Launcher-Windows.exe` and so on, `cubora.jar`). The release stops if they don't.
+6. `python3 tools/list-permissions.py` names no problem.
+7. Go through the list below on a test server.
+8. Run **Launcher installers** under Actions on GitHub. It runs the plugin tests, installs the launcher on Windows, macOS and Linux and lets it start a real server. Its screenshots are at the bottom of the run.
 
 ## Test list
 
