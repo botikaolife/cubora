@@ -451,7 +451,7 @@ public final class GameplayModule {
         plugin.getServer().getPluginManager().registerEvents(matchKeeper, plugin);
         // Always on: what a prank took out of sight is given back, also after a crash with the module off by now.
         plugin.getServer().getPluginManager().registerEvents(new com.mcserver.discordbot.game.troll.HiddenItems(), plugin);
-        commandGate.playerRule((player, command, moduleId) -> matchKeeper.busy(player) && !"arenas".equals(moduleId) && CreativeKeeper.handsOut(command, moduleId)
+        commandGate.playerRule((player, command, moduleId) -> com.mcserver.discordbot.game.login.LoginModule.waiting(player) ? "Log in first." : matchKeeper.busy(player) && !"arenas".equals(moduleId) && CreativeKeeper.handsOut(command, moduleId)
                 ? "That is closed during a match. /arena leave ends it for you."
                 : keeper.busy(player) ? keeper.refusal(player, command, moduleId) : worlds.refusal(player, command, moduleId));
         modules.bind("plots", listenerModule("plots", plots, plots::start, plots::stop));
@@ -639,6 +639,10 @@ public final class GameplayModule {
         });
         modules.bind("sounds", listenerModule("sounds", sounds, sounds::start, sounds::stop));
         bind("sounds", "sounds", sounds);
+        com.mcserver.discordbot.game.login.LoginModule login = new com.mcserver.discordbot.game.login.LoginModule(plugin, db, settings, audit);
+        modules.bind("login", listenerModule("login", login.listeners(), login::start, login::stop));
+        bind("login", "login", login);
+        bind("password", "login", login);
         com.mcserver.discordbot.game.gameevent.EventsModule gameEvents = new com.mcserver.discordbot.game.gameevent.EventsModule(plugin, db, config, settings,
                 new com.mcserver.discordbot.game.gameevent.EventStore(db, com.mcserver.discordbot.game.gameevent.EventsModule::isItem), arenas, playRewards, progression, audit, this::running);
         modules.bind("gameevents", listenerModule("gameevents", gameEvents, gameEvents::start, gameEvents::stop));

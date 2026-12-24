@@ -8,27 +8,34 @@ This page is made by `tools/list-features.py`; don't edit it by hand.
 
 ## Basics
 
-Homes, warps and teleporting, so nobody has to walk forever.
+What most groups of friends want: homes, a spawn, teleporting, private messages and parties.
 
 | Feature | What it does | Module |
 |---|---|---|
 | Homes | Save a place as your home and go back to it: /home. | `homes` |
 | Spawn | One meeting point for everyone: /spawn. | `spawn` |
-| Warps | Places you choose that everyone can go to: /warp. | `warps` |
 | Teleport to friends | Ask a friend to let you come to them: /tpa. | `tpa` |
+| Private messages | Message, reply, ignore and nicknames: /msg. | `social` |
+| Parties | Play together in a small group with its own chat: /party. | `parties` |
+
+## Travel and items
+
+Warps, random teleport, starter kits and backpacks.
+
+| Feature | What it does | Module |
+|---|---|---|
+| Warps | Places you choose that everyone can go to: /warp. | `warps` |
 | Random teleport | Start somewhere new, far from the others: /rtp. | `rtp` |
 | Starter kits | A set of items for new players, or to claim now and then: /kit. | `kits` |
 | Backpacks | Extra storage that everyone carries along: /backpack. | `backpacks` |
 
 ## Chat and friends
 
-Private messages, friends, groups and clans.
+Friend lists, mail, clans and a nicer chat.
 
 | Feature | What it does | Module |
 |---|---|---|
-| Private messages | Message, reply, ignore and nicknames: /msg. | `social` |
 | Friends | A friend list that tells you who is on: /friend. | `friends` |
-| Parties | Play together in a small group with its own chat: /party. | `parties` |
 | Mail | Leave a message for someone who is not on: /mail. | `mail` |
 | Clans | Lasting groups with a home, a bank and levels: /clan. | `clans` |
 | Nicer chat | Ranks and colours in front of names. | `chat` |
@@ -77,27 +84,35 @@ Keep builds and items safe.
 | World rules | Fighting, hunger, explosions and lost items, set for each world. | `worldrules` |
 | Chat filter | Stops bad words, spam and links. | `chatfilter` |
 | Join protection | Notices when many strangers join at once. | `joinguard` |
+| Password login | Everyone types their own password when they join. For servers with online mode off: /password. | `login` |
 
 ## Game modes
 
-A different way to play.
+Rules that change survival. Some do not go together in one world.
 
 | Feature | What it does | Module |
 |---|---|---|
 | Lifesteal | Every kill takes a heart. Lose the last one and you are out. | `hearts` |
 | Hardcore lives | Three lives, then you can only watch. | `hardcore` |
 | Factions | Groups fight over land and power: /faction. | `factions` |
-| Minigames | Duels, spleef, TNT run and more in arenas: /arena. | `arenas` |
-| Events | Tournaments, treasure hunts and bosses: /gameevent. | `gameevents` |
 | Creative plots | A world where everyone builds on their own plot: /plot. | `plots` |
 | Funny twists | Something is different in a world: tiny players, random drops and more: /twist. | `twists` |
 | Manhunt | One runs, the others hunt: /manhunt. | `manhunt` |
-| Troll commands | Harmless pranks for operators: scary sounds, fake lag, chicken rain, things that vanish for a moment: /troll. | `troll` |
-| Hide among the sheep | Look like a sheep and don't get found: /sheep. | `sheep` |
-| Own sounds | Players hear sounds you recorded on the Sounds page, such as your own oink. | `sounds` |
 | Skyblock | A world where every team grows its own island: /island. | `islands` |
 | Prison mines | Mines that refill, and ranks to climb: /mine. | `mines` |
 | Lobby | A village where players choose where to go: /hub. | `hub` |
+
+## Games and pranks
+
+Minigames, events, harmless pranks and your own sounds.
+
+| Feature | What it does | Module |
+|---|---|---|
+| Minigames | Duels, spleef, TNT run and more in arenas: /arena. | `arenas` |
+| Events | Tournaments, treasure hunts and bosses: /gameevent. | `gameevents` |
+| Hide among the sheep | Look like a sheep and don't get found: /sheep. | `sheep` |
+| Troll commands | Harmless pranks for operators: scary sounds, fake lag, chicken rain: /troll. | `troll` |
+| Own sounds | Players hear sounds you recorded, such as your own oink. Record them from the Worlds page. | `sounds` |
 
 ## Running the server
 

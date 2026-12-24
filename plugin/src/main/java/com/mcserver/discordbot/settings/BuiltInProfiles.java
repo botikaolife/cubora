@@ -72,7 +72,7 @@ public final class BuiltInProfiles {
             Map<String, String> values = new LinkedHashMap<>();
             for (ModuleDefinition m : registry.modules()) {
                 if (ConnectModules.IDS.contains(m.id()) && on.containsAll(registry.requirements(m.id()))) continue;
-                if (List.of("worlds", "twists", "manhunt").contains(m.id())) continue; // which worlds there are is no question of style
+                if (List.of("worlds", "twists", "manhunt", "login").contains(m.id())) continue; // which worlds there are, and who may come in, is no question of style
                 if (m.side() == ModuleSide.MINECRAFT) values.put(m.enabledKey(), Boolean.toString(on.contains(m.id())));
             }
             for (String key : new TreeSet<>(p.values().keySet())) {
@@ -82,7 +82,7 @@ public final class BuiltInProfiles {
         }
         Map<String, String> off = new LinkedHashMap<>();
         for (ModuleDefinition m : registry.modules()) {
-            if (m.side() == ModuleSide.MINECRAFT && !m.id().equals("worlds")) off.put(m.enabledKey(), "false");
+            if (m.side() == ModuleSide.MINECRAFT && !List.of("worlds", "login").contains(m.id())) off.put(m.enabledKey(), "false");
         }
         out.add(new ServerProfile(VANILLA, "Vanilla", "Plain Minecraft: every extra is off. The launcher starts new servers with it.", "", off));
         out.add(new ServerProfile("custom", "Custom", "An empty profile that changes nothing. Clone it and add only what you want.", "", Map.of()));

@@ -268,7 +268,7 @@ public final class SecurityModule implements Listener, CommandExecutor, TabCompl
     private List<String> settingProblems() {
         List<String> out = new ArrayList<>(fileProblems());
         if (plugin.getConfig().getBoolean("server-admin.allow-console", false)) out.add("Owners can run console commands from Discord (server-admin.allow-console). Whoever gets into their Discord account can too.");
-        if (!Bukkit.getOnlineMode()) out.add("The server does not check accounts (online-mode is false). Without a proxy that does, anyone can join with the name of an operator.");
+        if (!Bukkit.getOnlineMode() && !settings.isModuleEnabled("login")) out.add("The server does not check accounts (online-mode is false). Without a proxy that does, anyone can join with the name of an operator. Password login prevents that: /settings set login.enabled on.");
         for (String module : List.of("automation", "customcommands", "menus")) if (settings.getBoolean(module + ".console")) out.add("Steps in " + module + " may run console commands (" + module + ".console).");
         if (settings.getBoolean("security.self-review")) out.add("Staff may tick off their own actions (security.self-review).");
         int ops = Bukkit.getOperators().size();

@@ -2,11 +2,11 @@ package com.mcserver.discordbot.settings;
 
 import java.util.List;
 
-/** Permission groups, chest shops, worlds, the hub, twists, Manhunt, hide among the sheep, trolls and own sounds: modules on top of the others. All ship switched off. */
+/** Permission groups, chest shops, worlds, the hub, twists, Manhunt, hide among the sheep, trolls, own sounds and password login: modules on top of the others. All ship switched off. */
 public final class ExtraModules {
 
     /** Ids in registration order. */
-    public static final List<String> IDS = List.of("groups", "chestshops", "worlds", "hub", "twists", "manhunt", "sheep", "troll", "sounds");
+    public static final List<String> IDS = List.of("groups", "chestshops", "worlds", "hub", "twists", "manhunt", "sheep", "troll", "sounds", "login");
 
     private ExtraModules() { }
 
@@ -78,6 +78,12 @@ public final class ExtraModules {
         module(r, "sounds", "Own sounds", "Players hear sounds you recorded in the launcher, such as your own oink: /sounds.");
         bool(r, "sounds.required", false, "Players who do not want the sounds can not play here.");
         r.define(SettingDefinition.string("sounds.address", "sounds", "", 300, null, "Web address of the sound pack. Only needed behind a proxy such as Velocity."));
+
+        module(r, "login", "Password login", "Players type their own password when they join. For servers with online mode off: /password.");
+        integer(r, "login.seconds", 120, 20, 900, "Seconds to log in after joining.");
+        integer(r, "login.min-length", 6, 4, 32, "Shortest password.");
+        integer(r, "login.tries", 5, 2, 20, "Wrong passwords before the name has to wait, each time longer.");
+        bool(r, "login.code-for-known", false, "Who played here before needs a code for a first password. Operators always do.");
     }
 
     private static void module(ModuleRegistry r, String id, String name, String description) {

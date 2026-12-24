@@ -57,7 +57,8 @@ public final class HelpTopics {
                     of("friends", "friend"),
                     of("parties", "party"),
                     of("clans", "clan"),
-                    of("privacy", "mydata"))),
+                    of("privacy", "mydata"),
+                    of("login", "password", "login"))),
             new Topic("play", "Games and events", "FIREWORK_ROCKET", join(
                     of("arenas", "arena", "duel"),
                     of("manhunt", "manhunt"),
