@@ -15,6 +15,10 @@
 - Launcher: a new server starts as **plain Minecraft** instead of a server style. In the setup you add groups of features, or single ones. The same groups are on the Features page.
 
 ### Added
+- Launcher: a **Sounds** page. Play the sounds of the game yourself: record your oink and every pig on the server sounds like you. 47 sounds, up to ten recordings each, from the microphone or a file. Players get them when they join, through the same address as the game (module `sounds`). See [docs/SOUNDS.md](docs/SOUNDS.md).
+- Launcher: three themes (dark, fully black, light) and a **Developer mode** with a page of technical details, errors, folders and developer documents.
+- Launcher: more game rule switches (PvP, mob spawning, fall damage, healing, respawn, phantoms, advancements), quick buttons on the home page and **Make operator** next to who is playing.
+- Launcher: the memory slider suggests an amount for your number of players, based on [measurements](docs/PERFORMANCE.md).
 - Launcher: a **desktop widget** (off until you switch it on, on the Home page) with the server, players, memory and address, and widget wallpapers for Wallpaper Engine and Lively.
 - **The same settings in the launcher, in Minecraft and on Discord.** All three change the same values, so it does not matter where you do it:
   - Launcher: the Features page has a **Your Discord** tab with the channels, roles, welcome, log, AutoMod, tickets and the rest of each Discord server. The page also reads everything again when you open it.

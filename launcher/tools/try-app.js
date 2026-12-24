@@ -4,6 +4,7 @@
 //   node tools/try-app.js "<path to the app>" [folder for screenshots]
 // Uses a new folder for the server, but the launcher's normal data folder, so it needs a computer without a set-up launcher.
 const { spawn } = require('node:child_process');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -45,13 +46,15 @@ async function openPage() {
     waiting.set(++next, resolve);
     socket.send(JSON.stringify({ id: next, method, params }));
   });
+  const run = async (name, expression) => {
+    const { result } = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+    if (result.exceptionDetails) throw new Error(`${name}: ${result.exceptionDetails.exception?.description}`);
+    return result.result.value;
+  };
   return {
-    async call(action, ...args) {
-      const expression = `window.minecord.call(${[action, ...args].map((one) => JSON.stringify(one)).join(', ')})`;
-      const { result } = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
-      if (result.exceptionDetails) throw new Error(`${action}: ${result.exceptionDetails.exception?.description}`);
-      return result.result.value;
-    },
+    call: (action, ...args) => run(action, `window.minecord.call(${[action, ...args].map((one) => JSON.stringify(one)).join(', ')})`),
+    /** Keeps a second of a tone as a recording; build computers have no microphone. */
+    keepTone: (sound) => run('keepSound', `window.minecord.call('keepSound', ${JSON.stringify(sound)}, Float32Array.from({ length: 44100 }, (_, i) => Math.sin(i / 20) / 2))`),
     async shot(name) {
       const { result } = await send('Page.captureScreenshot', { format: 'png' });
       fs.mkdirSync(shots, { recursive: true });
@@ -75,6 +78,7 @@ async function main() {
     await page.call('install', { root, version: MINECRAFT, name: 'Test', features: ['homes'], worlds: [{ kind: 'lifesteal' }], memoryMb: 2048, maxPlayers: 5, difficulty: 'easy', whitelist: true, owner: '', eula: true });
     console.log(`Paper ${MINECRAFT}, Java and Cubora installed`);
 
+    await page.keepTone('pig');
     await page.call('start');
     // The features come from the plugin itself, so this also shows that Cubora runs.
     const state = await until('the server and its features', 300, async () => {
@@ -84,6 +88,11 @@ async function main() {
     });
     if (!state.worlds.list.some((one) => one.kind === 'lifesteal')) throw new Error('The second world is missing');
     console.log(`Server on, ${state.features.length} features, ${state.worlds.list.length} worlds`);
+    if (state.features.find((one) => one.id === 'sounds')?.status !== 'on') throw new Error('Own sounds are not on');
+    const file = path.join(root, 'server', 'plugins', 'Minecord', 'sounds', 'pack.zip');
+    const pack = await fetch(`http://127.0.0.1:25565/cubora/${crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex')}.zip`);
+    if (!pack.ok || (await pack.arrayBuffer()).byteLength !== fs.statSync(file).size) throw new Error('The sound pack was not handed out');
+    console.log('A recorded sound can be downloaded from the server');
     await sleep(2000);
     await page.shot('2-running');
 

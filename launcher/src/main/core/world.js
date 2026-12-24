@@ -18,6 +18,14 @@ const RULES = {
   sameWeather: { before: 'doWeatherCycle', now: 'advance_weather', reversed: true },
   keepInventory: { before: 'keepInventory', now: 'keep_inventory', reversed: false },
   noGriefing: { before: 'mobGriefing', now: 'mob_griefing', reversed: true },
+  // Minecraft has had this as a game rule since 1.21.9; before that it was in server.properties.
+  pvp: { before: 'pvp', now: 'pvp', since: '1.21.9', reversed: false },
+  fallDamage: { before: 'fallDamage', now: 'fall_damage', reversed: false },
+  mobSpawning: { before: 'doMobSpawning', now: 'spawn_mobs', reversed: false },
+  healing: { before: 'naturalRegeneration', now: 'natural_health_regeneration', reversed: false },
+  quickRespawn: { before: 'doImmediateRespawn', now: 'immediate_respawn', reversed: false },
+  phantoms: { before: 'doInsomnia', now: 'spawn_phantoms', reversed: false },
+  advancements: { before: 'announceAdvancements', now: 'show_advancement_messages', reversed: false },
 };
 
 const ruleName = (rule, version) => (paper.compareVersions(version, '1.21.11') >= 0 ? rule.now : rule.before);
@@ -25,4 +33,7 @@ const ruleName = (rule, version) => (paper.compareVersions(version, '1.21.11') >
 /** "Gamerule keepInventory is currently set to: false" up to 1.21; "Game rule keep_inventory is currently set to false" on 26. */
 const ANSWER = /^Game ?rule (?:minecraft:)?(\w+) is (?:currently|now) set to:? (true|false)$/i;
 
-module.exports = { ANSWER, COMMANDS, RULES, ruleName };
+/** The rules this Minecraft version has. */
+const rulesFor = (version) => Object.entries(RULES).filter(([, rule]) => !rule.since || paper.compareVersions(version, rule.since) >= 0);
+
+module.exports = { ANSWER, COMMANDS, RULES, ruleName, rulesFor };

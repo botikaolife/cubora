@@ -2,11 +2,11 @@ package com.mcserver.discordbot.settings;
 
 import java.util.List;
 
-/** Permission groups, chest shops, worlds, the hub, twists, Manhunt and trolls: modules on top of the finished roadmap phases. All ship switched off. */
+/** Permission groups, chest shops, worlds, the hub, twists, Manhunt, trolls and own sounds: modules on top of the finished roadmap phases. All ship switched off. */
 public final class ExtraModules {
 
     /** Ids in registration order. */
-    public static final List<String> IDS = List.of("groups", "chestshops", "worlds", "hub", "twists", "manhunt", "troll");
+    public static final List<String> IDS = List.of("groups", "chestshops", "worlds", "hub", "twists", "manhunt", "troll", "sounds");
 
     private ExtraModules() { }
 
@@ -61,6 +61,10 @@ public final class ExtraModules {
         bool(r, "troll.chickens", true, "Baby chickens rain on them and vanish again.");
         integer(r, "troll.lag-seconds", 10, 2, 60, "How long fake lag lasts.");
         integer(r, "troll.cooldown-seconds", 10, 0, 3600, "Seconds before the same player can be pranked again.");
+
+        module(r, "sounds", "Own sounds", "Players hear sounds you recorded in the launcher, such as your own oink: /sounds.");
+        bool(r, "sounds.required", false, "Players who do not want the sounds can not play here.");
+        r.define(SettingDefinition.string("sounds.address", "sounds", "", 300, null, "Web address of the sound pack. Only needed behind a proxy such as Velocity."));
     }
 
     private static void module(ModuleRegistry r, String id, String name, String description) {

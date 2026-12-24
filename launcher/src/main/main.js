@@ -1,13 +1,15 @@
 'use strict';
 
-const { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, net, powerSaveBlocker, safeStorage, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, nativeTheme, net, powerSaveBlocker, safeStorage, session, shell, systemPreferences } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const network = require('./core/net');
 const discord = require('./core/discord');
 const hosts = require('./core/hosts');
+const { theme } = require('./core/themes');
 const setups = require('./core/setups');
+const sounds = require('./core/sounds');
 const { Launcher } = require('./core/launcher');
 const { Widget } = require('./widget-window');
 const { UserError } = network;
@@ -25,6 +27,10 @@ const LINKS = {
   project: 'https://github.com/botikaolife/minecord',
   problems: 'https://github.com/botikaolife/minecord/issues',
   releases: 'https://github.com/botikaolife/minecord/releases',
+  apiDocs: 'https://github.com/botikaolife/minecord/blob/main/docs/API.md',
+  codeMap: 'https://github.com/botikaolife/minecord/blob/main/docs/CODE_MAP.md',
+  firstTasks: 'https://github.com/botikaolife/minecord/blob/main/docs/FIRST_TASKS.md',
+  contributing: 'https://github.com/botikaolife/minecord/blob/main/CONTRIBUTING.md',
   discordApps: 'https://discord.com/developers/applications',
   playit: 'https://playit.gg',
   playitTunnels: 'https://playit.gg/account/tunnels',
@@ -68,6 +74,13 @@ function googleClient(resources) {
   } catch {
     return {};
   }
+}
+
+/** The only thing the window may use is the microphone, for the Sounds page. */
+async function mayUse(contents, permission, details) {
+  const microphone = permission === 'media' && details.mediaTypes?.length === 1 && details.mediaTypes[0] === 'audio';
+  if (!microphone || contents !== window?.webContents || contents.getURL().split('#')[0] !== PAGE_URL) return false;
+  return process.platform === 'darwin' ? systemPreferences.askForMediaAccess('microphone') : true;
 }
 
 /** What a page may ask for the open server: the name of the action, and what is done with its arguments. */
@@ -116,6 +129,7 @@ const forServer = {
   getAddress: (server) => launcher.friends.turnOn(server),
   dropAddress: (server) => launcher.friends.turnOff(server),
   stats: (server) => server.stats(),
+  developerInfo: (server) => server.developerInfo(),
   plugins: (server) => server.plugins(),
   addPlugins: (server, files) => server.addPlugins(Array.isArray(files) ? files.slice(0, 50) : []),
   removePlugin: (server, file) => server.removePlugin(String(file)),
@@ -125,6 +139,12 @@ const forServer = {
   setResourcePack: (server, url, required) => server.setResourcePack(String(url), required),
   requireResourcePack: (server, required) => server.requireResourcePack(required),
   removeResourcePack: (server) => server.removeResourcePack(),
+  trySound: (_, samples) => sounds.prepare(samples),
+  keepSound: (server, id, samples) => server.keepSound(String(id), samples),
+  removeTake: (server, file) => server.removeTake(String(file)),
+  readTake: (server, file) => server.readTake(String(file)),
+  giveSounds: (server) => server.giveSounds(),
+  playForAll: (server, id) => server.playForAll(String(id)),
 };
 
 const actions = {
@@ -134,6 +154,11 @@ const actions = {
   lines: () => launcher.opened?.server.lines || [],
   open: (id) => launcher.open(id === null ? null : String(id)),
   forget: (id) => launcher.forget(String(id)),
+  setPreferences: (changes) => {
+    const saved = launcher.setPreferences(changes);
+    applyTheme(saved.theme);
+    return saved;
+  },
   versions: () => launcher.versions(),
   suggestRoot: (name, from) => launcher.suggestRoot(String(name), from || null),
   prepareBot: (token) => launcher.prepareBot(token),
@@ -218,7 +243,10 @@ const actions = {
   },
   async openFolder(which) {
     const { store } = launcher.current;
-    const folders = { server: store.serverDir, plugins: path.join(store.serverDir, 'plugins'), backups: store.backupDir };
+    const folders = {
+      server: store.serverDir, plugins: path.join(store.serverDir, 'plugins'), backups: store.backupDir,
+      logs: path.join(store.serverDir, 'logs'), cubora: path.join(store.serverDir, 'plugins', 'Minecord'),
+    };
     if (!Object.hasOwn(folders, which)) throw new UserError('Unknown folder.');
     fs.mkdirSync(folders[which], { recursive: true });
     const problem = await shell.openPath(folders[which]);
@@ -246,6 +274,12 @@ ipcMain.handle('minecord', async (event, action, ...args) => {
     return { ok: false, error: error instanceof UserError ? error.message : `Something went wrong: ${error.message}` };
   }
 });
+
+/** The window frame, its own dialogs and the background follow the launcher's theme. */
+function applyTheme(id) {
+  nativeTheme.themeSource = id === 'light' ? 'light' : 'dark';
+  window?.setBackgroundColor(theme(id).window);
+}
 
 function connect() {
   launcher.on('state', (state) => {
@@ -340,7 +374,7 @@ if (!app.requestSingleInstanceLock()) {
     // Otherwise Chromium downloads a dictionary from Google.
     session.defaultSession.setSpellCheckerLanguages([]);
     session.defaultSession.setSpellCheckerEnabled(false);
-    session.defaultSession.setPermissionRequestHandler((_, __, callback) => callback(false));
+    session.defaultSession.setPermissionRequestHandler((contents, permission, callback, details) => mayUse(contents, permission, details).then(callback, () => callback(false)));
     network.useFetch((url, options) => net.fetch(url, options));
     // macOS needs a menu for copy and paste to work; the others look tidier without one.
     if (process.platform === 'darwin') Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]));
@@ -352,6 +386,7 @@ if (!app.requestSingleInstanceLock()) {
     });
     connect();
     createWindow();
+    applyTheme(launcher.preferences().theme);
     desktopWidget = new Widget({ launcher, showLauncher: showWindow, changed: (info) => send('widget', info) });
     desktopWidget.apply();
   });

@@ -581,6 +581,10 @@ commands:
     description: "Harmless pranks for staff: sounds, songs, fake lag, chickens and more"
     usage: "/troll [player] [sound|song|lag|boom|ban|spin|chickens|stop]"
     permission: minecord.troll
+  sounds:
+    description: "The sounds you recorded for this server"
+    usage: "/sounds [reload]"
+    permission: minecord.sounds
   arena:
     description: "Play minigames in arenas: queue, watch, results; staff build and set them up here"
     usage: "/arena [list | join <arena|game> | leave | watch <arena> | stats [player] | top <game> | help]"
@@ -841,6 +845,7 @@ permissions:
       minecord.manhunt.manage: true
       minecord.troll: true
       minecord.troll.exempt: false
+      minecord.sounds: true
       minecord.arenas: true
       minecord.arenas.admin: true
       minecord.gameevents: true
@@ -1404,6 +1409,9 @@ permissions:
   minecord.troll.exempt:
     description: "Can't be pranked"
     default: false
+  minecord.sounds:
+    description: "See and send the server's own sounds"
+    default: op
   minecord.arenas:
     description: "Play in arenas and duel other players"
     default: true

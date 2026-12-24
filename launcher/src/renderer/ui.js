@@ -154,11 +154,24 @@ function botSteps(value, oninput) {
       h('span.help', 'The token is the password of your bot. It is stored on this computer and only sent to Discord. Never show it to anyone: the bot is invited as Administrator, so whoever has the token can do anything on your Discord server.')));
 }
 
-function memoryField(value, change) {
+/** What the measurements suggest for this many players at once. */
+function memoryFor(players) {
+  return app.state.memory.table.find((row) => row.players === null || (Number(players) || 1) <= row.players);
+}
+
+function memoryAdvice(players) {
+  const { memory } = app.state;
+  const row = memoryFor(players);
+  const total = Math.round(memory.total / 512) * 512;
+  const many = row.players === null ? 'more than 20 players' : `up to ${row.players} players at once`;
+  return `We suggest ${gigabytes(row.mb)} for ${many}. More does not make a small server faster. This computer has ${gigabytes(total)}; Minecraft itself, if you play on it too, needs about 4 GB.`;
+}
+
+function memoryField(value, change, players) {
   const { memory } = app.state;
   const output = h('output', gigabytes(value));
   return field('Memory for the server', h('div.row',
     h('input', { id: 'memory', type: 'range', min: memory.min, max: memory.max, step: 512, value,
       oninput: (e) => { change(Number(e.target.value)); output.textContent = gigabytes(Number(e.target.value)); } }), output),
-  `This computer has ${gigabytes(Math.round(memory.total / 512) * 512)}. Minecraft itself, if you play on this computer too, needs about 4 GB.`);
+  memoryAdvice(players));
 }

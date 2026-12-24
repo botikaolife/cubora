@@ -197,6 +197,7 @@ Owners copy these from `plugin/src/main/resources/custom/templates.yml`. Done wh
 | S3 | A new prank that damages, gives and takes nothing | `game/troll/Prank.java` and `TrollModule.java` | It has its own switch and you tried it |
 | S4 | A style for the welcome picture, such as snow or ocean | `STYLES` and `style()` in `community/WelcomePicture.java` | `WelcomePictureTest` passes and you looked at the picture |
 | S5 | A hosting provider that accepts your own `.jar` | [`launcher/src/main/core/hosts.js`](../launcher/src/main/core/hosts.js) | The pull request links the provider's page that says so, and you say whether you tried it |
+| S6 | A sound people can record, such as a parrot or a fox | [`launcher/src/main/core/sound-list.json`](../launcher/src/main/core/sound-list.json), see [SOUNDS.md](SOUNDS.md) | `npm test` passes and you heard your recording in the game |
 
 The Java paths start at `plugin/src/main/java/com/mcserver/discordbot/`.
 

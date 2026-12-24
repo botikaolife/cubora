@@ -46,6 +46,14 @@
             <scope>provided</scope>
         </dependency>
 
+        <!-- Part of every Minecraft server. Used to hand out the sound pack through the Minecraft port. -->
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-transport</artifactId>
+            <version>4.1.87.Final</version>
+            <scope>provided</scope>
+        </dependency>
+
         <!-- JDA - must be bundled into the jar since Paper doesn't ship it -->
         <dependency>
             <groupId>net.dv8tion</groupId>

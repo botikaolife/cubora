@@ -604,6 +604,9 @@ public final class GameplayModule {
         });
         modules.bind("troll", listenerModule("troll", troll, troll::start, troll::stop));
         bind("troll", "troll", troll);
+        com.mcserver.discordbot.game.sound.SoundsModule sounds = new com.mcserver.discordbot.game.sound.SoundsModule(plugin, settings);
+        modules.bind("sounds", listenerModule("sounds", sounds, sounds::start, sounds::stop));
+        bind("sounds", "sounds", sounds);
         com.mcserver.discordbot.game.gameevent.EventsModule gameEvents = new com.mcserver.discordbot.game.gameevent.EventsModule(plugin, db, config, settings,
                 new com.mcserver.discordbot.game.gameevent.EventStore(db, com.mcserver.discordbot.game.gameevent.EventsModule::isItem), arenas, playRewards, progression, audit, this::running);
         modules.bind("gameevents", listenerModule("gameevents", gameEvents, gameEvents::start, gameEvents::stop));

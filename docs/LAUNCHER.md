@@ -80,6 +80,14 @@ This page of a server has three things:
 
 With one server, the launcher opens it at once. With several it asks which one. **All servers**, at the top of the menu, brings you back to the list. Servers can be on at the same time if each has its own port under Server settings. **Take off** on that page removes a server from the list and leaves its folder alone.
 
+## Looks and developer mode
+
+The **Launcher** page (also under **Themes** before a server is open) has three themes: dark, fully black and light. **Developer mode** on the same page adds a **Developer** page with technical details of the server, its warnings and errors, its folders and links to the developer documents.
+
+The memory slider suggests an amount for your number of players, from [measurements with test players](PERFORMANCE.md).
+
+On the home page of a running server, **Quick buttons** set the time and clear the weather, and you can make someone who is playing an operator. A server with one plain world has its game rules on the **Worlds** page.
+
 ## Desktop widget
 
 On the **Home** page, switch on **Desktop widget**. A small window shows the server's name, whether it is on, who plays, the memory it uses and the address for your local network. Drag it where you like; it stays there. It is off until you switch it on, and it closes with the launcher.
@@ -95,6 +103,7 @@ The wallpapers have not been tried inside either program yet. If yours stays on 
 - Changes on the Features page work at once while the server runs. While it is off they wait for the next start.
 - The bot token is stored encrypted by Windows, macOS or the key ring of your Linux desktop. Without a key ring it is in a file only your user can read. It never goes into the server folder or a backup.
 - The key for your playit.gg account is in the launcher's own folder, in a file only your user can read. The playit program runs only while a server with an address is on, or while an address is being made.
+- On the **Sounds** page you record sounds of the game yourself, see [SOUNDS.md](SOUNDS.md).
 - A backup holds worlds, plugins and settings. Restoring keeps what was there in a folder beside the server. Backups are on the same disk, so copy important ones elsewhere.
 - The launcher sends no statistics. It contacts papermc.io (Paper), adoptium.net (Java), discord.com (your bot), playit.gg (only after you asked for an address), github.com (updates and playit's program), Google (only after you sign in there) and Mojang (the faces on the Players page, asked by account id), when it needs something there. Paper itself also contacts Mojang.
 
@@ -110,6 +119,7 @@ The wallpapers have not been tried inside either program yet. If yours stays on 
 | "The playit program closed by itself" | A virus scanner may block it. Allow `playitd`, then press **Try again** |
 | "You are not whitelisted" | Add the name on the Players page |
 | The bot stays offline | Discord bot page, **Check the bot** |
+| The microphone does not work | Windows: Settings > Privacy & security > Microphone, allow desktop apps. Or record with something else and press **Use a file** |
 | The AppImage does not open | Use the `.deb`, or start it with `--appimage-extract-and-run` |
 
 More in [TROUBLESHOOTING.md](TROUBLESHOOTING.md).

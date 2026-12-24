@@ -12,6 +12,7 @@ const discordSettings = require('./discord-settings');
 const features = require('./features');
 const heads = require('./heads');
 const importing = require('./importing');
+const memoryTable = require('./memory-table');
 const kit = require('./kit');
 const modrinth = require('./modrinth');
 const paper = require('./paper');
@@ -20,6 +21,7 @@ const properties = require('./properties');
 const releases = require('./releases');
 const resourcePack = require('./resource-pack');
 const setups = require('./setups');
+const sounds = require('./sounds');
 const stats = require('./stats');
 const world = require('./world');
 const worlds = require('./worlds');
@@ -67,8 +69,9 @@ const SERVER_SETTINGS = {
 function memoryLimits() {
   const total = Math.floor(os.totalmem() / 1024 / 1024);
   const max = Math.max(2 * GB, Math.floor((total - 2 * GB) / 512) * 512);
-  const suggested = Math.min(max, total >= 12 * GB ? 4 * GB : total >= 7 * GB ? 3 * GB : 2 * GB);
-  return { total, min: GB, max, suggested };
+  // Infinity does not survive the way to the window.
+  const table = memoryTable.TABLE.map(({ players, mb }) => ({ players: Number.isFinite(players) ? players : null, mb: Math.min(max, mb) }));
+  return { total, min: GB, max, suggested: Math.min(max, memoryTable.recommended(10)), table };
 }
 
 /** The text of a server list line as a plain name: without colour codes. */
@@ -115,6 +118,7 @@ class GameServer extends EventEmitter {
     this.server.on('state', (state) => {
       if (state !== 'running') this.rules = {};
       if (state === 'stopped' || state === 'starting') this.botOnline = false;
+      if (state === 'starting') this.soundsGiven = sounds.stamp(this.store.serverDir);
       this.changed();
     });
     this.server.on('players', () => this.changed());
@@ -191,6 +195,7 @@ class GameServer extends EventEmitter {
       waitingWorlds: data.pendingWorlds,
       worlds: data.worlds,
       kit: this.kit || null,
+      sounds: { list: sounds.list, takes: sounds.takes(this.store.serverDir), waiting: this.soundsWait() },
       discordSettings: this.discordSettings || null,
       ...this.people(),
       rules: this.rules,
@@ -436,7 +441,7 @@ class GameServer extends EventEmitter {
     this.needInstalled();
     if (this.server.state !== 'running') return;
     const { version } = this.store.data.paper;
-    const entries = Object.entries(world.RULES).map(([id, rule]) => [id, rule, world.ruleName(rule, version)]);
+    const entries = world.rulesFor(version).map(([id, rule]) => [id, rule, world.ruleName(rule, version)]);
     const lines = await this.server.ask(entries.map(([, , name]) => `gamerule ${name}`), (text) => world.ANSWER.test(text));
     const values = Object.fromEntries(lines.map((line) => world.ANSWER.exec(line).slice(1)));
     for (const [id, rule, name] of entries) {
@@ -447,7 +452,7 @@ class GameServer extends EventEmitter {
 
   async setRule(id, on) {
     this.needInstalled();
-    if (!Object.hasOwn(world.RULES, id)) throw new UserError('Unknown setting.');
+    if (!world.rulesFor(this.store.data.paper.version).some(([one]) => one === id)) throw new UserError('Unknown setting.');
     const rule = world.RULES[id];
     this.server.command(`gamerule ${world.ruleName(rule, this.store.data.paper.version)} ${Boolean(on) !== rule.reversed}`);
     if (id === 'alwaysDay' && on) this.server.command(world.COMMANDS.noon);
@@ -1195,6 +1200,65 @@ class GameServer extends EventEmitter {
     this.changed();
   }
 
+  // ---- own sounds ----------------------------------------------------------------------------------
+
+  /** Whether the running server still hands out the recordings from before the last change. */
+  soundsWait() {
+    return this.server.state === 'running' && this.soundsGiven !== sounds.stamp(this.store.serverDir);
+  }
+
+  soundsModule() {
+    return this.store.data.features?.find((module) => module.id === 'sounds');
+  }
+
+  /** Keeps a recording. The first one also switches the feature on. */
+  async keepSound(id, samples) {
+    this.needInstalled();
+    const { name } = sounds.find(id);
+    if (this.store.data.features && !this.soundsModule()) throw new UserError('The Cubora of this server is too old for own sounds. Update it on the Updates page and start the server once.');
+    await sounds.add(this.store.serverDir, id, samples);
+    this.turns.touch();
+    if (!this.store.data.features) this.store.set({ pendingSettings: { ...this.store.data.pendingSettings, 'sounds.enabled': 'on' } });
+    else if (this.soundsModule().status === 'off') {
+      await this.setFeature('sounds.enabled', true);
+      // A feature that starts reads the pack and gives it to everyone.
+      if (this.server.state === 'running') this.soundsGiven = sounds.stamp(this.store.serverDir);
+    }
+    this.changed();
+    return `${name}: kept.`;
+  }
+
+  async removeTake(file) {
+    this.needInstalled();
+    await sounds.remove(this.store.serverDir, file);
+    this.turns.touch();
+    this.changed();
+  }
+
+  readTake(file) {
+    this.needInstalled();
+    return fs.promises.readFile(sounds.takeFile(this.store.serverDir, file));
+  }
+
+  /** Lets the running server read the pack again and send it to everyone who is on. */
+  async giveSounds() {
+    this.needInstalled();
+    if (this.server.state !== 'running') throw new UserError('Start the server first.');
+    const now = sounds.stamp(this.store.serverDir);
+    const [line] = await this.server.ask(['sounds reload'], sounds.isAnswer, { idleMs: 50 });
+    if (!line) throw new UserError('Cubora did not answer. The console may say why.');
+    const { ok, text } = sounds.answer(line);
+    if (!ok) throw new UserError(`The sounds could not be sent: ${text}`);
+    this.soundsGiven = now;
+    this.changed();
+    return 'Sent. Players hear them in a moment.';
+  }
+
+  playForAll(id) {
+    this.needInstalled();
+    this.server.command(`execute as @a at @s run playsound minecraft:${sounds.find(id).events[0]} master @s`);
+  }
+
   // ---- how it runs ---------------------------------------------------------------------------------
 
   /** Memory, processor and tick speed of a running server, or null. */
@@ -1211,6 +1275,25 @@ class GameServer extends EventEmitter {
       if (line) tps = Math.min(20, Number(stats.TPS.exec(line)[1]));
     }
     return { memory: used?.memory ?? null, processor: before && now ? stats.processor(before, now) : null, tps };
+  }
+
+  /** What someone who works on the server or on Cubora wants to see. */
+  developerInfo() {
+    this.needInstalled();
+    const { data } = this.store;
+    return {
+      Minecraft: data.paper.version,
+      'Paper build': String(data.paper.build),
+      'Cubora plugin': `${data.plugin.version} (sha256 ${data.plugin.sha256.slice(0, 12)})`,
+      Launcher: this.version,
+      Java: data.javaPath || 'not downloaded yet',
+      'Java needed': String(data.paper.javaMinimum),
+      'Java arguments': this.arguments().join(' '),
+      'Process id': this.server.pid ? String(this.server.pid) : 'the server is off',
+      Port: String(this.port()),
+      System: `${os.type()} ${os.release()} ${process.arch}, ${os.availableParallelism()} processor threads, ${Math.round(os.totalmem() / 1024 ** 3)} GB memory`,
+      Folder: this.store.serverDir,
+    };
   }
 
   // ---- updates -------------------------------------------------------------------------------------
