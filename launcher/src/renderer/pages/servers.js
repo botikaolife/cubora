@@ -8,7 +8,8 @@ function serversPage() {
       h('span', h('strong', one.name), h('span', `Minecraft ${one.minecraft}`), h('span.small', one.root)),
       h('span', { className: `state ${one.state}` }, h('i.dot'), STATES[one.state],
         one.state === 'running' && ` · ${one.players === 1 ? '1 player' : `${one.players} players`}`))),
-    h('p.small', 'Servers that are on keep running while you look at another one.'));
+    h('p.small', 'Servers that are on keep running while you look at another one.'),
+    h('p', h('button.link', { id: 'launcher-settings', onclick: () => go('launcher') }, 'Themes and launcher settings')));
 }
 
 function addPage() {
@@ -28,6 +29,6 @@ function addPage() {
         h('span', 'Make a server like theirs from a code, or run one server together in turns.'))),
     h('p', h('button.link', { id: 'choose-host', onclick: () => go('hosting') }, 'I want to use a hosting provider'), h('span.help', ' You then only need the plugin.')),
     !first && h('div.row', h('button', { id: 'back', onclick: () => go(startPage()) }, 'Back')),
-    h('p.small', 'Cubora is open source. ', link('project', 'Look at the project')),
+    h('p.small', 'Cubora is open source. ', link('project', 'Look at the project'), ' · ', h('button.link', { id: 'launcher-themes', onclick: () => go('launcher') }, 'Themes')),
     h('p.small', 'Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.'));
 }

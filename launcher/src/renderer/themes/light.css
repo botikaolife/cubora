@@ -1,0 +1,23 @@
+/* Light, for bright rooms. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ground: #f3f5f2;
+  --panel: #ffffff;
+  --raised: #e7ebe6;
+  --hover: #dbe1d9;
+  --edge: #c6cec4;
+  --edge-strong: #8b968a;
+  --text: #17201a;
+  --muted: #53605a;
+  --faint: #6c7771;
+  --grass: #37761f;
+  --grass-deep: #cfe8c2;
+  --primary-text: #ffffff;
+  --primary-hover: #2c6317;
+  --amber: #8a5a00;
+  --red: #b3261e;
+  --nav: #e9ede8;
+  --log: #ffffff;
+  --selected: #e3f2da;
+}
+:root[data-theme="light"] .log { border: 1px solid var(--edge); }

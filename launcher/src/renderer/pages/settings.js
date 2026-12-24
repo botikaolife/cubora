@@ -80,7 +80,7 @@ function settingsPage() {
       .map(([key, [label, help]]) => (limits[key].type === 'switch'
         ? h('label.line', h('span', label, help && h('span.help.block', help)), control(key))
         : field(label, control(key), help))),
-    title === 'Speed' && memoryField(edits.memoryMb ?? memoryMb, (value) => { edits.memoryMb = value; $('save').disabled = false; }))),
+    title === 'Speed' && memoryField(edits.memoryMb ?? memoryMb, (value) => { edits.memoryMb = value; $('save').disabled = false; }, edits['max-players'] ?? settings['max-players']))),
   resourcePackPanel(),
   h('div.panel.line', h('div', h('strong', 'Start again after a crash'), h('p.help', 'At most twice in 15 minutes.')),
     toggle({ id: 'crash', checked: restartAfterCrash, label: 'Start again after a crash', onchange: (e) => act(null, () => call('saveSettings', { restartAfterCrash: e.target.checked })) })),
