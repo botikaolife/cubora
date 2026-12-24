@@ -28,7 +28,7 @@ Cubora is one download that sets up a Minecraft server on your own computer and 
 
 - **Runs on your own computer.** The launcher gets Java, Paper and the plugin, and starts the server. No command line and no config files.
 - **Manage it with buttons.** Who may join, operators, time of day, weather and a few game rules.
-- **A desktop widget, if you want it.** Is the server on, who plays, the address; also as a wallpaper for Wallpaper Engine or Lively.
+- **A desktop widget, if you want it.** Is the server on, who plays, the address. It sits on your desktop, also above live wallpapers.
 - **The Discord bot lives inside the server.** Chat bridge, account linking, tickets, giveaways and moderation, without hosting a bot anywhere.
 - **More than 100 features, each with a switch.** Turn on homes, shops, clans or minigames, and leave off what you don't want. Turning one off keeps its data.
 - **Free and open source.** No account, no premium version, no statistics.

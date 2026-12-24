@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Launcher: on Windows the desktop widget stays on your desktop **above live wallpapers** such as Wallpaper Engine and Lively, also after Win+D. The widget wallpapers of beta 2, which replaced your own wallpaper, are gone; the launcher removes them.
+
 ## [1.0.0-beta.2] - 2026-12-24
 
 **MineCord is now Cubora**, and the launcher is a lot bigger. Still a **beta**: keep backups.

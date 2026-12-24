@@ -42,6 +42,11 @@ function kindOf(window) {
 const topAt = ({ x, y }) => api.root(api.at({ x, y }), 2);
 const powershell = (command) => execFileSync('powershell.exe', ['-NoProfile', '-Command', command], { encoding: 'utf8' });
 
+async function until(seconds, test) {
+  for (const end = Date.now() + seconds * 1000; Date.now() < end; await sleep(250)) if (test()) return true;
+  return false;
+}
+
 async function shot(name) {
   const { size } = screen.getPrimaryDisplay();
   const [source] = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: size });
@@ -68,6 +73,7 @@ async function click({ x, y }) {
 
 async function round(name, focusable) {
   console.log(`-- ${name}`);
+  powershell('(New-Object -ComObject Shell.Application).MinimizeAll()');
   let opened = 0;
   const launcher = { store: { data: { widget: { on: true } }, save() {} }, opened: null, installed: () => [] };
   const widget = new Widget({ launcher, showLauncher: () => { opened++; }, changed() {} });
@@ -97,10 +103,10 @@ async function round(name, focusable) {
   check('another window stays above the widget when the widget is clicked', topAt({ x: x + 50, y: y + 60 }) === handle(other));
   await shot(`${name}-3`);
   other.destroy();
+  const before = widget.window;
   powershell('Stop-Process -Name explorer -Force; Start-Sleep 5; if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer }');
-  await sleep(14000);
-  check('the widget is back after Explorer restarted', Boolean(widget.window) && launcher.store.data.widget.on);
-  if (widget.window) over('and above the desktop');
+  check('the widget is back after Explorer restarted', await until(25, () => widget.window && widget.window !== before && api.root(api.at(middle), 2) === own()));
+  console.log(`     same window as before: ${widget.window === before}, on: ${launcher.store.data.widget.on}, on top: ${kindOf(topAt(middle))}`);
   await shot(`${name}-4`);
   widget.close();
   await sleep(500);
@@ -116,9 +122,8 @@ app.whenReady().then(async () => {
   api.setParent(handle(wallpaper), behind);
   await sleep(2000);
   await shot('0-wallpaper');
-  await round('default');
-  if (process.env.EXPERIMENT) { require('electron').ipcMain.removeHandler('widget:status'); for (const n of ['copy', 'show', 'hide']) require('electron').ipcMain.removeHandler(`widget:${n}`); await round('nofocus', false); }
+  await round('widget', process.env.NOFOCUS ? false : undefined);
   console.log(failed ? `${failed} failed` : 'All good');
   app.exit(failed ? 1 : 0);
-}).catch((error) => { console.error(error); app.exit(1); });
+}).catch((error) => { fs.writeSync(1, `${error.stack}\n${error.stderr || ''}\n`); app.exit(1); });
 setTimeout(() => app.exit(2), 170_000);

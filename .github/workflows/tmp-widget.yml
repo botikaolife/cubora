@@ -11,6 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-2022, windows-2025]
+        nofocus: ['', '1']
     timeout-minutes: 12
     defaults:
       run:
@@ -23,9 +24,18 @@ jobs:
       - run: npm ci
       - run: npx electron tools/try-widget.js
         env:
-          EXPERIMENT: '1'
+          NOFOCUS: ${{ matrix.nofocus }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: shots-${{ matrix.os }}
+          name: shots-${{ matrix.os }}-${{ matrix.nofocus }}
           path: launcher/screenshots/
+      - if: always()
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          foreach ($f in Get-ChildItem screenshots/*.png) {
+            $i = [Drawing.Image]::FromFile($f.FullName); $b = New-Object Drawing.Bitmap $i, 720, ([int](720 * $i.Height / $i.Width))
+            $m = New-Object IO.MemoryStream; $b.Save($m, [Drawing.Imaging.ImageFormat]::Jpeg)
+            "IMG $($f.Name) $([Convert]::ToBase64String($m.ToArray()))"
+          }
