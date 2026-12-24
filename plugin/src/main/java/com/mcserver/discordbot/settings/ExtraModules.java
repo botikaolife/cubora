@@ -2,7 +2,7 @@ package com.mcserver.discordbot.settings;
 
 import java.util.List;
 
-/** Permission groups, chest shops, worlds, the hub, twists, Manhunt, hide among the sheep, trolls and own sounds: modules on top of the finished roadmap phases. All ship switched off. */
+/** Permission groups, chest shops, worlds, the hub, twists, Manhunt, hide among the sheep, trolls and own sounds: modules on top of the others. All ship switched off. */
 public final class ExtraModules {
 
     /** Ids in registration order. */
