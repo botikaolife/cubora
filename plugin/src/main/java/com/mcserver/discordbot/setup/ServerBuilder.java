@@ -102,6 +102,7 @@ public final class ServerBuilder {
         Map<String, MadeItems.Made> made = new LinkedHashMap<>();
         Set<String> fresh = new HashSet<>();
         List<Role> staffRoles = new ArrayList<>();
+        List<Role> adminRoles = new ArrayList<>();
         List<String> categoryOrder = new ArrayList<>();
 
         for (Theme.RoleDef def : plan.theme().roles()) {
@@ -125,6 +126,7 @@ public final class ServerBuilder {
                 if (role == null) continue;
                 ids.put(def.key(), role.getId());
                 if (def.staff()) staffRoles.add(role);
+                if (def.key().equals("owner") || def.key().equals("admin")) adminRoles.add(role);
             } catch (RuntimeException e) {
                 report.failed(label, FailureKind.OTHER, e.getMessage());
             } finally {
@@ -147,7 +149,7 @@ public final class ServerBuilder {
                 } else {
                     category = run.attempt(SetupPlanner.Type.CATEGORY, catLabel, () -> {
                         ChannelAction<Category> action = guild.createCategory(catDef.name());
-                        overwrites(guild, action, catDef.access(), staffRoles, false);
+                        overwrites(guild, action, catDef.access(), staffRoles, adminRoles, false);
                         return action.complete();
                     });
                     if (category != null) {
@@ -198,14 +200,14 @@ public final class ServerBuilder {
                     if (def.kind() == Theme.Kind.VOICE) {
                         id = run.attempt(type, label, () -> {
                             ChannelAction<VoiceChannel> action = parent.createVoiceChannel(def.name());
-                            overwrites(guild, action, def.access(), staffRoles, true);
+                            overwrites(guild, action, def.access(), staffRoles, adminRoles, true);
                             return action.complete().getId();
                         });
                     } else {
                         id = run.attempt(type, label, () -> {
                             ChannelAction<TextChannel> action = parent.createTextChannel(def.name());
                             if (!def.topic().isBlank()) action.setTopic(def.topic());
-                            overwrites(guild, action, def.access(), staffRoles, false);
+                            overwrites(guild, action, def.access(), staffRoles, adminRoles, false);
                             return action.complete().getId();
                         });
                     }
@@ -365,14 +367,14 @@ public final class ServerBuilder {
     }
 
     /** Applies who-can-see-what to a channel that is about to be created. Always explicit, never relying on inheritance. */
-    private static void overwrites(Guild guild, ChannelAction<?> action, Theme.Access access, List<Role> staffRoles, boolean voice) {
+    private static void overwrites(Guild guild, ChannelAction<?> action, Theme.Access access, List<Role> staffRoles, List<Role> adminRoles, boolean voice) {
         EnumSet<Permission> none = EnumSet.noneOf(Permission.class);
         Role everyone = guild.getPublicRole();
         switch (access) {
             case PUBLIC -> { }
-            case READ_ONLY -> {
+            case READ_ONLY, NEWS -> {
                 action.addPermissionOverride(everyone, none, EnumSet.of(Permission.MESSAGE_SEND));
-                for (Role staff : staffRoles) action.addPermissionOverride(staff, EnumSet.of(Permission.MESSAGE_SEND), none);
+                for (Role staff : access == Theme.Access.NEWS ? adminRoles : staffRoles) action.addPermissionOverride(staff, EnumSet.of(Permission.MESSAGE_SEND), none);
                 action.addPermissionOverride(guild.getSelfMember(), EnumSet.of(Permission.MESSAGE_SEND, Permission.MESSAGE_EMBED_LINKS), none);
             }
             case STAFF -> {

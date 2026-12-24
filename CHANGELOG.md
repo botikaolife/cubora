@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed
+- Discord server: headings look like `-= SUPPORT =-`; the chat category is **Social** with an **announcements** channel that only the owner and admins write in; voice rooms are **Voice I, II, III**; there is no screenshots or coordinates channel any more. A server built before keeps its channels where they are.
+- The bot's question after joining now points to the launcher.
+- Tickets and their buttons look clearer, and building again puts the ticket buttons back if the channel has none.
+
 ### Added
 - **On-screen panel:** a small panel at the side of the screen under the name Cubora. You choose what is on it: name, rank, money, world, players online, ping. `/panel` hides it for one player.
 - **Combat log protection:** leaving in the middle of a fight counts as dying, and nobody can teleport out of one.
@@ -11,6 +16,9 @@
 - Launcher setup: it guesses how many players your computer can manage. Any higher number is allowed, with a warning.
 - Launcher setup: Minecraft versions Paper has not finished show crossed out, free rewards have a group of their own, and the Discord step says what the bot is for and how to invite it.
 - "Challenges" are now called **Chaos Modes**.
+- Locked channels at the top show the address, the version, and how many are playing or **Offline**. Discord allows few renames, so the number changes at most every 10 minutes.
+- The bot answers when someone asks for the IP or the version. It can be switched off per Discord server.
+- First messages in the support and staff channels.
 - Launcher: **let a friend run your server with just their email address.** They sign in with Google, choose the server, and press Start; the newest world travels by itself. It appears once the project is registered at Google.
 
 ### Changed

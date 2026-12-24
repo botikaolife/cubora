@@ -40,9 +40,9 @@ public final class Blueprint {
         /** What is ticked before the admin changes anything. */
         public Set<String> usualUses() {
             return switch (this) {
-                case FRIENDS -> ordered("bridge", "voice", "media", "tickets");
-                case COMMUNITY -> ordered("bridge", "voice", "tickets", "suggestions", "media", "events", "market");
-                case FANS -> ordered("bridge", "voice", "suggestions", "media", "events");
+                case FRIENDS -> ordered("bridge", "voice", "tickets");
+                case COMMUNITY -> ordered("bridge", "voice", "tickets", "suggestions", "events", "market");
+                case FANS -> ordered("bridge", "voice", "suggestions", "events");
             };
         }
     }
@@ -76,7 +76,6 @@ public final class Blueprint {
     public static final List<Use> USES = List.of(
             new Use("bridge", "⛏️", "Minecraft chat", "Game chat and Discord chat in one channel"),
             new Use("voice", "🔊", "Voice rooms", "Places to talk while you play"),
-            new Use("media", "📸", "Screenshots and clips", "A channel for pictures and videos"),
             new Use("suggestions", "💡", "Suggestions", "Members send ideas and vote"),
             new Use("tickets", "🎫", "Support tickets", "Buttons that open a private chat with staff"),
             new Use("events", "🎉", "Events and giveaways", "News about what is coming up"),
@@ -85,7 +84,6 @@ public final class Blueprint {
     private static final Set<Audience> ALL = Set.of(Audience.values());
     private static final Set<Audience> OPEN = Set.of(Audience.COMMUNITY, Audience.FANS);
     private static final Set<Audience> FANS_ONLY = Set.of(Audience.FANS);
-    private static final Set<Audience> FRIENDS_ONLY = Set.of(Audience.FRIENDS);
 
     /** The key of the one shared chat channel. */
     public static final String CHAT = "chat";
@@ -131,7 +129,6 @@ public final class Blueprint {
             new CategoryPart("info", "Start here", "📌", Theme.Access.PUBLIC, List.of(
                     read("welcome", "welcome", "👋", "", "Say hi to everyone who joins.", ALWAYS),
                     read("rules", "rules", "📜", "", "Short and fair. Read them once.", OPEN_ALWAYS, FROM_MEDIUM),
-                    read("announcements", "announcements", "📣", "", "News about the server.", OPEN_ALWAYS, FROM_MEDIUM),
                     read("how-to-join", "how-to-join", "🧭", "", "How to get into the Minecraft server and link your account.", ALWAYS),
                     read("tutorial", "tutorial", "🎓", "", "What this place is and how everything works.", ALWAYS),
                     read("events", "events", "🎉", "events", "What is coming up.", ALWAYS),
@@ -140,14 +137,13 @@ public final class Blueprint {
                     read("new-videos", "new-videos", "📺", "", "New videos land here.", new When(FANS_ONLY, Size.SMALL)),
                     read("live-now", "live-now", "🔴", "", "Streams that are on right now.", new When(FANS_ONLY, Size.SMALL)),
                     text("fan-art", "fan-art", "🎨", "", "Show what you made.", new When(FANS_ONLY, Size.SMALL)))),
-            new CategoryPart(TALK, "Chat", "💬", Theme.Access.PUBLIC, List.of(
+            new CategoryPart(TALK, "Social", "💬", Theme.Access.PUBLIC, List.of(
+                    news("announcements", "announcements", "📣", "News about the server. Only admins write here.", ALWAYS),
                     text(CHAT, "general", "💬", "", "The main chat. With Minecraft chat on, players in the game read and write here too.", ALWAYS),
                     text("off-topic", "chat", "🗨️", "", "Anything that is not Minecraft.", ALWAYS),
                     text("memes", "memes", "😂", "", "Only the good ones.", ALWAYS),
-                    text("media", "screenshots", "📸", "media", "Screenshots, clips and builds.", ALWAYS),
                     text("commands", "commands", "🤖", "", "Bot commands go here, so the chat stays clean.", OPEN_ALWAYS, FROM_MEDIUM))),
             new CategoryPart("game", "Minecraft", "⛏️", Theme.Access.PUBLIC, List.of(
-                    text("coordinates", "coordinates", "📍", "", "Bases, farms and portals worth remembering.", new When(FRIENDS_ONLY, Size.SMALL)),
                     text("find-a-team", "find-a-team", "🤝", "", "Look for people to play with.", new When(OPEN, Size.MEDIUM)),
                     text("market", "market", "💰", "market", "Buy, sell and trade.", ALWAYS),
                     text("suggestions", "suggestions", "💡", "suggestions", "Ideas for the server. Send one with /suggest.", ALWAYS))),
@@ -155,11 +151,10 @@ public final class Blueprint {
                     text("help", "support", "❓", "", "Ask, and somebody will answer.", ALWAYS),
                     read("tickets", "tickets", "🎫", "tickets", "Need staff in private? Press a button.", ALWAYS))),
             new CategoryPart(VOICE, "Voice", "🔊", Theme.Access.PUBLIC, List.of(
-                    voice(FIRST_VOICE, "Lounge", "🛋️", ALWAYS),
-                    voice("mining", "Mining", "⛏️", ALWAYS),
-                    voice("building", "Building", "🧱", ALWAYS),
-                    voice("adventure", "Adventure", "🗺️", FROM_LARGE),
-                    voice("afk", "AFK", "💤", FROM_MEDIUM))),
+                    voice(FIRST_VOICE, "Voice I", "🔊", ALWAYS),
+                    voice("mining", "Voice II", "🔊", ALWAYS),
+                    voice("building", "Voice III", "🔊", ALWAYS),
+                    voice("adventure", "Voice IV", "🔊", FROM_LARGE))),
             new CategoryPart("staff", "Staff", "🔒", Theme.Access.STAFF, List.of(
                     staff("staff-chat", "staff-chat", "🗝️", "Only staff can see this.", OPEN_ALWAYS, FROM_MEDIUM),
                     staff("mod-logs", "mod-logs", "🧾", "Moderation and AutoMod.", OPEN_ALWAYS, FROM_MEDIUM),
@@ -173,6 +168,10 @@ public final class Blueprint {
 
     private static ChannelPart read(String key, String name, String emoji, String use, String topic, When... when) {
         return new ChannelPart(key, name, emoji, Theme.Kind.TEXT, Theme.Access.READ_ONLY, use, topic, when);
+    }
+
+    private static ChannelPart news(String key, String name, String emoji, String topic, When... when) {
+        return new ChannelPart(key, name, emoji, Theme.Kind.TEXT, Theme.Access.NEWS, "", topic, when);
     }
 
     private static ChannelPart staff(String key, String name, String emoji, String topic, When... when) {
@@ -211,7 +210,7 @@ public final class Blueprint {
     /** The main chat as this look writes it: how a theme is shown when one is chosen. */
     public static String sample(Look look) {
         CategoryPart talk = CATEGORIES.stream().filter(c -> c.key().equals(TALK)).findFirst().orElseThrow();
-        return channelName(look, talk.channels().get(0));
+        return channelName(look, talk.channels().stream().filter(c -> c.key().equals(CHAT)).findFirst().orElseThrow());
     }
 
     private static String channelName(Look look, ChannelPart part) {

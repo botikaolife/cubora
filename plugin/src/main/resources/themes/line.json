@@ -6,6 +6,7 @@
   "color": "#2ecc71",
   "text": "{emoji}┃{name}",
   "voice": "{emoji}┃{name}",
-  "category": "{emoji}┃{name}",
+  "category": "-= {name} =-",
+  "upper-categories": true,
   "welcome": "👋 Welcome to **{server}**, {mention}! You are member number **{count}**."
 }

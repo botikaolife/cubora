@@ -121,16 +121,17 @@ public class TicketDesk implements Interactions.Handler {
         if (category != null) action = action.setParent(category);
         action.queue(channel -> {
             long ticketId = store.create(guild.getId(), channel.getId(), authorId, topic, text, now());
-            EmbedBuilder embed = EmbedUtil.base().setTitle("🎫 Ticket #" + ticketId + ": " + topic)
-                    .addField("Opened by", author.getAsMention(), true)
-                    .setDescription(text.length() > 4000 ? text.substring(0, 4000) : text)
-                    .setFooter("Staff: press Claim to take this ticket. Close it with the button or /ticket close.");
+            String body = text.length() > 3800 ? text.substring(0, 3800) : text;
+            EmbedBuilder embed = EmbedUtil.base().setTitle("🎫 Ticket #" + ticketId + " · " + topic)
+                    .setDescription("Hi " + author.getAsMention() + "! The staff will answer you here. Add anything that helps, pictures too.\n\n"
+                            + "**What you wrote**\n" + body)
+                    .setFooter("Only you and the staff see this. Close it with the button or /ticket close.");
             String pings = author.getAsMention() + staffRoles.stream().map(r -> " " + r.getAsMention()).reduce("", String::concat);
             var send = channel.sendMessage(pings).addEmbeds(embed.build())
                     .setAllowedMentions(EnumSet.of(Message.MentionType.USER, Message.MentionType.ROLE));
             if (deskOn(guild)) {
-                send = send.setComponents(ActionRow.of(Button.primary(Interactions.id(KEY, "claim", ticketId), "Claim"),
-                        Button.danger(Interactions.id(KEY, "close", ticketId), "Close")));
+                send = send.setComponents(ActionRow.of(Button.primary(Interactions.id(KEY, "claim", ticketId), "🙋 Claim"),
+                        Button.danger(Interactions.id(KEY, "close", ticketId), "🔒 Close")));
             }
             send.queue(ok -> { }, err -> { });
             reply.accept("Opened your ticket: " + channel.getAsMention());

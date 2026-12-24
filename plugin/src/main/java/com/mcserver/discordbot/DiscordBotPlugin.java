@@ -110,6 +110,8 @@ import com.mcserver.discordbot.linking.LinkedRoleService;
 import com.mcserver.discordbot.pvp.PvpCooldown;
 import com.mcserver.discordbot.setup.FirstRunListener;
 import com.mcserver.discordbot.setup.SetupCommand;
+import com.mcserver.discordbot.setup.ServerCounter;
+import com.mcserver.discordbot.setup.ServerQuestions;
 import com.mcserver.discordbot.setup.SetupRunner;
 import com.mcserver.discordbot.setup.SetupService;
 import com.mcserver.discordbot.config.BukkitConfigSource;
@@ -161,6 +163,8 @@ public class DiscordBotPlugin extends JavaPlugin {
     private ModuleManager moduleManager;
     /** Kept so onDisable can post the stop notice before the modules stop. */
     private volatile ChatBridge bridgeForNotices;
+    /** The locked channel that shows who is playing; told "Offline" before the bot stops. */
+    private ServerCounter serverCounter;
     private SettingsService sharedSettings;
     private SlashCommandRegistrationListener slashRegistration;
     /** MAJOR-II Discord community modules (tickets, giveaways, logs, ...). */
@@ -317,6 +321,15 @@ public class DiscordBotPlugin extends JavaPlugin {
                 new RulesService(communityWiring.config().store()), communityWiring.audit(), g -> guildModules.isOn(g, "tickets"),
                 ServerNotice.shortVersion(Bukkit.getBukkitVersion()), getDescription().getWebsite(), msg -> getLogger().warning(msg));
         SetupCommand setupCommand = new SetupCommand(setupRunner, config.ownerUserIds());
+        serverCounter = new ServerCounter(() -> jda, setupService, g -> guildModules.isOn(g, "statusboard"),
+                () -> serverBridge.callSyncBlocking(() -> new ServerCounter.Now(
+                        // Vanished staff are not counted, as in /players.
+                        (int) Bukkit.getOnlinePlayers().stream()
+                                .filter(p -> gameplay == null || gameplay.services() == null || !gameplay.services().staff().isVanished(p.getUniqueId()))
+                                .count(),
+                        Bukkit.getMaxPlayers(), ServerNotice.shortVersion(Bukkit.getBukkitVersion()))),
+                msg -> getLogger().warning(msg));
+        communityWiring.onBoardTick(serverCounter::tick);
         slashRegistration.setFilter(guildModules::commandAllowed);
         registerCommands(config, settingsStore, moderationStore, levelingStore, linkStore, pvpStore, afkManager, reminderManager, chatBridge,
                 adminGuard, serverBridge, serverControl, confirmManager, linkEffects, linkedRoles, community, memberListener,
@@ -363,6 +376,7 @@ public class DiscordBotPlugin extends JavaPlugin {
                             new DiscordLinkListener(linkStore, linkEffects),
                             memberListener,
                             setupCommand,
+                            new ServerQuestions(setupService, ServerNotice.shortVersion(Bukkit.getBukkitVersion())),
                             new SlashCommandListener(commands, guildModules::commandAllowed),
                             slashRegistration,
                             confirmManager);
@@ -391,6 +405,7 @@ public class DiscordBotPlugin extends JavaPlugin {
         stopping = true;
         // First, while the bridge module is still running: the module stop below would switch the notice off.
         postStopNotice();
+        if (serverCounter != null) serverCounter.offline();
         if (moduleManager != null) {
             moduleManager.shutdown();
         }

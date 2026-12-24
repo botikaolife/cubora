@@ -35,6 +35,11 @@ public class SetupService {
     static final String ADDRESS_AUTO = "server.address-auto";
     /** The locked voice channel whose name is the address. */
     static final String ADDRESS_CHANNEL = "setup.address-channel-id";
+    /** The locked voice channels under it: the version, and how many are playing. */
+    static final String VERSION_CHANNEL = "setup.version-channel-id";
+    static final String PLAYERS_CHANNEL = "setup.players-channel-id";
+    /** Whether the bot answers when somebody asks for the address or the version: {@code on} unless switched off. */
+    public static final String ANSWERS_KEY = "server.answers";
     static final String TICKET_TOPICS = "Help | Report a player | Something is broken | Idea | Something else";
     public static final String RULES_CHANNEL_KEY = "rules.channel-id";
 
@@ -83,12 +88,23 @@ public class SetupService {
         if (auto) settings.set(guildId, ADDRESS_AUTO, address);
     }
 
-    String addressChannel(String guildId) {
-        return settings.get(guildId, ADDRESS_CHANNEL, "");
+    boolean answersQuestions(String guildId) {
+        return !"false".equalsIgnoreCase(settings.get(guildId, ANSWERS_KEY, "true"));
     }
 
-    void storeAddressChannel(String guildId, String channelId) {
-        settings.set(guildId, ADDRESS_CHANNEL, channelId);
+    /** The stored id of one of the locked channels, or blank. */
+    String infoChannel(String guildId, String key) {
+        return settings.get(guildId, key, "");
+    }
+
+    void storeInfoChannel(String guildId, String key, String channelId) {
+        settings.set(guildId, key, channelId);
+    }
+
+    /** The locked channels: they are ours, and so never "old". */
+    Set<String> infoChannels(String guildId) {
+        return Set.of(ADDRESS_CHANNEL, VERSION_CHANNEL, PLAYERS_CHANNEL).stream()
+                .map(key -> infoChannel(guildId, key)).filter(id -> !id.isBlank()).collect(java.util.stream.Collectors.toSet());
     }
 
     /** The channel that is the Minecraft chat of this server now, or null. */

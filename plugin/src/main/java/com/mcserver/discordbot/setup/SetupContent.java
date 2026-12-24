@@ -35,7 +35,7 @@ final class SetupContent {
             "Something wrong? Tell the staff instead of fighting.");
 
     /** The parts that have a message. */
-    static final List<String> PARTS = List.of("welcome", "rules", "how-to-join", "tutorial", "tickets");
+    static final List<String> PARTS = List.of("welcome", "rules", "how-to-join", "tutorial", "help", "tickets", "staff-chat");
 
     /** Where the how-to-join message is, as {@code channel/message}: it changes with the server address. */
     private static final String JOIN_MESSAGE = "setup.join-message";
@@ -59,10 +59,21 @@ final class SetupContent {
     /** @param color the theme's colour, or null for the usual one */
     void post(Guild guild, ServerBuilder.Result built, Integer color) {
         for (String key : PARTS) {
-            if (!built.fresh().contains(key)) continue;
-            TextChannel channel = guild.getTextChannelById(built.ids().get(key));
-            if (channel != null && channel.canTalk()) send(guild, key, channel, built.ids(), color, error -> { });
+            String id = built.ids().get(key);
+            TextChannel channel = id == null ? null : guild.getTextChannelById(id);
+            if (channel == null || !channel.canTalk()) continue;
+            if (built.fresh().contains(key)) send(guild, key, channel, built.ids(), color, error -> { });
+            else if (key.equals("tickets")) sendButtonsIfMissing(guild, channel, built.ids(), color);
         }
+    }
+
+    /** A ticket channel that was there before may have no buttons of the bot, and then nobody can open a ticket. */
+    private void sendButtonsIfMissing(Guild guild, TextChannel channel, Map<String, String> ids, Integer color) {
+        if (!ticketDesk.test(guild.getId())) return;
+        channel.getHistory().retrievePast(30).queue(messages -> {
+            boolean there = messages.stream().anyMatch(m -> m.getAuthor().getId().equals(guild.getSelfMember().getId()) && !m.getComponents().isEmpty());
+            if (!there) send(guild, "tickets", channel, ids, color, error -> { });
+        }, error -> { });
     }
 
     /** Posts one of the {@link #PARTS} into this channel. @param failed gets the reason */
@@ -96,8 +107,16 @@ final class SetupContent {
                 if (!ticketDesk.test(guild.getId())) yield embed("Need help in private?", "Type `/ticket` and choose **open**. Only you and the staff will see it.");
                 var row = TicketDesk.buttons(settings.get(guild.getId(), TicketDesk.TOPICS, ""));
                 out.setComponents(row);
-                yield embed("Need help?", "What is it about? Press a button, and a private chat opens that only you and the staff can see.");
+                yield embed("🎫 Need help?", "Press the button that fits. A private chat opens that only you and the staff can see.\n\n"
+                        + "**1.** Press a button.\n**2.** Write what happened.\n**3.** The staff answer you there.");
             }
+            case "help" -> embed("❓ Support", "Ask your question here, and somebody will answer."
+                    + (ids.containsKey("tickets") ? "\n\nSomething private, or a report about a player? Open a ticket in <#" + ids.get("tickets") + ">." : ""));
+            case "staff-chat" -> embed("🗝️ Staff only", "Only the staff can see this channel.\n\n"
+                    + "**Tickets** appear as new channels. Press **Claim** to take one and **Close** when it is done.\n"
+                    + "**On Discord** `/warn`, `/timeout`, `/kick` and `/ban` work on members.\n"
+                    + "**Settings** of the bot are under `/settings`, or in the Cubora launcher."
+                    + (ids.containsKey("mod-logs") ? "\n\nWhat was done is written in <#" + ids.get("mod-logs") + ">." : ""));
             default -> throw new IllegalArgumentException("There is no message called " + key + ".");
         };
         if (color != null) embed.setColor(new Color(color));
@@ -111,6 +130,7 @@ final class SetupContent {
     static String welcome(Map<String, String> ids) {
         StringBuilder out = new StringBuilder("Good to have you here! This is where everything is:\n");
         line(out, ids, "rules", "📜", "read this first");
+        line(out, ids, "announcements", "📣", "news about the server");
         line(out, ids, "how-to-join", "🧭", "get into the Minecraft server");
         line(out, ids, "tutorial", "🎓", "how everything works");
         line(out, ids, Blueprint.CHAT, "💬", "come and say hi");
@@ -126,8 +146,8 @@ final class SetupContent {
 
     static String howToJoin(Map<String, String> ids, String address, String version) {
         String ask = ids.containsKey(Blueprint.CHAT) ? " Ask for it in <#" + ids.get(Blueprint.CHAT) + ">." : "";
-        String where = address.isBlank() ? "**3.** Type in the server address." + ask + "\n"
-                : "**3.** Copy this into **Server Address**:\n```\n" + address.replace("`", "") + "\n```\n";
+        String where = address.isBlank() ? "**3.** Type in the server address. It is not written here yet." + ask + "\n"
+                : "**3.** This is the IP. Copy it into **Server Address**:\n```\n" + address.replace("`", "") + "\n```\n";
         return "**1.** Start **Minecraft: Java Edition**" + (version == null || version.isBlank() ? "" : ", version **" + version + "**") + ".\n"
                 + "**2.** Choose **Multiplayer**, then **Add Server**.\n"
                 + where

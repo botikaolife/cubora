@@ -2,7 +2,7 @@
 
 /* Building the Discord server from the launcher: the questions, the preview and the old channels of /setup. */
 
-const PART_NAMES = { welcome: 'Welcome', rules: 'Rules', 'how-to-join': 'How to join', tutorial: 'Tutorial', tickets: 'Ticket buttons' };
+const PART_NAMES = { welcome: 'Welcome', rules: 'Rules', 'how-to-join': 'How to join', tutorial: 'Tutorial', help: 'Support', tickets: 'Ticket buttons', 'staff-chat': 'Staff chat' };
 
 const plan = () => (app.values.plan ||= {});
 
@@ -43,9 +43,12 @@ function buildTab() {
     guilds.length > 1 && field('Discord server', select({ id: 'plan-guild', value: guild, options: guilds.map((one) => [one.id, one.name]), onchange: (e) => { Object.assign(plan(), { guild: e.target.value, setup: null, away: new Set() }); render(); readPlan(); } })),
     !setup ? h('div.panel', h('p', 'The bot did not answer yet. After the start it needs a moment.'), h('div.row', again()))
       : setup.working ? h('div.panel', h('h2', 'Building your Discord server'), h('p', setup.working), h('progress'), h('p.help', 'This takes a minute or two. Discord limits how fast channels can be made.'))
-        : [setup.last && lastBuild(setup.last), questions(setup), preview(setup), oldOnes(setup), h('div.row', buildButton(setup), again()), messages(setup)],
+        : [setup.last && lastBuild(setup.last), !setup.address && noAddress(), questions(setup), preview(setup), oldOnes(setup), h('div.row', buildButton(setup), again()), messages(setup)],
   ];
 }
+
+const noAddress = () => h('div.panel', h('h2', 'No server address yet'),
+  h('p.help', 'Discord shows the address your friends join with. Get one with the address for friends on the Home page, or type it under the Settings tab here, in Joining Minecraft. It can be done after building too.'));
 
 const again = () => h('button', { id: 'plan-again', onclick: () => readPlan() }, 'Look again');
 
@@ -62,11 +65,11 @@ function questions({ choices, audiences, sizes, uses, looks }) {
     id: `plan-${key}-${one.key}`, 'aria-pressed': String(choices[key] === one.key), onclick: () => readPlan({ [key]: one.key }),
   }, h('strong', `${one.emoji} ${one.label}`), h('span.help', one.about))));
   return h('div.panel',
-    h('h2', 'Style'), h('p.help', 'This is how the general channel looks.'),
+    h('h2', '1. Style'), h('p.help', 'This is how the general channel looks.'),
     h('div.cards.looks', { role: 'group' }, looks.map((look) => h('button.card', { id: `plan-look-${look.id}`, title: look.name, 'aria-pressed': String(choices.look === look.id), onclick: () => readPlan({ look: look.id }) }, h('strong', look.sample)))),
-    h('h2', 'Who is it for?'), cards('audience', audiences),
-    h('h2', 'How many people?'), cards('size', sizes),
-    h('h2', 'What do you want in it?'),
+    h('h2', '2. Who is it for?'), cards('audience', audiences),
+    h('h2', '3. How many people?'), cards('size', sizes),
+    h('h2', '4. What do you want in it?'),
     uses.map((use) => h('label.line.setting', h('span', `${use.emoji} ${use.label}`, h('span.help', ` ${use.about}`)), toggle({
       id: `plan-use-${use.key}`, checked: choices.uses.includes(use.key), label: use.label,
       onchange: (e) => readPlan({ uses: e.target.checked ? [...choices.uses, use.key] : choices.uses.filter((one) => one !== use.key) }),
@@ -78,7 +81,7 @@ function preview(setup) {
   const line = (item) => h('li', { className: item.type }, h('span', `${item.type === 'text' ? '# ' : item.type === 'voice' ? '🔊 ' : ''}${item.name}`), h(`span.tag.${mark[item.does][1]}`, mark[item.does][0]),
     item.does === 'rename' && h('span.help', ` now ${item.was}`));
   const roles = setup.plan.filter((item) => item.type === 'role');
-  return h('div.panel', h('h2', 'What it will look like'),
+  return h('div.panel', h('h2', '5. Check it, then press Build'),
     h('div.columns', h('ul.tree', setup.plan.filter((item) => item.type !== 'role').map(line)), h('div', h('h3', 'Ranks'), h('ul.tree', roles.map(line)))),
     setup.plan.some((item) => item.does !== 'new') && h('label.line.setting', h('span', 'Rename my old channels too', h('span.help', ' The ones that stay get the new style as well.')),
       toggle({ id: 'plan-names', checked: setup.choices.names === 'new', label: 'Rename my old channels too', onchange: (e) => readPlan({ names: e.target.checked ? 'new' : 'keep' }) })));
@@ -126,7 +129,7 @@ function messages(setup) {
   const channels = app.values.discord?.guild === setup.id ? app.values.discord.channels : [];
   mine.part ||= 'tickets';
   mine.place = channels.find((one) => one.id === mine.place)?.id || channels[0]?.id;
-  return h('div.panel', h('h2', 'Post a message again'),
+  return h('details.panel', h('summary', 'Post a message again'),
     h('p.help', 'For example after changing the ticket reasons, which are under Settings.'),
     h('div.row', select({ id: 'post-part', value: mine.part, options: Object.entries(PART_NAMES), onchange: (e) => { mine.part = e.target.value; } }),
       select({ id: 'post-place', value: mine.place, options: channels.map((one) => [one.id, `# ${one.name}`]), onchange: (e) => { mine.place = e.target.value; } }),

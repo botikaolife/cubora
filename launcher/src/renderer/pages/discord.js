@@ -73,7 +73,7 @@ function botPanel() {
           h('div.row', h(invited ? 'button' : 'button.primary', { onclick: (event) => act(event, () => call('openLink', 'invite')) }, invited ? 'Invite to another server' : 'Invite the bot'))),
         step(on, 'Start your Minecraft server.', !on && h('div.row', powerButtons())),
         step(app.values.plan?.setup?.built, 'Let the bot build your Discord server.',
-          h('span.help', 'Channels, voice rooms, ranks, tickets and a tutorial. You see everything before it is made. On Discord the same is ', h('code', '/setup'), '.'),
+          h('span.help', 'Channels, voice rooms, ranks, tickets and a tutorial. You do it all here and see everything before it is made. Nothing needs to be typed on Discord.'),
           on && invited && h('div.row', h('button.primary', { id: 'to-build', onclick: () => openBotTab('build') }, 'Build the server'))),
         step(bot.tested, 'Send a test message.', testMessage(info))),
       h('div.row',

@@ -172,7 +172,7 @@ public class SetupRunner {
         String chat = order.chatId() != null ? order.chatId() : service.chatChannel(guild);
         ServerMatch match = new ServerMatch(now, service.made(guild.getId()), chat, order.restyleFound());
         SetupPlanner.Plan plan = SetupPlanner.plan(theme, Set.copyOf(Theme.FEATURES), match);
-        return new Draft(plan, SetupPreflight.check(plan, facts(guild)), ServerBuilder.missingPermissions(guild), now.untouched(), OldThings.find(guild, plan, service.addressChannel(guild.getId())));
+        return new Draft(plan, SetupPreflight.check(plan, facts(guild)), ServerBuilder.missingPermissions(guild), now.untouched(), OldThings.find(guild, plan, service.infoChannels(guild.getId())));
     }
 
     private static SetupPreflight.Facts facts(Guild guild) {
@@ -231,7 +231,12 @@ public class SetupRunner {
                             + result.restyled().size() + " restyled, " + result.failed().size() + " failed"
                             + (cleaned.deleted().isEmpty() ? "" : ", deleted " + String.join(", ", cleaned.deleted())));
                     content.post(guild, result, look == null ? null : look.color());
-                    if (!service.address(guildId).isEmpty()) ServerAddress.show(guild, service, service.address(guildId));
+                    // Last, so that a refused channel costs nothing else. Version and player count follow within a minute.
+                    try {
+                        ServerAddress.show(guild, service, service.address(guildId));
+                    } catch (RuntimeException e) {
+                        warn.accept("Could not show the address in " + guild.getName() + ": " + e.getMessage());
+                    }
                     summary = summary(plan.theme().name(), result, configured, cleaned, !going.isEmpty() && !whole);
                 } catch (RuntimeException e) {
                     warn.accept("Discord setup stopped in " + guild.getName() + ": " + e);
