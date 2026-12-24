@@ -11,6 +11,7 @@
 - **Everything is called Cubora now:** the downloads, the installed app and its folder, `cubora.jar`, `plugins/Cubora`, the `/cubora` command, `cubora.…` permissions, `%cubora_…%` placeholders and the plugin API.
 
 ### Added
+- **Make your own addon:** a short guide ([docs/ADDONS.md](docs/ADDONS.md)) and a working example to copy (`examples/addon`).
 - Prepared a version for the Microsoft Store, for computers where Windows' Smart App Control does not let the unsigned installer run. It is not in the Store yet.
 - [Privacy](docs/PRIVACY.md): what the app keeps, and who it talks to.
 

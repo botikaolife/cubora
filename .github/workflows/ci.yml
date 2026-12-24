@@ -23,6 +23,8 @@ jobs:
           cache: maven
       - name: Build and test
         run: mvn -B verify
+      - name: Build the addon example
+        run: mvn -B install -DskipTests && mvn -B -f ../examples/addon/pom.xml package
       - name: Upload plugin JAR
         uses: actions/upload-artifact@v4
         with:

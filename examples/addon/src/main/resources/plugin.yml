@@ -1,0 +1,10 @@
+name: MyAddon
+version: '${project.version}'
+main: com.example.myaddon.MyAddon
+api-version: '1.20'
+# Cubora starts first. Without it this addon does not start.
+depend: [Cubora]
+commands:
+  myaddon:
+    description: "Shows what the addon can ask Cubora"
+    usage: /myaddon

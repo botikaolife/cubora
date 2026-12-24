@@ -5,7 +5,7 @@ Only the owner releases. Nothing here happens by itself: a pushed tag does not p
 ## Before
 
 1. All pull requests of the version are merged into `main`.
-2. In `plugin/pom.xml`, set `<version>` (the launcher takes it from the tag), and `project.build.outputTimestamp` to today.
+2. In `plugin/pom.xml`, set `<version>` (the launcher takes it from the tag), and `project.build.outputTimestamp` to today. Put the same version in `examples/addon/pom.xml` (a test reminds you).
 3. In `CHANGELOG.md`, write what is new for users under `## [<version>] - <date>`. This text becomes the release page.
 4. `cd plugin && mvn -B -q verify` passes. Building the same source twice gives the same jar (`sha256sum target/cubora.jar`).
 5. The download links in `README.md` and `INSTALL.md` name the files this release makes (`Cubora-Launcher-Windows.exe` and so on, `cubora.jar`). The release stops if they don't.
