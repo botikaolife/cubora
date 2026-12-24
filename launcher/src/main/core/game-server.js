@@ -10,6 +10,7 @@ const discord = require('./discord');
 const features = require('./features');
 const heads = require('./heads');
 const importing = require('./importing');
+const kit = require('./kit');
 const modrinth = require('./modrinth');
 const paper = require('./paper');
 const plugins = require('./plugins');
@@ -184,6 +185,7 @@ class GameServer extends EventEmitter {
       waitingSettings: data.pendingSettings,
       waitingWorlds: data.pendingWorlds,
       worlds: data.worlds,
+      kit: this.kit || null,
       ...this.people(),
       rules: this.rules,
       addresses: { port: this.port(), lan: lanAddresses() },
@@ -246,6 +248,36 @@ class GameServer extends EventEmitter {
       found.catch(() => this.heads.delete(entry.uuid)); // asked again another time
     }
     return this.heads.get(entry.uuid).catch(() => null);
+  }
+
+  // ---- starter kit ---------------------------------------------------------------------------------
+
+  /** Asks Cubora what is in the starter kit. */
+  async readKit() {
+    this.needInstalled();
+    if (this.server.state !== 'running' || this.store.data.features?.find((module) => module.id === 'kits')?.status === 'off') {
+      this.kit = null;
+    } else {
+      const [line] = await this.server.ask(['kit json'], kit.isState, { idleMs: 50, firstMs: 5000 });
+      this.kit = line ? kit.parse(line) : null;
+    }
+    this.changed();
+  }
+
+  /** One change to the starter kit. Resolves with Cubora's answer, or throws it when it was refused. */
+  async changeKit(change, value, amount) {
+    this.needInstalled();
+    const command = kit.command(change, value, amount);
+    if (this.server.state !== 'running') throw new UserError('Start the server first.');
+    try {
+      const [line] = await this.server.ask([command], kit.isAnswer, { idleMs: 50 });
+      if (!line) throw new UserError('Cubora did not answer. The console may say why.');
+      const { ok, text } = kit.answer(line);
+      if (!ok) throw new UserError(text);
+      return text;
+    } finally {
+      await this.readKit();
+    }
   }
 
   // ---- worlds --------------------------------------------------------------------------------------

@@ -144,7 +144,6 @@ A banknote must be between {1} and {2}.
 A bounty must be at least {1}.
 A character name has 3 to 24 letters; spaces, ' and - may be inside it.
 A flood is {1} new players in {2} seconds. Then {3} /joinguard lock [time] | unlock
-A kit holds at most {1} stacks, you carry {2}.
 A Manhunt is running, so you are watching. /manhunt join makes you a hunter.
 a member.
 A menu can't have that name.
@@ -266,7 +265,6 @@ Cancel trade
 Cancel your teleport request or pending teleport
 Cancelled your bounty on {1}; {2} refunded.
 Cannot be applied
-Carry what the kit should hold, then type this again.
 Cashed a banknote for {1}. Balance: {2}.
 Challenge a player to a duel in a free arena
 Change game mode
@@ -519,7 +517,6 @@ Friends ({1} of {2})
 From a template
 From nothing: you type what starts it
 From the console use /hearts set <player> <amount>.
-From the console use /kit add <name> <item> [amount].
 From the console use /lives set <player> <amount>.
 From the console: /clan top, info <clan> or admin.
 From the console: /faction list, info <faction> or admin.
@@ -633,7 +630,6 @@ Kick from the clan
 Kill the dragon and stay alive
 Kill the dragon while the others hunt you
 Kills: §f{1} §8| §7Deaths: §f{2} §8| §7K/D: §f{3}
-Kit names may use letters, numbers, - and _ (1 to 24 characters).
 Kit {1}{2}:
 Kits
 Kits are turned off on this server.
@@ -770,7 +766,6 @@ No home called '{1}'.
 No home called '{1}'. Yours: {2}.
 No hunter is left.
 No jobs are set up on this server.
-No kit called '{1}'.
 No kit called '{1}'. Use /kits to see yours.
 No mine is called {1}.
 No mine is called {1}. See /mine list.
@@ -1705,9 +1700,6 @@ Usage: /jobs [list | join <job> | leave <job> | stats | top <job>]
 Usage: /jobs top <job>
 Usage: /jobs {1} <job>
 Usage: /kick <player> [reason...]
-Usage: /kit add <name> <item> [amount, at most one stack]
-Usage: /kit join <name> <on|off>  (give it to new players)
-Usage: /kit remove <name> <item>
 Usage: /kitreset <player> <kit|all>
 Usage: /mail send <player> <text>
 Usage: /mail send <player> <text> | /mail read | /mail clear

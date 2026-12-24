@@ -65,6 +65,8 @@ const forServer = {
   readWorld: (server) => server.readWorld(),
   setRule: (server, id, on) => server.setRule(String(id), on === true),
   readWorlds: (server) => server.readWorlds(),
+  readKit: (server) => server.readKit(),
+  changeKit: (server, change, value, amount) => server.changeKit(String(change), value, amount),
   createWorld: (server, kind, name) => server.createWorld(String(kind), String(name)),
   dropWaitingWorld: (server, id) => server.dropWaitingWorld(String(id)),
   setInWorld: (server, id, key, value) => server.setInWorld(String(id), String(key), value),
