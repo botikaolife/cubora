@@ -1,8 +1,8 @@
 'use strict';
 
-/* Newer versions of Cubora, Paper and Minecraft. */
+/* Newer versions of Cubora, Paper and Minecraft, shown on the server settings page. */
 
-function updatesPage() {
+function updatesPanels() {
   const { updates, paper, plugin, version, server, busy, autoUpdate } = app.state;
   const off = server.state === 'stopped' && !busy;
   const update = (text, question, action, ...args) => h('button.primary', {
@@ -14,7 +14,7 @@ function updatesPage() {
   }, text);
   const newer = updates?.minecraft.filter((one) => !updates.early.includes(one)) || [];
   const chosen = newer.includes(app.values.upgrade) ? app.values.upgrade : newer[0];
-  return h('section', head('Updates', h('button', { id: 'check', disabled: Boolean(busy), onclick: (event) => act(event, () => call('checkUpdates')) }, 'Check now')),
+  return [h('header.head', h('h2', 'Updates'), h('button', { id: 'check', disabled: Boolean(busy), onclick: (event) => act(event, () => call('checkUpdates')) }, 'Check now')),
     !off && h('p.hint', 'Stop the server to install updates.'),
     h('div.panel.line', h('div', h('h2', 'Update Minecraft by itself'),
       h('p.help', 'When a newer Minecraft has a finished Paper, it is installed at the next start, after a backup. Everyone then needs the new version to join, your other plugins must support it, and the world can only go back from a backup.')),
@@ -28,5 +28,5 @@ function updatesPage() {
         update('Upgrade', { title: `Upgrade to Minecraft ${chosen}?`, text: 'A backup is made first. After the upgrade everyone needs the new version to join.', yes: 'Upgrade' }, 'updatePaper', chosen))),
     h('div.panel.line', h('div', h('h2', 'This launcher'), h('p.help', `Installed: ${version}`)),
       updates?.launcher && h('button', { onclick: (event) => act(event, () => call('openLink', 'releases')) }, `Download ${updates.launcher.version}`)),
-    updates && h('p.small', `Last checked ${when(updates.checkedAt)}.`));
+    updates && h('p.small', `Last checked ${when(updates.checkedAt)}.`)];
 }

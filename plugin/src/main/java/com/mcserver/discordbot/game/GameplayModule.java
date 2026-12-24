@@ -1,6 +1,7 @@
 package com.mcserver.discordbot.game;
 
 import com.mcserver.discordbot.db.Database;
+import com.mcserver.discordbot.game.ops.LoadReport;
 import com.mcserver.discordbot.game.announce.AnnounceCommand;
 import com.mcserver.discordbot.game.announce.AnnounceRuntime;
 import com.mcserver.discordbot.game.announce.AnnounceService;
@@ -879,8 +880,10 @@ public final class GameplayModule {
                 doctor.show(sender);
             } else if (args.length == 1 && args[0].equalsIgnoreCase("report")) {
                 doctor.report(sender);
+            } else if (args.length == 1 && args[0].equalsIgnoreCase("load")) {
+                LoadReport.send(sender, worlds::displayName);
             } else {
-                Msg.info(sender, "Usage: /cubora <reload|check|report|about>");
+                Msg.info(sender, "Usage: /cubora <reload|check|report|load|about>");
             }
             return true;
         }
@@ -888,7 +891,7 @@ public final class GameplayModule {
         @Override
         public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
             return args.length == 1 ? com.mcserver.discordbot.game.util.Lookup.matching(
-                    sender.hasPermission("cubora.admin") ? List.of("reload", "check", "report", "about") : List.of("about"), args) : List.of();
+                    sender.hasPermission("cubora.admin") ? List.of("reload", "check", "report", "load", "about") : List.of("about"), args) : List.of();
         }
     }
 }

@@ -12,6 +12,7 @@ const discordSettings = require('./discord-settings');
 const features = require('./features');
 const heads = require('./heads');
 const importing = require('./importing');
+const load = require('./load');
 const memoryTable = require('./memory-table');
 const kit = require('./kit');
 const modrinth = require('./modrinth');
@@ -361,7 +362,7 @@ class GameServer extends EventEmitter {
     if (this.server.state !== 'running') throw new UserError('Start the server first.');
     const [line] = await this.server.ask([command], discordSettings.isSetup, { idleMs: 50 });
     const setup = discordSettings.parseSetup(line);
-    if (!setup) throw new UserError(discordSettings.isAnswer(line || '') ? discordSettings.answer(line).text : 'Cubora did not answer. It may be too old for this: look at the Updates page.');
+    if (!setup) throw new UserError(discordSettings.isAnswer(line || '') ? discordSettings.answer(line).text : 'Cubora did not answer. It may be too old for this: look under Server settings, Updates.');
     return setup;
   }
 
@@ -1372,7 +1373,7 @@ class GameServer extends EventEmitter {
   async keepSound(id, samples, voice) {
     this.needInstalled();
     const { name } = sounds.find(id);
-    if (this.store.data.features && !this.soundsModule()) throw new UserError('The Cubora of this server is too old for own sounds. Update it on the Updates page and start the server once.');
+    if (this.store.data.features && !this.soundsModule()) throw new UserError('The Cubora of this server is too old for own sounds. Update it under Server settings, Updates and start the server once.');
     await sounds.add(this.store.serverDir, id, samples, voice);
     this.turns.touch();
     if (!this.store.data.features) this.store.set({ pendingSettings: { ...this.store.data.pendingSettings, 'sounds.enabled': 'on' } });
@@ -1432,6 +1433,12 @@ class GameServer extends EventEmitter {
       if (line) tps = Math.min(20, Number(stats.TPS.exec(line)[1]));
     }
     return { memory: used?.memory ?? null, processor: before && now ? stats.processor(before, now) : null, tps };
+  }
+
+  /** What each world of a running server holds, or null. */
+  async worldLoad() {
+    if (this.server.state !== 'running') return null;
+    return load.parse(await this.server.ask(['cubora load'], load.isLoadLine, { idleMs: 100, firstMs: 3000 }));
   }
 
   /** What someone who works on the server or on Cubora wants to see. */

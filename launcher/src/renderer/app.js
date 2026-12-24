@@ -13,24 +13,36 @@ const PAGES = {
   setup: { draw: setupPage },
   hosting: { draw: hostingPage },
   home: { draw: homePage, name: 'Home', open: () => { readStats(); readShared(); readWidget(); } },
-  players: { draw: playersPage, name: 'Players' },
-  worlds: { draw: worldsPage, name: 'Worlds', open: readWorlds },
-  features: { draw: featuresPage, name: 'Features', open: readSettings },
-  kit: { draw: kitPage, name: 'Starter kit', open: readKit },
-  // Not in the menu: it is opened from the Worlds page, as one of the fun things a world can have.
-  sounds: { draw: soundsPage, name: 'Sounds', hidden: true },
-  plugins: { draw: pluginsPage, name: 'Plugins', open: readPlugins },
-  console: { draw: consolePage, name: 'Console' },
-  discord: { draw: discordPage, name: 'Discord bot', open: openDiscordPage },
-  join: { draw: joinPage, name: 'How friends join' },
-  share: { draw: sharePage, name: 'Share', open: () => { readShared(); readPeople(); } },
-  backups: { draw: backupsPage, name: 'Backups' },
-  settings: { draw: settingsPage, name: 'Server settings' },
-  updates: { draw: updatesPage, name: 'Updates', open: () => !app.state.updates && !app.state.busy && act(null, () => call('checkUpdates')) },
-  developer: { draw: developerPage, name: 'Developer', open: readDeveloper, shown: () => app.state.app.developer },
+  worlds: { draw: worldsPage, name: 'Worlds', group: 'game', open: readWorlds },
+  features: { draw: featuresPage, name: 'Features', group: 'game', open: readSettings },
+  plugins: { draw: pluginsPage, name: 'Plugins', group: 'game', open: readPlugins },
+  // Not in the menu: each is opened from the page named under "under".
+  kit: { draw: kitPage, name: 'Starter kit', under: 'features', open: readKit },
+  sounds: { draw: soundsPage, name: 'Sounds', under: 'worlds' },
+  players: { draw: playersPage, name: 'Players', group: 'friends' },
+  join: { draw: joinPage, name: 'How friends join', group: 'friends' },
+  share: { draw: sharePage, name: 'Share', group: 'friends', open: () => { readShared(); readPeople(); } },
+  discord: { draw: discordPage, name: 'Discord bot', group: 'friends', open: openDiscordPage },
+  console: { draw: consolePage, name: 'Console', group: 'server' },
+  backups: { draw: backupsPage, name: 'Backups', group: 'server' },
+  settings: { draw: settingsPage, name: 'Server settings', group: 'server', open: () => !app.state.updates && !app.state.busy && act(null, () => call('checkUpdates')) },
+  developer: { draw: developerPage, name: 'Developer', group: 'server', open: readDeveloper, shown: () => app.state.app.developer },
   // Also there without an open server.
   launcher: { draw: launcherPage, name: 'Launcher', anywhere: true },
 };
+
+/** The folding parts of the menu, in this order. */
+const MENU_PARTS = { game: 'Game', friends: 'Friends', server: 'Server' };
+
+/** Which parts are unfolded, remembered on this computer. */
+const unfolded = new Set(JSON.parse(localStorage.getItem('unfolded') || '[]'));
+
+function fold(group) {
+  if (!unfolded.delete(group)) unfolded.add(group);
+  localStorage.setItem('unfolded', JSON.stringify([...unfolded]));
+  drawNav();
+  $(`nav-group-${group}`).focus();
+}
 
 const STEP_NAMES = { copy: 'Copying your server', java: 'Downloading Java', paper: 'Downloading Paper', addon: 'Downloading', plugin: 'Installing Cubora', backup: 'Making a backup', pack: 'Packing the server', unpack: 'Unpacking the server', send: 'Sharing the world', fetch: 'Fetching the newest world' };
 const JOB_NAMES = { install: 'Installing', start: 'Starting', backup: 'Making a backup', restore: 'Restoring the backup', update: 'Updating', world: 'Making a world', plugin: 'Adding the plugin', resourcepack: 'Checking the resource pack', receive: 'Unpacking the server', pack: 'Packing the server', share: 'Sharing the world' };
@@ -59,15 +71,28 @@ function drawNav() {
   nav.hidden = !PAGES[app.page].name || !app.state.open;
   if (nav.hidden) return;
   const others = servers.filter((one) => one.id !== app.state.open && one.state !== 'stopped').length;
-  nav.replaceChildren(
+  const here = PAGES[app.page].under || app.page;
+  const count = () => server.players.length > 0 && h('span.count', String(server.players.length));
+  const item = ([id, page]) => h('button', {
+    id: `nav-${id}`, 'aria-current': id === here ? 'page' : undefined, onclick: () => go(id),
+  }, page.name, id === 'players' && count());
+  const listed = Object.entries(PAGES).filter(([, page]) => page.name && !page.under && (page.shown?.() ?? true));
+  const part = ([group, title]) => {
+    // The part with the page that shows is always open.
+    const open = unfolded.has(group) || PAGES[here].group === group;
+    return [h('button.group', { id: `nav-group-${group}`, 'aria-expanded': String(open), onclick: () => fold(group) },
+      h('span', title), !open && group === 'friends' && count()),
+    open && listed.filter(([, page]) => page.group === group).map(item)];
+  };
+  nav.replaceChildren(...[
     h('div.brand', h('img', { src: 'logo.svg', alt: '' }), h('span', 'Cubora')),
     h('button.switcher', { id: 'nav-servers', title: 'Choose or add a server', onclick: () => openServer(null) },
       h('span', h('strong', name), h('span.help', others ? `All servers · ${others} more on` : 'All servers'))),
-    ...Object.entries(PAGES).filter(([, page]) => page.name && !page.hidden && (page.shown?.() ?? true)).map(([id, page]) => h('button', {
-      id: `nav-${id}`, 'aria-current': id === app.page || (id === 'worlds' && PAGES[app.page].hidden) ? 'page' : undefined, onclick: () => go(id),
-    }, page.name, id === 'players' && server.players.length > 0 && h('span.count', String(server.players.length)))),
+    item(['home', PAGES.home]),
+    Object.entries(MENU_PARTS).map(part),
+    item(['launcher', PAGES.launcher]),
     h('p.state', { className: `state ${server.state}` }, h('i.dot'), STATES[server.state]),
-  );
+  ].flat(3).filter(Boolean));
 }
 
 function drawWork() {

@@ -22,6 +22,7 @@ function homePage() {
     waitingWorlds.length > 0 && server.state === 'stopped' && h('p.hint', `${waitingWorlds.length === 1 ? 'One world is' : `${waitingWorlds.length} worlds are`} made at the next start, and a lobby where players choose between them. This can take some minutes.`),
     waiting > waitingWorlds.length && features && server.state === 'stopped' && h('p.hint', `${waiting - waitingWorlds.length} ${waiting - waitingWorlds.length === 1 ? 'change is' : 'changes are'} waiting for the next start.`),
     statsPanel(),
+    on && loadPanel(),
     friendsPanel(),
     addressPanel(),
     h('div.columns',
@@ -79,9 +80,30 @@ async function readStats() {
     if (app.state.open !== id) return;
     app.values.stats = stats;
     if (app.page === 'home') $('stats')?.replaceWith(statsPanel());
+    const worlds = await call('worldLoad');
+    if (app.state.open !== id) return;
+    const first = !app.values.load;
+    app.values.load = worlds;
+    if (app.page !== 'home' || !worlds) return;
+    if (first) render(); else $('load')?.replaceWith(loadPanel());
   } catch { /* the server is stopping; the next round tells */ } finally {
     app.readingStats = false;
   }
+}
+
+/** Where the server's work goes. The counts are what is there; the share is worked out from them. */
+function loadPanel() {
+  const worlds = app.values.load;
+  if (!worlds) return null;
+  return h('div.panel', { id: 'load' }, h('h2', 'What each world costs'),
+    h('ul.plain.load', worlds.map((one) => {
+      const bar = h('div.bar', h('i'));
+      bar.firstChild.style.width = `${one.share}%`;
+      return h('li', h('strong', one.name), bar, h('span', `about ${one.share}%`),
+        h('span.help', `${one.players === 1 ? '1 player' : `${one.players} players`} · ${one.chunks} chunks loaded · ${one.things} creatures and items`
+          + (one.busiest ? ` · most around ${one.busiest} (${one.near})` : '')));
+    })),
+    h('p.help', 'The percentages are an estimate from the loaded chunks, creatures and items, as Minecraft does not measure each world or player.'));
 }
 
 /** A number that matters, with how full it is. */

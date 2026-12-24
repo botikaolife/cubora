@@ -53,7 +53,7 @@ function kitPage() {
           : h('p.small', 'Nobody is on the server right now.')),
     ];
   }
-  return h('section', head('Starter kit'), body,
+  return h('section', head('Starter kit', h('button', { id: 'kit-back', onclick: () => go('features') }, 'Back to Features')), body,
     server.state === 'running' && h('div.panel', h('h2', 'Looking after the server'),
       h('p.help', 'Things you need now and then. The answer shows in the console.'),
       h('div.row',

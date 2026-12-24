@@ -8,7 +8,7 @@ function discordSettingsTab() {
   const { discordSettings: known, server } = app.state;
   if (server.state !== 'running') return h('div.panel', h('p', server.state === 'stopped' ? 'Start the server to change what the bot does on Discord.' : 'One moment…'), h('div.row', server.state === 'stopped' && powerButtons()));
   const again = h('button', { id: 'discord-again', onclick: (event) => act(event, () => call('readDiscordSettings', null)) }, 'Look again');
-  if (!known) return h('div.panel', h('p', 'Cubora did not tell its Discord settings. An older Cubora does not have them yet: look at the Updates page.'), h('div.row', again));
+  if (!known) return h('div.panel', h('p', 'Cubora did not tell its Discord settings. An older Cubora does not have them yet: look under Server settings, Updates.'), h('div.row', again));
   if (!known.connected || !known.servers.length) {
     return h('div.panel', h('p', known.connected ? 'The bot is in no Discord server yet. The Discord bot page has the link that invites it.' : 'The Discord bot is not connected. Set it up on the Discord bot page first.'),
       h('div.row', h('button.primary', { id: 'discord-page', onclick: () => go('discord') }, 'Discord bot'), again));

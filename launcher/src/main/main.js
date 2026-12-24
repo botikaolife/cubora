@@ -140,6 +140,7 @@ const forServer = {
   getAddress: (server) => launcher.friends.turnOn(server),
   dropAddress: (server) => launcher.friends.turnOff(server),
   stats: (server) => server.stats(),
+  worldLoad: (server) => server.worldLoad(),
   developerInfo: (server) => server.developerInfo(),
   plugins: (server) => server.plugins(),
   addPlugins: (server, files) => server.addPlugins(Array.isArray(files) ? files.slice(0, 50) : []),

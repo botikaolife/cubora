@@ -164,7 +164,7 @@ commands:
     permission: cubora.profile
   cubora:
     description: "About Cubora, and its administration"
-    usage: "/cubora <reload|check|report|about>"
+    usage: "/cubora <reload|check|report|load|about>"
   settings:
     description: "Turn Cubora features on or off and change their numbers"
     usage: "/settings [list [module]|set <key> <value>|reset <key>|discord]"

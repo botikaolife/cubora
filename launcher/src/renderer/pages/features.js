@@ -41,7 +41,7 @@ function featuresPage() {
   const category = all.find((one) => one.id === app.values.category) || all[0];
   const matches = (module) => `${module.name} ${module.id} ${module.description} ${Object.values(describe(module.id, {})).join(' ')} ${module.settings.map((s) => s.description).join(' ')}`.toLowerCase().includes(search);
   const shown = search ? all.flatMap((one) => one.modules).filter(matches) : category.modules;
-  return h('section', head('Features'),
+  return h('section', head('Features', h('button', { id: 'open-kit', onclick: () => go('kit') }, 'Starter kit')),
     worlds && !onDiscord && h('p.hint', 'These switches count for the whole server. What works in which world is on the ', h('button.link', { onclick: () => go('worlds') }, 'Worlds page'), '.'),
     h('div.row.tools', h('input', { id: 'search', type: 'search', placeholder: onDiscord ? 'Search these settings' : 'Search all features', value: app.values.search || '', oninput: (e) => { app.values.search = e.target.value; render(); } })),
     (!search || onDiscord) && h('div.row.tabs', { role: 'tablist', 'aria-label': 'Categories' }, all.map((one) => h('button', {

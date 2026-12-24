@@ -94,5 +94,6 @@ function settingsPage() {
         if (!(await confirmFirst({ title: `Take ${name} off the list?`, text: `Nothing is deleted. To use it again later, bring it in from ${root}. A connected Discord bot has to be connected again.`, yes: 'Take off the list', danger: true }))) return;
         if (await act(event, async () => { await call('forget', id); return true; })) go(startPage());
       },
-    }, 'Take off')));
+    }, 'Take off')),
+  updatesPanels());
 }

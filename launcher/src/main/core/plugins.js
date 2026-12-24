@@ -92,7 +92,7 @@ function pick(folder, minecraft, file) {
 async function add(folder, source, { minecraft, running }) {
   if (!path.isAbsolute(source) || !/\.jar$/i.test(source)) throw new UserError('A plugin is a file that ends in .jar.');
   const info = inspect(source);
-  if (OURS.test(info.name)) throw new UserError('Cubora is already installed. It is updated on the Updates page.');
+  if (OURS.test(info.name)) throw new UserError('Cubora is already installed. It is updated under Server settings, Updates.');
   await fs.promises.mkdir(folder, { recursive: true });
   const old = list(folder, minecraft).filter((one) => one.name.toLowerCase() === info.name.toLowerCase());
   const target = path.join(folder, path.basename(source));
