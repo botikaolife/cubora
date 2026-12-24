@@ -16,44 +16,29 @@ Small tasks for new contributors. **One task is one pull request**, and most are
 
 ## Translate
 
-No Java needed, except for one line at the end.
+No Java needed, only a web browser. [TRANSLATING.md](TRANSLATING.md) explains every step.
 
-### Add a language
+Done when: `launcher.yml` in your language's folder is translated. `minecraft.yml` and `discord.yml` are further tasks, and part of a file is welcome too.
 
-1. Copy `plugin/src/main/resources/lang/de.yml` to a file with your language's code in the same folder.
-2. Change only the right side of each line. The left side is the English text and must stay exactly as it is.
-3. Keep `{1}`, `{2}` and so on. They become names and numbers.
-4. Add the code to `BUNDLED` in `plugin/src/main/java/com/mcserver/discordbot/game/lang/LanguageFiles.java`.
-5. Update the list of languages in [TRANSLATING.md](TRANSLATING.md).
-
-Done when: every line of `de.yml` has its translation in your file, and the tests pass.
-
-| Task | Language | File |
+| Task | Language | Folder |
 |---|---|---|
-| L1 | Hungarian | `hu.yml` |
-| L2 | Polish | `pl.yml` |
-| L3 | Brazilian Portuguese | `pt_br.yml` |
-| L4 | Italian | `it.yml` |
-| L5 | Dutch | `nl.yml` |
-| L6 | Turkish | `tr.yml` |
-| L7 | Russian | `ru.yml` |
-| L8 | Ukrainian | `uk.yml` |
-| L9 | Czech | `cs.yml` |
-| L10 | Romanian | `ro.yml` |
-| L11 | Swedish | `sv.yml` |
-| L12 | Japanese | `ja.yml` |
-| L13 | Korean | `ko.yml` |
-| L14 | Simplified Chinese | `zh_cn.yml` |
-
-### Check a language
-
-Nobody who grew up with these has read them yet. Done when: you read the whole file and fixed what sounds wrong. If all is fine, say so in the issue.
-
-| Task | File in `plugin/src/main/resources/lang/` |
-|---|---|
-| L20 | `de.yml` (German) |
-| L21 | `es.yml` (Spanish) |
-| L22 | `fr.yml` (French) |
+| L1 | Hungarian | `translations/hu/` |
+| L2 | Polish | `translations/pl/` |
+| L3 | Brazilian Portuguese | `translations/pt_br/` |
+| L4 | Italian | `translations/it/` |
+| L5 | Dutch | `translations/nl/` |
+| L6 | Turkish | `translations/tr/` |
+| L7 | Russian | `translations/ru/` |
+| L8 | Ukrainian | `translations/uk/` |
+| L9 | Czech | `translations/cs/` |
+| L10 | Romanian | `translations/ro/` |
+| L11 | Swedish | `translations/sv/` |
+| L12 | Japanese | `translations/ja/` |
+| L13 | Korean | `translations/ko/` |
+| L14 | Simplified Chinese | `translations/zh_cn/` |
+| L15 | German | `translations/de/` |
+| L16 | Spanish | `translations/es/` |
+| L17 | French | `translations/fr/` |
 
 ## Test
 
@@ -129,7 +114,7 @@ No Java needed.
 |---|---|---|
 | G1 | Small pictures of the `/settings` and `/profiles` menus, a chest shop and a capture the flag arena | Three or four pictures are in `docs/images/` and the README. No server address, token or name of someone who did not agree |
 | G2 | Build the plugin on Windows | [INSTALL.md](../INSTALL.md) has the steps for installing a JDK and Maven on Windows, and you followed them yourself |
-| G3 | The first evening with friends | `docs/FRIENDS_SERVER.md` leads from the download to friends joining, with a warp and a first clan, and is listed in [docs/README.md](README.md) |
+| G3 | The first evening with friends | `docs/FRIENDS_SERVER.md` leads from the download to friends joining, with a warp and a first team, and is listed in [docs/README.md](README.md) |
 | G4 | Create the Discord bot, with pictures | [INSTALL.md](../INSTALL.md) shows each step, with no token visible |
 | G5 | Five questions people will ask | Five entries with tested answers are in [TROUBLESHOOTING.md](TROUBLESHOOTING.md) |
 | G6 | Check the shader guide | You followed [SHADERS.md](SHADERS.md) and fixed what was wrong or unclear |

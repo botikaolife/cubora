@@ -311,7 +311,7 @@ public final class BackupsModule implements CommandExecutor, TabCompleter {
     private void restore(CommandSender sender, Info i) {
         if (!confirm.check(sender.getName(), "restore " + i.id())) {
             Msg.info(sender, "§eThis puts back Cubora's data from " + Durations.format(Math.max(0, now() - i.at())) + " ago at the next start.");
-            Msg.info(sender, "Everything Cubora stored since then is replaced: money, homes, claims, clans, punishments, links and settings. The worlds and what players carry stay as they are now, so items that were sold, stored or cashed in since then can exist twice or be missing.");
+            Msg.info(sender, "Everything Cubora stored since then is replaced: money, homes, claims, teams, punishments, links and settings. The worlds and what players carry stay as they are now, so items that were sold, stored or cashed in since then can exist twice or be missing.");
             Msg.info(sender, "What is there now is kept in a folder beside it. Type the command again within 30 seconds to go on.");
             return;
         }

@@ -30,7 +30,7 @@ public final class SlashText {
             // MAJOR-III cross-platform modules
             "link", "player", "ranksync", "modsync", "mcappeal", "notify", "mcfeeds", "money", "remote",
             // MAJOR-V
-            "clan",
+            "team",
             // MAJOR-VI
             "gameevent",
             // MAJOR-VII

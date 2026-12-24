@@ -69,6 +69,7 @@ public final class CommunityWiring {
     private final DiscordAudit audit;
     private final Interactions interactions;
     private final DiscordTasks tasks;
+    private volatile Runnable boardTick = () -> { };
     private final SuggestionStore suggestions;
     private final List<Object> listeners = new ArrayList<>();
     private TicketDesk desk;
@@ -127,6 +128,11 @@ public final class CommunityWiring {
     public Interactions interactions() { return interactions; }
 
     public DiscordTasks tasks() { return tasks; }
+
+    /** Runs with every refresh of the status boards, so only while that feature is on. */
+    public void onBoardTick(Runnable work) {
+        boardTick = work;
+    }
 
     /** The /event command, built by {@link #start()}; events in Minecraft update its cards. */
     public EventCommand events() { return events; }
@@ -210,7 +216,10 @@ public final class CommunityWiring {
 
         StatusBoardCommand status = new StatusBoardCommand(config, modules, audit, jda, minecraft);
         BotActivity playingNow = new BotActivity(jda, activity, minecraft);
-        bind(StatusBoardCommand.MODULE, DiscordTasks.all(playingNow, tasks.repeating("Status boards", 60, status::tick),
+        bind(StatusBoardCommand.MODULE, DiscordTasks.all(playingNow, tasks.repeating("Status boards", 60, () -> {
+            status.tick();
+            boardTick.run();
+        }),
                 tasks.repeating("Bot activity", 20, playingNow::tick)), status);
 
         listeners.add(0, interactions);

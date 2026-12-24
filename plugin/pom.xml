@@ -6,7 +6,7 @@
 
     <groupId>com.mcserver</groupId>
     <artifactId>cubora</artifactId>
-    <version>1.0.0-beta.3</version>
+    <version>1.0.0-beta.4</version>
     <name>Cubora</name>
     <packaging>jar</packaging>
 
@@ -104,6 +104,11 @@
                     <include>LICENSE</include>
                     <include>NOTICE.md</include>
                 </includes>
+            </resource>
+            <!-- One folder per language, shared with the launcher. -->
+            <resource>
+                <directory>../translations</directory>
+                <targetPath>translations</targetPath>
             </resource>
             <resource>
                 <directory>src/main/resources</directory>

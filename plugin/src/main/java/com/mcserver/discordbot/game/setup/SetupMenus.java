@@ -40,7 +40,7 @@ public final class SetupMenus {
             Map.entry("rewards", "CLOCK"), Map.entry("banknotes", "PAPER"), Map.entry("shop", "EMERALD_BLOCK"),
             Map.entry("bounties", "SKELETON_SKULL"), Map.entry("bank", "GOLD_BLOCK"), Map.entry("auction", "ANVIL"),
             Map.entry("jobs", "IRON_PICKAXE"), Map.entry("quests", "MAP"), Map.entry("achievements", "NETHER_STAR"),
-            Map.entry("seasons", "SUNFLOWER"), Map.entry("crates", "ENDER_CHEST"), Map.entry("backpacks", "BUNDLE"),
+            Map.entry("seasons", "SUNFLOWER"), Map.entry("crates", "ENDER_CHEST"), Map.entry("backpacks", "ENDER_CHEST"), Map.entry("workstations", "CRAFTING_TABLE"), Map.entry("panel", "PAINTING"), Map.entry("combatlog", "IRON_SWORD"),
             Map.entry("worldrules", "GLOBE_BANNER_PATTERN"), Map.entry("hearts", "REDSTONE"), Map.entry("hardcore", "WITHER_SKELETON_SKULL"),
             Map.entry("plots", "BRICKS"), Map.entry("islands", "OAK_SAPLING"), Map.entry("mines", "STONE_PICKAXE"),
             Map.entry("factions", "IRON_SWORD"), Map.entry("roleplay", "FEATHER"));

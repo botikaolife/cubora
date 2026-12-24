@@ -84,6 +84,25 @@ class Folder {
   }
 }
 
+/**
+ * The folders on this computer that Google Drive, OneDrive or Dropbox already keep in step, so that sharing is one
+ * click. Each app has its usual places; only those that exist are offered.
+ */
+function synced({ home, env = {}, platform, exists = fs.existsSync, list = (folder) => fs.readdirSync(folder) }) {
+  const join = platform === 'win32' ? path.win32.join : path.posix.join;
+  const drive = [join(home, 'Google Drive'), join(home, 'My Drive')];
+  if (platform === 'win32') for (const letter of 'DEFGHIJKLMNOPQRSTUVWXYZ') drive.push(`${letter}:\\My Drive`);
+  if (platform === 'darwin') {
+    const cloud = join(home, 'Library', 'CloudStorage');
+    try {
+      for (const name of list(cloud)) if (name.startsWith('GoogleDrive-')) drive.push(join(cloud, name, 'My Drive'));
+    } catch { /* no synced folders on this Mac */ }
+  }
+  return [['Google Drive', drive], ['OneDrive', [env.OneDrive, join(home, 'OneDrive')]], ['Dropbox', [join(home, 'Dropbox')]]]
+    .map(([app, folders]) => ({ app, folder: folders.find((folder) => folder && exists(folder)) }))
+    .filter((one) => one.folder);
+}
+
 /** @param google the signed in Google account, for places on Google Drive */
 function open(place, google) {
   if (place?.kind === 'folder') return new Folder(place.folder);
@@ -91,4 +110,4 @@ function open(place, google) {
   throw new UserError('Unknown shared place.');
 }
 
-module.exports = { Folder, STATE, open };
+module.exports = { Folder, STATE, open, synced };

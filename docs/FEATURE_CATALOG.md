@@ -8,7 +8,7 @@ This page is made by `tools/list-features.py`; don't edit it by hand.
 
 ## Basics
 
-What most groups of friends want: homes, a spawn, teleporting, private messages and parties.
+What most groups of friends want: homes, a spawn, teleporting, private messages, parties and statistics.
 
 | Feature | What it does | Module |
 |---|---|---|
@@ -17,17 +17,29 @@ What most groups of friends want: homes, a spawn, teleporting, private messages 
 | Teleport to friends | Ask a friend to let you come to them: /tpa. | `tpa` |
 | Private messages | Message, reply, ignore and nicknames: /msg. | `social` |
 | Parties | Play together in a small group with its own chat: /party. | `parties` |
+| Statistics | Play time, kills and more: /stats. | `stats` |
+
+## Free rewards
+
+Kits, a daily reward, quests and crates: what players get for free. Do you want to give things away?
+
+| Feature | What it does | Module |
+|---|---|---|
+| Starter kits | A set of items for new players, or to claim now and then: /kit. | `kits` |
+| Daily reward | Money for coming back every day: /daily. Needs Money. | `rewards` |
+| Daily quests | A few new tasks every day: /quests. Needs Money. | `quests` |
+| Crates | Open them with keys. The odds are always shown: /crate. Needs Money. | `crates` |
 
 ## Travel and items
 
-Warps, random teleport, starter kits and backpacks.
+Warps, random teleport, a bigger ender chest and workstations.
 
 | Feature | What it does | Module |
 |---|---|---|
 | Warps | Places you choose that everyone can go to: /warp. | `warps` |
 | Random teleport | Start somewhere new, far from the others: /rtp. | `rtp` |
-| Starter kits | A set of items for new players, or to claim now and then: /kit. | `kits` |
-| Backpacks | Extra storage that everyone carries along: /backpack. | `backpacks` |
+| Double ender chest | An ender chest with twice the room: /enderchest. | `backpacks` |
+| Workstation commands | Craft, smith and repair anywhere: /craft, /anvil, /smithing. | `workstations` |
 
 ## Chat and friends
 
@@ -39,9 +51,10 @@ Friend lists, mail, clans and a nicer chat.
 | Mail | Leave a message for someone who is not on: /mail. | `mail` |
 | Clans | Lasting groups with a home, a bank and levels: /clan. | `clans` |
 | Nicer chat | Ranks and colours in front of names. | `chat` |
+| On-screen panel | A panel at the side of the screen with the name, rank, money and world: /panel. | `panel` |
 | Player list and server list | Your own text in the player list and the server list. | `visuals` |
 | Announcements | Messages of yours that appear in chat from time to time. | `announcements` |
-| Roleplay | Characters, chat that only people nearby hear, and dice: /character. | `roleplay` |
+| Roleplay | For servers that act out a story: everyone plays a character with its own name, talk is only heard nearby, and /roll throws dice. | `roleplay` |
 
 ## Money and trading
 
@@ -59,18 +72,14 @@ Earn money, trade with each other and open shops.
 | Banknotes | Turn money into paper you can hand over. Needs Money. | `banknotes` |
 | Bounties | Put a price on someone’s head. Needs Money. | `bounties` |
 
-## Goals and rewards
+## Long-term goals
 
-Something to do every day, and to show off with.
+Achievements and seasons to work towards.
 
 | Feature | What it does | Module |
 |---|---|---|
-| Statistics | Play time, kills and more: /stats. | `stats` |
-| Daily reward | Money for coming back every day: /daily. Needs Money. | `rewards` |
-| Daily quests | A few new tasks every day: /quests. Needs Money. | `quests` |
 | Achievements | Goals to reach once: /achievements. Needs Money. | `achievements` |
 | Seasons | A reward track that starts again each season: /season. Needs Money. | `seasons` |
-| Crates | Open them with keys. The odds are always shown: /crate. Needs Money. | `crates` |
 
 ## Protection
 
@@ -78,6 +87,7 @@ Keep builds and items safe.
 
 | Feature | What it does | Module |
 |---|---|---|
+| Combat log protection | Leaving in the middle of a fight counts as dying. | `combatlog` |
 | Land claims | Claim land so others can not build there: /claim. | `claims` |
 | Block history | See who broke what, and undo it. | `blocklog` |
 | Spawn protection | Only operators build around the spawn. | `protection` |
@@ -86,9 +96,9 @@ Keep builds and items safe.
 | Join protection | Notices when many strangers join at once. | `joinguard` |
 | Password login | Everyone types their own password when they join. For servers with online mode off: /password. | `login` |
 
-## Game modes
+## Harder survival
 
-Rules that change survival. Some do not go together in one world.
+Lifesteal, hardcore lives or factions in your survival world.
 
 | Feature | What it does | Module |
 |---|---|---|
@@ -97,21 +107,29 @@ Rules that change survival. Some do not go together in one world.
 | Factions | Groups fight over land and power: /faction. | `factions` |
 | Creative plots | A world where everyone builds on their own plot: /plot. | `plots` |
 | Funny twists | Something is different in a world: tiny players, random drops and more: /twist. | `twists` |
+| One Block | Start on a single block in the sky that comes back each time you break it. | `oneblock` |
 | Manhunt | One runs, the others hunt: /manhunt. | `manhunt` |
 | Skyblock | A world where every team grows its own island: /island. | `islands` |
 | Prison mines | Mines that refill, and ranks to climb: /mine. | `mines` |
 | Lobby | A village where players choose where to go: /hub. | `hub` |
 
-## Games and pranks
+## Games and events
 
-Minigames, events, harmless pranks and your own sounds.
+Minigames, events and harmless pranks.
 
 | Feature | What it does | Module |
 |---|---|---|
 | Minigames | Duels, spleef, TNT run and more in arenas: /arena. | `arenas` |
 | Events | Tournaments, treasure hunts and bosses: /gameevent. | `gameevents` |
-| Hide among the sheep | Look like a sheep and don't get found: /sheep. | `sheep` |
 | Troll commands | Harmless pranks for operators: scary sounds, fake lag, chicken rain: /troll. | `troll` |
+
+## Chaos Modes
+
+The wild modes from videos: hide among the sheep, and sounds you recorded yourself.
+
+| Feature | What it does | Module |
+|---|---|---|
+| Hide among the sheep | Look like a sheep and don't get found: /sheep. | `sheep` |
 | Own sounds | Players hear sounds you recorded, such as your own oink. Record them from the Worlds page. | `sounds` |
 
 ## Running the server

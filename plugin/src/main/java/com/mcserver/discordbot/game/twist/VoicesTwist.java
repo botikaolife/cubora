@@ -17,7 +17,7 @@ import java.util.Locale;
 final class VoicesTwist extends Twist {
 
     static final String ID = "our-sounds";
-    static final Info INFO = Info.of(ID, "Our own sounds", "The sounds you recorded: pigs, creepers, and each friend's own ouch.", "NOTE_BLOCK", VoicesTwist::new);
+    static final Info INFO = Info.of(ID, "Custom sounds", "The sounds you recorded: pigs, creepers, and each friend's own ouch.", "NOTE_BLOCK", VoicesTwist::new);
 
     private void say(Player who, String sound) {
         String name = "cubora:voice." + who.getName().toLowerCase(Locale.ROOT) + "." + sound;

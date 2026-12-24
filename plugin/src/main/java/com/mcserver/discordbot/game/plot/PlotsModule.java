@@ -379,10 +379,11 @@ public final class PlotsModule extends LandGuard implements CommandExecutor, Tab
         }
         int size = layout.size();
         int road = layout.gap();
+        int style = layout.style();
         int minX = cell.x() * (size + road);
         int minZ = cell.z() * (size + road);
         Msg.info(player, "Resetting the plot...");
-        jobs.columns(world, minX, minZ, minX + size - 1, minZ + size - 1, (x, y, z) -> ModeWorlds.original(x, y, z, size, road), () -> {
+        jobs.columns(world, minX, minZ, minX + size - 1, minZ + size - 1, (x, y, z) -> ModeWorlds.original(x, y, z, size, road, style), () -> {
             busy.remove(cell);
             if (player.isOnline()) Msg.ok(player, giveUp ? "The plot is free again." : "The plot is clean.");
         });

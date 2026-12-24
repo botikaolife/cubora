@@ -87,6 +87,7 @@ class GroupRulesTest {
     void theClanTagIsShownOnlyWhenThereIsOne() {
         assertEquals("§3[WLF] §fAlex§r: hi", ChatFormat.render("&3{clan}&f{name}: {message}", "Alex", "", "WLF", "w", "hi", false));
         assertEquals("§3§fAlex§r: hi", ChatFormat.render("&3{clan}&f{name}: {message}", "Alex", "", "", "w", "hi", false));
-        assertTrue(ChatFormat.DEFAULT.contains("{clan}"));
+        assertTrue(ChatFormat.DEFAULT.contains("{team}"));
+        assertEquals("§3[WLF] §fAlex§r: hi", ChatFormat.render("&3{team}&f{name}: {message}", "Alex", "", "WLF", "w", "hi", false));
     }
 }

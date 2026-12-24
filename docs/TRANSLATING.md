@@ -1,26 +1,65 @@
-# Languages and your own wording
+# Translate Cubora
 
-`/settings set language.enabled on` shows Cubora's Minecraft texts in the language each player chose in their game. German, Spanish and French ship with the plugin and cover the texts that players see most; everything else stays English. They were written without a native speaker checking them, so corrections are welcome. Discord replies and the console are English.
+Cubora comes in English. Every language is one folder in [`translations/`](../translations), and adding a language is adding a folder. Nobody has to touch the code.
 
-| Setting | What it does |
-|---|---|
-| `language.follow-client` | Off = everyone gets `language.default` |
-| `language.default` | For players whose language is missing |
-| `language.prefix` | What stands before messages, with `&` colours |
+| File | What it translates | Lines |
+|---|---|---|
+| `launcher.yml` | The desktop launcher and its widget | about 1,500 |
+| `minecraft.yml` | What players and staff read in the game | about 3,000 |
+| `discord.yml` | What the bot writes on Discord | about 2,600 |
 
-## Change a text
+**You don't have to do it all.** A line you leave as `""` stays in English. A few hundred lines are a good first pull request, and the next person can continue.
+
+## Translate with only a web browser
+
+You need a free account on [github.com](https://github.com/signup). Nothing to install.
+
+1. **Say which language you take**, so two people don't do the same one: open a ticket on the [Cubora Discord](https://discord.gg/YEbB3juR5r).
+2. **Find your language code**: `hu` Hungarian, `de` German, `es` Spanish, `fr` French, `pl` Polish, `pt_br` Brazilian Portuguese. Use small letters.
+3. **Make your copy of the project**: open [github.com/botikaolife/cubora](https://github.com/botikaolife/cubora), click **Fork** (top right), then **Create fork**.
+4. **Copy the English list**: open [`translations/en/launcher.yml`](../translations/en/launcher.yml) and click the **Copy raw file** button (two squares, above the text).
+5. **Make your file**: go back to your fork (`github.com/YOUR-NAME/cubora`). Click **Add file**, then **Create new file**. In the name box type `translations/hu/launcher.yml`, with your code instead of `hu`. Paste.
+6. **Translate** the right side of the lines. Write your language's own name in the first one:
+   ```yaml
+   "@language": "Magyar"
+   "Continue": "Tovább"
+   "Stop {1}": "{1} leállítása"
+   "Start": ""
+   ```
+7. **Save**: click **Commit changes…**, then **Commit changes** again.
+8. **Send it to us**: at the top of your fork click **Contribute**, then **Open pull request**, then **Create pull request**. Write which language it is. A pull request is a request to take your changes into the project; we read it and add it.
+
+To continue later, open your file in your fork, click the pencil, save, and it joins the same pull request while it is still open. `minecraft.yml` and `discord.yml` go into the same folder in the same way.
+
+Big files can be slow in the browser. You can also **Download raw file**, translate it in any plain text editor (not Word), and put it back with **Add file**, **Upload files** inside your `translations/hu` folder. Save it as UTF-8.
+
+## Rules
+
+- Change only the right side. The left side is the English text and must stay exactly as it is.
+- Keep `{1}`, `{2}` and so on. They become names and numbers. You may move them.
+- Keep commands such as `/home`, and `&a` colour codes.
+- A quote inside a text is written `\"`, and a new line `\n`.
+- Only translate into a language you speak well.
+
+## See it
+
+- **Launcher:** choose your language at the first start, or on the **Launcher** page. A new language is in the list from the next launcher release after it is added.
+- **Minecraft:** `/settings set language.enabled on`. Every player then sees the language of their own game.
+- **Discord:** `/settings set language.discord hu` (empty = `language.default`). The console stays English.
+
+## Your own wording on your server
+
+To change a text only on your server, or to try a translation without building anything:
 
 1. Find it: `/messages find teleport`.
-2. Put it in `plugins/Cubora/lang/en.yml` (or `de.yml` and so on), the original on the left:
+2. Put it in `plugins/Cubora/lang/en.yml` (or `hu.yml` and so on):
    ```yaml
    "You claimed this chunk ({1}). /trust <player> lets friends build.": "&aYours now! &7Friends can build after /trust."
    ```
 3. `/messages reload`. Mistakes are named in the console and only that line is skipped.
 
-`{1}`, `{2}` stand for the parts that change, such as names and amounts. You may move them or leave them out. What players write is never translated or coloured by this.
+What players write is never translated.
 
-## Add a language
+## For developers
 
-Create `plugins/Cubora/lang/<code>.yml`, for example `nl.yml` or `pt_br.yml`. To share it, add it to `plugin/src/main/resources/lang/` and to `LanguageFiles.BUNDLED`.
-
-After changing texts in the source, run `python3 tools/list-messages.py`. A test fails when a translation belongs to a text that no longer exists. A line in your own file that no longer matches after an update is simply not used.
+The text itself is the key, so code is written in English as usual. After changing texts run `python3 tools/list-messages.py` (plugin and bot) and `npm run texts` in `launcher/` (launcher). The launcher translates everything that goes through `h()`; use `raw()` for names and console lines. The bot's texts are translated as they are sent (`DiscordWords`).

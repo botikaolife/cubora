@@ -3,7 +3,7 @@
 /* Setting up a server on this computer: a new one, a copy of one the user already has, or something from a friend. */
 
 const newDraft = () => ({
-  step: 0, found: null, setup: null, shared: null, me: '', name: 'My server', several: null, kinds: {}, games: false, features: new Set(), openCategory: null, root: null, rootFor: null, version: null,
+  step: 0, found: null, setup: null, shared: null, me: '', name: 'My server', several: null, survival: true, kinds: {}, games: false, moderation: null, tour: true, features: new Set(), openCategory: null, root: null, rootFor: null, version: null,
   maxPlayers: 10, difficulty: 'normal', whitelist: true, owner: '', memoryMb: null, token: '', bot: null, eula: false, versions: null, versionsError: null,
 });
 let draft = newDraft();
@@ -16,10 +16,10 @@ const STEPS = {
   found: { title: 'This is what we found', body: foundStep, ready: () => Boolean(draft.name.trim() && draft.version) },
   received: { title: 'This is what you get', body: receivedStep, ready: () => Boolean(draft.name.trim() && draft.version) },
   turns: { title: 'Run this server in turns', body: turnsStep, ready: () => Boolean(draft.me.trim()) },
-  worlds: { title: 'Which game modes?', body: worldsStep, ready: () => draft.games || Object.values(draft.kinds).some(Boolean) },
+  worlds: { title: 'Which game modes?', body: worldsStep, ready: () => draft.survival || pickedKinds().length > 0 },
   features: { title: 'Add what you like', body: featuresStep, next: () => (draft.features.size ? 'Next' : 'Keep it plain') },
-  players: { title: 'Who plays?', body: playersStep, ready: () => !nameIsBad(draft.owner) && !playersIsBad(draft.maxPlayers) },
-  bot: { title: 'Do you want a Discord bot?', body: botStep, next: () => (draft.bot || draft.token ? 'Next' : 'Skip for now') },
+  players: { title: 'Who plays?', body: playersStep, ready: () => !nameIsBad(draft.owner) && !playersIsBad(draft.maxPlayers) && (Boolean(draft.setup) || draft.moderation !== null) },
+  bot: { title: 'Do you want a Discord bot?', body: botStep, next: () => (draft.bot ? 'Next' : draft.token ? 'Check the token' : 'Skip for now') },
   finish: { title: 'Ready to install', body: finishStep, ready: () => draft.eula && Boolean(draft.version), next: () => 'Install' },
 };
 
@@ -32,6 +32,14 @@ function startSetup(found = null) {
   loadVersions();
   go('setup');
 }
+
+/** Newer versions that Paper has not finished: shown crossed out, so nobody wonders where they are. */
+function unfinishedVersions() {
+  const possible = possibleVersions();
+  return (draft.versions?.early || []).filter((one) => !possible.includes(one));
+}
+
+const crossedOut = (text) => [...text].map((letter) => `${letter}\u0336`).join('');
 
 /** With the setup of a friend, as the main process read it. */
 function startFromSetup(setup) {
@@ -94,7 +102,7 @@ function refreshNext() {
   const button = $('next');
   if (!button) return;
   button.disabled = step.ready ? !step.ready() : false;
-  button.textContent = step.next?.() || 'Next';
+  button.textContent = t(step.next?.() || 'Next');
 }
 
 const change = (values) => { Object.assign(draft, values); refreshNext(); };
@@ -109,7 +117,10 @@ function versionField(help) {
   return field('Minecraft version',
     versions && possible.length
       ? select({ id: 'version', value: draft.version, onchange: (e) => change({ version: e.target.value }),
-        options: possible.map((v) => [v, v === draft.found?.version ? `${v} (as before)` : v === versions.recommended ? `${v} (recommended)` : versions.early.includes(v) ? `${v} (Paper still unfinished)` : v]) })
+        options: [
+          ...unfinishedVersions().map((v) => [v, `${crossedOut(v)}  (Paper does not support it yet)`, true]),
+          ...possible.map((v) => [v, v === draft.found?.version ? `${v} (as before)` : v === versions.recommended ? `${v} (recommended)` : versions.early.includes(v) ? `${v} (Paper still unfinished)` : v]),
+        ] })
       : versions ? h('span.problem', `Paper has no version yet that can open worlds from Minecraft ${draft.found.version}.`)
         : versionsError ? h('span', `${versionsError} `, h('button.link', { type: 'button', onclick: () => { loadVersions(); render(); } }, 'Try again'))
           : h('span', 'Looking up versions…'),
@@ -123,7 +134,7 @@ function shapeStep() {
   return h('div.form',
     h('div.choices', { role: 'radiogroup', 'aria-label': 'One world or a lobby with game modes' },
       choice(false, 'One survival world', 'Everyone joins straight into normal Minecraft, like a world you play with friends. Pick this if you are not sure.'),
-      choice(true, 'Lobby with game modes', 'Players arrive in a lobby and choose: survival, Skyblock, Lifesteal and more. You pick which ones next.')),
+      choice(true, 'Game modes', 'Survival, Skyblock, Lifesteal and more, one of them or several with a lobby to choose from. You pick next.')),
     nameField(`What your friends see in their server list. Up to ${NAME_MAX} letters.`),
     versionField('Everyone who joins needs the same version in their Minecraft launcher.'),
     h('p.small', 'Not final: you can add game modes and worlds later too.'));
@@ -173,27 +184,38 @@ function turnsStep() {
     field('Your name', h('input', { id: 'me', value: draft.me, maxLength: 30, oninput: (e) => change({ me: e.target.value }) }), 'Your friends see it when you run the server.'));
 }
 
+/* These are one survival world with one switch more, so alone they need neither a lobby nor a world of their own. */
+const SURVIVAL_MODES = { lifesteal: 'hearts', hardcore: 'hardcore', factions: 'factions' };
+
+const pickedKinds = () => (draft.several ? app.state.worldKinds.filter((kind) => draft.kinds[kind.id]) : []);
+
+/** The feature to switch on when such a mode is the only thing chosen; null when there is more than that. */
+function onlyMode() {
+  const kinds = pickedKinds();
+  return !draft.survival && !draft.games && kinds.length === 1 ? SURVIVAL_MODES[kinds[0].id] || null : null;
+}
+
 function worldsStep() {
-  const { worldKinds } = app.state;
-  const fixed = (name, text) => h('div.line', h('div', h('strong', name), h('p.help', text)), h('span.tag', 'always'));
+  const choice = (id, name, text, checked, onchange) => h('div.line', h('div', h('strong', name), h('p.help', text)),
+    toggle({ id, checked, label: name, onchange: (e) => { onchange(e.target.checked); render(); } }));
+  const nothing = !draft.survival && !pickedKinds().length;
   return h('div.form',
     h('div.panel.lines',
-      fixed('Survival', 'Normal Minecraft survival.'),
-      fixed('Lobby', 'A village where everyone arrives and walks to the world they want. It is built for you.')),
-    h('div.panel.lines',
+      choice('survival', 'Survival', 'Normal Minecraft survival.', draft.survival, (on) => { draft.survival = on; }),
       // A second survival world is for later, on the Worlds page.
-      worldKinds.filter((kind) => kind.id !== 'survival').map((kind) => h('div.line', h('div', h('strong', kind.name), h('p.help', kind.text)),
-        toggle({ id: `kind-${kind.id}`, checked: Boolean(draft.kinds[kind.id]), label: kind.name, onchange: (e) => { draft.kinds[kind.id] = e.target.checked; render(); } }))),
-      h('div.line', h('div', h('strong', 'Minigames'), h('p.help', 'Arenas for duels, spleef and more, which players enter from the lobby.')),
-        toggle({ id: 'games', checked: draft.games, label: 'Minigames', onchange: (e) => { draft.games = e.target.checked; render(); } }))),
+      app.state.worldKinds.filter((kind) => kind.id !== 'survival').map((kind) => choice(`kind-${kind.id}`, kind.name, kind.text, Boolean(draft.kinds[kind.id]), (on) => { draft.kinds[kind.id] = on; })),
+      choice('games', 'Minigames and duels', 'Arenas for duels, spleef and more.', draft.games, (on) => { draft.games = on; })),
+    h('p.small', nothing ? (draft.games ? 'Minigames need a world next to them: choose at least one.' : 'Choose at least one.')
+      : onlyMode() || (draft.survival && !pickedKinds().length && !draft.games) ? 'Only this one: players join straight into it, without a lobby.'
+        : 'A lobby is built for you, where everyone arrives and walks to what they want to play.'),
     h('p.small', 'Every world has its own items, rules and features. You change them later on the Worlds page.'));
 }
 
-/* Which features the setup offers: those that work with a switch alone and are not worlds of their own. */
+/* Which features the setup offers: those that work with a switch alone and are not worlds of their own, as Factions is. */
 function offered() {
   return app.state.categories.filter((category) => !category.advanced && !category.bot).map((category) => ({
     ...category,
-    features: category.features.filter((feature) => !feature.later && !(draft.several && ['hearts', 'hardcore', 'arenas'].includes(feature.id))),
+    features: category.features.filter((feature) => !feature.later && feature.id !== 'factions' && !(draft.several && ['hearts', 'hardcore', 'arenas'].includes(feature.id))),
   })).filter((category) => category.features.length);
 }
 
@@ -212,7 +234,7 @@ function choose(id, on) {
 
 function featuresStep() {
   return h('div.form',
-    h('p.lead', draft.several ? 'Without these, the survival world is plain Minecraft.' : 'Your server starts as plain Minecraft. Switch on a whole group, or open it and choose one by one.'),
+    h('p.lead', draft.several ? 'Without these, your worlds play as usual.' : 'Your server starts as plain Minecraft. Switch on a whole group, or open it and choose one by one.'),
     h('div.modules', offered().map(categoryRow)),
     h('p.small', 'Everything can be switched on or off later.'));
 }
@@ -229,7 +251,7 @@ function categoryRow(category) {
       onchange: (e) => { const on = e.target.checked; ids.forEach((id) => choose(id, on)); render(); } });
     all.indeterminate = chosen.length > 0 && chosen.length < ids.length;
   }
-  return h('article.module',
+  return h('article.module', { className: category.highlight ? 'module highlight' : 'module' },
     h('div.line',
       h('button.expand', { id: `category-${category.id}`, 'aria-expanded': String(open), onclick: () => { draft.openCategory = open ? null : category.id; render(); } },
         h('strong', category.name), chosen.length > 0 && h('span.tag.on', `${chosen.length} of ${ids.length} on`), h('span.help', category.text)),
@@ -246,13 +268,16 @@ const NAME_PROBLEM = 'A Minecraft name has only letters, numbers and _, without 
 const nameIsBad = (name) => Boolean(name.trim()) && !PLAYER_NAME.test(name.trim());
 
 // The same limits as SERVER_SETTINGS in the main process.
-const MAX_PLAYERS = 500;
+const MAX_PLAYERS = 1_000_000;
 const playersIsBad = (value) => !(Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= MAX_PLAYERS);
 
 function playersStep() {
   const bad = nameIsBad(draft.owner);
   const problem = h('span.problem', { id: 'owner-problem', hidden: !bad }, NAME_PROBLEM);
   const tooMany = h('span.problem', { id: 'max-problem', hidden: !playersIsBad(draft.maxPlayers) }, `Enter a whole number from 1 to ${MAX_PLAYERS}.`);
+  const { memory } = app.state;
+  const crowded = () => !playersIsBad(draft.maxPlayers) && Number(draft.maxPlayers) > memory.capacity;
+  const warning = h('p.hint.warn', { id: 'max-warning', hidden: !crowded() }, `You can, but that is more than this computer is likely to manage. Expect lag above about ${memory.capacity} players.`);
   return h('div.form',
     field('Your Minecraft name (the one you play with)', h('input', {
       id: 'owner', value: draft.owner, maxLength: 17, placeholder: 'Optional, for example Alex_123', 'aria-invalid': bad ? 'true' : undefined,
@@ -268,20 +293,42 @@ function playersStep() {
       oninput: (e) => {
         change({ maxPlayers: e.target.value });
         tooMany.hidden = !playersIsBad(draft.maxPlayers);
+        warning.hidden = !crowded();
         e.target.setAttribute('aria-invalid', String(playersIsBad(draft.maxPlayers)));
       },
-    }), 'A home computer is usually fine with up to about 20.'),
+    }), `This computer (${gigabytes(Math.round(memory.total / 512) * 512)} of memory) should manage about ${memory.capacity} at once. A rough guess.`),
     tooMany,
+    warning,
     field('Difficulty', select({ id: 'difficulty', value: draft.difficulty, options: ['peaceful', 'easy', 'normal', 'hard'], onchange: (e) => change({ difficulty: e.target.value }) })),
     h('div.line', h('div', h('strong', 'Only people I allow can join'), h('p.help', 'Recommended. You add your friends by name on the Players page.')),
-      toggle({ id: 'whitelist', checked: draft.whitelist, label: 'Only people I allow can join', onchange: (e) => change({ whitelist: e.target.checked }) })));
+      toggle({ id: 'whitelist', checked: draft.whitelist, label: 'Only people I allow can join', onchange: (e) => change({ whitelist: e.target.checked }) })),
+    !draft.setup && moderationQuestion());
+}
+
+function moderationQuestion() {
+  const choice = (moderation, title, text) => h('button.choice', {
+    type: 'button', id: moderation ? 'moderation-yes' : 'moderation-no', role: 'radio', 'aria-checked': String(draft.moderation === moderation),
+    onclick: () => { draft.moderation = moderation; render(); },
+  }, h('strong', title), h('span', text));
+  return h('div', h('strong', 'Do you want moderation?'),
+    h('div.choices', { role: 'radiogroup', 'aria-label': 'Do you want moderation?' },
+      choice(true, 'Yes', 'Mute and warn, a chat filter, reports from players, and AutoMod for Discord. Good when strangers can join.'),
+      choice(false, 'No', 'Just friends. You can switch it on later on the Features page.')));
 }
 
 function botStep() {
   return h('div',
-    h('p', 'The bot connects your server with your Discord: chat in both directions, moderation, tickets, giveaways and more. You can also do this later.'),
+    h('p', 'A bot is a helper in your Discord server. What it does for you:'),
+    h('ul',
+      h('li', 'One chat: what is written in Minecraft shows in Discord, and the other way round.'),
+      h('li', 'Your Discord shows who is playing and the address to join.'),
+      h('li', 'Tickets, moderation, giveaways and more.')),
+    h('p', 'You can also do this later.'),
     draft.bot
-      ? h('p.good', `Connected to ${draft.bot.name}. You invite it to your Discord after the installation.`)
+      ? h('div',
+        h('p.good', `The token works: your bot is ${draft.bot.name}.`),
+        h('p', 'Now invite it to your Discord server: press the button, choose your server and confirm.'),
+        h('div.row', h('button.primary', { type: 'button', id: 'invite-bot', onclick: (event) => act(event, () => call('inviteSetupBot')) }, 'Invite the bot')))
       : botSteps(draft.token, (token) => change({ token })));
 }
 
@@ -300,16 +347,20 @@ function finishStep() {
     memoryField(draft.memoryMb, (value) => { draft.memoryMb = value; draft.memoryChosen = true; }, draft.maxPlayers),
     h('label.agree', h('input', { id: 'eula', type: 'checkbox', checked: draft.eula, onchange: (e) => change({ eula: e.target.checked }) }),
       h('span', 'I have read the ', link('eula', 'Minecraft End User License Agreement'), ' and agree to it. Mojang requires this from everyone who runs a server.')),
+    h('label.agree', h('input', { id: 'tour', type: 'checkbox', checked: draft.tour, onchange: (e) => change({ tour: e.target.checked }) }),
+      h('span', 'Afterwards, walk me through all the settings (recommended).')),
     h('p.small', 'The launcher downloads Paper from papermc.io and, if this computer has no fitting Java, Eclipse Temurin from adoptium.net (or Azul Zulu from azul.com).'));
 }
 
-const chosenKinds = () => (draft.several ? app.state.worldKinds.filter((kind) => draft.kinds[kind.id]) : []);
+const chosenKinds = () => (onlyMode() ? [] : pickedKinds());
 
 function summary() {
   if (draft.shared) return `${draft.name}, Minecraft ${draft.version}, shared with your friends.`;
   if (draft.setup) return `${draft.name}, Minecraft ${draft.version}, set up like your friend’s server.`;
   if (draft.found) return `A copy of ${draft.name} with Minecraft ${draft.version}.`;
-  const worlds = draft.several ? ['Survival', ...chosenKinds().map((kind) => kind.name), draft.games && 'Minigames', 'a lobby'].filter(Boolean).join(', ') : 'one survival world';
+  const only = onlyMode();
+  const worlds = only ? `${app.state.worldKinds.find((kind) => SURVIVAL_MODES[kind.id] === only).name} only`
+    : draft.several && (chosenKinds().length || draft.games) ? [draft.survival && 'Survival', ...chosenKinds().map((kind) => kind.name), draft.games && 'Minigames', 'a lobby'].filter(Boolean).join(', ') : 'one survival world';
   const { size: count } = draft.features;
   return `${draft.name}, Minecraft ${draft.version}: ${worlds}, ${count ? `${count} ${count === 1 ? 'extra' : 'extras'}` : 'no extras'}.`;
 }
@@ -324,6 +375,8 @@ async function next(event) {
     draft.bot = result.bot;
     draft.token = '';
     if (result.missing.length) notice('warn', `Still switched off on the Bot page: ${result.missing.join(', ')}. The bot can not start without it.`);
+    // Stays here, so that the bot gets invited.
+    return render(true);
   }
   draft.step++;
   clearProblems();
@@ -332,15 +385,20 @@ async function next(event) {
 
 async function install(event) {
   const { root, version, memoryMb, name, maxPlayers, difficulty, whitelist, owner, eula, found, features, several, setup, shared, me } = draft;
+  const only = onlyMode();
   const options = {
     root, version, memoryMb, name, maxPlayers, difficulty, whitelist, owner, eula, from: found?.from, games: several && draft.games,
-    worlds: chosenKinds().map((kind) => ({ kind: kind.id, name: kind.name })), features: [...features],
+    moderation: found || setup || shared ? undefined : draft.moderation, closeMain: Boolean(several && !draft.survival && !only),
+    // A lone mode is chosen first, so that it wins over a feature that does not go with it.
+    worlds: chosenKinds().map((kind) => ({ kind: kind.id, name: kind.name })), features: only ? [only, ...features] : [...features],
     setup: setup || undefined, shared: shared ? { place: shared.place, me } : undefined,
   };
   if (!(await act(event, async () => { await call('install', options); app.state = await call('state'); return true; }))) return;
   Object.assign(app, { values: {}, heads: {}, history: [], historyAt: 0 });
+  const { tour } = draft;
   draft = newDraft();
-  go('home');
+  if (tour) startTour();
+  else go('home');
   notice('ok', 'Everything is installed. Press Start.');
 }
 

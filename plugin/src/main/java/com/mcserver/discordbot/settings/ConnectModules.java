@@ -44,7 +44,8 @@ public final class ConnectModules {
         bool(r, "api.events", true, "Tells other plugins about links, punishments, claims, matches and more.");
 
         module(r, "language", "Languages", "Texts in the language of each player's game, and your own wording: /messages.", false);
-        text(r, "language.default", "en", 6, "Language for players whose own is missing, such as en, de, es or fr.");
+        text(r, "language.default", "en", 6, "Language for players whose own is missing, such as en, hu or pt_br.");
+        text(r, "language.discord", "", 6, "Language the bot writes on Discord. Empty = the same as language.default.");
         bool(r, "language.follow-client", true, "Uses the language each player chose in Minecraft. Off = the same for all.");
         text(r, "language.prefix", "&8[&bCubora&8] ", 40, "What stands before Cubora's messages; & colours.");
 

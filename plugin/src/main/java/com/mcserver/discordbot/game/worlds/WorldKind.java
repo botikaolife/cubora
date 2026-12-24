@@ -10,20 +10,24 @@ public enum WorldKind {
     SURVIVAL("Survival", "An ordinary Minecraft world with its own Nether and End", "villager", "GRASS_BLOCK", null, false, true, Set.of(), Map.of()),
     LIFESTEAL("Lifesteal", "Survival where every kill takes a heart", "vindicator", "REDSTONE", "hearts", false, true, Set.of("claims", "backpacks"), Map.of("pvp", "on")),
     HARDCORE("Hardcore", "Survival with only a few lives", "wither_skeleton", "WITHER_SKELETON_SKULL", "hardcore", false, true,
-            Set.of("homes", "rtp", "backpacks", "economy", "kits", "rewards"), Map.of("difficulty", "hard")),
+            Set.of("homes", "rtp", "backpacks", "economy", "kits", "rewards", "quests", "crates"), Map.of("difficulty", "hard")),
     CREATIVE("Creative", "Flat land where everyone builds freely", "sheep", "BRICKS", null, true, false,
-            Set.of("economy", "claims", "protection", "achievements", "kits", "rewards"), Map.of("pvp", "off", "monsters", "off", "mob-damage", "off", "always-day", "on", "clear-weather", "on")),
+            Set.of("economy", "claims", "protection", "achievements", "kits", "rewards", "quests", "crates"), Map.of("pvp", "off", "monsters", "off", "mob-damage", "off", "always-day", "on", "clear-weather", "on")),
     PLOTS("Plots", "Creative building on a plot of your own", "sheep", "BRICKS", "plots", true, false,
-            Set.of("economy", "claims", "protection", "achievements", "kits", "rewards"), Map.of("pvp", "off", "monsters", "off", "mob-damage", "off", "always-day", "on", "clear-weather", "on")),
+            Set.of("economy", "claims", "protection", "achievements", "kits", "rewards", "quests", "crates"), Map.of("pvp", "off", "monsters", "off", "mob-damage", "off", "always-day", "on", "clear-weather", "on")),
     SKYBLOCK("Skyblock", "Grow an island in the sky", "turtle", "OAK_SAPLING", "islands", false, false,
             Set.of("economy", "claims", "protection", "rtp", "backpacks", "kits", "rewards"), Map.of("islands", "together")),
-    FUN("Challenges", "Survival with a funny twist, such as being ten times smaller", "parrot", "SLIME_BLOCK", "twists", false, true,
+    FUN("Chaos Modes", "Survival with a funny twist, such as being ten times smaller", "parrot", "SLIME_BLOCK", "twists", false, true,
             Set.of("economy", "claims", "protection", "kits", "rewards"), Map.of("twist", "random")),
     MANHUNT("Manhunt", "Kill the dragon while the others hunt you", "pillager", "COMPASS", "manhunt", false, true,
-            Set.of("homes", "warps", "tpa", "rtp", "economy", "trade", "kits", "claims", "protection", "rewards", "achievements"), Map.of("pvp", "on", "keep-inventory", "off"));
+            Set.of("homes", "warps", "tpa", "rtp", "economy", "trade", "kits", "claims", "protection", "rewards", "achievements"), Map.of("pvp", "on", "keep-inventory", "off")),
+    FACTIONS("Factions", "Groups claim land and fight over it", "iron_golem", "IRON_SWORD", "factions", false, true,
+            Set.of("claims"), Map.of("pvp", "on")),
+    ONEBLOCK("One Block", "One block in the sky that comes back when you break it", "turtle", "GRASS_BLOCK", "oneblock", false, false,
+            Set.of("claims", "protection", "rtp"), Map.of());
 
     /** Modules that make a mode of their own: in a new world only the one its kind needs is on. */
-    static final Set<String> MODES = Set.of("hearts", "hardcore", "factions", "roleplay", "twists");
+    static final Set<String> MODES = Set.of("hearts", "hardcore", "factions", "roleplay", "twists", "oneblock");
     /** Where items are free these would turn them into money, or carry them into another world. */
     static final Set<String> NOT_WITH_FREE_ITEMS = Set.of("shop", "chestshops", "auction", "banknotes", "backpacks", "crates", "hearts", "hardcore");
 
@@ -63,7 +67,7 @@ public enum WorldKind {
 
     /** Kinds of which a server has one at most. */
     boolean single() {
-        return !many() || this == MANHUNT;
+        return !many() || this == MANHUNT || this == FACTIONS;
     }
 
     /** Items here cost nothing or are wiped, so they never leave, also when worlds share their items. */

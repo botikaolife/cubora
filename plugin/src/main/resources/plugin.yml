@@ -247,20 +247,6 @@ commands:
     description: "Wear the item in your hand"
     usage: "/hat"
     permission: cubora.adminutils.hat
-  workbench:
-    description: "Open a crafting table"
-    usage: "/workbench"
-    aliases: [craft, wb]
-    permission: cubora.adminutils.workbench
-  anvil:
-    description: "Open an anvil"
-    usage: "/anvil"
-    permission: cubora.adminutils.anvil
-  enderchest:
-    description: "Open your ender chest, or another player's"
-    usage: "/enderchest [player]"
-    aliases: [ec]
-    permission: cubora.adminutils.enderchest
   invsee:
     description: "Look into an online player's inventory"
     usage: "/invsee <player>"
@@ -466,11 +452,42 @@ commands:
     description: "Discord events: see what is planned and answer"
     usage: "/events [going|maybe|no <number>]"
     permission: cubora.events
-  backpack:
-    description: "Open your backpack"
-    usage: "/backpack"
-    aliases: [bp]
-    permission: cubora.backpack
+  enderchest:
+    description: "Open your double ender chest; operators add a name to see another player's"
+    usage: "/enderchest [2|player]"
+    aliases: [ec, backpack, bp]
+  workbench:
+    description: "Open a crafting table"
+    usage: "/craft"
+    aliases: [craft, wb]
+  anvil:
+    description: "Open an anvil"
+    usage: "/anvil"
+  smithing:
+    description: "Open a smithing table"
+    usage: "/smithing"
+    aliases: [smith]
+    permission: cubora.workstations
+  stonecutter:
+    description: "Open a stonecutter"
+    usage: "/stonecutter"
+    permission: cubora.workstations
+  loom:
+    description: "Open a loom"
+    usage: "/loom"
+    permission: cubora.workstations
+  cartography:
+    description: "Open a cartography table"
+    usage: "/cartography"
+    permission: cubora.workstations
+  grindstone:
+    description: "Open a grindstone"
+    usage: "/grindstone"
+    permission: cubora.workstations
+  panel:
+    description: "Show or hide the panel at the side of your screen"
+    usage: "/panel"
+    permission: cubora.panel
   profiles:
     description: "Look at, preview, apply and undo server profiles"
     usage: "/profiles [list | preview <id> | apply <id> | status | undo | help]"
@@ -542,10 +559,10 @@ commands:
     usage: "/party [menu | invite <player> | join <player> | leave | chat [message] | tp <member> | summon | come | kick | leader | disband | privacy]"
     aliases: [parties]
     permission: cubora.parties
-  clan:
-    description: "Clans: members, homes, bank, levels and leaderboards"
-    usage: "/clan [menu | create <name> [tag] | join <clan> | info [clan] | top | chat [message] | home | bank | help]"
-    aliases: [clans, guild]
+  team:
+    description: "Teams: members, homes, bank, levels and leaderboards"
+    usage: "/team [menu | create <name> [tag] | join <clan> | info [clan] | top | chat [message] | home | bank | help]"
+    aliases: [clan, clans, teams, guild]
     permission: cubora.clans
   group:
     description: "Your permission groups; staff make groups and give them, also for a limited time"
@@ -812,6 +829,9 @@ permissions:
       cubora.crates.admin: true
       cubora.backpack: true
       cubora.backpack.large: true
+      cubora.workstations: true
+      cubora.panel: true
+      cubora.combatlog.bypass: true
       cubora.profiles: true
       cubora.worldrules: true
       cubora.hearts: true
@@ -1288,10 +1308,19 @@ permissions:
     description: "Give crate keys"
     default: op
   cubora.backpack:
-    description: "Use a backpack"
+    description: "Use the double ender chest"
     default: true
+  cubora.workstations:
+    description: "Open workstations by command"
+    default: true
+  cubora.panel:
+    description: "Hide or show the on-screen panel"
+    default: true
+  cubora.combatlog.bypass:
+    description: "Leave or teleport in the middle of a fight"
+    default: op
   cubora.backpack.large:
-    description: "A 54-slot backpack"
+    description: "A second ender chest page"
     default: op
   cubora.profiles:
     description: "Look at, edit, apply and undo server profiles"
@@ -1366,10 +1395,10 @@ permissions:
     description: "Start and join parties"
     default: true
   cubora.clans:
-    description: "Join and run a clan"
+    description: "Join and run a team"
     default: true
   cubora.clans.admin:
-    description: "Disband, restore and rename clans, and set their leader"
+    description: "Disband, restore and rename teams, and set their leader"
     default: op
   cubora.groups:
     description: "See your own permission groups"

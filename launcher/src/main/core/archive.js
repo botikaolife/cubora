@@ -13,6 +13,7 @@ const { pipeline } = require('node:stream/promises');
 const yauzl = require('yauzl');
 const yazl = require('yazl');
 const backups = require('./backups');
+const bedrock = require('./bedrock');
 const importing = require('./importing');
 const oldName = require('./old-name');
 const properties = require('./properties');
@@ -47,6 +48,7 @@ function configToken(serverDir) {
 /** The new text of a file that holds a secret, or null when it can go in as it is. */
 function cleaned(inner, file) {
   if (oldName.renamed(inner) === CONFIG) return fs.readFileSync(file, 'utf8').replace(TOKEN, `$1"${NO_TOKEN}"`);
+  if (inner === bedrock.CONFIG) return bedrock.withoutToken(fs.readFileSync(file, 'utf8'));
   if (inner !== 'server.properties') return null;
   const values = properties.read(file);
   const changes = Object.fromEntries(PASSWORDS.filter((key) => values[key]).map((key) => [key, '']));

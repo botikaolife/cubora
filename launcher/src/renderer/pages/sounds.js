@@ -79,7 +79,10 @@ async function record() {
   setStudio({ phase: 'asking', samples: null });
   let stream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
+    const audio = { echoCancellation: false, noiseSuppression: true, autoGainControl: true };
+    if (app.values.mic) audio.deviceId = { ideal: app.values.mic }; // gone since then: the usual one
+    stream = await navigator.mediaDevices.getUserMedia({ audio });
+    await findMicrophones(); // their names are only told once the microphone may be used
   } catch (error) {
     notice('error', MICROPHONE_PROBLEMS[error.name] || `The microphone does not work: ${error.message}`);
     setStudio({ phase: 'idle' });
@@ -99,7 +102,7 @@ async function record() {
     if (!wanted || Date.now() - started > RECORD_SECONDS * 1000) { recorder.stop(); return; }
     analyser.getFloatTimeDomainData(wave);
     if ($('sound-level')) $('sound-level').value = Math.max(...wave.map(Math.abs));
-    if ($('sound-time')) $('sound-time').textContent = `${Math.floor((Date.now() - started) / 1000)} of ${RECORD_SECONDS} seconds`;
+    if ($('sound-time')) $('sound-time').textContent = t(`${Math.floor((Date.now() - started) / 1000)} of ${RECORD_SECONDS} seconds`);
   }, 80);
   recorder.ondataavailable = (event) => parts.push(event.data);
   recorder.onstop = async () => {
@@ -111,6 +114,27 @@ async function record() {
   };
   recorder.start();
   setStudio({ phase: 'recording', stop: () => { if (recorder.state === 'recording') recorder.stop(); } });
+}
+
+async function findMicrophones() {
+  const found = await navigator.mediaDevices?.enumerateDevices().catch(() => []) || [];
+  studio.mics = found.filter((one) => one.kind === 'audioinput' && one.label && one.deviceId !== 'default').map((one) => [one.deviceId, one.label]);
+}
+
+/** Somebody typed /sounds record in the game on this computer's server. */
+function recordAsked(id) {
+  hush();
+  app.values.voice = '';
+  const known = allSounds().some((sound) => sound.id === id);
+  if (studio.phase !== 'recording') Object.assign(studio, { id: known ? id : null, phase: 'idle', samples: null });
+  go('sounds');
+  // The game's own sound first, so that whoever records knows what to copy.
+  const { server } = app.state;
+  if (studio.phase === 'idle' && server.state === 'running' && server.players.length > 0) {
+    if (!studio.id) studio.id = nextSound();
+    call('playForAll', studio.id).catch(() => {}); // the button under Record plays it again
+  }
+  findMicrophones().then(() => render());
 }
 
 async function useSoundFile(event) {
@@ -158,6 +182,11 @@ function studioPanel(sound) {
     h('h2', sound.name),
     h('p.lead', sound.hint),
     controls,
+    phase !== 'recording' && h('div.row',
+      h('label.help', { for: 'sound-mic' }, 'Microphone'),
+      select({ id: 'sound-mic', value: app.values.mic || '', options: [['', 'The usual one'], ...(studio.mics || [])], onchange: (e) => { app.values.mic = e.target.value; } }),
+      app.state.server.state === 'running' && app.state.server.players.length > 0
+        && h('button.small', { id: 'sound-original', title: 'Everyone in the game hears it once', onclick: (event) => act(event, () => call('playForAll', sound.id)) }, 'Hear it in the game first')),
     h('p.help', phase === 'ready' ? 'The silence at both ends is cut off, and it is as loud as the other sounds of the game.'
       : number ? `There ${number === 1 ? 'is one recording' : `are ${number} recordings`} already. The game picks one by chance each time.` : 'Up to 10 seconds. Short sounds work best.'));
 }
@@ -165,6 +194,7 @@ function studioPanel(sound) {
 function soundsPage() {
   const { sounds, server, features } = app.state;
   const all = offeredSounds();
+  if (!studio.mics) findMicrophones().then(() => studio.mics.length && render());
   if (!all.some((sound) => sound.id === studio.id)) studio.id = nextSound();
   const chosen = all.find((sound) => sound.id === studio.id);
   const done = all.filter((sound) => takesOf(sound.id).length).length;

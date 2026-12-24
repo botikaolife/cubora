@@ -5,7 +5,7 @@
 function serversPage() {
   return h('section.servers', head('Your servers', h('button.primary', { id: 'add', onclick: () => go('add') }, 'Add a server')),
     app.state.servers.map((one) => h('button.choice.server', { id: `server-${one.id}`, onclick: (event) => openServer(one.id, event) },
-      h('span', h('strong', one.name), h('span', `Minecraft ${one.minecraft}`), h('span.small', one.root)),
+      h('span', h('strong', raw(one.name)), h('span', `Minecraft ${one.minecraft}`), h('span.small', raw(one.root))),
       h('span', { className: `state ${one.state}` }, h('i.dot'), STATES[one.state],
         one.state === 'running' && ` · ${one.players === 1 ? '1 player' : `${one.players} players`}`))),
     h('p.small', 'Servers that are on keep running while you look at another one.'),

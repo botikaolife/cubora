@@ -32,7 +32,7 @@ to everyone, whatever they may do.
 | `cubora.auction.sell` | List items on the auction house |  |
 | `cubora.back` | Use /back | `/back` |
 | `cubora.back.death` | /back also returns to the place you died |  |
-| `cubora.backpack` | Use a backpack | `/backpack` |
+| `cubora.backpack` | Use the double ender chest |  |
 | `cubora.balance` | Check your balance and history, see /baltop | `/balance` `/baltop` `/transactions` |
 | `cubora.balance.others` | Check other players' balances |  |
 | `cubora.bank` | Use the bank | `/bank` |
@@ -45,7 +45,7 @@ to everyone, whatever they may do.
 | `cubora.chestshops` | Buy from and sell to chest shops | `/chestshop` |
 | `cubora.chestshops.create` | Make chest shops |  |
 | `cubora.claims` | Claim land and manage your claims | `/claim` `/unclaim` `/trust` `/untrust` `/claims` `/claimflag` |
-| `cubora.clans` | Join and run a clan | `/clan` |
+| `cubora.clans` | Join and run a team | `/team` |
 | `cubora.crates` | See crates, odds and keys | `/crate` |
 | `cubora.crates.open` | Open crates |  |
 | `cubora.daily` | Claim the daily reward | `/daily` |
@@ -72,6 +72,7 @@ to everyone, whatever they may do.
 | `cubora.menus` | Open custom menus | `/menu` |
 | `cubora.mines` | Use mines, /rankup and /prestige | `/mine` `/rankup` `/prestige` |
 | `cubora.mydata` | See, copy or ask to delete your own data | `/mydata` |
+| `cubora.panel` | Hide or show the on-screen panel | `/panel` |
 | `cubora.parties` | Start and join parties | `/party` |
 | `cubora.pay` | Use /pay | `/pay` |
 | `cubora.plots` | Claim and use plots | `/plot` |
@@ -95,6 +96,7 @@ to everyone, whatever they may do.
 | `cubora.twist` | See which funny twist a world has | `/twist` |
 | `cubora.unlink` | Use /unlink to remove your Discord link | `/unlink` |
 | `cubora.warp` | Use /warp and /warps | `/warp` `/warps` |
+| `cubora.workstations` | Open workstations by command | `/smithing` `/stonecutter` `/loom` `/cartography` `/grindstone` |
 | `cubora.worlds` | Go to the worlds of the server | `/worlds` |
 
 ## Operators
@@ -104,8 +106,8 @@ to everyone, whatever they may do.
 | `cubora.*` | Everything Cubora offers |  |
 | `cubora.activity` | Use /activity to read a player's activity log | `/activity` |
 | `cubora.admin` | /cubora <reload/check/report> | `/integrations` |
-| `cubora.adminutils.anvil` | Use /anvil | `/anvil` |
-| `cubora.adminutils.enderchest` | Use /enderchest | `/enderchest` |
+| `cubora.adminutils.anvil` | Use /anvil |  |
+| `cubora.adminutils.enderchest` | Use /enderchest |  |
 | `cubora.adminutils.enderchest.others` | Use /enderchest on other players |  |
 | `cubora.adminutils.feed` | Use /feed | `/feed` |
 | `cubora.adminutils.feed.others` | Use /feed on other players |  |
@@ -127,7 +129,7 @@ to everyone, whatever they may do.
 | `cubora.adminutils.speed.others` | Use /speed on other players |  |
 | `cubora.adminutils.tphere` | Use /tphere | `/tphere` |
 | `cubora.adminutils.tpto` | Use /tpto | `/tpto` |
-| `cubora.adminutils.workbench` | Use /workbench | `/workbench` |
+| `cubora.adminutils.workbench` | Use /workbench |  |
 | `cubora.announcements` | Use /announcements to see the automatic announcements or send the next one now | `/announcements` |
 | `cubora.appeals.review` | Review appeals and be told about new ones | `/appeals` |
 | `cubora.arenas.admin` | Build, change, open and delete arenas and stop matches |  |
@@ -136,7 +138,7 @@ to everyone, whatever they may do.
 | `cubora.automation.admin` | Make, change, run and pause automations | `/automation` |
 | `cubora.automation.commands` | Write automations, custom commands and menu items that run commands. Whoever has this can make the console run commands |  |
 | `cubora.automation.notify` | Get messages for staff from automations, and see when one fails |  |
-| `cubora.backpack.large` | A 54-slot backpack |  |
+| `cubora.backpack.large` | A second ender chest page |  |
 | `cubora.backups` | Make, list and check backups | `/backup` |
 | `cubora.backups.restore` | Delete backups and put one back. Whoever has this can replace all of Cubora's data |  |
 | `cubora.ban` | Use /ban and /tempban and see ban notices | `/ban` `/tempban` |
@@ -150,7 +152,8 @@ to everyone, whatever they may do.
 | `cubora.claims.admin` | Remove anyone's claim with /unclaim (audited) |  |
 | `cubora.claims.bypass` | Build and open containers in anyone's claim |  |
 | `cubora.claims.unlimited` | No limit on claimed chunks |  |
-| `cubora.clans.admin` | Disband, restore and rename clans, and set their leader |  |
+| `cubora.clans.admin` | Disband, restore and rename teams, and set their leader |  |
+| `cubora.combatlog.bypass` | Leave or teleport in the middle of a fight |  |
 | `cubora.crates.admin` | Give crate keys |  |
 | `cubora.customcommands.admin` | Make and change custom commands | `/customcommand` |
 | `cubora.datamove` | Bring in homes, warps and money from other plugins and export everyone's. Whoever has this can overwrite balances | `/datamove` |

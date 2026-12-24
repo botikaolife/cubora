@@ -28,4 +28,6 @@ const clash = (a, b) => Boolean(features.get(a)?.clashes?.includes(b) || feature
 const picked = new Set(list.filter((category) => !category.bot).flatMap((category) => category.features).map((feature) => feature.id));
 const knows = (id) => picked.has(id);
 
-module.exports = { knows, list, withNeeds };
+const name = (id) => features.get(id)?.name || id;
+
+module.exports = { knows, list, name, withNeeds };

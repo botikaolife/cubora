@@ -1,7 +1,7 @@
 {
   "name": "cubora-launcher",
   "productName": "Cubora Launcher",
-  "version": "1.0.0-beta.3",
+  "version": "1.0.0-beta.4",
   "private": true,
   "description": "Run your own Minecraft server with friends in a few clicks.",
   "license": "AGPL-3.0-or-later",
@@ -12,9 +12,11 @@
     "start": "electron .",
     "test": "node --test test/*.test.js",
     "plugin": "node tools/copy-plugin.js",
+    "texts": "node tools/list-texts.js",
     "dist": "node tools/copy-plugin.js && electron-builder --publish never"
   },
   "devDependencies": {
+    "acorn": "^8.19.2",
     "electron": "45.8.2",
     "electron-builder": "26.18.0"
   },
@@ -33,6 +35,10 @@
       {
         "from": "../LICENSE",
         "to": "LICENSE"
+      },
+      {
+        "from": "../translations",
+        "to": "translations"
       },
       {
         "from": "../NOTICE.md",
@@ -135,10 +141,16 @@
         "minecord-launcher"
       ]
     },
-    "publish": null
+    "publish": {
+      "provider": "github",
+      "owner": "botikaolife",
+      "repo": "cubora"
+    },
+    "detectUpdateChannel": false
   },
   "desktopName": "cubora-launcher.desktop",
   "dependencies": {
+    "electron-updater": "6.8.11",
     "koffi": "^3.5.1",
     "wasm-media-encoders": "0.7.0",
     "yauzl": "3.4.0",

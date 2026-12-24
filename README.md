@@ -89,7 +89,7 @@ The page **How friends join** in the launcher shows how others reach your server
 
 Everything below is in the download, free, and has its own switch. [The full list](docs/FEATURE_CATALOG.md) says what each feature does and which command it has.
 
-### 🎬 Challenges like in the viral shorts
+### 🎬 Chaos Modes, like in the viral shorts
 
 | | |
 |---|---|
@@ -132,7 +132,7 @@ Mix several in one world, or let chance draw a new one every 20 minutes ([guide]
 - **Ranks** such as VIP or Helper, with colours in chat and rights of their own
 - **Money:** shops, chest shops, auctions, trading, jobs, a bank, bounties
 - **Goals:** daily quests and rewards, achievements, seasons, crates, statistics
-- **Items:** starter kits and backpacks
+- **Items:** starter kits, a double ender chest and workstation commands
 
 ### 🚀 The launcher
 

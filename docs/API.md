@@ -12,7 +12,7 @@ Build Cubora once with `cd plugin && mvn -q install`, then add it as a dependenc
 <dependency>
     <groupId>com.mcserver</groupId>
     <artifactId>cubora</artifactId>
-    <version>1.0.0-beta.3</version>
+    <version>1.0.0-beta.4</version>
     <scope>provided</scope>
 </dependency>
 ```

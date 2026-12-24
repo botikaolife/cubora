@@ -75,7 +75,8 @@ public final class GuildOptions {
             group("bridge", "Shared chat", "The Discord channel that is one conversation with Minecraft.",
                     channel(ChatBridge.SETTING_KEY, "Channel for Minecraft chat", "", Use.POST)),
             group(null, "Joining Minecraft", "Shown in the how-to-join channel and at the top of the channel list. Everyone gets a message when it changes.",
-                    text(SetupService.ADDRESS_KEY, "Server address", "What people type into Minecraft.", "", 100)),
+                    text(SetupService.ADDRESS_KEY, "Server address", "What people type into Minecraft.", "", 100),
+                    on(SetupService.ANSWERS_KEY, "Answer questions about the address", "When someone writes \"ip?\" or \"version?\", the bot replies.", true)),
             group(null, "Welcome and goodbye", "What the bot says when someone comes or goes. {name}, {mention}, {server} and {count} are filled in; \\n starts a new line.",
                     on("welcome.enabled", "Welcome new members", "", false),
                     channel("welcome.channel-id", "Welcome channel", "", Use.POST),
@@ -151,10 +152,10 @@ public final class GuildOptions {
                     on(ModSync.MUTES_TO_DISCORD, "Minecraft mutes count on Discord", "28 days at most.", false),
                     on(ModSync.BANS_TO_MINECRAFT, "Discord bans count in Minecraft", "", false),
                     on(ModSync.MUTES_TO_MINECRAFT, "Discord mutes count in Minecraft", "", false)),
-            group("clansync", "Clans on Discord", "This is started with /clan setup on Discord.",
-                    on(ClanSync.CHAT, "Clan chat goes both ways", "", true),
-                    number(ClanSync.MIN_MEMBERS, "Members a clan needs", "", 2, 1, 500),
-                    on(ClanSync.DELETE, "Delete the channel of a clan that ends", "With all its messages.", false)));
+            group("clansync", "Teams on Discord", "This is started with /team setup on Discord.",
+                    on(ClanSync.CHAT, "Team chat goes both ways", "", true),
+                    number(ClanSync.MIN_MEMBERS, "Members a team needs", "", 2, 1, 500),
+                    on(ClanSync.DELETE, "Delete the channel of a team that ends", "With all its messages.", false)));
 
     private GuildOptions() { }
 

@@ -5,7 +5,7 @@ import com.mcserver.discordbot.game.social.SocialRules;
 /** Pure chat line building, unit tested without a server. */
 public final class ChatFormat {
 
-    public static final String DEFAULT = "&7{rank}&3{clan}&f{name}&7: &f{message}";
+    public static final String DEFAULT = "&7{rank}&3{team}&f{name}&7: &f{message}";
 
     private ChatFormat() { }
 
@@ -18,7 +18,7 @@ public final class ChatFormat {
         return render(format, name, rank, "", world, message, messageColours);
     }
 
-    /** As above, with {@code {clan}}: the clan tag and a space, or nothing. */
+    /** As above, with {@code {team}} (or the older {@code {clan}}): the team tag and a space, or nothing. */
     public static String render(String format, String name, String rank, String clan, String world, String message, boolean messageColours) {
         String f = format == null || format.isBlank() ? DEFAULT : format;
         if (!f.contains("{message}")) f = f + " {message}";
@@ -26,7 +26,7 @@ public final class ChatFormat {
         String clanText = clan == null || clan.isBlank() ? "" : "[" + clan + "] ";
         String rankText = rank == null || rank.isBlank() ? "" : "[" + rank + "] ";
         // Colours in the format first, so a player's text can never turn into a colour code of the format.
-        String coloured = SocialRules.colour(f.replace("{name}", "\u0000N").replace("{rank}", "\u0000R").replace("{clan}", "\u0000C")
+        String coloured = SocialRules.colour(f.replace("{name}", "\u0000N").replace("{rank}", "\u0000R").replace("{team}", "\u0000C").replace("{clan}", "\u0000C")
                 .replace("{world}", "\u0000W").replace("{message}", "\u0000M"));
         return coloured.replace("\u0000N", name + "\u00a7r").replace("\u0000R", rankText).replace("\u0000C", clanText)
                 .replace("\u0000W", world).replace("\u0000M", body);

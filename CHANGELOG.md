@@ -2,8 +2,50 @@
 
 ## Unreleased
 
+## [1.0.0-beta.4] - 2026-12-24
+
+Everything from the first tries of beta 3. Still a **beta**.
+
+### Updating from beta 3
+- **Back up your server first** (Backups page in the launcher). This version changes the database, so going back to beta 3 needs that backup.
+- Download the launcher in full once more. From the next version on it can update itself and fetch only what changed.
+
 ### Added
+- **Translate everything:** the launcher, the game and the Discord bot can each be translated. Every language is a folder in `translations/`, see docs/TRANSLATING.md.
+- The launcher asks for your language at the first start and has a language list on the Launcher page.
+- New setting `language.discord` for the language of the bot.
+- The partial German, Spanish and French texts were removed. Cubora ships in English until complete translations arrive.
+- **On-screen panel:** a small panel at the side of the screen under the name Cubora. You choose what is on it: name, rank, money, world, players online, ping. `/panel` hides it for one player.
+- **Combat log protection:** leaving in the middle of a fight counts as dying, and nobody can teleport out of one.
+- **Workstations by command:** `/craft`, `/anvil`, `/smithing`, `/stonecutter`, `/loom`, `/cartography`, `/grindstone`.
+- Plot worlds made from now on have wider, paved paths with lamps.
+- Launcher setup: pick any game modes, also without Survival; Factions is a world of its own; moderation is asked about; a walk through all settings is offered at the end.
+- Launcher setup: it guesses how many players your computer can manage. Any higher number is allowed, with a warning.
+- Launcher setup: Minecraft versions Paper has not finished show crossed out, free rewards have a group of their own, and the Discord step says what the bot is for and how to invite it.
+- "Challenges" are now called **Chaos Modes**.
+- Locked channels at the top show the address, the version, and how many are playing or **Offline**. Discord allows few renames, so the number changes at most every 10 minutes.
+- The bot answers when someone asks for the IP or the version. It can be switched off per Discord server.
+- First messages in the support and staff channels.
+- Launcher: **phones and Windows (Bedrock edition) can join.** One switch under How friends join installs Geyser and Floodgate. On the same Wi-Fi that is all; from elsewhere you copy your settings from playit.gg once. Consoles can not type a server address and are not covered yet.
+- Launcher: **updates without the full download.** On Windows and Linux the launcher can update itself and fetch only what changed. This works from the next version on.
+- Launcher: the home page lists what is worth doing now, **Add a world** asks what should be in it (for example survival with Lifesteal hearts), and the Plugins page starts with adding your own.
+- Launcher: each world's settings are split into tabs, "Take off the server" is now **Close this world**, tabs stand out more, and the Developer page is always there.
 - Launcher: **let a friend run your server with just their email address.** They sign in with Google, choose the server, and press Start; the newest world travels by itself. It appears once the project is registered at Google.
+
+### Changed
+- Discord server: headings look like `-= SUPPORT =-`; the chat category is **Social** with an **announcements** channel that only the owner and admins write in; voice rooms are **Voice I, II, III**; there is no screenshots or coordinates channel any more. A server built before keeps its channels where they are.
+- The bot's question after joining now points to the launcher.
+- Tickets and their buttons look clearer, and building again puts the ticket buttons back if the channel has none.
+- "Funny twists" are now **Chaos Modes**, with new ones: only one letter, say it and it's gone, the lava rises, grow as you mine. Swapped places is now Death swap with points. Whoever comes into an empty Chaos Modes world is asked what to play. Tiny players is one mode with a choice of legs.
+- Removed: rising gravity, exploding mobs, surprise in the block, big and small mobs.
+- New world kind **One Block** (module `oneblock`).
+- Own sounds: choose the microphone, hear the sound in the game first, and `/sounds record` brings up the launcher's recording page on the host's computer.
+- **Backpacks are now a double ender chest:** `/enderchest`, or a click on an ender chest block, opens the ender chest with 27 more slots. What was in a backpack is in the lower half; what a big backpack held beyond that is on `/enderchest 2`. Operators still use `/enderchest <player>`.
+- **Clans are called Teams:** `/team` (`/clan` still works). Nothing is lost. Minecraft's own `/team add`, `modify` and so on keep working for operators.
+- Closing a world moves its players out and keeps everyone away. The server's first world can be closed too, once another one is open.
+- Going to the lobby from a creative, plot or Skyblock world no longer makes you wait.
+- In the lobby, spawn protection no longer adds its own message on top of the lobby's protection.
+- New hardcore, creative and plot worlds start without daily quests and crates, as they already did without kits and daily rewards.
 
 ## [1.0.0-beta.3] - 2026-12-24
 

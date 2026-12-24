@@ -43,7 +43,9 @@ public final class HelpTopics {
                     of("achievements", "achievements"),
                     of("seasons", "season"),
                     of("crates", "crate"),
-                    of("backpacks", "backpack"))),
+                    of("backpacks", "enderchest"),
+                    of("workstations", "workbench", "anvil", "smithing", "stonecutter", "loom", "cartography", "grindstone"),
+                    of("panel", "panel"))),
             new Topic("kits", "Kits and ranks", "CHEST", join(of("kits", "kit", "kits", "kitreset"), of(null, "ranks"), of("groups", "group"))),
             new Topic("players", "Profiles and stats", "PLAYER_HEAD",
                     of("stats", "profile", "stats", "playtime", "seen")),
@@ -53,10 +55,10 @@ public final class HelpTopics {
                     of("social", "msg", "reply", "ignore", "nick", "msgtoggle", "socialspy"),
                     of("mail", "mail"),
                     of("chat", "channel"))),
-            new Topic("groups", "Friends, parties, clans and your data", "TOTEM_OF_UNDYING", join(
+            new Topic("groups", "Friends, parties, teams and your data", "TOTEM_OF_UNDYING", join(
                     of("friends", "friend"),
                     of("parties", "party"),
-                    of("clans", "clan"),
+                    of("clans", "team"),
                     of("privacy", "mydata"),
                     of("login", "password", "login"))),
             new Topic("play", "Games and events", "FIREWORK_ROCKET", join(
@@ -82,8 +84,8 @@ public final class HelpTopics {
                     of("reports", "report", "reports"),
                     of("appeals", "appeal", "appeals"))),
             new Topic("tools", "Admin tools", "DIAMOND_PICKAXE",
-                    of("adminutils", "fly", "gamemode", "heal", "feed", "god", "speed", "repair", "hat", "workbench", "anvil",
-                            "enderchest", "invsee", "near", "tpto", "tphere", "sky")),
+                    of("adminutils", "fly", "gamemode", "heal", "feed", "god", "speed", "repair", "hat",
+                            "invsee", "near", "tpto", "tphere", "sky")),
             new Topic("staff", "Staff", "SHIELD", join(
                     of("staff", "vanish", "staffchat", "maintenance", "restartwarn", "wlrequests"),
                     of("blocklog", "blocklog"),

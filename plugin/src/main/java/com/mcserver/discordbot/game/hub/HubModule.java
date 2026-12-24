@@ -318,7 +318,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
 
     // ---- what the listeners ask
 
-    boolean protects(World world) {
+    public boolean protects(World world) {
         return world.getName().equals(ModeWorlds.hub()) && settings.getBoolean("hub.protect");
     }
 
@@ -526,6 +526,11 @@ public final class HubModule implements CommandExecutor, TabCompleter {
             HubNpc old = twin.equals("survival") ? null : npcs.get(twin);
             if (old != null && old.pad() >= 0) forget(twin);
         }
+        // A closed first world has no way back to it.
+        if (worlds.closed("survival")) {
+            wanted.removeIf(m -> m.id().equals("survival"));
+            if (npcs.containsKey("survival")) forget("survival");
+        }
         // Before version 2 of the plan every game had a figure of its own.
         for (HubNpc n : List.copyOf(npcs.values())) if (n.id().startsWith("game_") && n.pad() >= 0) forget(n.id());
         // A world that was removed takes its figure along.
@@ -692,7 +697,13 @@ public final class HubModule implements CommandExecutor, TabCompleter {
         if (no != null) Msg.err(p, no);
         else {
             remember(p, p.getLocation());
-            teleports.teleport(p, to, "hub", "the hub", false, null);
+            if (!worlds.calm(p)) teleports.teleport(p, to, "hub", "the hub", false, null);
+            else {
+                teleports.cancel(p, null);
+                p.teleportAsync(to).thenAccept(ok -> Tasks.sync(plugin, () -> {
+                    if (!Boolean.TRUE.equals(ok)) Msg.err(p, "The teleport was blocked.");
+                }));
+            }
         }
     }
 

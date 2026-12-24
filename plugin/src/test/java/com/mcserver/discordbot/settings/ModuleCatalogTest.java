@@ -19,8 +19,8 @@ class ModuleCatalogTest {
         Set<String> ids = r.modules().stream().map(ModuleDefinition::id).collect(Collectors.toSet());
         assertEquals(Set.of("homes", "warps", "spawn", "tpa", "rtp", "economy", "trade", "kits", "stats", "moderation", "activity", "announcements", "protection",
                 "adminutils", "social", "mail", "chat", "chatfilter", "visuals", "staff", "reports", "appeals", "claims", "blocklog",
-                "rewards", "banknotes", "shop", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks",
-                "worldrules", "hearts", "hardcore", "plots", "islands", "mines", "factions", "roleplay", "friends", "parties", "clans", "groups", "chestshops", "worlds", "hub", "twists", "manhunt", "sheep", "troll", "sounds", "login", "arenas", "gameevents", "bundles", "menus", "automation", "customcommands", "health", "backups", "security", "joinguard", "privacy",
+                "rewards", "banknotes", "shop", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks", "workstations", "panel", "combatlog",
+                "worldrules", "hearts", "hardcore", "plots", "islands", "mines", "factions", "roleplay", "friends", "parties", "clans", "groups", "chestshops", "worlds", "hub", "twists", "manhunt", "oneblock", "sheep", "troll", "sounds", "login", "arenas", "gameevents", "bundles", "menus", "automation", "customcommands", "health", "backups", "security", "joinguard", "privacy",
                 "vault", "placeholders", "luckperms", "bedrock", "worldedit", "regions", "api", "language", "datamove",
                 "leveling", "automod", "bridge",
                 "verify", "rolemenus", "profiles", "cases", "antiraid", "logs", "tickets", "giveaways", "suggestions",
@@ -28,8 +28,8 @@ class ModuleCatalogTest {
                 "accounts", "playercards", "ranksync", "modsync", "mcappeals", "eventsync", "notifications", "mcfeeds", "discordmoney", "discordsettings", "remote", "clansync", "eventcast", "autocast", "opscast", "mydata"), ids);
         // Modules that change what every player sees or protect land ship switched off; the owner opts in.
         Set<String> offByDefault = Set.of("chat", "chatfilter", "visuals", "claims", "blocklog",
-                "rewards", "banknotes", "shop", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks",
-                "worldrules", "hearts", "hardcore", "plots", "islands", "mines", "factions", "roleplay", "friends", "parties", "clans", "groups", "chestshops", "worlds", "hub", "twists", "manhunt", "sheep", "troll", "sounds", "login", "arenas", "gameevents", "bundles", "menus", "automation", "customcommands", "health", "backups", "security", "joinguard", "privacy", "vault", "placeholders", "luckperms", "bedrock", "worldedit", "regions", "language", "datamove");
+                "rewards", "banknotes", "shop", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks", "workstations", "panel", "combatlog",
+                "worldrules", "hearts", "hardcore", "plots", "islands", "mines", "factions", "roleplay", "friends", "parties", "clans", "groups", "chestshops", "worlds", "hub", "twists", "manhunt", "oneblock", "sheep", "troll", "sounds", "login", "arenas", "gameevents", "bundles", "menus", "automation", "customcommands", "health", "backups", "security", "joinguard", "privacy", "vault", "placeholders", "luckperms", "bedrock", "worldedit", "regions", "language", "datamove");
         for (ModuleDefinition m : r.modules()) {
             assertTrue(m.description().length() <= 100, m.id());
             assertEquals(m.enabledKey(), r.settingsOf(m.id()).get(0).key(), m.id() + ": the switch comes first");
@@ -96,10 +96,11 @@ class ModuleCatalogTest {
     }
 
     @Test
-    void lifestealAndHardcoreOnlyClashWithoutSeveralWorlds() {
+    void pairsThatSeveralWorldsKeepApartOnlyClashWithoutThem() {
         ModuleRegistry registry = ModuleCatalog.defaults();
         assertTrue(registry.clash("hearts", "hardcore", false));
         assertFalse(registry.clash("hardcore", "hearts", true));
-        assertTrue(registry.clash("claims", "factions", true));
+        assertTrue(registry.clash("claims", "factions", false));
+        assertFalse(registry.clash("factions", "claims", true));
     }
 }

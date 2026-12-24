@@ -10,6 +10,8 @@ The launcher suggests an amount from how many play at once:
 
 This is the number on the memory slider, the most Java may use for the game. The whole server process takes somewhat more. Add the memory of Minecraft itself (about 4 GB) if you play on the same computer, and more for large plugins.
 
+The setup also guesses how many players the computer itself can manage, from its memory and processor threads (`capacity` in `memory-table.js`). That is a rough guess, not a measurement; a higher number is allowed, with a warning.
+
 ## What was measured
 
 Paper 1.21.11 with the Cubora plugin and its default features, no Discord bot, view distance 10. Each test player walked away from the others into land that did not exist yet, which is the heaviest ordinary thing players do. 2.5 minutes each, in a cloud machine with 4 processor threads.

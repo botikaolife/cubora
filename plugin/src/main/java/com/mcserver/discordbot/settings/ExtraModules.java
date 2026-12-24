@@ -6,7 +6,7 @@ import java.util.List;
 public final class ExtraModules {
 
     /** Ids in registration order. */
-    public static final List<String> IDS = List.of("groups", "chestshops", "worlds", "hub", "twists", "manhunt", "sheep", "troll", "sounds", "login");
+    public static final List<String> IDS = List.of("groups", "chestshops", "worlds", "hub", "twists", "manhunt", "oneblock", "sheep", "troll", "sounds", "login");
 
     private ExtraModules() { }
 
@@ -40,7 +40,8 @@ public final class ExtraModules {
         r.define(SettingDefinition.string("hub.welcome", "hub", "&b&lWelcome!", 100, null, "The floating text in front of arriving players, with & colours."));
         r.suggests("worlds", "hub");
 
-        module(r, "twists", "Funny twists", "Something is different in a world: tiny players, random drops, a floor of lava and more: /twist.");
+        module(r, "twists", "Chaos Modes", "Something is different in a world: tiny players, random drops, a floor of lava and more: /twist.");
+        bool(r, "twists.pick-on-join", true, "Whoever comes into an empty Chaos Modes world is asked what to play.");
         integer(r, "twists.random-minutes", 20, 0, 1440, "With random twists, minutes until the next one is drawn (0 = only with /twist roll).");
         integer(r, "twists.tiny-times", 10, 2, 16, "How many times smaller tiny players are.");
         integer(r, "twists.giant-times", 10, 2, 16, "How many times bigger giant players are.");
@@ -54,6 +55,9 @@ public final class ExtraModules {
         bool(r, "manhunt.announce", true, "Everyone hears when somebody wants to play.");
         bool(r, "manhunt.keep-maps", false, "Keeps the map of a round on the disk when the next one gets a new map. Otherwise it is deleted.");
         r.requires("manhunt", "worlds");
+
+        module(r, "oneblock", "One Block", "A world with a single block in the sky that comes back each time you break it.");
+        r.requires("oneblock", "worlds");
 
         module(r, "sheep", "Hide among the sheep", "Players look like sheep in a flock and a seeker has to find them: /sheep.");
         integer(r, "sheep.flock", 30, 5, 100, "Real sheep that graze around the hidden players.");

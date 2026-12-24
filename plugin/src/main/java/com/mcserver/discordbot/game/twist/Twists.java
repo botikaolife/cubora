@@ -17,18 +17,21 @@ public final class Twists {
             RandomDropsTwist.INFO,
             StackDropsTwist.INFO,
             LavaFloorTwist.INFO,
+            RisingTwist.INFO,
             OneBlockTwist.INFO,
+            LetterTwist.INFO,
+            SayTwist.INFO,
             EffectTwist.INFO,
             SharedHealthTwist.INFO,
-            GravityTwist.INFO,
-            BoomTwist.INFO,
-            SurpriseTwist.INFO,
             SwapTwist.INFO,
-            MixedMobsTwist.INFO,
+            GrowTwist.INFO,
             VoicesTwist.INFO);
 
     /** Twists that change the same thing, so a world can only have one of each set. */
-    private static final List<Set<String>> EITHER = List.of(Set.of("tiny", "tiny-real", "giant"), Set.of("random-drops", "stack-drops"));
+    private static final List<Set<String>> EITHER = List.of(Set.of("tiny", "tiny-real", "giant", "grow"), Set.of("random-drops", "stack-drops"));
+
+    /** Twists that are gone. A world that was given one keeps its other twists. */
+    private static final Set<String> RETIRED = Set.of("gravity", "exploding-mobs", "surprise-mobs", "mixed-mobs");
 
     public static final String OFF = "off";
     /** The twist that needs the module {@code sounds} too. */
@@ -71,13 +74,18 @@ public final class Twists {
         String value = text.toLowerCase(Locale.ROOT).replace(" ", "");
         if (value.equals(OFF) || value.equals(RANDOM)) return value;
         List<String> out = new ArrayList<>();
+        boolean retired = false;
         for (String id : value.split(",")) {
             if (id.isEmpty()) continue;
+            if (RETIRED.contains(id)) {
+                retired = true;
+                continue;
+            }
             if (find(id) == null) return null;
             out.removeIf(other -> other.equals(id) || clash(other, id));
             out.add(id);
         }
-        return out.isEmpty() ? null : String.join(",", out);
+        return out.isEmpty() ? retired ? OFF : null : String.join(",", out);
     }
 
     static boolean clash(String a, String b) {

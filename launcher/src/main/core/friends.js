@@ -10,6 +10,7 @@ const { UserError } = require('./net');
 const CLAIM_MS = 15 * 60_000;
 const WEBSITE = 'https://playit.gg/';
 const JAVA = 'minecraft-java';
+const BEDROCK = 'nethernet'; // Bedrock Edition since 26.60
 
 /**
  * One public address for each server, through playit.gg. The user signs in there once, in the browser; after that this
@@ -30,6 +31,7 @@ class Friends extends EventEmitter {
     this.claim = null; // { url } while the browser page waits for the user
     this.daemon = null;
     this.problem = null; // { text, link }
+    this.refused = new Map(); // server id -> why playit.gg would not make its Bedrock address
     this.closed = false;
   }
 
@@ -107,7 +109,8 @@ class Friends extends EventEmitter {
   forgetAccount() {
     fs.rmSync(this.secretFile, { force: true });
     this.store.data.playitAgent = null;
-    for (const server of this.servers()) server.store.set({ online: false, tunnel: null });
+    for (const server of this.servers()) server.store.set({ online: false, tunnel: null, bedrockTunnel: null });
+    this.refused.clear();
     this.giveUp();
   }
 
@@ -130,6 +133,7 @@ class Friends extends EventEmitter {
   async turnOn(server) {
     server.needInstalled();
     this.problem = null;
+    this.refused.delete(server.id);
     server.store.set({ online: true });
     if (!this.secret() && !this.claim) {
       try {
@@ -155,16 +159,18 @@ class Friends extends EventEmitter {
 
   /** The server leaves the launcher, so nobody needs its address any more. */
   drop(server) {
-    const { tunnel } = server.store.data;
     const secret = this.secret();
     // When this fails, sync still keeps the address closed.
-    if (tunnel && secret) playit.api('/tunnels/delete', { tunnel_id: tunnel.id }, secret).catch(() => {});
+    for (const tunnel of [server.store.data.tunnel, server.store.data.bedrockTunnel]) {
+      if (tunnel && secret) playit.api('/tunnels/delete', { tunnel_id: tunnel.id }, secret).catch(() => {});
+    }
   }
 
   /** On, or without an address so far: that one is made right away, also while the server is off. */
   needs(server) {
-    const { online, tunnel } = server.store.data;
-    return online && (['starting', 'running'].includes(server.server.state) || !tunnel?.address);
+    const { online, tunnel, bedrockTunnel } = server.store.data;
+    return online && (['starting', 'running'].includes(server.server.state) || !tunnel?.address
+      || (!bedrockTunnel?.address && !this.refused.has(server.id) && server.bedrock().on));
   }
 
   snapshot(server) {
@@ -176,7 +182,8 @@ class Friends extends EventEmitter {
         : tunnel?.address && !this.needs(server) ? 'waiting'
           : this.problem ? 'problem'
             : live && server.server.state === 'running' ? 'on' : 'connecting';
-    return { phase, known, address: tunnel?.address || null, problem: this.problem, guest: Boolean(this.loginLink()) };
+    const bedrock = { address: server.store.data.bedrockTunnel?.address || null, problem: this.refused.get(server.id) || null };
+    return { phase, known, bedrock, address: tunnel?.address || null, problem: this.problem, guest: Boolean(this.loginLink()) };
   }
 
   // ---- making it so --------------------------------------------------------------------------------
@@ -236,13 +243,15 @@ class Friends extends EventEmitter {
     }
     const agent = this.store.data.playitAgent;
     const listed = (await playit.api('/v1/tunnels/list', {}, secret)).tunnels;
-    const ours = listed.filter((one) => one.tunnel_type === JAVA && one.origin?.type === 'agent' && one.origin.details?.agent_id === agent);
+    const ours = listed.filter((one) => [JAVA, BEDROCK].includes(one.tunnel_type) && one.origin?.type === 'agent' && one.origin.details?.agent_id === agent);
     // Before the program starts: two servers can have the same port, so only the addresses of those that are on may be open.
     for (const tunnel of ours) {
-      const server = this.servers().find((one) => one.store.data.tunnel?.id === tunnel.id);
-      const open = Boolean(server) && this.needs(server);
+      const bedrock = tunnel.tunnel_type === BEDROCK;
+      const server = this.servers().find((one) => one.store.data[bedrock ? 'bedrockTunnel' : 'tunnel']?.id === tunnel.id);
+      const open = Boolean(server) && this.needs(server) && (!bedrock || server.bedrock().on);
       const port = tunnel.origin.details.config_data?.fields?.find((field) => field.name === 'local_port')?.value;
-      if (open && port !== String(server.port())) await playit.api('/v1/tunnels/config', { tunnel_id: tunnel.id, new_config: this.target(server) }, secret);
+      const wanted = open && (bedrock ? server.bedrock().mediaPort : server.port());
+      if (open && port !== String(wanted)) await playit.api('/v1/tunnels/config', { tunnel_id: tunnel.id, new_config: this.target(wanted) }, secret);
       if (tunnel.user_enabled !== open) await playit.api('/tunnels/enable', { tunnel_id: tunnel.id, enabled: open }, secret);
     }
     if (!this.daemon) this.startDaemon(program);
@@ -253,18 +262,46 @@ class Friends extends EventEmitter {
       const { id } = await playit.api('/v1/tunnels/create', {
         name: server.store.data.name.normalize('NFKD').replace(/[^A-Za-z0-9 _-]/g, '').trim().slice(0, 30) || 'Minecraft',
         protocol: { type: 'tunnel-type', details: JAVA },
-        origin: { type: 'agent', data: { agent_id: agent, config: this.target(server) } },
+        origin: { type: 'agent', data: { agent_id: agent, config: this.target(server.port()) } },
         endpoint: { type: 'region', details: { region: 'global' } },
         enabled: true,
       }, secret);
       server.store.set({ tunnel: { id, address: null } });
     }
+    for (const server of needed()) await this.addBedrock(server, ours, agent, secret);
     this.problem = null;
     this.look();
   }
 
-  target(server) {
-    return { fields: [{ name: 'local_ip', value: '127.0.0.1' }, { name: 'local_port', value: String(server.port()) }] };
+  /** The second address, for phones and consoles. When playit.gg says no, friends on Java are not held up. */
+  async addBedrock(server, ours, agent, secret) {
+    const { on, mediaPort } = server.bedrock();
+    if (!on || this.refused.has(server.id) || ours.some((one) => one.id === server.store.data.bedrockTunnel?.id)) return;
+    // One that was made on the website, or left over, is taken over.
+    const taken = new Set(this.servers().map((one) => one.store.data.bedrockTunnel?.id));
+    const free = ours.find((one) => one.tunnel_type === BEDROCK && !taken.has(one.id));
+    if (free) {
+      server.store.set({ bedrockTunnel: { id: free.id, address: null } });
+      this.again = true; // for its port and switch
+      return;
+    }
+    try {
+      const { id } = await playit.api('/v1/tunnels/create', {
+        name: 'Minecraft Bedrock',
+        protocol: { type: 'tunnel-type', details: BEDROCK },
+        origin: { type: 'agent', data: { agent_id: agent, config: this.target(mediaPort) } },
+        endpoint: { type: 'region', details: { region: 'global' } },
+        enabled: true,
+      }, secret);
+      server.store.set({ bedrockTunnel: { id, address: null } });
+    } catch (error) {
+      if (!error.code || error.signedOut) throw error;
+      this.refused.set(server.id, `${error.message} You can make it yourself on playit.gg: new tunnel, type Minecraft Bedrock (NetherNet). The launcher then finds it.`);
+    }
+  }
+
+  target(port) {
+    return { fields: [{ name: 'local_ip', value: '127.0.0.1' }, { name: 'local_port', value: String(port) }] };
   }
 
   startDaemon(program) {
@@ -293,6 +330,14 @@ class Friends extends EventEmitter {
       this.problem = null;
       let found = false;
       for (const server of this.servers()) {
+        const { bedrockTunnel } = server.store.data;
+        const other = bedrockTunnel && data.tunnels.find((one) => one.id === bedrockTunnel.id);
+        // Players type this name and Bedrock's usual port, whatever port playit.gg shows.
+        const name = other?.display_address?.replace(/:\d+$/, '');
+        if (name && name !== bedrockTunnel.address) {
+          server.store.set({ bedrockTunnel: { ...bedrockTunnel, address: name } });
+          found = true;
+        }
         const { tunnel } = server.store.data;
         const live = tunnel && data.tunnels.find((one) => one.id === tunnel.id);
         if (!live) continue;

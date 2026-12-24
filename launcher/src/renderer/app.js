@@ -6,13 +6,14 @@ const app = { state: null, page: 'add', lines: [], progress: null, values: {}, h
 
 /* Pages with a name belong to the open server and are in the menu, in this order. */
 const PAGES = {
+  language: { draw: languagePage },
   servers: { draw: serversPage },
   add: { draw: addPage },
   bring: { draw: bringPage },
   friend: { draw: friendPage },
   setup: { draw: setupPage },
   hosting: { draw: hostingPage },
-  home: { draw: homePage, name: 'Home', open: () => { readStats(); readShared(); readWidget(); } },
+  home: { draw: homePage, name: 'Home', open: () => { readStats(); readShared(); readWidget(); lookForUpdates(); } },
   worlds: { draw: worldsPage, name: 'Worlds', group: 'game', open: readWorlds },
   features: { draw: featuresPage, name: 'Features', group: 'game', open: readSettings },
   plugins: { draw: pluginsPage, name: 'Plugins', group: 'game', open: readPlugins },
@@ -21,12 +22,12 @@ const PAGES = {
   sounds: { draw: soundsPage, name: 'Sounds', under: 'worlds' },
   players: { draw: playersPage, name: 'Players', group: 'friends' },
   join: { draw: joinPage, name: 'How friends join', group: 'friends' },
-  share: { draw: sharePage, name: 'Share', group: 'friends', open: () => { readShared(); readPeople(); } },
+  share: { draw: sharePage, name: 'Share', group: 'friends', open: () => { readShared(); readPeople(); readSyncedFolders(); } },
   discord: { draw: discordPage, name: 'Discord bot', group: 'friends', open: openDiscordPage },
   console: { draw: consolePage, name: 'Console', group: 'server' },
   backups: { draw: backupsPage, name: 'Backups', group: 'server' },
   settings: { draw: settingsPage, name: 'Server settings', group: 'server', open: () => !app.state.updates && !app.state.busy && act(null, () => call('checkUpdates')) },
-  developer: { draw: developerPage, name: 'Developer', group: 'server', open: readDeveloper, shown: () => app.state.app.developer },
+  developer: { draw: developerPage, name: 'Developer', group: 'server', open: readDeveloper },
   // Also there without an open server.
   launcher: { draw: launcherPage, name: 'Launcher', anywhere: true },
 };
@@ -44,7 +45,7 @@ function foldMenu(group) {
   $(`nav-group-${group}`).focus();
 }
 
-const STEP_NAMES = { copy: 'Copying your server', java: 'Downloading Java', paper: 'Downloading Paper', addon: 'Downloading', plugin: 'Installing Cubora', backup: 'Making a backup', pack: 'Packing the server', unpack: 'Unpacking the server', send: 'Sharing the world', fetch: 'Fetching the newest world' };
+const STEP_NAMES = { copy: 'Copying your server', java: 'Downloading Java', paper: 'Downloading Paper', addon: 'Downloading', plugin: 'Installing Cubora', backup: 'Making a backup', pack: 'Packing the server', unpack: 'Unpacking the server', send: 'Sharing the world', fetch: 'Fetching the newest world', launcher: 'Downloading the new launcher' };
 const JOB_NAMES = { install: 'Installing', start: 'Starting', backup: 'Making a backup', restore: 'Restoring the backup', update: 'Updating', world: 'Making a world', plugin: 'Adding the plugin', resourcepack: 'Checking the resource pack', receive: 'Unpacking the server', pack: 'Packing the server', share: 'Sharing the world' };
 
 /** Where someone without an open server belongs. */
@@ -61,7 +62,7 @@ function go(page) {
 /** Opens one server, or the list of them with null. */
 async function openServer(id, event = null) {
   if (!(await act(event, async () => { await call('open', id); app.state = await call('state'); return true; }))) return;
-  Object.assign(app, { values: {}, heads: {}, history: [], historyAt: 0 });
+  Object.assign(app, { values: {}, heads: {}, history: [], historyAt: 0, tour: null });
   go(startPage());
 }
 
@@ -76,7 +77,7 @@ function drawNav() {
   const item = ([id, page]) => h('button', {
     id: `nav-${id}`, 'aria-current': id === here ? 'page' : undefined, onclick: () => go(id),
   }, page.name, id === 'players' && count());
-  const listed = Object.entries(PAGES).filter(([, page]) => page.name && !page.under && (page.shown?.() ?? true));
+  const listed = Object.entries(PAGES).filter(([, page]) => page.name && !page.under);
   const part = ([group, title]) => {
     // The part with the page that shows is always open.
     const open = unfolded.has(group) || PAGES[here].group === group;
@@ -87,7 +88,7 @@ function drawNav() {
   nav.replaceChildren(...[
     h('div.brand', h('img', { src: 'logo.svg', alt: '' }), h('span', 'Cubora')),
     h('button.switcher', { id: 'nav-servers', title: 'Choose or add a server', onclick: () => openServer(null) },
-      h('span', h('strong', name), h('span.help', others ? `All servers · ${others} more on` : 'All servers'))),
+      h('span', h('strong', raw(name)), h('span.help', others ? `All servers · ${others} more on` : 'All servers'))),
     item(['home', PAGES.home]),
     Object.entries(MENU_PARTS).map(part),
     item(['launcher', PAGES.launcher]),
@@ -96,7 +97,7 @@ function drawNav() {
 }
 
 function drawWork() {
-  const busy = app.state.installing ? 'install' : app.state.receiving ? 'receive' : app.state.busy;
+  const busy = app.updatingLauncher ? 'update' : app.state.installing ? 'install' : app.state.receiving ? 'receive' : app.state.busy;
   const box = $('work');
   box.hidden = !busy;
   if (!busy) return;
@@ -112,8 +113,11 @@ function drawWork() {
 function render(fresh = false) {
   if (!app.state) return;
   document.documentElement.dataset.theme = app.state.app.theme;
+  // Until a language is chosen, that is the only page.
+  if (!app.state.app.language) app.page = 'language';
+  document.documentElement.lang = (app.state.app.language || 'en').replace('_', '-');
   const current = PAGES[app.page];
-  if ((current.name && !current.anywhere && !app.state.open) || (current.shown && !current.shown())) app.page = startPage();
+  if (current.name && !current.anywhere && !app.state.open) app.page = startPage();
   drawNav();
   drawWork();
   const page = $('page');
@@ -122,7 +126,7 @@ function render(fresh = false) {
   const top = page.scrollTop;
   const log = $('log');
   const logTop = log && log.scrollTop + log.clientHeight < log.scrollHeight - 40 ? log.scrollTop : null;
-  page.replaceChildren(PAGES[app.page].draw());
+  page.replaceChildren(...[tourBar(), PAGES[app.page].draw()].filter(Boolean));
   page.scrollTop = fresh === true ? 0 : top;
   if ($('log')) $('log').scrollTop = logTop ?? $('log').scrollHeight;
   if (focused && focused !== 'page' && fresh !== true) {
@@ -143,12 +147,19 @@ function addLines(fresh) {
   if (atEnd) log.scrollTop = log.scrollHeight;
 }
 
+/** Takes on the chosen language. */
+async function speak() {
+  app.language = app.state.app.language;
+  useWords(await call('words'));
+}
+
 window.cubora.on('state', (state) => {
   const typing = document.activeElement?.closest?.('.settings, .setup') && ['text', 'number', 'password'].includes(document.activeElement.type);
   const started = app.state?.server?.state !== 'running' && state.server?.state === 'running';
   const installing = app.state?.installing !== state.installing;
   const botCame = !app.state?.botOnline && state.botOnline;
   app.state = state;
+  if (state.app.language !== app.language) speak().then(() => render(true));
   if (started && app.page === 'worlds') readWorlds();
   if (started && app.page === 'kit') readKit();
   if (botCame && app.page === 'discord') readBotTab();
@@ -160,6 +171,7 @@ window.cubora.on('widget', (info) => {
   app.values.widget = info;
   if (app.page === 'home') render();
 });
+window.cubora.on('record', (id) => { if (app.state?.sounds) recordAsked(id); });
 window.cubora.on('lines', addLines);
 window.cubora.on('reset', (lines) => {
   app.lines = lines;
@@ -177,11 +189,12 @@ window.cubora.on('notice', ({ kind, text }) => notice(kind, text));
 setInterval(() => { if (app.page === 'home' && app.state?.server?.state === 'running') readStats(); }, 5000);
 
 setInterval(() => {
-  if ($('uptime')) $('uptime').textContent = duration(Date.now() - app.state.server.startedAt);
+  if ($('uptime')) $('uptime').textContent = t(duration(Date.now() - app.state.server.startedAt));
 }, 30_000);
 
 (async () => {
   app.lines = await call('lines');
   app.state = await call('state');
+  await speak();
   go(startPage());
 })();

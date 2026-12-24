@@ -21,28 +21,39 @@ const KINDS = [
   { id: 'creative', name: 'Creative', text: 'Unlimited blocks on flat land, for building together.', many: true },
   { id: 'plots', name: 'Creative plots', text: 'Unlimited blocks, and everyone has a plot of their own.', many: false },
   { id: 'hardcore', name: 'Hardcore', text: 'Three lives. After that you can only watch.', many: true },
-  { id: 'fun', name: 'Challenges', text: 'Survival with a twist, like in challenge videos: ten times smaller, random drops, a floor of lava...', many: true },
+  { id: 'fun', name: 'Chaos Modes', text: 'Survival with a twist, like in videos: ten times smaller, random drops, a floor of lava...', many: true },
   { id: 'manhunt', name: 'Manhunt', text: 'One runs and tries to kill the dragon, the others hunt. Every round has a new map.', many: false },
+  { id: 'factions', name: 'Factions', text: 'Groups claim land and fight over it, in a world of their own.', many: false },
+  { id: 'oneblock', name: 'One Block', text: 'Start on a single block in the sky that comes back each time you break it.', many: true },
   { id: 'survival', name: 'Another survival world', text: 'One more normal world with its own items, for another group.', many: true },
 ];
 
 /** The funny twists a world can have, several at once. The same list is in the plugin (Twists.java). */
 const TWISTS = [
   { id: 'tiny', name: 'Tiny players', text: 'Ten times smaller, but you move and jump as usual.' },
-  { id: 'tiny-real', name: 'Tiny with tiny legs', text: 'Ten times smaller and slow: a single block is a wall.' },
+  { id: 'tiny-real', name: 'Tiny with tiny legs', text: 'Slow, and a single block is a wall.', of: 'tiny' },
   { id: 'giant', name: 'Giant players', text: 'Ten times bigger.' },
   { id: 'random-drops', name: 'Random drops', text: 'Every block drops something else.' },
   { id: 'stack-drops', name: 'Full stacks', text: 'Every block drops a whole stack.' },
   { id: 'lava-floor', name: 'The floor is lava', text: 'Do not stand still on the ground.' },
+  { id: 'rising-lava', name: 'The lava rises', text: 'Heat climbs from below. Keep building up.' },
   { id: 'one-block', name: 'One safe block', text: 'Only one kind of block is safe to stand on.' },
+  { id: 'letters', name: 'Only one letter', text: 'Every minute only the blocks with the drawn letter stay.' },
+  { id: 'say-it', name: 'Say it, it vanishes', text: 'Write a block in the chat and it vanishes.' },
   { id: 'random-effect', name: 'Effect of the minute', text: 'Another potion effect every minute.' },
   { id: 'shared-health', name: 'One health bar', text: 'Everyone shares the same hearts.' },
-  { id: 'gravity', name: 'Rising gravity', text: 'You get heavier every minute.' },
-  { id: 'exploding-mobs', name: 'Exploding mobs', text: 'What you kill explodes.' },
-  { id: 'surprise-mobs', name: 'Surprise in the block', text: 'Some blocks have a creature inside.' },
-  { id: 'swap', name: 'Swapped places', text: 'Players swap places every few minutes.' },
-  { id: 'mixed-mobs', name: 'Big and small mobs', text: 'Tiny cows and giant chickens.' },
-  { id: 'our-sounds', name: 'Our own sounds', text: 'The sounds you recorded, and each friend’s own ouch.' },
+  { id: 'swap', name: 'Death swap', text: 'Set a trap, swap places, and score if it works.' },
+  { id: 'grow', name: 'Grow as you mine', text: 'The more you dig, the bigger you get.' },
+  { id: 'our-sounds', name: 'Custom sounds', text: 'The sounds you recorded, and each friend’s own ouch.', apart: true },
+];
+
+/** What can be asked for right when a world is made, and the kinds where it does not fit or is there already. */
+const FREE_ITEMS = ['creative', 'plots', 'fun', 'manhunt'];
+const EXTRAS = [
+  { id: 'hearts', not: ['lifesteal', 'hardcore', ...FREE_ITEMS] },
+  { id: 'hardcore', not: ['lifesteal', 'hardcore', ...FREE_ITEMS] },
+  ...['homes', 'warps', 'tpa', 'rtp', 'claims', 'economy', 'trade', 'jobs', 'kits', 'rewards', 'quests', 'achievements'].map((id) => ({ id, not: [] })),
+  ...['shop', 'auction', 'crates'].map((id) => ({ id, not: FREE_ITEMS })),
 ];
 
 /** The first world of a server has the id "survival", and the lobby its own. */
@@ -81,11 +92,13 @@ const toId = (name) => name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/
 /** "tiny,lava-floor" from the ticked boxes, or '' for none ticked: the fun world then draws them by chance. */
 const twistList = (wanted) => [...new Set(Array.isArray(wanted) ? wanted : [])].filter((id) => TWISTS.some((one) => one.id === id)).join(',');
 
-function check({ kind, name, twists }) {
+function check({ kind, name, twists, features }) {
   if (!/^[a-z][a-z0-9_-]{0,23}$/.test(kind)) throw new UserError('Unknown kind of world.');
   const text = cleanName(name);
   const picked = twistList(twists);
-  return { kind, name: text, id: toId(text) || kind, ...(picked && { twists: picked }) };
+  let extras = EXTRAS.filter((one) => !one.not.includes(kind) && Array.isArray(features) && features.includes(one.id)).map((one) => one.id);
+  if (extras.includes('hearts')) extras = extras.filter((id) => id !== 'hardcore');
+  return { kind, name: text, id: toId(text) || kind, ...(picked && { twists: picked }), ...(extras.length && { features: extras }) };
 }
 
 /** The worlds of the setup: known kinds, each name once. */
@@ -127,4 +140,4 @@ function buildName(file) {
 /** A Minecraft command for this world instead of the main one. */
 const inside = (one, command) => `execute in ${one.key} run ${command}`;
 
-module.exports = { KINDS, RESERVED, TWISTS, answer, buildName, change, check, checkAll, cleanName, find, inside, isAnswer, isListLine, parse };
+module.exports = { EXTRAS, KINDS, RESERVED, TWISTS, answer, buildName, change, check, checkAll, cleanName, find, inside, isAnswer, isListLine, parse };

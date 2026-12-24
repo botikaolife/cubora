@@ -1167,7 +1167,9 @@ final class Migrations {
                             + " uuid TEXT NOT NULL,"
                             + " hash TEXT NOT NULL,"
                             + " set_at INTEGER NOT NULL)"
-            )
+            ),
+            // v25: how the roads of a plot world look. Worlds made before keep their plain ones.
+            List.of("ALTER TABLE mc_mode_worlds ADD COLUMN style INTEGER NOT NULL DEFAULT 0")
     );
 
     private static String newName(String table, String column) {

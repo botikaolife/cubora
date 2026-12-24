@@ -12,6 +12,7 @@ const hosts = require('./hosts');
 const importing = require('./importing');
 const paper = require('./paper');
 const themes = require('./themes');
+const languages = require('./languages');
 const places = require('./places');
 const setups = require('./setups');
 const turns = require('./turns');
@@ -40,6 +41,7 @@ class Launcher extends EventEmitter {
     super();
     this.options = options;
     this.version = options.version;
+    this.canUpdate = options.canUpdate === true;
     this.store = new Store(path.join(options.dataDir, 'launcher.json'));
     this.google = new Google({ client: options.googleClient, store: this.store, protect: options.protect, reveal: options.reveal, openPage: options.openPage, changed: () => this.changed() });
     this.incoming = path.join(options.dataDir, 'incoming'); // where a server that came as a file is unpacked
@@ -64,6 +66,7 @@ class Launcher extends EventEmitter {
     server.on('state', () => this.changed());
     server.server.on('state', () => this.friends.sync());
     server.on('line', (line) => server === this.opened && this.emit('line', line));
+    server.on('record', (id) => server === this.opened && this.emit('record', id));
     server.on('progress', (progress) => server === (this.installing || this.opened) && this.emit('progress', progress));
     server.on('notice', ({ kind, text }) => {
       this.emit('notice', { kind, text: server === this.opened || server === this.installing ? text : `${server.store.data.name}: ${text}` });
@@ -107,13 +110,16 @@ class Launcher extends EventEmitter {
   snapshot() {
     return {
       version: this.version,
+      canUpdate: this.canUpdate,
       app: this.preferences(),
       themes: themes.THEMES,
+      languages: this.languages,
       platform: process.platform,
       memory: memoryLimits(),
       hosts,
       categories: categories.list,
       worldKinds: worlds.KINDS,
+      worldExtras: worlds.EXTRAS,
       twists: worlds.TWISTS,
       servers: this.installed().map((server) => server.summary()),
       installing: Boolean(this.installing),
@@ -125,10 +131,22 @@ class Launcher extends EventEmitter {
     };
   }
 
+  /** Looked up once: the folders only change with a new launcher. */
+  get languages() {
+    this.languageList ||= languages.list();
+    return this.languageList;
+  }
+
+  /** What the chosen language says, by English text. */
+  words() {
+    return languages.words(this.preferences().language || 'en');
+  }
+
   /** What counts for the launcher itself, whichever server is open. */
   preferences() {
     const saved = this.store.data.app || {};
-    return { theme: themes.theme(saved.theme).id, developer: saved.developer === true };
+    const language = this.languages.some((one) => one.id === saved.language) ? saved.language : null; // null: not chosen yet
+    return { theme: themes.theme(saved.theme).id, language };
   }
 
   setPreferences(changes) {
@@ -137,7 +155,10 @@ class Launcher extends EventEmitter {
       if (!themes.THEMES.some((one) => one.id === changes.theme)) throw new UserError('Unknown theme.');
       next.theme = changes.theme;
     }
-    if (changes?.developer !== undefined) next.developer = changes.developer === true;
+    if (changes?.language !== undefined) {
+      if (!this.languages.some((one) => one.id === changes.language)) throw new UserError('Unknown language.');
+      next.language = changes.language;
+    }
     this.store.data.app = next;
     this.store.save();
     this.changed();
@@ -312,6 +333,12 @@ class Launcher extends EventEmitter {
   async prepareBot(token) {
     this.setupBot = await discord.check(token);
     return { bot: this.setupBot.bot, missing: this.setupBot.missing };
+  }
+
+  /** Where the bot of the setup is invited to a Discord server. */
+  setupInvite() {
+    if (!this.setupBot) throw new UserError('Check the token first.');
+    return discord.inviteUrl(this.setupBot.bot.id);
   }
 
   dropSetupBot() {

@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const archive = require('./archive');
 const backups = require('./backups');
+const bedrock = require('./bedrock');
 const categories = require('./categories');
 const discord = require('./discord');
 const discordSettings = require('./discord-settings');
@@ -39,6 +40,7 @@ const MAX_CRASHES = 3;
 // What Cubora answers to "password code <name>".
 const LOGIN_ANSWER = /^Cubora login (?:code for \S+: ([A-Z0-9]+)|failed: (.*))$/;
 // What the plugin writes once its bot is on a Discord server. Anchored, so chat can not fake it.
+const BEDROCK_READY = /\[Geyser-Spigot\] Registered with the external signaling service/;
 const BOT_ONLINE = /^\[[^\]]*INFO\]: \[Cubora\] (Bot is in [1-9]\d* server|Registered \d+ slash commands in )/;
 const VANILLA = 'vanilla'; // the profile of Cubora that switches every extra off
 
@@ -48,10 +50,14 @@ const LIST_CHANGES = {
   op: ['operators', true], deop: ['operators', false], ban: ['banned', true], pardon: ['banned', false],
 };
 
+// What "Yes" to moderation switches on in the game, and what "No" switches off on the bot's side.
+const MODERATION = ['moderation', 'chatfilter', 'reports'];
+const BOT_MODERATION = ['automod', 'cases', 'antiraid'];
+
 /** The settings of server.properties the launcher shows. Everything else in that file is left alone. */
 const SERVER_SETTINGS = {
   motd: { type: 'text', max: 120 },
-  'max-players': { type: 'number', min: 1, max: 500 },
+  'max-players': { type: 'number', min: 1, max: 1_000_000 },
   difficulty: { type: 'choice', options: ['peaceful', 'easy', 'normal', 'hard'] },
   gamemode: { type: 'choice', options: ['survival', 'creative', 'adventure'] },
   'white-list': { type: 'switch' },
@@ -77,7 +83,8 @@ function memoryLimits() {
   const max = Math.max(2 * GB, Math.floor((total - 2 * GB) / 512) * 512);
   // Infinity does not survive the way to the window.
   const table = memoryTable.TABLE.map(({ players, mb }) => ({ players: Number.isFinite(players) ? players : null, mb: Math.min(max, mb) }));
-  return { total, min: GB, max, suggested: Math.min(max, memoryTable.recommended(10)), table };
+  const capacity = memoryTable.capacity(total, os.availableParallelism());
+  return { total, min: GB, max, suggested: Math.min(max, memoryTable.recommended(10)), table, capacity };
 }
 
 /** The text of a server list line as a plain name: without colour codes. */
@@ -142,17 +149,23 @@ class GameServer extends EventEmitter {
       if (state === 'stopped' || state === 'starting') {
         this.botOnline = false;
         this.toldAddress = null;
+        this.bedrockReady = false;
       }
       if (state === 'running') this.tellAddress();
       if (state === 'starting') this.soundsGiven = sounds.stamp(this.store.serverDir);
       this.changed();
     });
     this.server.on('players', () => this.changed());
+    this.server.on('record', (id) => this.emit('record', id));
     this.botOnline = false; // the running plugin has said that its bot is in a Discord server
     this.server.on('line', (line) => {
       if (!this.botOnline && BOT_ONLINE.test(line)) {
         this.botOnline = true;
         this.tellAddress();
+        this.changed();
+      }
+      if (!this.bedrockReady && BEDROCK_READY.test(line)) {
+        this.bedrockReady = true;
         this.changed();
       }
       this.emit('line', line);
@@ -208,6 +221,7 @@ class GameServer extends EventEmitter {
       updates: this.updates,
       paper: { version: data.paper.version, build: data.paper.build },
       plugin: data.plugin,
+      bedrock: { ...this.bedrock(), ready: Boolean(this.bedrockReady) },
       settings: Object.fromEntries(Object.entries(SERVER_SETTINGS).map(([key, rule]) => [key, values[key] ?? rule.default]).filter(([, value]) => value !== undefined)),
       autoUpdate: data.autoUpdate,
       resourcePack: values['resource-pack'] ? { url: values['resource-pack'], required: values['require-resource-pack'] === 'true' } : null,
@@ -442,9 +456,9 @@ class GameServer extends EventEmitter {
   }
 
   /** Makes a world now, or at the next start when the server is off. The first one brings the lobby. */
-  async createWorld(kind, name, twists) {
+  async createWorld(kind, name, twists, features) {
     this.needInstalled();
-    const wanted = worlds.check({ kind, name, twists });
+    const wanted = worlds.check({ kind, name, twists, features });
     const taken = [...worlds.RESERVED, ...this.store.data.pendingWorlds.map((one) => one.id), ...(this.store.data.worlds?.list || []).map((one) => one.id)];
     if (taken.includes(wanted.id)) throw new UserError('There is already a world with this name. Choose another one.');
     if (this.server.state === 'stopped') {
@@ -466,12 +480,20 @@ class GameServer extends EventEmitter {
     await this.server.ask(['settings set worlds.enabled on'], () => false, { firstMs: 1500 });
   }
 
-  async makeWorld({ kind, id, name, twists }) {
+  async makeWorld({ kind, id, name, twists, features }) {
     // A new world can take a minute on a slow computer.
     const text = await this.askWorlds(`worlds create ${kind} ${id} ${name}`, 180_000);
     // Checked again, because it may have waited in a file since it was chosen.
     const picked = worlds.check({ kind, name, twists: String(twists || '').split(',') }).twists;
     if (picked) await this.askWorlds(`worlds set ${id} twist ${picked}`);
+    for (const feature of worlds.check({ kind, name, features }).features || []) {
+      try {
+        await this.askWorlds(`worlds set ${id} ${feature} on`);
+      } catch (error) {
+        if (this.server.state !== 'running') throw error;
+        this.notice('warn', `In ${name}, ${categories.name(feature)} could not be switched on. ${error.message}`);
+      }
+    }
     return text;
   }
 
@@ -637,7 +659,7 @@ class GameServer extends EventEmitter {
   // ---- setup ---------------------------------------------------------------------------------------
 
   /** Checks what the setup asked for, before anything is written. */
-  plan({ root, version, name, worlds: wanted, features: chosen, games, memoryMb, maxPlayers, difficulty, whitelist, owner, eula, from, setup }) {
+  plan({ root, version, name, worlds: wanted, features: chosen, games, memoryMb, maxPlayers, difficulty, whitelist, owner, eula, from, setup, moderation, closeMain }) {
     if (eula !== true) throw new UserError('Minecraft servers can only run once you agree to the Minecraft EULA.');
     if (typeof root !== 'string' || !path.isAbsolute(root)) throw new UserError('Choose a folder for the server.');
     const player = String(owner || '').trim();
@@ -648,8 +670,13 @@ class GameServer extends EventEmitter {
     const settings = from ? {} : this.checkSettings({ ...theirs?.server, motd: label, 'max-players': maxPlayers, difficulty, 'white-list': whitelist });
     if (!from) Object.assign(settings, { 'enforce-whitelist': settings['white-list'], 'server-port': '25565' });
     const pendingWorlds = worlds.checkAll(wanted || []);
-    const pendingSettings = Object.fromEntries(categories.withNeeds([...(chosen || []), ...(games ? ['arenas'] : [])]).map((id) => [`${id}.enabled`, 'on']));
+    const extras = [...(chosen || []), ...(games ? ['arenas'] : []), ...(moderation === true ? MODERATION : [])];
+    const pendingSettings = Object.fromEntries(categories.withNeeds(extras).map((id) => [`${id}.enabled`, 'on']));
+    // What the bot does is on from the start, so "no moderation" has to switch its part off.
+    if (moderation === false) for (const id of BOT_MODERATION) pendingSettings[`${id}.enabled`] = 'off';
     const pending = theirs ? setups.toPending(theirs) : { pendingWorlds, pendingSettings, pendingInWorlds: [], pendingGames: Boolean(games) };
+    // Without Survival the first world is closed, once there is another world to arrive in.
+    pending.pendingCloseMain = !theirs && !from && closeMain === true && pendingWorlds.length > 0;
     if (from && version && !/^\d+(\.\d+)+$/.test(version)) throw new UserError('Choose a Minecraft version.');
     return {
       root, version, from: from || null, name: label, settings, memoryMb: this.checkMemory(memoryMb), ...pending,
@@ -690,7 +717,7 @@ class GameServer extends EventEmitter {
         installed: true, paper: installed, plugin, javaPath, memoryMb: plan.memoryMb,
         // Cubora's own choices stay when the server already had it.
         pendingProfile: found?.hasCubora ? null : VANILLA,
-        pendingSettings: plan.pendingSettings, pendingWorlds: plan.pendingWorlds, pendingInWorlds: plan.pendingInWorlds, pendingCommands: plan.pendingCommands, pendingGames: plan.pendingGames,
+        pendingSettings: plan.pendingSettings, pendingWorlds: plan.pendingWorlds, pendingInWorlds: plan.pendingInWorlds, pendingCommands: plan.pendingCommands, pendingGames: plan.pendingGames, pendingCloseMain: plan.pendingCloseMain,
       });
     });
   }
@@ -819,7 +846,8 @@ class GameServer extends EventEmitter {
 
   /** One after the other. What fails is told and not tried again; what a stop interrupted is. */
   async makeWaitingWorlds() {
-    if (!this.store.data.pendingWorlds.length && !this.store.data.pendingGames) return;
+    const { pendingWorlds, pendingGames, pendingCloseMain } = this.store.data;
+    if (!pendingWorlds.length && !pendingGames && !pendingCloseMain) return;
     await this.job('world', async () => {
       await this.switchWorldsOn();
       while (this.store.data.pendingWorlds.length) {
@@ -834,6 +862,7 @@ class GameServer extends EventEmitter {
         this.dropWaitingWorld(wanted.id);
       }
       if (this.store.data.pendingGames && !(await this.addGames())) return;
+      if (this.store.data.pendingCloseMain && !(await this.closeMainWorld())) return;
       this.notice('ok', 'Your worlds are ready. Players arrive in the lobby and choose where to go.');
     });
   }
@@ -862,6 +891,14 @@ class GameServer extends EventEmitter {
     await this.readWorlds();
     this.store.set({ pendingInWorlds: [] });
     if (refused) this.notice('warn', `${refused} settings of single worlds could not be taken over. Look at the Worlds page.`);
+  }
+
+  /** Takes the first world out of the lobby, for a server set up without Survival. False when the server stopped meanwhile. */
+  async closeMainWorld() {
+    await this.askWorlds(`worlds remove ${worlds.RESERVED[0]}`).catch((error) => this.notice('warn', `Survival is still open. ${error.message}`));
+    if (this.server.state !== 'running') return false;
+    this.store.set({ pendingCloseMain: false });
+    return true;
   }
 
   /** Minigame arenas belong to the lobby, so that has to stand first. False when the server stopped meanwhile. */
@@ -919,6 +956,56 @@ class GameServer extends EventEmitter {
     this.server.command(line);
   }
 
+  // ---- phones and consoles -------------------------------------------------------------------------
+
+  bedrock() {
+    if (!this.store.data.installed) return { on: false, online: false, port: bedrock.PORT, mediaPort: bedrock.MEDIA_PORT };
+    return bedrock.state(this.store.serverDir, this.store.data.paper.version);
+  }
+
+  /** One switch: the two programs, their settings and Cubora's part. Switching off keeps every file and setting. */
+  async setBedrock(on) {
+    this.needInstalled();
+    this.needOff();
+    const version = this.store.data.paper.version;
+    if (!on) {
+      for (const one of plugins.list(this.pluginDir(), version)) {
+        if (one.on && bedrock.NAMES.includes(one.name)) await plugins.setOn(this.pluginDir(), version, one.file, false);
+      }
+      this.turns.touch();
+      this.changed();
+      return;
+    }
+    await this.job('plugin', async (options) => {
+      const folder = path.join(this.dataDir, 'download', `bedrock-${this.id}`);
+      try {
+        const files = await bedrock.fetchAll(version, folder, options('addon'));
+        // All or nothing was downloaded by now. Plugins that are on already, like an own ViaVersion, are replaced.
+        for (const file of files) await plugins.add(this.pluginDir(), file, { minecraft: version, running: false });
+      } finally {
+        await fs.promises.rm(folder, { recursive: true, force: true });
+      }
+      if (!bedrock.state(this.store.serverDir, version).online) bedrock.configure(this.store.serverDir);
+      // Without this, players from Bedrock can not chat.
+      this.writeProperties({ 'enforce-secure-profile': 'false' });
+      const key = 'bedrock.enabled';
+      if (!this.store.data.features) this.store.set({ pendingSettings: { ...this.store.data.pendingSettings, [key]: 'on' } });
+      else if (features.find(this.store.data.features, key)) await this.setFeature(key, true);
+      this.turns.touch();
+    });
+    this.changed();
+  }
+
+  /** The text copied from playit.gg, which opens the server to Bedrock players from everywhere. */
+  connectBedrock(text) {
+    this.needInstalled();
+    this.needOff();
+    if (!this.bedrock().on) throw new UserError('Let phones and consoles join first.');
+    bedrock.configure(this.store.serverDir, bedrock.parsePasted(text));
+    this.turns.touch();
+    this.changed();
+  }
+
   // ---- players -------------------------------------------------------------------------------------
 
   player(action, name) {
@@ -929,6 +1016,8 @@ class GameServer extends EventEmitter {
     };
     if (!Object.hasOwn(commands, action)) throw new UserError('Unknown action.');
     if (!PLAYER.test(name)) throw new UserError('That is not a Minecraft name.');
+    // A Bedrock player who was never here is unknown to Minecraft; Floodgate looks the name up.
+    if (name.startsWith('.') && ['allow', 'disallow'].includes(action)) commands[action] = `fwhitelist ${action === 'allow' ? 'add' : 'remove'} ${name.slice(1)}`;
     if (this.server.state === 'running') {
       this.server.command(commands[action]);
       setTimeout(() => this.changed(), 1500).unref(); // the server writes its lists a moment later

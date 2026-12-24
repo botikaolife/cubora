@@ -15,12 +15,13 @@ The server pauses for 5 to 20 seconds while a world is made, and its log may say
 | Kind | What it is | Starts without |
 |---|---|---|
 | `survival` | An ordinary world with its own Nether and End | |
-| `lifesteal` | Survival where a kill takes a heart (module `hearts`) | claims, backpacks |
-| `hardcore` | Survival with a few lives (module `hardcore`); never in the same world as `lifesteal` | homes, random teleport, money, backpacks, kits, daily rewards |
-| `creative` | Flat land where everyone builds in creative mode | money, claims, achievements, kits, daily rewards |
-| `plots` | Creative building on plots (module `plots`), once per server | money, claims, achievements, kits, daily rewards |
-| `skyblock` | Islands in the sky (module `islands`), once per server. Everyone starts on the same one | money, claims, random teleport, backpacks, kits, daily rewards |
+| `lifesteal` | Survival where a kill takes a heart (module `hearts`) | claims, the double ender chest |
+| `hardcore` | Survival with a few lives (module `hardcore`); never in the same world as `lifesteal` | homes, random teleport, money, the double ender chest, kits, daily rewards, quests, crates |
+| `creative` | Flat land where everyone builds in creative mode | money, claims, achievements, kits, daily rewards, quests, crates |
+| `plots` | Creative building on plots (module `plots`), once per server | money, claims, achievements, kits, daily rewards, quests, crates |
+| `skyblock` | Islands in the sky (module `islands`), once per server. Everyone starts on the same one | money, claims, random teleport, the double ender chest, kits, daily rewards |
 | `fun` | Survival with a funny twist (module `twists`), drawn by chance at first: [TWISTS.md](TWISTS.md) | money, claims, spawn protection, kits, daily rewards |
+| `oneblock` | One block in the sky that comes back (module `oneblock`): [TWISTS.md](TWISTS.md#one-block) | claims, spawn protection, random teleport, lifesteal, hardcore |
 | `manhunt` | Runners against hunters on a new map each round (module `manhunt`), once per server: [TWISTS.md](TWISTS.md) | homes, warps, teleport requests, random teleport, money, trading, kits, claims, spawn protection, daily rewards, achievements |
 
 - `/worlds create <kind> [id] [name]` makes a world. The id becomes part of its folder name, `cubora_<id>`.
@@ -32,7 +33,7 @@ The server pauses for 5 to 20 seconds while a world is made, and its log may say
 - `/worlds build <world> <file>` puts a building at the spawn, and `/worlds build lobby <file>` makes it the lobby (`/worlds build lobby village` goes back). Files go into `plugins/Cubora/builds`: `.schem` from WorldEdit, or `.nbt` from a structure block. Only blocks are placed, no text on signs and nothing in chests.
 - Players use `/worlds` or the figures in the lobby. They come back to where they last were in that world.
 
-**Every world has its own** items, ender chest, XP, health, game mode and bed. `worlds.separate-items` switches that off, except for creative, fun and Manhunt worlds: their items never leave them. In these worlds the shop, chest shops, auctions, banknotes, backpacks and crates can't be switched on, because free items would become money.
+**Every world has its own** items, ender chest, XP, health, game mode and bed. `worlds.separate-items` switches that off, except for creative, fun and Manhunt worlds: their items never leave them. In these worlds the shop, chest shops, auctions, banknotes, the double ender chest and crates can't be switched on, because free items would become money.
 
 **All worlds share** profiles, friends, clans, chat, moderation, and also the balance and the list of homes: money can be off in a world, but there is one wallet. The player list shows who is in which world, and a title says where you arrive (`worlds.show-mode`). Things waiting in `/collect` can be picked up in every other world.
 

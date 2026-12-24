@@ -26,7 +26,7 @@ public final class BuiltInProfiles {
 
     private static final List<Preset> PRESETS = List.of(
             new Preset("friends", "Friends SMP", "A small private server: homes, teleports, light trading and kits, and nobody loses items on death. Pair it with the whitelist; /wlrequests shows who asked to join.",
-                    List.of("homes", "warps", "tpa", "rtp", "economy", "trade", "kits", "worldrules", "backpacks", "friends", "parties"),
+                    List.of("homes", "warps", "tpa", "rtp", "economy", "trade", "kits", "worldrules", "backpacks", "workstations", "panel", "friends", "parties"),
                     Map.of("worldrules.keep-inventory-worlds", "*")),
             new Preset("creator", "YouTuber / Creator SMP", "For a creator and their community: claims, block history, the chat filter and staff tools, with social spy off. Private access runs through the whitelist and /maintenance.",
                     List.of("homes", "warps", "tpa", "economy", "trade", "chat", "chatfilter", "visuals", "claims", "blocklog", "achievements", "friends", "parties", "clans"),
@@ -36,7 +36,7 @@ public final class BuiltInProfiles {
                     Map.of("hearts.start", "10", "hearts.max", "20", "hearts.combat-log", "true")),
             new Preset("survival", "Survival", "A public economy survival server with claims, shop, chest shops, auctions, jobs, quests and seasons.",
                     List.of("homes", "warps", "tpa", "rtp", "economy", "trade", "kits", "chat", "chatfilter", "claims", "blocklog", "rewards", "banknotes",
-                            "shop", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks", "friends", "parties", "clans", "chestshops"), Map.of()),
+                            "shop", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks", "workstations", "panel", "friends", "parties", "clans", "chestshops"), Map.of()),
             new Preset("hardcore", "Hardcore", "Three lives, no homes, no random teleport and no money. The last death turns you into a spectator.",
                     List.of("hardcore", "blocklog", "chatfilter", "friends", "parties"), Map.of("hardcore.lives", "3", "hardcore.zero-spectate", "true", "hardcore.zero-ban", "false", "friends.teleport", "false", "parties.teleport", "false")),
             new Preset("creative", "Creative / Building", "Plots in creative mode with trust and reset, no PvP and no money. Create the plot world with /plot admin createworld.",
@@ -49,7 +49,7 @@ public final class BuiltInProfiles {
                     List.of("warps", "tpa", "economy", "trade", "shop", "bank", "auction", "jobs", "quests", "rewards", "islands", "chatfilter", "friends", "parties"),
                     Map.of("islands.void-rescue", "true", "islands.pvp", "false")),
             new Preset("prison", "Prison", "Mines that refill, a rank ladder and prestige, with selling, quests and crates. No homes, random teleport or teleport requests.",
-                    List.of("warps", "economy", "trade", "shop", "bank", "auction", "quests", "rewards", "crates", "backpacks", "kits", "mines", "chat", "chatfilter", "friends", "parties", "clans"),
+                    List.of("warps", "economy", "trade", "shop", "bank", "auction", "quests", "rewards", "crates", "backpacks", "workstations", "panel", "kits", "mines", "chat", "chatfilter", "friends", "parties", "clans"),
                     Map.of("mines.prestige", "true", "clans.homes", "0", "friends.teleport", "false", "parties.teleport", "false")),
             new Preset("minigames", "Minigames", "A lobby server: arenas with queues and duels, events, warps, kits, statistics and achievements, no monsters, hunger or block damage. Make the lobby with /hub build and arenas with /hub games.",
                     List.of("warps", "economy", "kits", "achievements", "chat", "chatfilter", "visuals", "worldrules", "friends", "parties", "arenas", "gameevents", "hub"),
@@ -72,7 +72,7 @@ public final class BuiltInProfiles {
             Map<String, String> values = new LinkedHashMap<>();
             for (ModuleDefinition m : registry.modules()) {
                 if (ConnectModules.IDS.contains(m.id()) && on.containsAll(registry.requirements(m.id()))) continue;
-                if (List.of("worlds", "twists", "manhunt", "login").contains(m.id())) continue; // which worlds there are, and who may come in, is no question of style
+                if (List.of("worlds", "twists", "manhunt", "oneblock", "login").contains(m.id())) continue; // which worlds there are, and who may come in, is no question of style
                 if (m.side() == ModuleSide.MINECRAFT) values.put(m.enabledKey(), Boolean.toString(on.contains(m.id())));
             }
             for (String key : new TreeSet<>(p.values().keySet())) {

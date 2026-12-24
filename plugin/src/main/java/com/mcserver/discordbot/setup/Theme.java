@@ -20,7 +20,9 @@ public record Theme(String id, String name, String description, List<RoleDef> ro
         /** Everyone can read, nobody but staff can write. */
         READ_ONLY,
         /** Only staff roles (and the bot) can see it. */
-        STAFF
+        STAFF,
+        /** Everyone can read, only the owner and admin roles can write. */
+        NEWS
     }
 
     public enum Kind { TEXT, VOICE }

@@ -13,7 +13,7 @@ final class GameLines {
     /** What follows these commands is private or secret, so only the command itself is logged. */
     private static final Set<String> PRIVATE = Set.of("msg", "tell", "w", "whisper", "reply", "r", "me-private", "mail", "login", "l",
             "register", "reg", "password", "changepassword", "changepass", "link", "report", "appeal", "staffchat", "sc", "clanchat", "cc",
-            "partychat", "pc", "gc", "groupchat", "f", "faction", "clan", "party", "p", "friend");
+            "partychat", "pc", "gc", "groupchat", "f", "faction", "clan", "team", "party", "p", "friend");
 
     /** Commands that change who may do what, or that throw people out. */
     private static final Set<String> STAFF = Set.of("op", "deop", "ban", "ban-ip", "tempban", "pardon", "pardon-ip", "unban", "kick", "mute", "tempmute", "unmute",
