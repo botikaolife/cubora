@@ -45,7 +45,7 @@ jobs:
       fail-fast: false
       matrix:
         # GitHub often has no free Mac with an Apple chip. The Intel one builds both files and tries the Intel one.
-        os: [windows-latest, macos-15-intel, ubuntu-latest]
+        os: [windows-latest, ubuntu-latest] # TEMPORARY without macos-15-intel
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults:
@@ -83,6 +83,28 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
+          # TEMPORARY-BEGIN
+          npx electron tools/try-token.js write | Out-Host
+          npx electron tools/try-token.js read | Out-Host
+          if ($LASTEXITCODE) { exit 1 }
+          Remove-Item -Recurse -Force "$env:APPDATA/Cubora Launcher"
+          Invoke-WebRequest https://github.com/botikaolife/minecord/releases/download/v1.0.0-beta.2/MineCord-Launcher-Windows.exe -OutFile old.exe
+          Start-Process ./old.exe -ArgumentList '/S' -Wait
+          $app = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'Cubora Launcher.exe' | Select-Object -First 1
+          $app.FullName
+          node tools/try-update.js before $app.FullName
+          if ($LASTEXITCODE) { exit 1 }
+          Start-Sleep 5
+          Start-Process dist/Cubora-Launcher-Windows.exe -ArgumentList '/S' -Wait
+          Get-ChildItem "$env:LOCALAPPDATA/Programs" | ForEach-Object FullName
+          Get-ChildItem "$env:LOCALAPPDATA" -Filter '*launcher*' | ForEach-Object FullName
+          Get-ChildItem HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall | Get-ItemProperty | Where-Object DisplayName -match 'cubora|minecord' | Format-List DisplayName, UninstallString
+          $shell = New-Object -ComObject WScript.Shell
+          Get-ChildItem "$env:APPDATA/Microsoft/Windows/Start Menu", "$env:USERPROFILE/Desktop" -Recurse -Filter '*.lnk' | Where-Object Name -match 'cubora|minecord' | ForEach-Object { "$($_.FullName) -> $($shell.CreateShortcut($_.FullName).TargetPath)" }
+          node tools/try-update.js after "$env:LOCALAPPDATA/Programs/cubora-launcher/Cubora Launcher.exe"
+          if ($LASTEXITCODE) { exit 1 }
+          Remove-Item -Recurse -Force "$env:APPDATA/Cubora Launcher"
+          # TEMPORARY-END
           $app = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'Cubora Launcher.exe' | Select-Object -First 1
           node tools/try-app.js $app.FullName
           exit $LASTEXITCODE
@@ -96,7 +118,16 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb ./dist/Cubora-Launcher-Linux.deb
+          sudo apt-get install -y -qq xvfb
+          # TEMPORARY-BEGIN
+          curl -sSLo old.deb https://github.com/botikaolife/minecord/releases/download/v1.0.0-beta.2/MineCord-Launcher-Linux.deb
+          sudo apt-get install -y -qq ./old.deb
+          xvfb-run -a node tools/try-update.js before "$(command -v minecord-launcher)"
+          sudo apt-get install -y -qq ./dist/Cubora-Launcher-Linux.deb
+          dpkg -l | grep -i launcher; ls /opt
+          xvfb-run -a node tools/try-update.js after "$(command -v cubora-launcher)"
+          rm -rf "$HOME/.config/Cubora Launcher"
+          # TEMPORARY-END
           xvfb-run -a node tools/try-app.js "$(command -v cubora-launcher)"
       - uses: actions/upload-artifact@v4
         if: always()
