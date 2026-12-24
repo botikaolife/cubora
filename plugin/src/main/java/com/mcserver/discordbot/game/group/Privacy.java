@@ -21,7 +21,7 @@ public final class Privacy {
         FRIEND_ONLINE("online", List.of("on", "off"), "friends see when you join, leave and are online"),
         FRIEND_TELEPORT("teleport", List.of("ask", "allow", "off"), "whether friends may teleport to you"),
         PARTY_INVITES("party", List.of("everyone", "friends", "nobody"), "who may invite you to a party"),
-        CLAN_INVITES("clan", List.of("everyone", "friends", "nobody"), "who may invite you to a clan");
+        CLAN_INVITES("clan", List.of("everyone", "friends", "nobody"), "who may invite you to a team");
 
         private final String key;
         private final List<String> options;

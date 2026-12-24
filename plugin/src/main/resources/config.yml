@@ -341,7 +341,21 @@ gameplay:
       - "rare 15 ITEM NETHERITE_SCRAP 1"
 
   backpacks:
-    enabled: false             # /backpack: 27 slots, 54 with cubora.backpack.large
+    enabled: false             # /enderchest: the ender chest with 27 more slots (old backpack items are there)
+    ender-chest-block: true    # clicking an ender chest block opens the double one too
+  workstations:
+    enabled: false             # /craft, /anvil, /smithing, /stonecutter, /loom, /cartography, /grindstone
+  panel:
+    enabled: false             # a panel at the side of the screen under the name Cubora, /panel hides it
+    name: true
+    rank: true
+    money: true
+    world: true
+    online: true
+    ping: true
+  combatlog:
+    enabled: false             # leaving in a fight counts as dying, and nobody teleports out
+    seconds: 15
 
   # Server modes. /profiles switches on a matching set (Lifesteal, Skyblock, Prison ...) after showing you every change.
   # Their numbers and switches are in /settings.
@@ -407,7 +421,7 @@ gameplay:
     enabled: false             # /party: small groups with chat, no friendly fire and a call to the leader
 
   clans:
-    enabled: false             # /clan: lasting groups with roles, homes, bank, levels and leaderboards
+    enabled: false             # /team: lasting groups with roles, homes, bank, levels and leaderboards
   groups:
     enabled: false             # /group: permission groups, also for a limited time. Not needed with LuckPerms
   chestshops:

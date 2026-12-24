@@ -82,6 +82,48 @@ public final class CommandGate implements Listener {
         command.setTabCompleter(gated);
     }
 
+    /**
+     * One command that two modules answer: {@code module} normally, {@code other} when {@code wantsOther} says so, or
+     * when the first is off for this sender and they may use the other. Each side keeps its own rules.
+     */
+    public void share(PluginCommand command, String module, String permission, CommandExecutor executor,
+                      String other, String otherPermission, CommandExecutor otherExecutor, java.util.function.Predicate<String[]> wantsOther) {
+        command.setExecutor((sender, cmd, label, args) -> {
+            boolean useOther = wantsOther.test(args)
+                    || sender.hasPermission(otherPermission) && !available(sender, module) && available(sender, other);
+            if (!sender.hasPermission(useOther ? otherPermission : permission)) {
+                Msg.err(sender, "You don't have permission.");
+                return true;
+            }
+            return run(sender, cmd, label, args, useOther ? other : module, useOther ? otherExecutor : executor);
+        });
+        command.setTabCompleter((sender, cmd, alias, args) ->
+                sender.hasPermission(otherPermission) && available(sender, other) && otherExecutor instanceof TabCompleter completer
+                        ? completer.onTabComplete(sender, cmd, alias, args) : List.of());
+    }
+
+    private boolean available(CommandSender sender, String module) {
+        return modules.state(module) == ModuleManager.State.RUNNING
+                && !(sender instanceof Player player && offInWorld.test(player.getWorld().getName(), module));
+    }
+
+    private boolean run(CommandSender sender, Command command, String label, String[] args, String moduleId, CommandExecutor delegate) {
+        String refusal = null;
+        if (moduleId != null && modules.state(moduleId) != ModuleManager.State.RUNNING) {
+            refusal = owners.refusalFor(moduleId, modules.state(moduleId), sender.hasPermission(SettingsMenus.PERMISSION));
+        }
+        if (refusal == null && sender instanceof Player player) refusal = playerRule.refusal(player, command.getName(), moduleId);
+        if (refusal != null) {
+            Msg.err(sender, refusal);
+            return true;
+        }
+        if (moduleId != null && sender instanceof Player player && offInWorld.test(player.getWorld().getName(), moduleId)) {
+            Msg.err(sender, "That is turned off in this world.");
+            return true;
+        }
+        return delegate.onCommand(sender, command, label, args);
+    }
+
     @EventHandler
     public void onCommandSend(PlayerCommandSendEvent event) {
         event.getCommands().removeAll(owners.hidden(event.getCommands(), modules::state));
@@ -107,19 +149,11 @@ public final class CommandGate implements Listener {
 
         @Override
         public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-            String moduleId = owners.owner(command.getName());
-            String refusal = moduleId == null ? null : owners.refusal(command.getName(), modules.state(moduleId),
-                    sender.hasPermission(SettingsMenus.PERMISSION));
-            if (refusal == null && sender instanceof Player player) refusal = playerRule.refusal(player, command.getName(), moduleId);
-            if (refusal != null) {
-                Msg.err(sender, refusal);
-                return true;
+            // Minecraft has a /team of its own. The console, command blocks and its subcommands still reach it.
+            if (command.getName().equals("team") && VanillaTeam.meant(sender instanceof Player, sender.hasPermission("minecraft.command.team"), args)) {
+                return Bukkit.dispatchCommand(sender, "minecraft:team" + (args.length == 0 ? "" : " " + String.join(" ", args)));
             }
-            if (moduleId != null && sender instanceof Player player && offInWorld.test(player.getWorld().getName(), moduleId)) {
-                Msg.err(sender, "That is turned off in this world.");
-                return true;
-            }
-            return delegate.onCommand(sender, command, label, args);
+            return run(sender, command, label, args, owners.owner(command.getName()), delegate);
         }
 
         @Override

@@ -69,6 +69,18 @@ public final class Inventories {
         return items;
     }
 
+    /** Like {@link #decode}, but every item stays in its slot: empty ones are null. */
+    public static List<ItemStack> decodeSlots(String data) {
+        List<ItemStack> items = new ArrayList<>();
+        try (BukkitObjectInputStream in = new BukkitObjectInputStream(new ByteArrayInputStream(Base64.getDecoder().decode(data)))) {
+            int count = in.readInt();
+            for (int i = 0; i < count; i++) items.add((ItemStack) in.readObject());
+        } catch (IOException | ClassNotFoundException | IllegalArgumentException | ClassCastException e) {
+            throw new IllegalStateException("Could not read stored items", e);
+        }
+        return items;
+    }
+
     /** "64x DIAMOND, 1x NETHERITE_SWORD" - for logs. */
     public static String summarise(List<ItemStack> items) {
         if (items.isEmpty()) return "(nothing)";

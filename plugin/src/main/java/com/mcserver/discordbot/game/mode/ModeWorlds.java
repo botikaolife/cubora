@@ -32,7 +32,8 @@ public final class ModeWorlds {
         }
     }
 
-    public record Layout(String world, int size, int gap) { }
+    /** @param style how the roads between plots look: 0 plain, as in worlds from before, 1 paved paths */
+    public record Layout(String world, int size, int gap, int style) { }
 
     // Not constants: a server from before Cubora's new name has these worlds under other names, see keepNames.
     private static volatile String plots;
@@ -97,14 +98,15 @@ public final class ModeWorlds {
 
     /** The layout of a world that was created earlier, or null. A single small read. */
     public Layout layout(Kind kind) {
-        return db.queryOne("SELECT world, size, gap FROM mc_mode_worlds WHERE kind = ?", r -> new Layout(r.getString(1), r.getInt(2), r.getInt(3)), kind.name());
+        return db.queryOne("SELECT world, size, gap, style FROM mc_mode_worlds WHERE kind = ?",
+                r -> new Layout(r.getString(1), r.getInt(2), r.getInt(3), r.getInt(4)), kind.name());
     }
 
     /** Loads the world of a layout; null when Bukkit refuses. */
     public World load(Kind kind, Layout layout) {
         World loaded = Bukkit.getWorld(layout.world());
         if (loaded != null) return loaded;
-        ChunkGenerator generator = kind == Kind.PLOTS ? new PlotGenerator(layout.size(), layout.gap()) : new VoidGenerator();
+        ChunkGenerator generator = kind == Kind.PLOTS ? new PlotGenerator(layout.size(), layout.gap(), layout.style()) : new VoidGenerator();
         World world = new WorldCreator(layout.world()).generator(generator).generateStructures(false).createWorld();
         if (world == null) {
             plugin.getLogger().warning("The world " + layout.world() + " could not be loaded.");
@@ -128,9 +130,9 @@ public final class ModeWorlds {
         if (folderExists(kind.world())) {
             return "There is already a folder called " + kind.world() + " on the server that Cubora did not make. Move it away first.";
         }
-        Layout layout = new Layout(kind.world(), size, gap);
+        Layout layout = new Layout(kind.world(), size, gap, 1);
         if (load(kind, layout) == null) return "The world could not be created (see the server log).";
-        db.update("INSERT INTO mc_mode_worlds(kind, world, size, gap, created_at) VALUES (?,?,?,?,?)", kind.name(), layout.world(), size, gap, now);
+        db.update("INSERT INTO mc_mode_worlds(kind, world, size, gap, style, created_at) VALUES (?,?,?,?,?,?)", kind.name(), layout.world(), size, gap, layout.style(), now);
         return null;
     }
 
@@ -156,10 +158,28 @@ public final class ModeWorlds {
 
     /** The block the plot world has at a place before anyone builds there. */
     public static Material original(int x, int y, int z, int size, int road) {
+        return original(x, y, z, size, road, 0);
+    }
+
+    public static Material original(int x, int y, int z, int size, int road, int style) {
         if (y < BEDROCK || y > GROUND) return Material.AIR;
         if (y == BEDROCK) return Material.BEDROCK;
-        if (Grid.plotAt(x, z, size, road) == null) return Material.SMOOTH_STONE;
+        if (Grid.plotAt(x, z, size, road) == null) return style == 0 || y < GROUND ? Material.SMOOTH_STONE : path(x, z, size, road);
         return y == GROUND ? Material.GRASS_BLOCK : Material.DIRT;
+    }
+
+    /** The top of a road: a kerb along the plots, a pale line with lamps down the middle, and squares at the crossings. */
+    private static Material path(int x, int z, int size, int road) {
+        int pitch = size + road;
+        int lx = Math.floorMod(x, pitch) - size;
+        int lz = Math.floorMod(z, pitch) - size;
+        int middle = (road - 1) / 2;
+        if (lx >= 0 && lz >= 0) return lx == middle && lz == middle ? Material.SEA_LANTERN : Material.POLISHED_ANDESITE;
+        int across = lx >= 0 ? lx : lz;
+        int along = lx >= 0 ? z : x;
+        if (across == 0 || across == road - 1) return Material.STONE_BRICKS;
+        if (across == middle) return Math.floorMod(along, 8) == 4 ? Material.SEA_LANTERN : Material.SMOOTH_QUARTZ;
+        return Material.SMOOTH_STONE;
     }
 
     private static class VoidGenerator extends ChunkGenerator {
@@ -180,10 +200,12 @@ public final class ModeWorlds {
     private static final class PlotGenerator extends VoidGenerator {
         private final int size;
         private final int road;
+        private final int style;
 
-        PlotGenerator(int size, int road) {
+        PlotGenerator(int size, int road, int style) {
             this.size = size;
             this.road = road;
+            this.style = style;
         }
 
         /** In the surface step: Paper 26.4 turns every block placed in the noise step into stone. */
@@ -191,7 +213,7 @@ public final class ModeWorlds {
         public void generateSurface(WorldInfo info, Random random, int chunkX, int chunkZ, ChunkData data) {
             for (int x = 0; x < 16; x++) {
                 for (int z = 0; z < 16; z++) {
-                    for (int y = BEDROCK; y <= GROUND; y++) data.setBlock(x, y, z, original(chunkX * 16 + x, y, chunkZ * 16 + z, size, road));
+                    for (int y = BEDROCK; y <= GROUND; y++) data.setBlock(x, y, z, original(chunkX * 16 + x, y, chunkZ * 16 + z, size, road, style));
                 }
             }
         }

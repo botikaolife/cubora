@@ -164,20 +164,20 @@ public final class ClanSync extends ListenerAdapter implements ClansModule.Relay
         Role role = link == null ? null : guild.getRoleById(link.roleId());
         String channelId = link == null ? "" : link.channelId();
         if (role == null) {
-            role = guild.createRole().setName(c.name).setPermissions(0L).setMentionable(false).reason("Clan role").complete();
+            role = guild.createRole().setName(c.name).setPermissions(0L).setMentionable(false).reason("Team role").complete();
             store.role(id, c.id, role.getId(), CrossContext.now()); // stored before anything else can fail
             made[0]++;
             ctx.auditSync(guild, "clansync.role-create", c.name, role.getId());
         } else if (!role.getName().equals(c.name) && guild.getSelfMember().canInteract(role)) {
-            role.getManager().setName(c.name).reason("The clan was renamed").queue(ok -> { }, err -> { });
+            role.getManager().setName(c.name).reason("The team was renamed").queue(ok -> { }, err -> { });
         }
         TextChannel channel = channelId.isEmpty() ? null : guild.getTextChannelById(channelId);
         if (channel == null && channels) {
             Category category = ctx.config.category(guild, CATEGORY);
             if (category == null) {
-                problems.put(id, "The category for clan channels is gone. Run /clan setup again.");
+                problems.put(id, "The category for team channels is gone. Run /team setup again.");
             } else {
-                channel = guild.createTextChannel(channelName(c), category).reason("Clan channel")
+                channel = guild.createTextChannel(channelName(c), category).reason("Team channel")
                         .addRolePermissionOverride(guild.getPublicRole().getIdLong(), null, EnumSet.of(Permission.VIEW_CHANNEL))
                         .addRolePermissionOverride(role.getIdLong(), EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND, Permission.MESSAGE_HISTORY), null)
                         .addMemberPermissionOverride(guild.getSelfMember().getIdLong(), EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND), null)
@@ -223,7 +223,7 @@ public final class ClanSync extends ListenerAdapter implements ClansModule.Relay
         Set<String> holders = store.holders(id, c.id);
         Change change = Change.between(wanted, holders);
         for (String who : change.take()) {
-            guild.removeRoleFromMember(UserSnowflake.fromId(who), role).reason("Not in the clan any more").queue(
+            guild.removeRoleFromMember(UserSnowflake.fromId(who), role).reason("Not in the team any more").queue(
                     ok -> store.took(id, c.id, who), err -> { if (gone(err)) store.took(id, c.id, who); });
         }
         for (String who : change.give()) {
@@ -246,12 +246,12 @@ public final class ClanSync extends ListenerAdapter implements ClansModule.Relay
     }
 
     private void give(Guild guild, long clanId, String who, Role role) {
-        guild.addRoleToMember(UserSnowflake.fromId(who), role).reason("Clan member").queue(ok -> store.gave(guild.getId(), clanId, who), err -> { });
+        guild.addRoleToMember(UserSnowflake.fromId(who), role).reason("Team member").queue(ok -> store.gave(guild.getId(), clanId, who), err -> { });
     }
 
     /** The clan has ended: its role goes. Its channel is kept for staff unless the server chose to delete it. */
     private void end(Guild guild, ClanSyncStore.Link l) {
-        remove(guild, l, ctx.config.flag(guild.getId(), DELETE, false), "The clan was disbanded");
+        remove(guild, l, ctx.config.flag(guild.getId(), DELETE, false), "The team was disbanded");
     }
 
     private void remove(Guild guild, ClanSyncStore.Link l, boolean deleteChannel, String reason) {
@@ -269,7 +269,7 @@ public final class ClanSync extends ListenerAdapter implements ClansModule.Relay
     int cleanUp(Guild guild, boolean deleteChannels) {
         int n = 0;
         for (ClanSyncStore.Link l : store.links(guild.getId())) {
-            remove(guild, l, deleteChannels, "Clan roles were removed from this server");
+            remove(guild, l, deleteChannels, "Team roles were removed from this server");
             n++;
         }
         tick(); // forgets where chat went

@@ -114,8 +114,8 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
         this.teleports = teleports;
         this.audit = audit;
         this.menus = new ClanMenus(this, settings, privacy);
-        this.chat = new GroupChat(plugin, focus, "clan", social, otherChat, this::say);
-        this.pvp = new GroupPvp("clan", (a, b) -> {
+        this.chat = new GroupChat(plugin, focus, "team", social, otherChat, this::say);
+        this.pvp = new GroupPvp("team", (a, b) -> {
             Clan c = book.of(a.getUniqueId());
             return c != null && c == book.of(b.getUniqueId()) && !(c.is(Flag.FRIENDLY_FIRE) && settings.getBoolean("clans.friendly-fire"));
         });
@@ -161,7 +161,7 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
             return true;
         }, ok -> {
             if (ok != null || !loaded) return;
-            plugin.getLogger().warning("A clan change could not be saved; loading the stored clans again.");
+            plugin.getLogger().warning("A team change could not be saved; loading the stored teams again.");
             Tasks.db(plugin, db, store::load, fresh -> {
                 if (fresh == null || !loaded) return;
                 book = fresh;
@@ -264,14 +264,14 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
             case "help" -> help(sender);
             default -> {
                 if (sender instanceof Player p) player(p, sub, args);
-                else Msg.err(sender, "From the console: /clan top, info <clan> or admin.");
+                else Msg.err(sender, "From the console: /team top, info <team> or admin.");
             }
         }
         return true;
     }
 
     private static void help(CommandSender to) {
-        Msg.info(to, "/clan menu | create <name> [tag] | join <clan> | deny <clan> | info [clan] | top [level|members|kills|bank] | privacy");
+        Msg.info(to, "/team menu | create <name> [tag] | join <team> | deny <team> | info [team] | top [level|members|kills|bank] | privacy");
         Msg.info(to, "Members: leave | chat [message] | home [name] | homes | bank | deposit <amount> | log [page]");
         Msg.info(to, "Officers: invite <player> | kick <member> | sethome [name] | delhome <name>");
         Msg.info(to, "Leader: promote, demote, leader <member> | set <open|friendlyfire|officerbank> <on|off> | tag <tag> | describe <text> | withdraw <amount> | disband");
@@ -281,7 +281,7 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
         String arg = args.length > 1 ? args[1] : "";
         Clan c = book.of(p.getUniqueId());
         if (busy.contains(p.getUniqueId()) || c != null && busy.contains(c.id)) {
-            Msg.err(p, "One moment, your clan is being saved.");
+            Msg.err(p, "One moment, your team is being saved.");
             return;
         }
         switch (sub) {
@@ -298,7 +298,7 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
                     return;
                 }
                 if (c == null) {
-                    Msg.err(p, "You are not in a clan. Start one with /clan create <name>.");
+                    Msg.err(p, "You are not in a team. Start one with /team create <name>.");
                     return;
                 }
                 Role role = c.member(p.getUniqueId()).role();
@@ -313,46 +313,46 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
 
     /** Why this name and tag cannot be used, or null. */
     private String problem(String name, String tag) {
-        if (!ClanRules.validName(name)) return "A clan name is 3 to 16 letters, numbers, _ or -.";
+        if (!ClanRules.validName(name)) return "A team name is 3 to 16 letters, numbers, _ or -.";
         if (!ClanRules.validTag(tag)) return "A tag is 2 to 5 letters or numbers.";
         return censor(name).equals(name) && censor(tag).equals(tag) ? null : "That name is not allowed here.";
     }
 
     private static String taken(ClanStore.Status s, String name, String tag) {
-        return s == ClanStore.Status.NAME_TAKEN ? "The name " + name + " is taken." : "The tag " + tag + " is taken. Choose one: /clan create <name> <tag>";
+        return s == ClanStore.Status.NAME_TAKEN ? "The name " + name + " is taken." : "The tag " + tag + " is taken. Choose one: /team create <name> <tag>";
     }
 
     private void create(Player p, Clan current, String name, String wanted) {
         if (current != null) {
-            Msg.err(p, "You are already in a clan.");
+            Msg.err(p, "You are already in a team.");
             return;
         }
         String tag = wanted != null ? wanted : ClanRules.defaultTag(name);
-        String problem = name.isEmpty() ? "Usage: /clan create <name> [tag]" : problem(name, tag);
+        String problem = name.isEmpty() ? "Usage: /team create <name> [tag]" : problem(name, tag);
         if (problem != null) {
             Msg.err(p, problem);
             return;
         }
         long cents = settings.getInt("clans.create-cost") * 100;
         if (cents > 0 && !settings.isModuleEnabled("economy")) {
-            Msg.err(p, "Starting a clan costs money, and the economy is off on this server.");
+            Msg.err(p, "Starting a team costs money, and the economy is off on this server.");
             return;
         }
         if (cents > 0 && !confirm.check(p.getUniqueId(), "create " + name + " " + tag)) {
-            Msg.info(p, "Starting a clan costs " + money(cents) + ". Type it again within 30 seconds to pay.");
+            Msg.info(p, "Starting a team costs " + money(cents) + ". Type it again within 30 seconds to pay.");
             return;
         }
         UUID uuid = p.getUniqueId();
         busy.add(uuid);
         Tasks.db(plugin, db, () -> store.create(name, tag, uuid, p.getName(), cents, now()), r -> {
             busy.remove(uuid);
-            if (r == null) Msg.err(p, "Could not start the clan (database error). Nothing was taken.");
+            if (r == null) Msg.err(p, "Could not start the team (database error). Nothing was taken.");
             else if (r.status() == ClanStore.Status.NO_MONEY) Msg.err(p, "You need " + money(cents) + ".");
-            else if (r.status() == ClanStore.Status.IN_A_CLAN) Msg.err(p, "You are already in a clan.");
+            else if (r.status() == ClanStore.Status.IN_A_CLAN) Msg.err(p, "You are already in a team.");
             else if (!r.ok()) Msg.err(p, taken(r.status(), name, tag));
             else if (loaded) {
                 if (book.byId(r.value()) == null) book.put(book.add(new Clan(r.value(), name, tag)), new Member(uuid, p.getName(), Role.LEADER));
-                Msg.ok(p, "You lead " + name + " [" + tag + "]. Invite players with /clan invite <player>.");
+                Msg.ok(p, "You lead " + name + " [" + tag + "]. Invite players with /team invite <player>.");
             }
         });
     }
@@ -360,9 +360,9 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
     private void join(Player p, Clan current, String name) {
         Clan c = book.find(name);
         boolean invited = c != null && invites.isOpen(p.getUniqueId(), c.id);
-        if (current != null) Msg.err(p, "You are already in a clan. Leave it first with /clan leave.");
-        else if (c == null) Msg.err(p, name.isEmpty() ? "Usage: /clan join <clan>" : "No clan is called " + name + ".");
-        else if (busy.contains(c.id)) Msg.err(p, "That clan is ending.");
+        if (current != null) Msg.err(p, "You are already in a team. Leave it first with /team leave.");
+        else if (c == null) Msg.err(p, name.isEmpty() ? "Usage: /team join <team>" : "No team is called " + name + ".");
+        else if (busy.contains(c.id)) Msg.err(p, "That team is ending.");
         else if (!invited && !c.is(Flag.OPEN)) Msg.err(p, "You have no open invitation from " + c.name + ".");
         else if (c.members().size() >= room(c)) Msg.err(p, c.name + " is full.");
         else {
@@ -371,14 +371,14 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
             book.put(c, m);
             save(() -> store.member(c.id, m, now()));
             log(c, p.getName(), "join", "");
-            tell(c, p.getName() + " joined the clan.");
+            tell(c, p.getName() + " joined the team.");
         }
     }
 
     private void deny(Player p, String name) {
         Clan c = book.find(name);
         if (c == null || !invites.isOpen(p.getUniqueId(), c.id)) {
-            Msg.err(p, "You have no open invitation from that clan.");
+            Msg.err(p, "You have no open invitation from that team.");
             return;
         }
         invites.decline(p.getUniqueId(), c.id);
@@ -390,20 +390,20 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
         switch (sub) {
             case "leave" -> {
                 if (role == Role.LEADER) {
-                    Msg.err(p, "Hand the clan over first (/clan leader <member>), or end it with /clan disband.");
+                    Msg.err(p, "Hand the team over first (/team leader <member>), or end it with /team disband.");
                     return;
                 }
-                tell(c, p.getName() + " left the clan.");
+                tell(c, p.getName() + " left the team.");
                 remove(c, p.getUniqueId());
                 log(c, p.getName(), "leave", "");
             }
             case "chat" -> {
-                if (!Toggles.on(settings, p, "clans.chat", "Clan chat")) return;
+                if (!Toggles.on(settings, p, "clans.chat", "Team chat")) return;
                 String text = Lookup.rest(args, 1);
                 if (!text.isEmpty()) chat.say(p, text);
-                else Msg.ok(p, chat.toggle(p) ? "You now talk to your clan. /clan chat again to stop." : "You talk in public chat again.");
+                else Msg.ok(p, chat.toggle(p) ? "You now talk to your team. /team chat again to stop." : "You talk in public chat again.");
             }
-            case "homes" -> Msg.info(p, c.homes.isEmpty() ? "Your clan has no home. An officer sets one with /clan sethome." : "Clan homes: " + String.join(", ", c.homes.keySet()) + " (" + c.homes.size() + " of " + homes(c) + ")");
+            case "homes" -> Msg.info(p, c.homes.isEmpty() ? "Your team has no home. An officer sets one with /team sethome." : "Team homes: " + String.join(", ", c.homes.keySet()) + " (" + c.homes.size() + " of " + homes(c) + ")");
             case "home" -> home(p, c, arg);
             case "log" -> showLog(p, c, arg);
             default -> bank(p, c, role, sub, arg);
@@ -417,31 +417,31 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
 
     private void home(Player p, Clan c, String arg) {
         if (settings.getInt("clans.homes") == 0) {
-            Msg.err(p, "Clan homes are off on this server.");
+            Msg.err(p, "Team homes are off on this server.");
             return;
         }
         String name = !arg.isEmpty() ? arg.toLowerCase(Locale.ROOT) : c.homes.size() == 1 ? c.homes.keySet().iterator().next() : "home";
         SavedLocation saved = Places.read(c.homes.get(name));
         Location at = saved == null ? null : saved.toLocation();
-        if (saved == null) Msg.err(p, c.homes.isEmpty() ? "Your clan has no home. An officer sets one with /clan sethome." : "Clan homes: " + String.join(", ", c.homes.keySet()));
+        if (saved == null) Msg.err(p, c.homes.isEmpty() ? "Your team has no home. An officer sets one with /team sethome." : "Team homes: " + String.join(", ", c.homes.keySet()));
         else if (at == null) Msg.err(p, "That home's world is not loaded.");
         else teleports.teleport(p, at, "home", c.name + "'s " + name, true, null);
     }
 
     private void bank(Player p, Clan c, Role role, String sub, String arg) {
-        if (!Toggles.on(settings, p, "clans.bank", "The clan bank")) return;
+        if (!Toggles.on(settings, p, "clans.bank", "The team bank")) return;
         if (!settings.isModuleEnabled("economy")) {
-            Msg.err(p, "The clan bank needs the economy, which is off on this server.");
+            Msg.err(p, "The team bank needs the economy, which is off on this server.");
             return;
         }
         if (sub.equals("bank")) {
-            Msg.info(p, "Clan bank: §a" + money(c.bank) + "§7. /clan deposit <amount>" + (mayWithdraw(c, role) ? " | /clan withdraw <amount>" : ""));
+            Msg.info(p, "Team bank: §a" + money(c.bank) + "§7. /team deposit <amount>" + (mayWithdraw(c, role) ? " | /team withdraw <amount>" : ""));
             return;
         }
         OptionalLong amount = Money.parse(arg);
         boolean in = sub.equals("deposit");
         if (!in && !mayWithdraw(c, role)) Msg.err(p, "Only the leader" + (c.is(Flag.OFFICER_BANK) ? " and officers" : "") + " can take money out.");
-        else if (amount.isEmpty()) Msg.err(p, "Usage: /clan " + sub + " <amount>");
+        else if (amount.isEmpty()) Msg.err(p, "Usage: /team " + sub + " <amount>");
         else {
             long cents = amount.getAsLong();
             long id = c.id;
@@ -457,7 +457,7 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
                         Clan live = book.byId(id);
                         if (live != null) {
                             live.bank = r.value();
-                            tell(live, name + (in ? " put " : " took ") + money(cents) + (in ? " into" : " out of") + " the clan bank. It holds " + money(r.value()) + ".");
+                            tell(live, name + (in ? " put " : " took ") + money(cents) + (in ? " into" : " out of") + " the team bank. It holds " + money(r.value()) + ".");
                         }
                     }
                     case NO_MONEY -> Msg.err(p, in ? "You don't have that much." : "The bank only holds " + money(r.value()) + ".");
@@ -476,11 +476,11 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
         switch (sub) {
             case "invite" -> {
                 Player to = Bukkit.getPlayerExact(arg);
-                if (to == null || !p.canSee(to) || to == p) Msg.err(p, "Usage: /clan invite <online player>");
-                else if (book.of(to.getUniqueId()) != null) Msg.err(p, to.getName() + " is already in a clan.");
-                else if (c.members().size() >= room(c)) Msg.err(p, "Your clan is full (" + room(c) + ").");
+                if (to == null || !p.canSee(to) || to == p) Msg.err(p, "Usage: /team invite <online player>");
+                else if (book.of(to.getUniqueId()) != null) Msg.err(p, to.getName() + " is already in a team.");
+                else if (c.members().size() >= room(c)) Msg.err(p, "Your team is full (" + room(c) + ").");
                 else if (!privacy.allows(to.getUniqueId(), Privacy.Choice.CLAN_INVITES, p.getUniqueId()) || social.ignores(to.getUniqueId(), p.getUniqueId())) {
-                    Msg.err(p, to.getName() + " does not take clan invitations from you.");
+                    Msg.err(p, to.getName() + " does not take team invitations from you.");
                 } else {
                     String no = AskLimits.refusal(invites.offer(p.getUniqueId(), to.getUniqueId(), c.id), to.getName());
                     if (no != null) {
@@ -489,13 +489,13 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
                     }
                     log(c, p.getName(), "invite", to.getName());
                     Msg.ok(p, "Invited " + to.getName() + ". The invitation lasts 5 minutes.");
-                    Msg.info(to, p.getName() + " invites you to the clan " + c.name + ".");
-                    Clickable.answer(to, "/clan join " + c.name, "/clan deny " + c.name);
+                    Msg.info(to, p.getName() + " invites you to the team " + c.name + ".");
+                    Clickable.answer(to, "/team join " + c.name, "/team deny " + c.name);
                 }
             }
             case "kick" -> {
                 Member m = c.member(arg);
-                if (m == null || m.uuid().equals(p.getUniqueId())) Msg.err(p, "Usage: /clan kick <member>");
+                if (m == null || m.uuid().equals(p.getUniqueId())) Msg.err(p, "Usage: /team kick <member>");
                 else if (m.role().compareTo(role) >= 0) Msg.err(p, "You can only kick members below your role.");
                 else {
                     remove(c, m.uuid());
@@ -507,24 +507,24 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
             }
             case "sethome" -> {
                 String name = arg.isEmpty() ? "home" : arg.toLowerCase(Locale.ROOT);
-                if (homes(c) == 0) Msg.err(p, "Clan homes are off on this server.");
-                else if (!Names.isValid(name)) Msg.err(p, "Usage: /clan sethome [name]");
-                else if (!c.homes.containsKey(name) && c.homes.size() >= homes(c)) Msg.err(p, "Your clan may have " + homes(c) + " home" + (homes(c) == 1 ? "" : "s") + ". Remove one with /clan delhome <name>.");
+                if (homes(c) == 0) Msg.err(p, "Team homes are off on this server.");
+                else if (!Names.isValid(name)) Msg.err(p, "Usage: /team sethome [name]");
+                else if (!c.homes.containsKey(name) && c.homes.size() >= homes(c)) Msg.err(p, "Your team may have " + homes(c) + " home" + (homes(c) == 1 ? "" : "s") + ". Remove one with /team delhome <name>.");
                 else {
                     String place = Places.write(SavedLocation.of(p.getLocation()));
                     c.homes.put(name, place);
                     save(() -> store.home(c.id, name, place));
                     log(c, p.getName(), "sethome", name);
-                    Msg.ok(p, "Clan home " + name + " set.");
+                    Msg.ok(p, "Team home " + name + " set.");
                 }
             }
             default -> {
                 String name = arg.toLowerCase(Locale.ROOT);
-                if (c.homes.remove(name) == null) Msg.err(p, "Usage: /clan delhome <" + String.join("|", c.homes.keySet()) + ">");
+                if (c.homes.remove(name) == null) Msg.err(p, "Usage: /team delhome <" + String.join("|", c.homes.keySet()) + ">");
                 else {
                     save(() -> store.dropHome(c.id, name));
                     log(c, p.getName(), "delhome", name);
-                    Msg.ok(p, "Clan home " + name + " removed.");
+                    Msg.ok(p, "Team home " + name + " removed.");
                 }
             }
         }
@@ -555,7 +555,7 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
             }
             default -> {
                 Member m = c.member(arg);
-                if (m == null || m.uuid().equals(p.getUniqueId())) Msg.err(p, "Usage: /clan " + sub + " <member>");
+                if (m == null || m.uuid().equals(p.getUniqueId())) Msg.err(p, "Usage: /team " + sub + " <member>");
                 else if (sub.equals("leader")) {
                     if (!confirm.check(p.getUniqueId(), "leader " + m.uuid())) {
                         Msg.info(p, m.name() + " will lead " + c.name + " and you become an officer. Type it again within 30 seconds to confirm.");
@@ -582,7 +582,7 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
         Flag flag = Flag.find(key);
         Boolean on = value.equalsIgnoreCase("on") ? Boolean.TRUE : value.equalsIgnoreCase("off") ? Boolean.FALSE : null;
         if (flag == null || on == null) {
-            for (Flag f : Flag.values()) Msg.info(p, "/clan set " + f.key() + " on|off: " + f.meaning() + " (now " + (c.is(f) ? "on" : "off") + ")");
+            for (Flag f : Flag.values()) Msg.info(p, "/team set " + f.key() + " on|off: " + f.meaning() + " (now " + (c.is(f) ? "on" : "off") + ")");
             return;
         }
         if (flag == Flag.FRIENDLY_FIRE && on && !Toggles.on(settings, p, "clans.friendly-fire", "Friendly fire")) return;
@@ -626,7 +626,7 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
                 live.tag = tag;
                 log(live, by.getName(), "rename", before + " to " + name + " [" + tag + "]");
                 if (staff) audit.record(by.getName(), "clan-rename", before, name + " [" + tag + "]");
-                tell(live, "Your clan is now " + name + " [" + tag + "].");
+                tell(live, "Your team is now " + name + " [" + tag + "].");
                 Msg.ok(by, "Changed to " + name + " [" + tag + "].");
             }
         });
@@ -637,7 +637,7 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
         flush(); // what was earned is kept with the clan, in case staff bring it back
         Tasks.db(plugin, db, () -> store.disband(c.id, by.getName(), now()), r -> {
             busy.remove(c.id);
-            if (r == null) Msg.err(by, "Could not end the clan (database error). Nothing changed.");
+            if (r == null) Msg.err(by, "Could not end the team (database error). Nothing changed.");
             else if (!r.ok()) Msg.err(by, "The bank holds " + money(r.value()) + ", more than the leader's wallet can take. Empty it first.");
             else {
                 Clan live = book.byId(c.id);
@@ -658,15 +658,15 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
         try {
             sort = Sort.valueOf(by.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            Msg.err(to, "Usage: /clan top [level|members|kills|bank]");
+            Msg.err(to, "Usage: /team top [level|members|kills|bank]");
             return;
         }
         List<Clan> all = book.ranked(sort);
         if (all.isEmpty()) {
-            Msg.info(to, "There are no clans yet.");
+            Msg.info(to, "There are no teams yet.");
             return;
         }
-        Msg.info(to, "Clans by " + sort.name().toLowerCase(Locale.ROOT));
+        Msg.info(to, "Teams by " + sort.name().toLowerCase(Locale.ROOT));
         int n = 0;
         for (Clan c : all) {
             if (++n > 10) break;
@@ -685,7 +685,7 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
         Clan mine = to instanceof Player p ? book.of(p.getUniqueId()) : null;
         Clan c = name == null ? mine : book.find(name);
         if (c == null) {
-            if (name != null) Msg.err(to, "No clan is called " + name + ".");
+            if (name != null) Msg.err(to, "No team is called " + name + ".");
             else help(to);
             return;
         }
@@ -702,7 +702,7 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
         }
         Msg.raw(to, "§7Members (" + members.size() + " of " + room(c) + "): " + String.join("§7, ", members));
         if (c == mine && settings.getBoolean("clans.bank")) Msg.raw(to, "§7Bank: §a" + money(c.bank));
-        if (c.is(Flag.OPEN)) Msg.raw(to, "§7Anyone can join: /clan join " + c.name);
+        if (c.is(Flag.OPEN)) Msg.raw(to, "§7Anyone can join: /team join " + c.name);
     }
 
     private void showLog(CommandSender to, Clan c, String arg) {
@@ -797,11 +797,11 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
         }
         Clan c = book.find(name);
         if (!List.of("disband", "leader", "rename", "log").contains(sub)) {
-            Msg.info(sender, "/clan admin disband <clan> | restore <name> | leader <clan> <member> | rename <clan> <name> [tag] | log <clan> [page]");
+            Msg.info(sender, "/team admin disband <team> | restore <name> | leader <team> <member> | rename <team> <name> [tag] | log <team> [page]");
             return;
         }
         if (c == null || busy.contains(c.id)) {
-            Msg.err(sender, name.isEmpty() ? "Name a clan." : "No clan is called " + name + ".");
+            Msg.err(sender, name.isEmpty() ? "Name a team." : "No team is called " + name + ".");
             return;
         }
         switch (sub) {
@@ -815,7 +815,7 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
             }
             case "leader" -> {
                 Member m = c.member(arg);
-                if (m == null) Msg.err(sender, "Usage: /clan admin leader <clan> <member>");
+                if (m == null) Msg.err(sender, "Usage: /team admin leader <team> <member>");
                 else if (m.role() == Role.LEADER) Msg.info(sender, m.name() + " already leads it.");
                 else {
                     audit.record(sender.getName(), "clan-leader", c.name, m.name());
@@ -835,9 +835,9 @@ public final class ClansModule implements CommandExecutor, TabCompleter, Listene
         }, out -> {
             ClanStore.Result r = out == null ? null : (ClanStore.Result) out[0];
             if (r == null) Msg.err(sender, "Could not restore it (database error).");
-            else if (r.status() == ClanStore.Status.GONE) Msg.err(sender, "No disbanded clan called " + name + " is kept.");
-            else if (r.status() == ClanStore.Status.IN_A_CLAN) Msg.err(sender, "All its members are in other clans now.");
-            else if (!r.ok()) Msg.err(sender, "Its name or tag is used by another clan now. Rename that one first.");
+            else if (r.status() == ClanStore.Status.GONE) Msg.err(sender, "No disbanded team called " + name + " is kept.");
+            else if (r.status() == ClanStore.Status.IN_A_CLAN) Msg.err(sender, "All its members are in other teams now.");
+            else if (!r.ok()) Msg.err(sender, "Its name or tag is used by another team now. Rename that one first.");
             else if (loaded) {
                 Clan c = ((ClanBook) out[1]).byId(r.value());
                 List<Member> back = new ArrayList<>(c.members());

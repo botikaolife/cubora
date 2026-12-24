@@ -40,6 +40,16 @@ public final class ServerCompat {
 
     private ServerCompat() { }
 
+    /** The red numbers beside a sidebar's lines: Minecraft 1.20.3 and newer can leave them away. */
+    public static void hideNumbers(org.bukkit.scoreboard.Objective objective) {
+        try {
+            Class<?> format = Class.forName("io.papermc.paper.scoreboard.numbers.NumberFormat");
+            objective.getClass().getMethod("numberFormat", format).invoke(objective, format.getMethod("blank").invoke(null));
+        } catch (ReflectiveOperationException e) {
+            // An older version shows them.
+        }
+    }
+
     /**
      * Offers a resource pack next to the one of server.properties. False when this version of Minecraft only takes one
      * and the server already has its own; that one is left alone.

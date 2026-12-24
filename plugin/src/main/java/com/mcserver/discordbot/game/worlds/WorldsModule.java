@@ -161,7 +161,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
             book.put(main);
         } else if (book.main().made() ? !ModeWorlds.folderExists(book.main().world()) : !book.main().world().equals(Bukkit.getWorlds().get(0).getName())) { // the owner gave the server another world
             WorldBook.Entry e = book.main();
-            book.put(new WorldBook.Entry(e.id(), e.name(), e.kind(), Bukkit.getWorlds().get(0).getName(), false));
+            book.put(new WorldBook.Entry(e.id(), e.name(), e.kind(), Bukkit.getWorlds().get(0).getName(), e.removed()));
         }
         for (WorldBook.Entry e : book.open()) {
             if (e.made() && !load(e)) plugin.getLogger().warning("The world " + e.name() + " could not be loaded.");
@@ -199,7 +199,39 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
 
     /** More than one world, so losing in one is no reason to keep someone off the server. */
     public boolean several() {
-        return running && book.open().size() > 1;
+        return running && (book.open().size() > 1 || book.main().removed());
+    }
+
+    /** Whether the world with this id was closed. */
+    public boolean closed(String id) {
+        WorldBook.Entry e = running ? book.get(id) : null;
+        return e != null && e.removed();
+    }
+
+    /** True where nothing threatens a player, so leaving for the lobby needs no waiting. */
+    public boolean calm(Player p) {
+        if (p.getGameMode() == GameMode.CREATIVE) return true;
+        WorldBook.Entry e = running ? book.of(p.getWorld().getName()) : null;
+        return e != null && (e.kind().creative || e.kind() == WorldKind.SKYBLOCK);
+    }
+
+    /** Part of a world that was closed. Nobody gets in there. */
+    private boolean shut(World w) {
+        if (!running) return false;
+        for (WorldBook.Entry e : book.all()) if (e.removed() && e.worlds().contains(w.getName())) return true;
+        return false;
+    }
+
+    /** Where someone goes who may not be where they are: the lobby, or else another open world. */
+    private Location outside(WorldBook.Entry leaving) {
+        Location lobby = hub != null && modules.state("hub") == ModuleManager.State.RUNNING ? hub.arrival() : null;
+        if (lobby != null) return lobby;
+        for (WorldBook.Entry e : book.open()) {
+            if (leaving != null && e.id().equals(leaving.id())) continue;
+            Location at = spawn(e);
+            if (at != null) return at;
+        }
+        return Bukkit.getWorlds().get(0).getSpawnLocation().add(0.5, 0, 0.5);
     }
 
     /** True when this module looks after the items in the plot world. */
@@ -258,6 +290,11 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
     /** @param usual the blocks that are protected in worlds where nobody chose a number */
     public void usualProtection(java.util.function.IntSupplier usual) {
         usualProtection = usual;
+    }
+
+    /** What the world a player is in is called, or null while the server has only one. */
+    public String placeName(Player p) {
+        return several() ? nameFor(p) : null;
     }
 
     /** What stands behind a player's name in the player list. */
@@ -611,7 +648,12 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
     public void onRespawn(PlayerRespawnEvent e) {
         WorldBook.Entry at = book.of(e.getPlayer().getWorld().getName());
         World to = e.getRespawnLocation().getWorld();
-        if (at == null || inMatch.test(e.getPlayer()) || book.of(to.getName()) == at && !left(to)) return;
+        if (inMatch.test(e.getPlayer())) return;
+        if (shut(to)) {
+            e.setRespawnLocation(outside(null));
+            return;
+        }
+        if (at == null || book.of(to.getName()) == at && !left(to)) return;
         Location spawn = spawn(at);
         if (spawn != null) e.setRespawnLocation(spawn);
     }
@@ -626,17 +668,20 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
     /** Homes, warps and everything else that still leads to the old map ends at the spawn of the new one. */
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onTeleport(PlayerTeleportEvent e) {
-        if (e.getTo() == null || !left(e.getTo().getWorld()) || inMatch.test(e.getPlayer())) return;
-        Location spawn = spawn(book.main());
+        if (e.getTo() == null || inMatch.test(e.getPlayer())) return;
+        if (shut(e.getTo().getWorld()) && !shut(e.getFrom().getWorld())) Msg.err(e.getPlayer(), "That world is closed.");
+        else if (!shut(e.getTo().getWorld()) && !left(e.getTo().getWorld())) return;
+        Location spawn = shut(e.getTo().getWorld()) || book.main().removed() ? outside(null) : spawn(book.main());
         if (spawn != null) e.setTo(spawn);
     }
 
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
-        if (!left(p.getWorld())) return;
+        if (!left(p.getWorld()) && !shut(p.getWorld())) return;
         Bukkit.getScheduler().runTask(plugin, () -> {
-            Location spawn = p.isOnline() && running && left(p.getWorld()) && !inMatch.test(p) ? spawn(book.main()) : null;
+            if (!p.isOnline() || !running || inMatch.test(p) || !left(p.getWorld()) && !shut(p.getWorld())) return;
+            Location spawn = shut(p.getWorld()) || book.main().removed() ? outside(null) : spawn(book.main());
             if (spawn != null) p.teleport(spawn);
         });
     }
@@ -700,7 +745,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
         }
         if (to == null) to = spawn(e);
         if (to == null) return;
-        if (book.of(p.getWorld().getName()) != null) {
+        if (book.of(p.getWorld().getName()) != null && !calm(p)) {
             teleports.teleport(p, to, "hub", e.name(), false, null);
             return;
         }
@@ -935,18 +980,19 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
     }
 
     private Answer remove(WorldBook.Entry e, CommandSender by) {
-        if (e.main()) return Answer.failed("The server's first world can't be removed.");
         if (e.removed()) return Answer.done(e.name() + " is removed already.");
+        if (book.open().size() < 2) return Answer.failed(e.name() + " is the only open world. Make another one first.");
         if (by instanceof Player p && !confirm.check(p.getUniqueId(), "remove " + e.id())) {
             return Answer.failed("Everyone in " + e.name() + " is taken out. Its files stay, and /worlds restore " + e.id() + " opens it again. Type it again within 30 seconds to confirm.");
         }
-        Location out = Bukkit.getWorlds().get(0).getSpawnLocation().add(0.5, 0, 0.5);
+        Location out = outside(e);
         for (String name : e.worlds()) {
             World w = Bukkit.getWorld(name);
-            if (w != null) for (Player p : w.getPlayers()) p.teleport(out);
+            if (w != null) for (Player p : w.getPlayers()) if (!inMatch.test(p)) p.teleport(out);
         }
         save(e.removed(true));
-        if (e.kind().many()) {
+        // The server's own first world always stays loaded.
+        if (e.kind().many() && e.made()) {
             for (String name : e.worlds()) {
                 World w = Bukkit.getWorld(name);
                 if (w != null && !Bukkit.unloadWorld(w, true)) plugin.getLogger().warning("The world " + name + " stays loaded until the next restart.");

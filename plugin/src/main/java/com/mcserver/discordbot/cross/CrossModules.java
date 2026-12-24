@@ -49,7 +49,7 @@ public final class CrossModules {
             def(FEEDS, "Minecraft feeds", "Posts Minecraft reports, punishments, auctions and more in chosen channels.", "mcfeeds"),
             def(MONEY, "Money on Discord", "Balance, history and confirmed payments for linked players.", "money"),
             def(REMOTE, "Remote controls", "Maintenance, announcements, whitelist and player actions with audit.", "remote"),
-            def(CLANSYNC, "Clans on Discord", "A role and private channel per Minecraft clan, with clan chat both ways.", "clan",
+            def(CLANSYNC, "Teams on Discord", "A role and private channel per Minecraft team, with team chat both ways.", "team",
                     Permission.MANAGE_ROLES, Permission.MANAGE_CHANNEL, Permission.MESSAGE_HISTORY),
             def(EVENTCAST, "Game events on Discord", "Posts Minecraft events with sign-up buttons and their results.", "gameevent"),
             def(AUTOCAST, "Automation on Discord", "Posts and alerts from automations, controls for staff, and custom answers.", "automation"),
@@ -108,7 +108,7 @@ public final class CrossModules {
         integer(r, "eventsync.reminder-minutes", EVENTSYNC, 15, 0, 1440, "Minutes before an event to remind players in game (0 = off).");
         bool(r, "eventsync.answers", EVENTSYNC, true, "Players may answer an event with /events going, maybe or no.");
 
-        integer(r, "clansync.max-clans", CLANSYNC, 40, 1, 200, "Most clans that get a role in one server (a category holds 50 channels).");
+        integer(r, "clansync.max-clans", CLANSYNC, 40, 1, 200, "Most teams that get a role in one server (a category holds 50 channels).");
 
         bool(r, "autocast.answers", AUTOCAST, true, "Custom commands with a Discord answer work there, like !website.");
 
