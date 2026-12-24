@@ -125,7 +125,7 @@ test('the setup becomes work for the first start, from plain vanilla', () => {
   assert.deepEqual(Object.keys(plan.pendingSettings), ['economy.enabled', 'shop.enabled', 'arenas.enabled']);
   assert.deepEqual(plan.pendingWorlds.map((one) => one.id), ['skyblock', 'survival_2']);
   assert.equal(plan.settings.motd, 'My server');
-  assert.throws(() => server.plan({ ...options, worlds: [{ kind: 'lifesteal' }, { kind: 'hardcore' }] }), /not be on one server/);
+  assert.deepEqual(server.plan({ ...options, worlds: [{ kind: 'lifesteal' }, { kind: 'hardcore' }] }).pendingWorlds.map((one) => one.id), ['lifesteal', 'hardcore']);
   assert.throws(() => server.plan({ ...options, worlds: [{ kind: 'x' }] }), /Unknown kind/);
 });
 
