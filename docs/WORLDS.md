@@ -17,8 +17,8 @@ The server pauses for 5 to 20 seconds while a world is made, and its log may say
 | `survival` | An ordinary world with its own Nether and End | |
 | `lifesteal` | Survival where a kill takes a heart (module `hearts`) | claims, the double ender chest |
 | `hardcore` | Survival with a few lives (module `hardcore`); never in the same world as `lifesteal` | homes, random teleport, money, the double ender chest, kits, daily rewards, quests, crates |
-| `creative` | Flat land where everyone builds in creative mode | money, claims, achievements, kits, daily rewards |
-| `plots` | Creative building on plots (module `plots`), once per server | money, claims, achievements, kits, daily rewards |
+| `creative` | Flat land where everyone builds in creative mode | money, claims, achievements, kits, daily rewards, quests, crates |
+| `plots` | Creative building on plots (module `plots`), once per server | money, claims, achievements, kits, daily rewards, quests, crates |
 | `skyblock` | Islands in the sky (module `islands`), once per server. Everyone starts on the same one | money, claims, random teleport, the double ender chest, kits, daily rewards |
 | `fun` | Survival with a funny twist (module `twists`), drawn by chance at first: [TWISTS.md](TWISTS.md) | money, claims, spawn protection, kits, daily rewards |
 | `manhunt` | Runners against hunters on a new map each round (module `manhunt`), once per server: [TWISTS.md](TWISTS.md) | homes, warps, teleport requests, random teleport, money, trading, kits, claims, spawn protection, daily rewards, achievements |
