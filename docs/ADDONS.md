@@ -41,6 +41,6 @@ If your addon should also run without Cubora, write `softdepend` instead of `dep
 
 ## Licence
 
-Cubora is AGPL-3.0-or-later, but your addon can have any licence you choose, as long as it only uses what is public: the developer API (`com.mcserver.discordbot.api` and its subpackages), the HTTP API, events, commands, permissions and placeholders. `NOTICE.md` in the main folder grants this. A change to Cubora itself stays AGPL.
+Cubora is AGPL-3.0-or-later, but your addon can have any licence you choose, as long as it only uses what is public: the developer API (`com.mcserver.discordbot.api` and its subpackages), the HTTP API, events, commands, permissions and placeholders. [`NOTICE.md`](../NOTICE.md) grants this. A change to Cubora itself stays AGPL.
 
 The example in `examples/addon` is [MIT-0](../examples/addon/LICENSE): copy it and do what you like with it, without naming anyone.
