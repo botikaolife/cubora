@@ -120,7 +120,7 @@ cd cubora/plugin
 mvn -B -q verify     # makes target/cubora.jar
 ```
 
-The plugin's code is in [`plugin/`](plugin/), the launcher's in [`launcher/`](launcher/). [`backend/`](backend/) and [`supabase/`](supabase/) are a paused experiment that you don't need.
+The plugin's code is in [`plugin/`](plugin/), the launcher's in [`launcher/`](launcher/).
 
 ## More
 

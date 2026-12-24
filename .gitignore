@@ -6,7 +6,6 @@ dist/
 # secrets and local config
 .env
 .env.*
-!.env.example
 config.local.yml
 
 # editors / OS

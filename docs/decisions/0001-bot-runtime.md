@@ -16,4 +16,4 @@ Keep Java + JDA and the embedded bot as the default deployment. One Cubora plugi
 - Discord and Minecraft features share local services and data where appropriate.
 - Thread boundaries must be respected: JDA callbacks cannot directly access Bukkit APIs.
 - A standalone bot or shared hosted bot is a possible future deployment adapter, not an assumed current capability or required dependency.
-- `backend/` and `supabase/` remain parked unless the owner explicitly decides to revisit them.
+- An earlier experiment with a hosted service (`backend/` and `supabase/`) was removed on 2026-12-24. It is still in the git history.

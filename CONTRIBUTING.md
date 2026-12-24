@@ -41,4 +41,4 @@ Cubora is under the [AGPL, version 3 or later](LICENSE), with the terms in [NOTI
 
 ## Scope
 
-`backend/` and `supabase/` are a parked experiment. Don't make the plugin depend on a hosted service. Optional integrations must not be required for core features.
+Don't make the plugin depend on a hosted service. Optional integrations must not be required for core features.
