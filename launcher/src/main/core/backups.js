@@ -2,6 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const oldName = require('./old-name');
 const { UserError } = require('./net');
 const { run, TAR } = require('./run');
 
@@ -9,14 +10,16 @@ const ID = /^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}(-\d+)?$/;
 const KEEP_AUTOMATIC = 5;
 /** Paper downloads or writes these again by itself. */
 const SKIP = new Set(['libraries', 'versions', 'cache', 'logs', 'crash-reports', 'debug']);
-const DATABASE = path.join('plugins', 'Minecord', 'minecord.db');
+const DATABASE = path.join('plugins', 'Cubora', 'cubora.db');
+/** What the database is called in a backup that was made while the server was on. */
+const LIVE_COPY = 'cubora-live-copy.db';
 
 const isPaperJar = (name) => /^paper-.*\.jar$/.test(name);
 
 /** What a server is complete without: downloads, logs, and the copies Cubora makes itself. */
 function isLeftOut(inner) {
   const parts = inner.split(path.sep);
-  return parts.length === 1 ? SKIP.has(inner) || isPaperJar(inner) : inner === path.join('plugins', 'Minecord', 'backups');
+  return parts.length === 1 ? SKIP.has(inner) || isPaperJar(inner) : oldName.renamed(inner) === path.join('plugins', 'Cubora', 'backups');
 }
 
 /** Cubora's database while the server uses it. */
@@ -80,8 +83,8 @@ async function create(serverDir, backupDir, { kind, paper, plugin, live = false 
       await fs.promises.mkdir(path.dirname(copy), { recursive: true });
       copyDatabase(database, copy);
       // Exclusions also hit the staging copy, so it travels under its own name and is put in place by restore().
-      await fs.promises.rename(copy, path.join(staging, 'minecord-live-copy.db'));
-      args.push('--exclude=minecord.db', '--exclude=minecord.db-wal', '--exclude=minecord.db-shm', '-C', staging, 'minecord-live-copy.db');
+      await fs.promises.rename(copy, path.join(staging, LIVE_COPY));
+      args.push('--exclude=cubora.db', '--exclude=cubora.db-wal', '--exclude=cubora.db-shm', '-C', staging, LIVE_COPY);
     }
     args.push('-C', serverDir, ...names.map((name) => `./${name}`));
     try {
@@ -132,8 +135,9 @@ async function swapIn(serverDir, fill) {
       throw error;
     }
     // Downloads that are not in a copy move over, so they need not be fetched again.
-    const keep = (await fs.promises.readdir(aside)).filter(isLeftOut).concat(path.join('plugins', 'Minecord', 'backups'));
+    const keep = (await fs.promises.readdir(aside)).filter(isLeftOut);
     for (const name of keep) await fs.promises.rename(path.join(aside, name), path.join(serverDir, name)).catch(() => {});
+    await fs.promises.rename(path.join(oldName.dataFolder(aside), 'backups'), path.join(oldName.dataFolder(serverDir), 'backups')).catch(() => {});
     return aside;
   } finally {
     await fs.promises.rm(fresh, { recursive: true, force: true });
@@ -145,10 +149,11 @@ async function restore(serverDir, backupDir, id) {
   try {
     return await swapIn(serverDir, async (fresh) => {
       await run(TAR, ['-xzf', archive, '-C', fresh]);
-      const copy = path.join(fresh, 'minecord-live-copy.db');
-      if (fs.existsSync(copy)) {
-        await fs.promises.mkdir(path.dirname(path.join(fresh, DATABASE)), { recursive: true });
-        await fs.promises.rename(copy, path.join(fresh, DATABASE));
+      for (const [name, database] of [[LIVE_COPY, DATABASE], [oldName.LIVE_COPY, oldName.DATABASE]]) {
+        const copy = path.join(fresh, name);
+        if (!fs.existsSync(copy)) continue;
+        await fs.promises.mkdir(path.dirname(path.join(fresh, database)), { recursive: true });
+        await fs.promises.rename(copy, path.join(fresh, database));
       }
     });
   } catch (error) {

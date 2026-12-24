@@ -23,7 +23,7 @@ const port = Number(process.env['PORT'] ?? 8080);
 const store = new InMemoryStore();
 console.warn('Using the in-memory store: all data is lost on restart. Development only.');
 
-if (process.env['MINECORD_DEV_SEED'] === '1') {
+if (process.env['CUBORA_DEV_SEED'] === '1') {
   const key = generateKey();
   const serverId = crypto.randomUUID();
   store.credentials.push({
@@ -81,4 +81,4 @@ httpServer.on('upgrade', (req, socket, head) => {
 });
 
 setInterval(() => hub.sweep(), 30_000).unref();
-httpServer.listen(port, () => console.log(`Minecord backend listening on :${port}`));
+httpServer.listen(port, () => console.log(`Cubora backend listening on :${port}`));

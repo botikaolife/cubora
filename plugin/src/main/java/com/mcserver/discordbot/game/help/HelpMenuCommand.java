@@ -110,7 +110,7 @@ public final class HelpMenuCommand implements CommandExecutor, TabCompleter {
     }
 
     private static void sendTopics(CommandSender sender, List<HelpTopics.Topic> topics, String label) {
-        Msg.raw(sender, "§6Minecord help");
+        Msg.raw(sender, "§6Cubora help");
         for (HelpTopics.Topic topic : topics) {
             Msg.raw(sender, "§e/" + label + " " + topic.id() + " §7- " + Msg.tr(sender, topic.title()));
         }

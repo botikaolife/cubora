@@ -4,7 +4,7 @@
 
 ## Context
 
-MineCord must adapt to many server types without maintaining separate plugin versions or forcing owners to install features they do not want.
+Cubora must adapt to many server types without maintaining separate plugin versions or forcing owners to install features they do not want.
 
 ## Decision
 

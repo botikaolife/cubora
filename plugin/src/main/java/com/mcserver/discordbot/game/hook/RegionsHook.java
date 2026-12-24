@@ -85,7 +85,7 @@ final class RegionsHook extends Hook {
             int x = c.getX() << 4;
             int z = c.getZ() << 4;
             try {
-                Object area = box.newInstance("minecord_look", true, Reflect.call(vector, null, x, w.getMinHeight(), z), Reflect.call(vector, null, x + 15, w.getMaxHeight(), z + 15));
+                Object area = box.newInstance("cubora_look", true, Reflect.call(vector, null, x, w.getMinHeight(), z), Reflect.call(vector, null, x + 15, w.getMaxHeight(), z + 15));
                 Object found = Reflect.call(applicable, manager, area);
                 return (Integer) Reflect.call(count, found) == 0 || members && Boolean.TRUE.equals(Reflect.call(memberOfAll, found, Reflect.call(wrap, main, player)));
             } catch (ReflectiveOperationException e) {

@@ -5,12 +5,13 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const nbt = require('./nbt');
+const oldName = require('./old-name');
 const properties = require('./properties');
 const { SKIP } = require('./backups');
 const { UserError } = require('./net');
 
 const VERSION = /^\d+(\.\d+)+$/;
-const CUBORA_JAR = /^(original-)?minecord.*\.jar$/i;
+const isCuboraJar = (name) => /^(original-)?cubora.*\.jar$/i.test(name) || oldName.IS_JAR.test(name);
 
 const names = (folder) => fs.promises.readdir(folder).catch(() => []);
 const exists = (...parts) => fs.existsSync(path.join(...parts));
@@ -62,7 +63,7 @@ function skipped(inner) {
   if (name === 'session.lock') return true;
   if (parts.length === 1) return SKIP.has(name) || /\.jar$/i.test(name); // the server program is downloaded fresh
   // Paper makes this folder again, and the launcher places its own Cubora.
-  return parts.length === 2 && parts[0] === 'plugins' && (name === '.paper-remapped' || CUBORA_JAR.test(name));
+  return parts.length === 2 && parts[0] === 'plugins' && (name === '.paper-remapped' || isCuboraJar(name));
 }
 
 /** Tells what is in a folder. Throws when it is not a server. */
@@ -78,14 +79,14 @@ async function inspect(chosen) {
   const main = values['level-name'] || 'world';
   const version = (await worldVersion(path.join(folder, main))) || (await paperVersion(folder))
     || inside.map((name) => /^[a-z]+-(\d+(?:\.\d+)+)(?:-\d+)?\.jar$/i.exec(name)?.[1]).find(Boolean) || null;
-  const jars = (await names(path.join(folder, 'plugins'))).filter((name) => /\.jar$/i.test(name) && !CUBORA_JAR.test(name));
+  const jars = (await names(path.join(folder, 'plugins'))).filter((name) => /\.jar$/i.test(name) && !isCuboraJar(name));
   const mods = (await names(path.join(folder, 'mods'))).filter((name) => /\.jar$/i.test(name));
   return {
     folder, version, worlds,
     motd: values.motd || '',
     plugins: jars.map((name) => name.replace(/\.jar$/i, '')).sort((a, b) => a.localeCompare(b)),
     mods: mods.length,
-    hasCubora: exists(folder, 'plugins', 'Minecord', 'minecord.db'),
+    hasCubora: exists(folder, 'plugins', 'Cubora', 'cubora.db') || exists(folder, oldName.DATABASE),
     size: (await files(folder)).reduce((sum, file) => sum + file.size, 0),
   };
 }

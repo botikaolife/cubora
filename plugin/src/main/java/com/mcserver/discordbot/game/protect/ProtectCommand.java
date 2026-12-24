@@ -16,7 +16,7 @@ import java.util.Locale;
  */
 public final class ProtectCommand implements CommandExecutor, TabCompleter {
 
-    public static final String PERMISSION = "minecord.protection";
+    public static final String PERMISSION = "cubora.protection";
     static final int PROBLEM_LIMIT = 5;
 
     private final GameConfig config;

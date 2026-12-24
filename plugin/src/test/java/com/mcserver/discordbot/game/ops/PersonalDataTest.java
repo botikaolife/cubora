@@ -155,7 +155,7 @@ class PersonalDataTest {
 
     @Test
     void approvedDeletionsRunAtTheStartUnlessSomethingIsInTheWay() throws Exception {
-        Path data = Files.createTempDirectory("minecord-erase");
+        Path data = Files.createTempDirectory("cubora-erase");
         PrivacyStore store = new PrivacyStore(db);
         AuditLog audit = new AuditLog(db);
         db.update("INSERT INTO balances(uuid, balance, updated_at) VALUES (?, 5, 1)", ANA.toString());

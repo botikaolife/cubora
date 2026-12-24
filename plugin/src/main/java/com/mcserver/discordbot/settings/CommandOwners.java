@@ -13,7 +13,7 @@ import java.util.function.Function;
  *
  * <p>This is the single place that decides whether a module's command is usable: a command answers only while its
  * module is {@link ModuleManager.State#RUNNING}, and is hidden from players' command lists (tab completion) otherwise.
- * Commands with no owner (settings, setup, help, /minecord, /back, /ranks) are always available. No Bukkit types are
+ * Commands with no owner (settings, setup, help, /cubora, /back, /ranks) are always available. No Bukkit types are
  * used here so the rules can be unit-tested; {@code game.CommandGate} applies them to real commands.
  */
 public final class CommandOwners {
@@ -22,7 +22,7 @@ public final class CommandOwners {
     private final String namespace;
     private final Map<String, String> owners = new LinkedHashMap<>();
 
-    /** @param namespace the plugin's command prefix without the colon (e.g. {@code minecord} for {@code /minecord:home}) */
+    /** @param namespace the plugin's command prefix without the colon (e.g. {@code cubora} for {@code /cubora:home}) */
     public CommandOwners(ModuleRegistry registry, String namespace) {
         this.registry = registry;
         this.namespace = namespace.toLowerCase(Locale.ROOT);
@@ -42,7 +42,7 @@ public final class CommandOwners {
         }
     }
 
-    /** The owning module ID, or null for an always-available command. Accepts {@code minecord:home}, {@code HOME} etc. */
+    /** The owning module ID, or null for an always-available command. Accepts {@code cubora:home}, {@code HOME} etc. */
     public synchronized String owner(String label) {
         return owners.get(normalise(label));
     }
@@ -55,7 +55,7 @@ public final class CommandOwners {
 
     /**
      * The labels in {@code offered} that a player should not see because their module is not running. Namespaced
-     * forms ({@code minecord:home}) are matched too. The input is not modified.
+     * forms ({@code cubora:home}) are matched too. The input is not modified.
      */
     public synchronized List<String> hidden(Collection<String> offered, Function<String, ModuleManager.State> state) {
         List<String> out = new ArrayList<>();

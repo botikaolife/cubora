@@ -64,15 +64,15 @@ public final class KitService implements Listener {
     }
 
     public boolean mayUse(Player player, KitManager.Kit kit) {
-        return !kit.permissionRequired() || player.hasPermission(kit.permission()) || player.hasPermission("minecord.kit.*");
+        return !kit.permissionRequired() || player.hasPermission(kit.permission()) || player.hasPermission("cubora.kit.*");
     }
 
     /**
      * Whether the player's rank is high enough for the kit's {@code rank:} (a kit with none always passes).
-     * {@code minecord.kit.bypass-rank} skips the check, because an operator is not ranked unless given a rank permission.
+     * {@code cubora.kit.bypass-rank} skips the check, because an operator is not ranked unless given a rank permission.
      */
     public boolean rankAllows(Player player, KitManager.Kit kit) {
-        if (kit.rank() == null || player.hasPermission("minecord.kit.bypass-rank")) return true;
+        if (kit.rank() == null || player.hasPermission("cubora.kit.bypass-rank")) return true;
         return KitSpec.rankAllows(ranks.all(), ranks.rankOf(player), kit.rank());
     }
 
@@ -83,7 +83,7 @@ public final class KitService implements Listener {
 
     /** True when claiming costs this player money. */
     private static boolean mustPay(Player player, KitManager.Kit kit) {
-        return kit.price() > 0 && !player.hasPermission("minecord.kit.free");
+        return kit.price() > 0 && !player.hasPermission("cubora.kit.free");
     }
 
     /** A player-initiated claim. */
@@ -92,7 +92,7 @@ public final class KitService implements Listener {
             Msg.err(player, "Kits are turned off on this server.");
             return;
         }
-        // A menu can stay open across /minecord reload: always claim the kit as it is defined now.
+        // A menu can stay open across /cubora reload: always claim the kit as it is defined now.
         KitManager.Kit kit = kits.get(shown.id());
         if (kit == null) {
             Msg.err(player, "The " + shown.id() + " kit no longer exists.");
@@ -119,12 +119,12 @@ public final class KitService implements Listener {
             }
             Long last = claims.get(kit.id().toLowerCase(Locale.ROOT));
             long left = KitCooldown.remaining(last, kit.cooldownSeconds(), Instant.now().getEpochSecond());
-            if (left == KitCooldown.ONCE && !player.hasPermission("minecord.kit.bypass-cooldown")) {
+            if (left == KitCooldown.ONCE && !player.hasPermission("cubora.kit.bypass-cooldown")) {
                 busy.remove(uuid);
                 Msg.err(player, "You've already used the " + kit.id() + " kit (it can only be claimed once).");
                 return;
             }
-            if (left > 0 && !player.hasPermission("minecord.kit.bypass-cooldown")) {
+            if (left > 0 && !player.hasPermission("cubora.kit.bypass-cooldown")) {
                 busy.remove(uuid);
                 Msg.err(player, "The " + kit.id() + " kit is ready again in " + Durations.format(left) + ".");
                 return;

@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The {@code backpacks} module: {@code /backpack} opens a personal 27-slot store (54 with
- * {@code minecord.backpack.large}) that is saved when it closes. One backpack can be open at a time per player, and the
+ * {@code cubora.backpack.large}) that is saved when it closes. One backpack can be open at a time per player, and the
  * next open waits until the last save is written, so items cannot be duplicated by reopening quickly.
  */
 public final class BackpackModule implements CommandExecutor, Listener {
@@ -92,7 +92,7 @@ public final class BackpackModule implements CommandExecutor, Listener {
             }
             int used = 0;
             for (int i = 0; i < items.size(); i++) if (items.get(i) != null) used = i + 1;
-            int size = player.hasPermission("minecord.backpack.large") || used > 27 ? 54 : 27;
+            int size = player.hasPermission("cubora.backpack.large") || used > 27 ? 54 : 27;
             holder.inventory = Bukkit.createInventory(holder, size, net.kyori.adventure.text.Component.text("Backpack"));
             for (int i = 0; i < items.size() && i < size; i++) holder.inventory.setItem(i, items.get(i));
             player.openInventory(holder.inventory);

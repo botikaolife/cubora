@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.game.banknote;
 
+import com.mcserver.discordbot.OldName;
 import com.mcserver.discordbot.db.Database;
 import com.mcserver.discordbot.game.GameConfig;
 import com.mcserver.discordbot.game.gui.Items;
@@ -122,7 +123,7 @@ public final class BanknoteModule implements CommandExecutor, TabCompleter, List
 
     private String noteId(ItemStack item) {
         if (item == null || item.getType() != Material.PAPER || !item.hasItemMeta()) return null;
-        return item.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
+        return OldName.get(item.getItemMeta().getPersistentDataContainer(), key, PersistentDataType.STRING);
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -133,7 +134,7 @@ public final class BanknoteModule implements CommandExecutor, TabCompleter, List
         if (noteId == null) return;
         event.setCancelled(true);
         Player player = event.getPlayer();
-        if (!player.hasPermission("minecord.banknote.redeem")) {
+        if (!player.hasPermission("cubora.banknote.redeem")) {
             Msg.err(player, "You don't have permission to cash banknotes.");
             return;
         }

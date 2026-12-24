@@ -46,10 +46,10 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class StaffModule implements CommandExecutor, TabCompleter, Listener {
 
-    public static final String SEE_VANISHED = "minecord.staff.vanish.see";
-    public static final String STAFF_CHAT = "minecord.staff.chat";
-    public static final String MAINTENANCE_BYPASS = "minecord.staff.maintenance.bypass";
-    public static final String WHITELIST = "minecord.staff.whitelist";
+    public static final String SEE_VANISHED = "cubora.staff.vanish.see";
+    public static final String STAFF_CHAT = "cubora.staff.chat";
+    public static final String MAINTENANCE_BYPASS = "cubora.staff.maintenance.bypass";
+    public static final String WHITELIST = "cubora.staff.whitelist";
 
     private final Plugin plugin;
     private final Database db;

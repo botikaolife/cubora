@@ -1,8 +1,8 @@
 {
-  "name": "@minecord/backend",
+  "name": "@cubora/backend",
   "version": "0.1.0",
   "private": true,
-  "description": "Minecord backend: plugin WebSocket gateway and internal link API",
+  "description": "Cubora backend: plugin WebSocket gateway and internal link API",
   "license": "MIT",
   "type": "module",
   "engines": { "node": ">=22.18" },

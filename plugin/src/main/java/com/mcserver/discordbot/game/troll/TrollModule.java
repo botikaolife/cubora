@@ -47,9 +47,9 @@ import java.util.function.Function;
  */
 public final class TrollModule implements Listener, CommandExecutor, TabCompleter {
 
-    public static final String USE = "minecord.troll";
+    public static final String USE = "cubora.troll";
     /** Who has this can't be pranked. Nobody has it unless it is given. */
-    public static final String EXEMPT = "minecord.troll.exempt";
+    public static final String EXEMPT = "cubora.troll.exempt";
 
     private static final String TAG = "cubora_troll";
     private static final int TICKS = 20;

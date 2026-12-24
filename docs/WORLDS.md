@@ -44,7 +44,7 @@ Typed on the console, every command that changes something ends with exactly one
 ```json
 {"version":1,"lobby":"none|building|ready","count":2,"kinds":[{"id":"skyblock","name":"Skyblock","about":"...","many":false,"exists":true}]}
 {"id":"skyblock","name":"Skyblock","kind":"skyblock","main":false,"loaded":true,"removed":false,"online":0,
- "key":"minecraft:minecord_islands","worlds":["minecord_islands"],
+ "key":"minecraft:cubora_islands","worlds":["cubora_islands"],
  "features":[{"id":"economy","name":"Economy","about":"...","on":false,"server":true}],
  "rules":[{"id":"pvp","name":"Players can fight","about":"...","type":"switch","value":"on"},
           {"id":"difficulty","name":"Difficulty","about":"...","type":"choice","options":["peaceful","easy","normal","hard"],"value":"easy"},

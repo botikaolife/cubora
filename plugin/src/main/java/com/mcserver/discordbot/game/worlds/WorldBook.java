@@ -104,7 +104,7 @@ final class WorldBook {
 
     /** The game world a world belongs to; null for the hub. */
     Entry of(String world) {
-        if (world.equals(ModeWorlds.HUB)) return null;
+        if (world.equals(ModeWorlds.hub())) return null;
         return byWorld.getOrDefault(world, main());
     }
 

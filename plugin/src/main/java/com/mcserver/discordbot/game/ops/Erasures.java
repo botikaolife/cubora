@@ -43,7 +43,7 @@ public final class Erasures {
             note(file, now, p);
             int rows = PersonalData.erase(db, p);
             store.finished(r.id(), now);
-            audit.write("minecord", "privacy.deleted", "request #" + r.id(), rows + " entries, approved by " + r.decidedBy(), now);
+            audit.write("cubora", "privacy.deleted", "request #" + r.id(), rows + " entries, approved by " + r.decidedBy(), now);
             log.accept("Data request #" + r.id() + " is done: " + rows + " entries were deleted or made anonymous.");
         }
     }

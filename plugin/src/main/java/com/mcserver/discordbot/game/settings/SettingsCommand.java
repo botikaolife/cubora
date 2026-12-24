@@ -22,7 +22,7 @@ import java.util.function.Supplier;
 
 /**
  * {@code /settings}: the menu for players; {@code list}, {@code set} and {@code reset} for exact values, the
- * console and text settings; {@code discord} for the settings of a Discord server, which the launcher uses too. The permission {@code minecord.settings} is enforced by plugin.yml; the command
+ * console and text settings; {@code discord} for the settings of a Discord server, which the launcher uses too. The permission {@code cubora.settings} is enforced by plugin.yml; the command
  * itself is not a module, so it can never be switched off from inside.
  */
 public final class SettingsCommand implements CommandExecutor, TabCompleter {
@@ -92,7 +92,7 @@ public final class SettingsCommand implements CommandExecutor, TabCompleter {
 
     private void sendList(CommandSender sender, String moduleId) {
         try {
-            Msg.raw(sender, "§6Minecord settings");
+            Msg.raw(sender, "§6Cubora settings");
             for (String line : admin.describe(moduleId)) Msg.raw(sender, "§e" + line);
         } catch (SettingException e) {
             Msg.raw(sender, "§c" + e.getMessage());

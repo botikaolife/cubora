@@ -34,15 +34,15 @@ import java.util.function.BiConsumer;
  */
 public final class ModCommands implements CommandExecutor, TabCompleter {
 
-    public static final String EXEMPT_PERMISSION = "minecord.mod.exempt";
+    public static final String EXEMPT_PERMISSION = "cubora.mod.exempt";
     /** Staff with this permission also see every mute that is issued. */
-    public static final String MUTE_PERMISSION = "minecord.mute";
+    public static final String MUTE_PERMISSION = "cubora.mute";
     /** Staff with this permission also see every warning that is issued. */
-    public static final String WARN_PERMISSION = "minecord.warn";
+    public static final String WARN_PERMISSION = "cubora.warn";
     /** Staff with this permission also see every freeze that starts or ends. */
-    public static final String FREEZE_PERMISSION = "minecord.freeze";
-    /** Needed on top of {@code minecord.punishments} to lift a mute or warning by its number. */
-    public static final String REVOKE_PERMISSION = "minecord.punishments.revoke";
+    public static final String FREEZE_PERMISSION = "cubora.freeze";
+    /** Needed on top of {@code cubora.punishments} to lift a mute or warning by its number. */
+    public static final String REVOKE_PERMISSION = "cubora.punishments.revoke";
 
     private final Plugin plugin;
     private final Database db;

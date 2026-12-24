@@ -28,7 +28,7 @@ import java.util.Map;
 /** {@code /automation}: make, change, try out and follow rules, by typing or in a menu. For staff. */
 public final class AutomationCommand implements CommandExecutor, TabCompleter {
 
-    public static final String ADMIN = "minecord.automation.admin";
+    public static final String ADMIN = "cubora.automation.admin";
     private static final List<String> SUBS = List.of("list", "info", "create", "when", "if", "do", "set", "test", "run", "pause", "resume", "history", "template", "copy", "again",
             "delete", "reload", "help");
     private static final List<String> OPTIONS = List.of("cooldown", "once", "limit-per-hour", "retries", "retry-wait", "missed", "timezone");

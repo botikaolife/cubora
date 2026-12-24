@@ -61,7 +61,7 @@ No Java needed. Use a new test server, not one you care about. A report that say
 
 ### A Minecraft version
 
-Put only Cubora on a new server, run `/minecord check`, try `/setup`, `/sethome`, `/home`, `/spawn` and `/settings`, restart, and look for `ERROR` in the console. Done when: the version's line in [COMPATIBILITY.md](COMPATIBILITY.md) says what you tried and what happened.
+Put only Cubora on a new server, run `/cubora check`, try `/setup`, `/sethome`, `/home`, `/spawn` and `/settings`, restart, and look for `ERROR` in the console. Done when: the version's line in [COMPATIBILITY.md](COMPATIBILITY.md) says what you tried and what happened.
 
 | Task | Server |
 |---|---|

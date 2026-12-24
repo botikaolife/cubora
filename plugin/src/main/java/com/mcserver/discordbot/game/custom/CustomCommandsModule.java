@@ -26,7 +26,7 @@ import java.util.Map;
 public final class CustomCommandsModule implements CommandExecutor, TabCompleter {
 
     static final String ID = "customcommands";
-    public static final String ADMIN = "minecord.customcommands.admin";
+    public static final String ADMIN = "cubora.customcommands.admin";
     private static final List<String> SUBS = List.of("list", "info", "create", "alias", "do", "if", "set", "aliases", "template", "copy", "delete", "reload", "help");
     private static final List<String> OPTIONS = List.of("description", "usage", "permission", "args", "cooldown", "once", "discord");
 

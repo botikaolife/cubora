@@ -23,8 +23,8 @@ class MigrationV9Test {
 
     @Test
     void upgradesAV8DatabaseKeepsItsDataAndStoresActivity() throws Exception {
-        File dir = Files.createTempDirectory("minecord-v9").toFile();
-        File file = new File(dir, "minecord.db");
+        File dir = Files.createTempDirectory("cubora-v9").toFile();
+        File file = new File(dir, "cubora.db");
         UUID steve = UUID.randomUUID();
         try (Connection c = new org.sqlite.JDBC().connect("jdbc:sqlite:" + file.getAbsolutePath(), new Properties());
              Statement st = c.createStatement()) {

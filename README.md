@@ -2,11 +2,11 @@
 
 <img src="launcher/build/icon.png" width="96" alt="">
 
-# Cubora
+# Cubora - Launch your Minecraft server within minutes
 
 **Everything is open source. Let's revive peak Minecraft.**
 
-Run your own Minecraft server with friends, in a few clicks.
+Start your own server on your own computer, send your friends one address, and turn it into anything from plain survival to a world where everyone is ten times smaller.
 
 <a href="https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Windows.exe"><img src="docs/images/download-windows.svg" width="420" alt="Download Cubora for Windows"></a>
 
@@ -24,12 +24,21 @@ One click downloads the `.exe`. Windows warns about it: press **More info**, the
 
 ![The hub village that Cubora builds: houses with market stalls around a big oak](docs/images/hub-village.jpg)
 
-Cubora is one download that sets up a Minecraft server on your own computer and lets your friends join it. Plugin features, game modes and a Discord bot are extras you add when you want them.
+One download sets up everything and starts the server. It begins as normal Minecraft, and then you switch on the fun:
+
+- **Fun worlds.** Tiny or giant players, random drops, a floor of lava: 13 twists to pick from, or let chance decide.
+- **Manhunt.** Hunters against runners, with a compass that points the way.
+- **Your own sounds.** Record an oink, and every pig on the server sounds like you.
+- **A lobby with game modes.** Skyblock, Lifesteal, creative plots and team minigames on one server, each in its own world.
+- **Troll your friends.** Fake lag, a fake ban, chickens out of nowhere. Nothing gets broken.
+- **A Discord bot that lives inside the server.** One shared chat, and it builds your Discord server for you, in seven themes.
+- **Your server on your desktop.** A widget that sits above your wallpaper, also a live one.
+- **Take turns.** Friends can run the same world on their own computers, one after another.
+
+And the everyday things work without a command line:
 
 - **Runs on your own computer.** The launcher gets Java, Paper and the plugin, and starts the server. No command line and no config files.
 - **Manage it with buttons.** Who may join, operators, time of day, weather and a few game rules.
-- **A desktop widget, if you want it.** Is the server on, who plays, the address. It sits on your desktop, also above live wallpapers.
-- **The Discord bot lives inside the server.** Chat bridge, account linking, tickets, giveaways and moderation, without hosting a bot anywhere.
 - **More than 100 features, each with a switch.** Turn on homes, shops, clans or minigames, and leave off what you don't want. Turning one off keeps its data.
 - **Free and open source.** No account, no premium version, no statistics.
 
@@ -41,9 +50,7 @@ Cubora is one download that sets up a Minecraft server on your own computer and 
 |---|---|---|
 | [**Download for Windows**](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Windows.exe) | Coming soon | [**Ubuntu, Debian, Mint**](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.deb) · [**Other**](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.AppImage) |
 
-Cubora was called MineCord before. The download files still carry that name.
-
-**At a hosting provider, or on a Paper server you already have:** you only need the plugin, [**minecord.jar**](https://github.com/botikaolife/minecord/releases/latest/download/minecord.jar).
+**At a hosting provider, or on a Paper server you already have:** you only need the plugin, [**download it here**](https://github.com/botikaolife/minecord/releases/latest/download/minecord.jar).
 
 > **This is a beta.** The Discord features have automatic tests but have not been tried with a real bot yet, and the Minecraft side was played with scripted test players. Try it on a new server first, keep backups, and [tell us](https://github.com/botikaolife/minecord/issues) what breaks.
 
@@ -66,9 +73,9 @@ The page **How friends join** in the launcher shows how others reach your server
 
 ### With the plugin
 
-1. Put `minecord.jar` into the `plugins` folder of your Paper server and restart it.
+1. Put the plugin file into the `plugins` folder of your Paper server and restart it.
 2. In the game, type `/setup`, or pick a ready-made server type with `/profiles`.
-3. Type `/minecord check`. It says what still needs fixing.
+3. Type `/cubora check`. It says what still needs fixing.
 
 [`INSTALL.md`](INSTALL.md) has the details and shows how to create the Discord bot. Never share its token.
 
@@ -103,9 +110,9 @@ You don't have to know Java. Translating, testing a Minecraft version and improv
 To build the plugin yourself you need JDK 17 or newer and Maven:
 
 ```bash
-git clone https://github.com/botikaolife/minecord.git
-cd minecord/plugin
-mvn -B -q verify     # makes target/minecord.jar
+git clone https://github.com/botikaolife/minecord.git cubora
+cd cubora/plugin
+mvn -B -q verify     # makes target/cubora.jar
 ```
 
 The plugin's code is in [`plugin/`](plugin/), the launcher's in [`launcher/`](launcher/). [`backend/`](backend/) and [`supabase/`](supabase/) are a paused experiment that you don't need.

@@ -21,7 +21,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
  */
 public final class ProtectListener implements Listener {
 
-    public static final String BYPASS_PERMISSION = "minecord.protection.bypass";
+    public static final String BYPASS_PERMISSION = "cubora.protection.bypass";
 
     private final ProtectService service;
 

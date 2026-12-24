@@ -33,8 +33,8 @@ import java.util.function.Consumer;
 public final class MenusModule implements CommandExecutor, TabCompleter {
 
     static final String ID = "menus";
-    public static final String USE = "minecord.menus";
-    public static final String ADMIN = "minecord.menus.admin";
+    public static final String USE = "cubora.menus";
+    public static final String ADMIN = "cubora.menus.admin";
     private static final long CLICK_MILLIS = 250;
     private static final List<String> STAFF = List.of("create", "edit", "item", "title", "rows", "permission", "template", "copy", "delete", "reload", "help");
     private static final List<String> OPTIONS = List.of("name", "icon", "amount", "lore", "do", "if", "cooldown", "once", "close", "move", "clear");

@@ -1,5 +1,5 @@
 {
-  "name": "minecord-launcher",
+  "name": "cubora-launcher",
   "productName": "Cubora Launcher",
   "version": "1.0.0-beta.2",
   "private": true,
@@ -22,7 +22,7 @@
     "node": ">=22"
   },
   "build": {
-    "appId": "io.github.botikaolife.minecord",
+    "appId": "io.github.botikaolife.cubora",
     "productName": "Cubora Launcher",
     "copyright": "MIT License, Cubora contributors",
     "files": [
@@ -31,8 +31,8 @@
     ],
     "extraResources": [
       {
-        "from": "resources/minecord.jar",
-        "to": "minecord.jar"
+        "from": "resources/cubora.jar",
+        "to": "cubora.jar"
       },
       {
         "from": "resources/google.json",
@@ -57,12 +57,13 @@
           ]
         }
       ],
-      "artifactName": "MineCord-Launcher-Windows.${ext}"
+      "artifactName": "Cubora-Launcher-Windows.${ext}"
     },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": false,
+      "guid": "9f236eb1-c919-558f-9761-4bf3755ca4d1"
     },
     "mac": {
       "target": [
@@ -80,7 +81,7 @@
       },
       "identity": "-",
       "hardenedRuntime": false,
-      "artifactName": "MineCord-Launcher-macOS-${arch}.${ext}"
+      "artifactName": "Cubora-Launcher-macOS-${arch}.${ext}"
     },
     "linux": {
       "target": [
@@ -100,12 +101,20 @@
       "category": "Game",
       "synopsis": "Run your own Minecraft server with friends",
       "maintainer": "Cubora contributors <noreply@github.com>",
-      "artifactName": "MineCord-Launcher-Linux.${ext}",
+      "artifactName": "Cubora-Launcher-Linux.${ext}",
       "syncDesktopName": true
+    },
+    "deb": {
+      "fpm": [
+        "--conflicts",
+        "minecord-launcher",
+        "--replaces",
+        "minecord-launcher"
+      ]
     },
     "publish": null
   },
-  "desktopName": "minecord-launcher.desktop",
+  "desktopName": "cubora-launcher.desktop",
   "dependencies": {
     "koffi": "^3.5.1",
     "wasm-media-encoders": "0.7.0",

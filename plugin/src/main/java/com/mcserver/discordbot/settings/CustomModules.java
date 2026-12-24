@@ -21,7 +21,7 @@ public final class CustomModules {
         bool(r, "automation.schedules", true, "Rules can run at set times.");
         bool(r, "automation.console", false, CONSOLE);
         r.define(SettingDefinition.string("automation.console-blocked", "automation",
-                "op,deop,stop,restart,reload,rl,execute,function,return,schedule,datapack,settings,setup,profiles,minecord,automation,customcommand,menu,bundle", 500, null,
+                "op,deop,stop,restart,reload,rl,execute,function,return,schedule,datapack,settings,setup,profiles,cubora,automation,customcommand,menu,bundle", 500, null,
                 "Console commands that rules, custom commands and menus may never run, comma separated."));
         r.define(SettingDefinition.string("automation.timezone", "automation", "", 64, null, "Time zone for times in rules, commands and menus, like Europe/Berlin (empty = the server's)."));
         integer(r, "automation.runs-per-minute", 120, 1, 10_000, "Most times one rule may run in a minute; more is held back.");

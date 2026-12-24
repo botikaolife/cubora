@@ -7,7 +7,7 @@
 #   welcome:                      small letters, numbers, - and _
 #     when: join                  /automation help when lists everything that can start a rule
 #     if:                         optional; every line must be true. /automation help if
-#       - "not permission minecord.staff"
+#       - "not permission cubora.staff"
 #     do:                         one after the other. /automation help do
 #       - "message &aWelcome back, {player}! {online} players are online."
 #     cooldown: 1h                optional: the shortest time between two runs (per player, if it is about one)

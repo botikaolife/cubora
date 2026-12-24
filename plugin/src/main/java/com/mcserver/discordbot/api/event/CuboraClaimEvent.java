@@ -6,7 +6,7 @@ import org.bukkit.event.Cancellable;
 import org.bukkit.event.HandlerList;
 
 /** A player is about to claim a chunk with {@code /claim}. Cancel it to stop them; tell them why yourself. */
-public final class MinecordClaimEvent extends MinecordEvent implements Cancellable {
+public final class CuboraClaimEvent extends CuboraEvent implements Cancellable {
 
     private static final HandlerList HANDLERS = new HandlerList();
 
@@ -14,7 +14,7 @@ public final class MinecordClaimEvent extends MinecordEvent implements Cancellab
     private final Chunk chunk;
     private boolean cancelled;
 
-    public MinecordClaimEvent(Player player, Chunk chunk) {
+    public CuboraClaimEvent(Player player, Chunk chunk) {
         this.player = player;
         this.chunk = chunk;
     }

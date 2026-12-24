@@ -52,9 +52,9 @@ async function openPage() {
     return result.result.value;
   };
   return {
-    call: (action, ...args) => run(action, `window.minecord.call(${[action, ...args].map((one) => JSON.stringify(one)).join(', ')})`),
+    call: (action, ...args) => run(action, `window.cubora.call(${[action, ...args].map((one) => JSON.stringify(one)).join(', ')})`),
     /** Keeps a second of a tone as a recording; build computers have no microphone. */
-    keepTone: (sound) => run('keepSound', `window.minecord.call('keepSound', ${JSON.stringify(sound)}, Float32Array.from({ length: 44100 }, (_, i) => Math.sin(i / 20) / 2))`),
+    keepTone: (sound) => run('keepSound', `window.cubora.call('keepSound', ${JSON.stringify(sound)}, Float32Array.from({ length: 44100 }, (_, i) => Math.sin(i / 20) / 2))`),
     async shot(name) {
       const { result } = await send('Page.captureScreenshot', { format: 'png' });
       fs.mkdirSync(shots, { recursive: true });
@@ -88,7 +88,7 @@ async function main() {
       console.log('The widget is on the desktop');
     }
 
-    const root = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'minecord-')), 'My server'); // a space, as many users have
+    const root = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'cubora-')), 'My server'); // a space, as many users have
     await page.call('install', { root, version: MINECRAFT, name: 'Test', features: ['homes'], worlds: [{ kind: 'lifesteal' }], memoryMb: 2048, maxPlayers: 5, difficulty: 'easy', whitelist: true, owner: '', eula: true });
     console.log(`Paper ${MINECRAFT}, Java and Cubora installed`);
 
@@ -103,7 +103,7 @@ async function main() {
     if (!state.worlds.list.some((one) => one.kind === 'lifesteal')) throw new Error('The second world is missing');
     console.log(`Server on, ${state.features.length} features, ${state.worlds.list.length} worlds`);
     if (state.features.find((one) => one.id === 'sounds')?.status !== 'on') throw new Error('Own sounds are not on');
-    const file = path.join(root, 'server', 'plugins', 'Minecord', 'sounds', 'pack.zip');
+    const file = path.join(root, 'server', 'plugins', 'Cubora', 'sounds', 'pack.zip');
     const pack = await fetch(`http://127.0.0.1:25565/cubora/${crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex')}.zip`);
     if (!pack.ok || (await pack.arrayBuffer()).byteLength !== fs.statSync(file).size) throw new Error('The sound pack was not handed out');
     console.log('A recorded sound can be downloaded from the server');

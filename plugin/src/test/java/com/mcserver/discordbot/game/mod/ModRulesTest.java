@@ -62,7 +62,7 @@ class ModRulesTest {
         List<String> allowed = ModRules.DEFAULT_FROZEN_ALLOWED;
         assertFalse(ModRules.frozenBlocks("/help", allowed));
         assertFalse(ModRules.frozenBlocks("/HELP 2", allowed));
-        assertFalse(ModRules.frozenBlocks("/minecord:help", allowed));
+        assertFalse(ModRules.frozenBlocks("/cubora:help", allowed));
         assertTrue(ModRules.frozenBlocks("/home", allowed));
         assertTrue(ModRules.frozenBlocks("/tpa Alex", allowed));
         assertTrue(ModRules.frozenBlocks("/spawn", allowed));

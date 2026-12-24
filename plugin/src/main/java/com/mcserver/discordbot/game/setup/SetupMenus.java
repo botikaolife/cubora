@@ -26,7 +26,7 @@ import java.util.function.Function;
  */
 public final class SetupMenus {
 
-    public static final String PERMISSION = "minecord.setup";
+    public static final String PERMISSION = "cubora.setup";
 
     private static final Map<String, String> ICONS = Map.ofEntries(
             Map.entry("homes", "RED_BED"), Map.entry("warps", "COMPASS"), Map.entry("spawn", "GRASS_BLOCK"),
@@ -75,7 +75,7 @@ public final class SetupMenus {
                     ? "§aSetup was completed (" + status.preset() + ") by " + status.by() + " on " + date(status.at()) + "."
                     : "§eSetup has not been completed yet.");
             lore.add("§7Discord has its own /setup in Discord.");
-            menu.set(11, Items.make(Material.WRITABLE_BOOK, 1, "§6Minecord setup", lore), null);
+            menu.set(11, Items.make(Material.WRITABLE_BOOK, 1, "§6Cubora setup", lore), null);
             menu.set(15, Items.make(Material.LIME_DYE, "§aStart", "§7Choose a starting point"),
                     e -> { if (allowed(player)) MenuManager.push(player, presets(draft)); });
             return menu;
@@ -237,7 +237,7 @@ public final class SetupMenus {
             if (tuning.isEmpty()) tuning.add("§7Nothing is tuned in config.yml.");
             else {
                 tuning.add("");
-                tuning.addAll(LoreWrap.wrap("§8Shown for reading. Edit gameplay: in config.yml, then run /minecord reload.", WRAP));
+                tuning.addAll(LoreWrap.wrap("§8Shown for reading. Edit gameplay: in config.yml, then run /cubora reload.", WRAP));
             }
             menu.set(14, Items.make(Material.COMPARATOR, 1, "§6Settings in config.yml", capped(tuning)), null);
 

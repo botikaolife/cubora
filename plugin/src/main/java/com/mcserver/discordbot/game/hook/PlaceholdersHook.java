@@ -57,7 +57,7 @@ final class PlaceholdersHook extends Hook {
             this.source = source;
         }
 
-        @Override public String getIdentifier() { return "minecord"; }
+        @Override public String getIdentifier() { return "cubora"; }
         @Override public String getAuthor() { return "Cubora contributors"; }
         @Override public String getVersion() { return version; }
         /** Stays after {@code /papi reload}. */

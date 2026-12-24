@@ -70,7 +70,7 @@ public final class CrossContext {
     public final Supplier<JDA> jda;
     public final Consumer<String> warn;
     private final ExecutorService pool = Executors.newFixedThreadPool(2, r -> {
-        Thread t = new Thread(r, "Minecord-Cross");
+        Thread t = new Thread(r, "Cubora-Cross");
         t.setDaemon(true);
         return t;
     });
@@ -230,7 +230,7 @@ public final class CrossContext {
     /** {@link #audit} for something a sync did by itself. */
     public void auditSync(Guild guild, String action, String target, String detail) {
         discordAudit.record(guild.getId(), guild.getSelfMember().getId(), action, target, detail);
-        game.audit().record("minecord-sync", action, target, detail);
+        game.audit().record("cubora-sync", action, target, detail);
     }
 
     /** Null, or why an interaction must stop: outside a server, or the module is off there. */

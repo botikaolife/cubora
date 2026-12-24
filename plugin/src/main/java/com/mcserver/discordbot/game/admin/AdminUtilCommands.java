@@ -40,7 +40,7 @@ import java.util.UUID;
 
 /**
  * The {@code adminutils} module: /fly, /gamemode, /heal, /feed, /god, /speed, /repair, /hat, /workbench, /anvil,
- * /enderchest, /invsee, /near, /tpto, /tphere and /sky. Each command has its own permission ({@code minecord.adminutils.<cmd>},
+ * /enderchest, /invsee, /near, /tpto, /tphere and /sky. Each command has its own permission ({@code cubora.adminutils.<cmd>},
  * plus {@code .others} to use it on someone else) and its own switch ({@code adminutils.<cmd>}).
  *
  * <p>This class is also the module's listener: god mode and read-only inventory views only work while it is
@@ -48,7 +48,7 @@ import java.util.UUID;
  */
 public final class AdminUtilCommands implements CommandExecutor, TabCompleter, Listener {
 
-    public static final String INVSEE_MODIFY = "minecord.adminutils.invsee.modify";
+    public static final String INVSEE_MODIFY = "cubora.adminutils.invsee.modify";
 
     private final SettingsService settings;
     private final Set<UUID> gods = new HashSet<>();

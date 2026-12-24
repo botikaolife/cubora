@@ -126,7 +126,7 @@ public class WelcomeCommand implements BotCommand {
             settings.setPictureStyle(g, word);
             settings.setPicture(g, true);
             event.replyPrivate("Picture style: **" + word + "**."
-                    + (word.equals(WelcomePicture.OWN) ? " Put your picture at `plugins/Minecord/welcome/background.png` on the server (960×360 fits best)." : "")
+                    + (word.equals(WelcomePicture.OWN) ? " Put your picture at `plugins/Cubora/welcome/background.png` on the server (960×360 fits best)." : "")
                     + " See it with `welcome picture preview`.");
         } else if (word.equals("title") && args.length > 2) {
             String title = String.join(" ", Arrays.copyOfRange(args, 2, args.length));

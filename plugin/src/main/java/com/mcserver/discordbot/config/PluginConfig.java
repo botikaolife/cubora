@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.config;
 
+import com.mcserver.discordbot.OldName;
 import com.mcserver.discordbot.util.ConfigValidator;
 
 import java.util.HashSet;
@@ -41,7 +42,7 @@ public record PluginConfig(
 
     public static final String TOKEN_PLACEHOLDER = "YOUR_BOT_TOKEN_HERE";
     /** An environment variable for the token, so it need not be in a file. It wins over config.yml. */
-    public static final String TOKEN_VARIABLE = "MINECORD_TOKEN";
+    public static final String TOKEN_VARIABLE = "CUBORA_TOKEN";
     public static final long DEFAULT_XP_PER_MESSAGE = 15;
     public static final long DEFAULT_XP_COOLDOWN_SECONDS = 60;
     public static final long DEFAULT_PVP_COOLDOWN_SECONDS = 30;
@@ -55,8 +56,14 @@ public record PluginConfig(
         return disabledCommands.contains(commandName.toLowerCase(Locale.ROOT));
     }
 
+    /** The token from the environment, or null. */
+    public static String systemToken() {
+        String token = System.getenv(TOKEN_VARIABLE);
+        return token != null ? token : System.getenv(OldName.TOKEN_VARIABLE);
+    }
+
     public static PluginConfig from(ConfigSource src, Consumer<String> warn) {
-        return from(src, System.getenv(TOKEN_VARIABLE), warn);
+        return from(src, systemToken(), warn);
     }
 
     static PluginConfig from(ConfigSource src, String environmentToken, Consumer<String> warn) {

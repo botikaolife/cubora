@@ -37,7 +37,7 @@ import java.util.logging.Logger;
  */
 public final class ProfileCommand implements CommandExecutor, TabCompleter {
 
-    public static final String PERMISSION = "minecord.profiles";
+    public static final String PERMISSION = "cubora.profiles";
     private static final int LINES = 40;
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneOffset.UTC);
     private static final List<String> SUBS = List.of("list", "show", "preview", "apply", "status", "undo", "clone", "save", "set", "unset",
@@ -279,14 +279,14 @@ public final class ProfileCommand implements CommandExecutor, TabCompleter {
             return;
         }
         Files.writeString(file, text);
-        Msg.ok(to, "Written to plugins/Minecord/profiles/" + name + ".");
+        Msg.ok(to, "Written to plugins/Cubora/profiles/" + name + ".");
     }
 
     private void load(CommandSender to, String raw, String newId) throws IOException {
         String base = raw.toLowerCase(Locale.ROOT).endsWith(".yml") ? raw.substring(0, raw.length() - 4) : raw;
-        if (!ServerProfile.validId(base)) throw new SettingException("Give the name of a file in plugins/Minecord/profiles, like my-server.yml (a-z, 0-9, _ and -).");
+        if (!ServerProfile.validId(base)) throw new SettingException("Give the name of a file in plugins/Cubora/profiles, like my-server.yml (a-z, 0-9, _ and -).");
         Path file = folder.toPath().resolve(base + ".yml");
-        if (!Files.isRegularFile(file)) throw new SettingException("There is no plugins/Minecord/profiles/" + base + ".yml.");
+        if (!Files.isRegularFile(file)) throw new SettingException("There is no plugins/Cubora/profiles/" + base + ".yml.");
         if (Files.size(file) > ProfileCodec.MAX_CHARS) throw new SettingException("That file is too large to be a profile.");
         ProfileService.Imported in = profiles.importText(Files.readString(file), newId, to.getName());
         for (String s : in.skipped()) Msg.raw(to, "§7Left out: " + s);

@@ -54,16 +54,16 @@ class CrossRulesTest {
 
     @Test
     void rolesOnlyGivePlainAllowListedPermissions() {
-        String allow = "minecord.homes., minecord.rtp.free";
-        assertNull(SyncRule.permissionProblem("minecord.homes.10", allow));
-        assertNull(SyncRule.permissionProblem("minecord.rtp.free", allow));
-        for (String bad : List.of("minecord.*", "*", "minecord.homes.bypass-worlds", "minecord.rtp.freely", "minecord.admin", "op", "", "minecord.homes.")) {
+        String allow = "cubora.homes., cubora.rtp.free";
+        assertNull(SyncRule.permissionProblem("cubora.homes.10", allow));
+        assertNull(SyncRule.permissionProblem("cubora.rtp.free", allow));
+        for (String bad : List.of("cubora.*", "*", "cubora.homes.bypass-worlds", "cubora.rtp.freely", "cubora.admin", "op", "", "cubora.homes.")) {
             assertNotNull(SyncRule.permissionProblem(bad, allow), bad);
         }
-        for (String bad : List.of("minecord.admin", "minecord.settings.edit", "minecord.staff.vanish", "minecord.mod.exempt", "minecord.rank.owner", "x.bypass", "minecord.*")) {
-            assertNotNull(SyncRule.permissionProblem(bad, bad + ",minecord.,x."), bad + " stays refused even when listed");
+        for (String bad : List.of("cubora.admin", "cubora.settings.edit", "cubora.staff.vanish", "cubora.mod.exempt", "cubora.rank.owner", "x.bypass", "cubora.*")) {
+            assertNotNull(SyncRule.permissionProblem(bad, bad + ",cubora.,x."), bad + " stays refused even when listed");
         }
-        assertNotNull(SyncRule.permissionProblem("minecord.homes.5", ""));
+        assertNotNull(SyncRule.permissionProblem("cubora.homes.5", ""));
     }
 
     @Test

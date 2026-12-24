@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 /** A match in an arena was decided. */
-public final class MinecordMatchEndEvent extends MinecordEvent {
+public final class CuboraMatchEndEvent extends CuboraEvent {
 
     private static final HandlerList HANDLERS = new HandlerList();
 
@@ -14,7 +14,7 @@ public final class MinecordMatchEndEvent extends MinecordEvent {
     private final String game;
     private final List<UUID> winners;
 
-    public MinecordMatchEndEvent(String arena, String game, List<UUID> winners) {
+    public CuboraMatchEndEvent(String arena, String game, List<UUID> winners) {
         this.arena = arena;
         this.game = game;
         this.winners = winners;

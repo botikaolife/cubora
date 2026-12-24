@@ -4,7 +4,7 @@ import com.mcserver.discordbot.game.GameConfig;
 import org.bukkit.plugin.Plugin;
 
 /**
- * Gives {@link ProtectService} the config values when the module is switched on and on {@code /minecord reload},
+ * Gives {@link ProtectService} the config values when the module is switched on and on {@code /cubora reload},
  * and writes problems to the console. Main thread only. Switching the module off forgets the notice times only.
  */
 public final class ProtectRuntime {
@@ -32,7 +32,7 @@ public final class ProtectRuntime {
         service.clear();
     }
 
-    /** {@code /minecord reload}: read the config again. */
+    /** {@code /cubora reload}: read the config again. */
     public void reload() {
         if (running) apply();
     }

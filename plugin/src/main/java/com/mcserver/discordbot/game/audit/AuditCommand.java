@@ -14,7 +14,7 @@ import java.time.Instant;
 /** {@code /audit [player]}: the newest staff actions, all of them or those by or against one name. */
 public final class AuditCommand implements CommandExecutor {
 
-    public static final String PERMISSION = "minecord.audit";
+    public static final String PERMISSION = "cubora.audit";
 
     private final Plugin plugin;
     private final Database db;

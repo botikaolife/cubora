@@ -54,7 +54,7 @@ public class SetupRunner {
     private final Consumer<String> warn;
     private final GuildBuildGuard guard = new GuildBuildGuard();
     private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "Minecord-Setup");
+        Thread t = new Thread(r, "Cubora-Setup");
         t.setDaemon(true);
         return t;
     });

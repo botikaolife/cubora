@@ -142,7 +142,7 @@ public final class ShopModule implements CommandExecutor, TabCompleter {
             Msg.err(player, "That item can't be bought here.");
             return;
         }
-        if (!player.hasPermission("minecord.shop")) {
+        if (!player.hasPermission("cubora.shop")) {
             Msg.err(player, "You don't have permission to use the shop.");
             return;
         }
@@ -208,7 +208,7 @@ public final class ShopModule implements CommandExecutor, TabCompleter {
             Msg.err(player, "The shop isn't buying anything right now.");
             return;
         }
-        if (!player.hasPermission("minecord.shop.sell")) {
+        if (!player.hasPermission("cubora.shop.sell")) {
             Msg.err(player, "You don't have permission to sell to the shop.");
             return;
         }

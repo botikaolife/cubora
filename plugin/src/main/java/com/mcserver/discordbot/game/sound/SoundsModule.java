@@ -26,12 +26,12 @@ import java.util.function.Consumer;
 
 /**
  * The {@code sounds} module: hands players the resource pack with sounds the owner and friends recorded in the launcher,
- * {@code plugins/Minecord/sounds/pack.zip}. It travels through the Minecraft port (see {@link PackDoor}), so it works
+ * {@code plugins/Cubora/sounds/pack.zip}. It travels through the Minecraft port (see {@link PackDoor}), so it works
  * wherever a player can join. Main thread only, except for what {@link PackDoor} reads.
  */
 public final class SoundsModule implements Listener, CommandExecutor, TabCompleter {
 
-    public static final String MANAGE = "minecord.sounds";
+    public static final String MANAGE = "cubora.sounds";
 
     /** Always the same, so that a changed pack takes the place of the one before. */
     private static final UUID ID = UUID.fromString("c0b0fa5e-50d5-4c0b-8a5e-5011d5c0b0fa");

@@ -52,7 +52,7 @@ function pluginsPage() {
   const dropped = async (event) => {
     event.preventDefault();
     event.currentTarget.classList.remove('over');
-    const files = [...event.dataTransfer.files].map((file) => window.minecord.pathOf(file)).filter(Boolean);
+    const files = [...event.dataTransfer.files].map((file) => window.cubora.pathOf(file)).filter(Boolean);
     if (files.length && await trusted()) addPlugins(files);
   };
   return h('section', head('Plugins', h('button', { id: 'plugins-folder', onclick: (event) => act(event, () => call('openFolder', 'plugins')) }, 'Open folder'),

@@ -53,8 +53,8 @@ import java.util.UUID;
  */
 public final class FactionsModule extends LandGuard implements CommandExecutor, TabCompleter {
 
-    public static final String ADMIN = "minecord.factions.admin";
-    public static final String BYPASS = "minecord.factions.bypass";
+    public static final String ADMIN = "cubora.factions.admin";
+    public static final String BYPASS = "cubora.factions.bypass";
 
     private final Plugin plugin;
     private final Outside outside;

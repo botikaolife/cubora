@@ -26,6 +26,7 @@ const stats = require('./stats');
 const world = require('./world');
 const worlds = require('./worlds');
 const { ensureJava } = require('./java');
+const oldName = require('./old-name');
 const { UserError, download, sha256 } = require('./net');
 const { Server, portIsFree } = require('./server');
 const { Turns } = require('./turns');
@@ -35,7 +36,7 @@ const GB = 1024;
 const PLAYER = /^\.?[A-Za-z0-9_]{1,17}$/;
 const MAX_CRASHES = 3;
 // What the plugin writes once its bot is on a Discord server. Anchored, so chat can not fake it.
-const BOT_ONLINE = /^\[[^\]]*INFO\]: \[(?:Minecord|Cubora)\] Bot is in [1-9]\d* server/;
+const BOT_ONLINE = /^\[[^\]]*INFO\]: \[Cubora\] Bot is in [1-9]\d* server/;
 const VANILLA = 'vanilla'; // the profile of Cubora that switches every extra off
 
 // What each command does to the lists. Used to show what waits for the next start.
@@ -565,10 +566,12 @@ class GameServer extends EventEmitter {
   }
 
   async putPlugin(source) {
-    const target = this.file('plugins', 'minecord.jar');
+    const target = this.file('plugins', 'cubora.jar');
     await fs.promises.mkdir(path.dirname(target), { recursive: true });
     await fs.promises.copyFile(source, `${target}.new`);
     await fs.promises.rename(`${target}.new`, target);
+    // Two Cuboras would get in each other's way.
+    await fs.promises.rm(this.file(oldName.JAR), { force: true });
     this.turns.touch();
   }
 
@@ -602,7 +605,7 @@ class GameServer extends EventEmitter {
     const javaPath = await ensureJava(this.store.data.paper.javaMinimum, path.join(this.dataDir, 'java'), options('java'));
     if (javaPath !== data.javaPath) this.store.set({ javaPath });
     if (!fs.existsSync(this.file(data.paper.jar))) this.store.set({ paper: await paper.installPaper(data.paper.version, this.store.serverDir, options('paper')) });
-    if (!fs.existsSync(this.file('plugins', 'minecord.jar'))) this.store.set({ plugin: await this.placeBundledPlugin() });
+    if (!fs.existsSync(this.file('plugins', 'cubora.jar')) || fs.existsSync(this.file(oldName.JAR))) this.store.set({ plugin: await this.placeBundledPlugin() });
     if (data.dailyBackup && this.hasWorld()) {
       const last = backups.list(this.store.backupDir).find((one) => one.kind === 'automatic');
       if (!last || Date.now() - last.created > DAY) {
@@ -612,9 +615,9 @@ class GameServer extends EventEmitter {
       }
     }
     const env = { ...process.env };
-    delete env.MINECORD_TOKEN;
+    delete env.CUBORA_TOKEN;
     const token = this.token();
-    if (token) env.MINECORD_TOKEN = token;
+    if (token) env.CUBORA_TOKEN = token;
     this.server.start({ java: javaPath, args: this.arguments(), cwd: this.store.serverDir, env });
     this.turns.touch();
     this.turns.watch();

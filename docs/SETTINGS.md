@@ -12,7 +12,7 @@ The launcher, Minecraft and Discord change the same settings. What you change in
 
 ## Who may
 
-- **Minecraft:** `minecord.settings`; for worlds also `minecord.worlds.admin`. Operators have both.
+- **Minecraft:** `cubora.settings`; for worlds also `cubora.worlds.admin`. Operators have both.
 - **Discord:** the admin server tier (`server-admin` in `config.yml`), checked again on every click.
 - Every change is in `/audit`, with who made it.
 

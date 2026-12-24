@@ -84,12 +84,12 @@ class OpsRulesTest {
 
     @Test
     void powersAreStaffPermissionsOnly() {
-        assertTrue(StaffPowers.counts("minecord.mod.ban"));
-        assertTrue(StaffPowers.counts("minecord.backups.restore"));
-        for (String perk : List.of("minecord.*", "minecord.kit.*", "minecord.homes.unlimited", "minecord.rtp.free", "minecord.backpack.large", "minecord.chatfilter.bypass")) assertFalse(StaffPowers.counts(perk), perk);
-        assertEquals("op", StaffPowers.of(true, List.of("minecord.a"), n -> true));
-        assertEquals("a, b", StaffPowers.of(false, List.of("minecord.b", "minecord.a", "minecord.c"), Set.of("minecord.a", "minecord.b")::contains));
-        assertEquals("", StaffPowers.of(false, List.of("minecord.b"), n -> false));
+        assertTrue(StaffPowers.counts("cubora.mod.ban"));
+        assertTrue(StaffPowers.counts("cubora.backups.restore"));
+        for (String perk : List.of("cubora.*", "cubora.kit.*", "cubora.homes.unlimited", "cubora.rtp.free", "cubora.backpack.large", "cubora.chatfilter.bypass")) assertFalse(StaffPowers.counts(perk), perk);
+        assertEquals("op", StaffPowers.of(true, List.of("cubora.a"), n -> true));
+        assertEquals("a, b", StaffPowers.of(false, List.of("cubora.b", "cubora.a", "cubora.c"), Set.of("cubora.a", "cubora.b")::contains));
+        assertEquals("", StaffPowers.of(false, List.of("cubora.b"), n -> false));
         assertEquals("a, b, c and 2 more", StaffPowers.shorten("a, b, c, d, e"));
     }
 
@@ -105,12 +105,12 @@ class OpsRulesTest {
 
     @Test
     void addressMarksSayOnlySameOrNot() throws Exception {
-        Path dir = Files.createTempDirectory("minecord-marks");
+        Path dir = Files.createTempDirectory("cubora-marks");
         AddressMarks m = new AddressMarks(dir);
         String a = m.mark(InetAddress.getByName("203.0.113.7"));
         assertEquals(a, new AddressMarks(dir).mark(InetAddress.getByName("203.0.113.7")), "the key is kept");
         assertNotEquals(a, m.mark(InetAddress.getByName("203.0.113.8")));
-        assertNotEquals(a, new AddressMarks(Files.createTempDirectory("minecord-marks")).mark(InetAddress.getByName("203.0.113.7")), "another server can't compare");
+        assertNotEquals(a, new AddressMarks(Files.createTempDirectory("cubora-marks")).mark(InetAddress.getByName("203.0.113.7")), "another server can't compare");
         assertNull(m.mark(InetAddress.getByName("127.0.0.1")));
         assertNull(m.mark(InetAddress.getByName("192.168.1.5")), "behind a proxy everyone has this one");
         assertFalse(FileAccess.othersCanRead(dir.resolve(AddressMarks.KEY_FILE)));

@@ -214,7 +214,7 @@ public final class OpsCommand implements CrossCommand, SlashCapable, Interaction
         return sb.append("Putting one back is done in Minecraft or the console: `/backup restore`.").toString();
     }
 
-    /** The same list as {@code /minecord check}, without what is fine. */
+    /** The same list as {@code /cubora check}, without what is fine. */
     private String check() {
         CompletableFuture<List<Checkup.Finding>> found = new CompletableFuture<>();
         ctx.bridge.callSyncBlocking(() -> {
@@ -230,7 +230,7 @@ public final class OpsCommand implements CrossCommand, SlashCapable, Interaction
         } catch (ExecutionException | TimeoutException e) {
             all = null;
         }
-        if (all == null) return "The check gave no answer. Try `/minecord check` in the console.";
+        if (all == null) return "The check gave no answer. Try `/cubora check` in the console.";
         StringBuilder sb = new StringBuilder("**").append(Doctor.summary(all)).append("**\n");
         for (Checkup.Finding f : all) {
             if (f.level() != Checkup.Level.GOOD) sb.append(f.level() == Checkup.Level.FIX ? "🔴 " : "🟡 ").append(plain(f.text())).append(' ').append(plain(f.fix())).append('\n');

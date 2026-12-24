@@ -17,14 +17,14 @@ import java.util.Locale;
  *
  * <ul>
  *   <li>{@code /pvp} shows your setting; {@code /pvp on|off} changes it (subject to the toggle cooldown).</li>
- *   <li>{@code /pvp on|off <player>} sets an online player's PvP; needs {@code minecord.pvp.others}
+ *   <li>{@code /pvp on|off <player>} sets an online player's PvP; needs {@code cubora.pvp.others}
  *       (ops by default), ignores the cooldown and works from the console too.</li>
  * </ul>
  */
 public class PvpToggleCommand implements CommandExecutor, TabCompleter {
 
-    public static final String PERM_OTHERS = "minecord.pvp.others";
-    public static final String PERM_BYPASS_COOLDOWN = "minecord.pvp.bypass-cooldown";
+    public static final String PERM_OTHERS = "cubora.pvp.others";
+    public static final String PERM_BYPASS_COOLDOWN = "cubora.pvp.bypass-cooldown";
 
     private final PvpStore store;
     private final PvpCooldown cooldown;

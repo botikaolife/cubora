@@ -5,7 +5,7 @@ import org.bukkit.event.HandlerList;
 import java.util.UUID;
 
 /** A player linked a Discord account, or the link was removed. */
-public final class MinecordLinkEvent extends MinecordEvent {
+public final class CuboraLinkEvent extends CuboraEvent {
 
     private static final HandlerList HANDLERS = new HandlerList();
 
@@ -13,7 +13,7 @@ public final class MinecordLinkEvent extends MinecordEvent {
     private final String discordId;
     private final boolean linked;
 
-    public MinecordLinkEvent(UUID player, String discordId, boolean linked) {
+    public CuboraLinkEvent(UUID player, String discordId, boolean linked) {
         this.player = player;
         this.discordId = discordId;
         this.linked = linked;

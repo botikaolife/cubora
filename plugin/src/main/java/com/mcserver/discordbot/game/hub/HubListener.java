@@ -97,7 +97,7 @@ final class HubListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onTeleport(PlayerTeleportEvent e) {
         if (e.getTo() == null || e.getFrom().getWorld().equals(e.getTo().getWorld())) return;
-        if (e.getTo().getWorld().getName().equals(ModeWorlds.HUB) || hub.atHub(e.getTo())) hub.remember(e.getPlayer(), e.getFrom());
+        if (e.getTo().getWorld().getName().equals(ModeWorlds.hub()) || hub.atHub(e.getTo())) hub.remember(e.getPlayer(), e.getFrom());
     }
 
     @EventHandler

@@ -69,7 +69,7 @@ public final class HomeCommands implements CommandExecutor, TabCompleter {
 
     /**
      * How many homes this player may have; -1 = unlimited. The base is their rank's {@code homes} (or
-     * {@code homes.default-limit}); {@code minecord.homes.<n>} and {@code minecord.homes.unlimited} count when higher.
+     * {@code homes.default-limit}); {@code cubora.homes.<n>} and {@code cubora.homes.unlimited} count when higher.
      */
     public int limitFor(Player player) {
         List<String> held = new ArrayList<>();
@@ -77,7 +77,7 @@ public final class HomeCommands implements CommandExecutor, TabCompleter {
             if (info.getValue()) held.add(info.getPermission());
         }
         return HomeStore.resolveLimit(ranks.homeBase(player, Math.max(0, config.integer("homes.default-limit", 3))),
-                player.hasPermission("minecord.homes.unlimited"), held);
+                player.hasPermission("cubora.homes.unlimited"), held);
     }
 
     private void setHome(Player player, String[] args) {
@@ -88,7 +88,7 @@ public final class HomeCommands implements CommandExecutor, TabCompleter {
         }
         World world = player.getWorld();
         for (String blocked : config.strings("homes.blocked-worlds")) {
-            if (blocked.equalsIgnoreCase(world.getName()) && !player.hasPermission("minecord.homes.bypass-worlds")) {
+            if (blocked.equalsIgnoreCase(world.getName()) && !player.hasPermission("cubora.homes.bypass-worlds")) {
                 Msg.err(player, "You can't set homes in this world.");
                 return;
             }

@@ -64,8 +64,8 @@ import java.util.UUID;
  */
 public final class IslandsModule extends LandGuard implements CommandExecutor, TabCompleter {
 
-    public static final String ADMIN = "minecord.islands.admin";
-    public static final String BYPASS = "minecord.islands.bypass";
+    public static final String ADMIN = "cubora.islands.admin";
+    public static final String BYPASS = "cubora.islands.bypass";
     private static final int LEVEL_WAIT_SECONDS = 60;
 
     private static final class Island {

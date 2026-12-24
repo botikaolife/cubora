@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Reads the wording: what ships in the jar, with the owner's files in {@code plugins/Minecord/lang/} on top. An owner's
+ * Reads the wording: what ships in the jar, with the owner's files in {@code plugins/Cubora/lang/} on top. An owner's
  * file only holds what should differ, so an update can bring new texts without touching it.
  */
 public final class LanguageFiles {

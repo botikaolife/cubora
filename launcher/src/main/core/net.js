@@ -4,7 +4,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const USER_AGENT = 'MineCord-Launcher (https://github.com/botikaolife/minecord)';
+const USER_AGENT = 'Cubora-Launcher (https://github.com/botikaolife/minecord)';
 const STALL_MS = 60_000;
 
 // main.js replaces this with Electron's fetch, which follows the computer's proxy settings.
