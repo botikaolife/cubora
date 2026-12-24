@@ -18,7 +18,7 @@
 
 ## Discord
 
-Built with JDA 5.6.1. The bot runs inside the server and is offline when the server is. It uses 99 of the 100 slash commands Discord allows for a bot.
+Built with JDA 6.7.0. The bot runs inside the server and is offline when the server is. It uses 99 of the 100 slash commands Discord allows for a bot.
 
 ## Storage
 
