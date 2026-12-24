@@ -188,6 +188,7 @@ public final class GameplayModule {
         plugin.getServer().getPluginManager().registerEvents(new MenuManager(), plugin);
         CommandOwners commandOwners = new CommandOwners(settings.registry(), plugin.getName());
         commandGate = new CommandGate(plugin, commandOwners, modules);
+        commandGate.shortList(() -> plugin.getConfig().getBoolean("gameplay.short-command-list", true));
         commandGate.worldRules((world, moduleId) -> config.moduleOffInWorld(world, moduleId));
         plugin.getServer().getPluginManager().registerEvents(commandGate, plugin);
         AuditLog audit = new AuditLog(db);

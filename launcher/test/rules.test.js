@@ -146,3 +146,16 @@ test('the list of worlds is only taken when it is whole, and only listed things 
   assert.equal(worlds.inside(worlds.find(known, 'skyblock'), 'time set day'), 'execute in minecraft:cubora_skyblock run time set day');
   assert.deepEqual(worlds.answer('Cubora worlds failed: No.'), { ok: false, text: 'No.' });
 });
+
+test('the starter kit is read from the console and nothing typed slips into a command', () => {
+  const kit = require('../src/main/core/kit');
+  assert.deepEqual(kit.parse('Cubora kit: {"version":1,"firstJoin":true,"items":[]}'), { firstJoin: true, items: [] });
+  assert.equal(kit.parse('Cubora kit: {'), null);
+  assert.deepEqual(kit.answer('Cubora kit failed: No.'), { ok: false, text: 'No.' });
+  assert.equal(kit.command('add', 'Stone Sword', '2'), 'kit json add stone_sword 2');
+  assert.equal(kit.command('join', false), 'kit json join off');
+  assert.throws(() => kit.command('add', 'stone;stop', 1));
+  assert.equal(kit.command('add', 'stone\nstop', 1), 'kit json add stone_stop 1');
+  assert.throws(() => kit.command('copy', 'Alex\nstop'));
+  assert.throws(() => kit.command('add', 'stone', 65));
+});

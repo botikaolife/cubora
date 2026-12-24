@@ -29,6 +29,20 @@ import java.util.List;
  */
 public final class CommandGate implements Listener {
 
+    /**
+     * Staff commands that are needed now and then: left out of the suggestions so that the everyday ones can be found.
+     * They work as before when typed, and the launcher has them as pages and buttons.
+     */
+    static final java.util.Set<String> RARE = java.util.Set.of("announcements", "audit", "automation", "backup", "bundle", "customcommand",
+            "datamove", "datarequests", "ecolog", "health", "integrations", "joinguard", "kitreset", "messages", "minecord", "profiles",
+            "protection", "security", "settings", "setup", "wlrequests", "worldrules");
+
+    private volatile java.util.function.BooleanSupplier shortList = () -> false;
+
+    public void shortList(java.util.function.BooleanSupplier shortList) {
+        this.shortList = shortList;
+    }
+
     private final Plugin plugin;
     private final CommandOwners owners;
     private final ModuleManager modules;
@@ -74,6 +88,7 @@ public final class CommandGate implements Listener {
         // Every command is also known as minecord:<name>. Suggesting both doubles the list for nothing.
         String own = plugin.getName().toLowerCase(java.util.Locale.ROOT) + ":";
         event.getCommands().removeIf(name -> name.startsWith(own));
+        if (shortList.getAsBoolean()) event.getCommands().removeAll(RARE);
     }
 
     private void refreshPlayers() {
