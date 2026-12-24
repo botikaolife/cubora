@@ -183,7 +183,7 @@ function worldsStep() {
 
 /* Which features the setup offers: those that work with a switch alone and are not worlds of their own. */
 function offered() {
-  return app.state.categories.filter((category) => !category.advanced).map((category) => ({
+  return app.state.categories.filter((category) => !category.advanced && !category.bot).map((category) => ({
     ...category,
     features: category.features.filter((feature) => !feature.later && !(draft.several && ['hearts', 'hardcore', 'arenas'].includes(feature.id))),
   }));

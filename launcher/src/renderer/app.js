@@ -15,7 +15,7 @@ const PAGES = {
   home: { draw: homePage, name: 'Home', open: () => { readStats(); readShared(); } },
   players: { draw: playersPage, name: 'Players' },
   worlds: { draw: worldsPage, name: 'Worlds', open: readWorlds },
-  features: { draw: featuresPage, name: 'Features' },
+  features: { draw: featuresPage, name: 'Features', open: readSettings },
   kit: { draw: kitPage, name: 'Starter kit', open: readKit },
   plugins: { draw: pluginsPage, name: 'Plugins', open: readPlugins },
   console: { draw: consolePage, name: 'Console' },

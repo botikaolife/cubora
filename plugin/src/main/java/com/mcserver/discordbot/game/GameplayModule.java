@@ -7,6 +7,7 @@ import com.mcserver.discordbot.game.announce.AnnounceService;
 import com.mcserver.discordbot.game.economy.EconomyCommands;
 import com.mcserver.discordbot.game.economy.EconomyService;
 import com.mcserver.discordbot.game.economy.EconomyStore;
+import com.mcserver.discordbot.game.gui.ChatPrompt;
 import com.mcserver.discordbot.game.gui.MenuManager;
 import com.mcserver.discordbot.game.protect.ProtectCommand;
 import com.mcserver.discordbot.game.protect.ProtectListener;
@@ -155,6 +156,8 @@ public final class GameplayModule {
 
     /** What the cross-platform modules (Discord side) use of the gameplay systems. Null until {@link #enable} finished. */
     private Services services;
+    /** Null until the Discord half has started. */
+    private volatile com.mcserver.discordbot.cross.DiscordSettings discordSettings;
 
     public record Services(GameConfig config, SettingsService settings, EconomyService economy, RankManager ranks, ModService mod,
                            SanctionStore sanctions, com.mcserver.discordbot.game.mod.AppealDesk appeals, AuditLog audit,
@@ -163,7 +166,8 @@ public final class GameplayModule {
                            com.mcserver.discordbot.game.custom.CustomWiring custom,
                            com.mcserver.discordbot.game.ops.OpsWiring ops,
                            com.mcserver.discordbot.game.api.ApiModule api,
-                           com.mcserver.discordbot.game.doctor.Doctor doctor) { }
+                           com.mcserver.discordbot.game.doctor.Doctor doctor,
+                           SettingsAdmin settingsAdmin, WorldsModule worlds) { }
 
     private final boolean recordNames;
     private final SettingsService settings;
@@ -186,6 +190,7 @@ public final class GameplayModule {
         PlayerDirectory directory = new PlayerDirectory(db);
 
         plugin.getServer().getPluginManager().registerEvents(new MenuManager(), plugin);
+        plugin.getServer().getPluginManager().registerEvents(new ChatPrompt(plugin), plugin);
         CommandOwners commandOwners = new CommandOwners(settings.registry(), plugin.getName());
         commandGate = new CommandGate(plugin, commandOwners, modules);
         commandGate.shortList(() -> plugin.getConfig().getBoolean("gameplay.short-command-list", true));
@@ -669,7 +674,12 @@ public final class GameplayModule {
         bind("help", null, new HelpMenuCommand(plugin, settings));
         SettingsAdmin settingsAdmin = new SettingsAdmin(settings, modules, msg -> plugin.getLogger().warning(msg));
         settingsAdmin.commandLookup(commandOwners::commandsOf);
-        bind("settings", null, new SettingsCommand(settingsAdmin, new SettingsMenus(settingsAdmin)));
+        SettingsMenus.Background background = new SettingsMenus.Background() {
+            @Override public <T> void run(java.util.function.Supplier<T> work, java.util.function.Consumer<T> then) {
+                com.mcserver.discordbot.game.util.Tasks.db(plugin, db, work, then);
+            }
+        };
+        bind("settings", null, new SettingsCommand(settingsAdmin, new SettingsMenus(settingsAdmin, worlds::views, worlds::change, () -> discordSettings, background), () -> discordSettings, background));
         MinecraftSetup minecraftSetup = new MinecraftSetup(settingsAdmin, new SetupStateStore(db), System::currentTimeMillis,
                 msg -> plugin.getLogger().warning(msg));
         bind("setup", null, new SetupCommand(minecraftSetup, new SetupMenus(minecraftSetup, config::describe), config::describe));
@@ -677,7 +687,7 @@ public final class GameplayModule {
         ProfileService profiles = new ProfileService(settingsAdmin, settings, new ProfileStore(db), () -> java.time.Instant.now().getEpochSecond());
         bind("profiles", null, new ProfileCommand(profiles, audit, plugin.getDataFolder(), plugin.getLogger()));
         services = new Services(config, settings, economy, ranks, modService, sanctionStore, appealDesk, audit,
-                directory, statsStore, staff, whitelistStore, clans, gameEvents, custom, ops, api, doctor);
+                directory, statsStore, staff, whitelistStore, clans, gameEvents, custom, ops, api, doctor, settingsAdmin, worlds);
         plugin.getLogger().info("Gameplay systems ready (" + settings.registry().modules().stream()
                 .filter(m -> m.side() == com.mcserver.discordbot.settings.ModuleSide.MINECRAFT).count() + " Minecraft modules).");
     }
@@ -689,6 +699,11 @@ public final class GameplayModule {
     /** The shared gameplay services, or null when gameplay did not start. */
     public Services services() {
         return services;
+    }
+
+    /** Lets {@code /settings discord} reach the bot's settings. */
+    public void discordSettings(com.mcserver.discordbot.cross.DiscordSettings now) {
+        discordSettings = now;
     }
 
     /** Attaches a Minecraft command that belongs to a Discord-side module (it needs the bot, so it is bound later). */

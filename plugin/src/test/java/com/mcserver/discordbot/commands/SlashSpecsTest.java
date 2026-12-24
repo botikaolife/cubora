@@ -20,9 +20,9 @@ class SlashSpecsTest {
         Set<String> overlap = new HashSet<>(SlashSpecs.names());
         overlap.retainAll(NATIVE);
         assertTrue(overlap.isEmpty(), "native commands must not also have a spec: " + overlap);
-        assertEquals(97, SlashSpecs.names().size() + NATIVE.size());
+        assertEquals(98, SlashSpecs.names().size() + NATIVE.size());
         assertTrue(SlashSpecs.names().size() + NATIVE.size() <= 100, "Discord allows 100 commands per server");
-        assertEquals(97, SlashSpecs.totalCommands());
+        assertEquals(98, SlashSpecs.totalCommands());
     }
 
     @Test

@@ -199,7 +199,7 @@ to everyone, whatever they may do.
 | `minecord.rtp.free` | Random teleport costs nothing |  |
 | `minecord.security` | Look at staff access, staff actions and warnings, and tick them off | `/security` |
 | `minecord.setspawn` | Use /setspawn | `/setspawn` |
-| `minecord.settings` | Use /settings: switch modules on or off and change their numbers | `/settings` |
+| `minecord.settings` | Use /settings: switch features, change their settings and those of your Discord server | `/settings` |
 | `minecord.setup` | Use /setup: run the Minecraft setup wizard and apply presets | `/setup` |
 | `minecord.social.ignore.exempt` | Cannot be ignored (staff) |  |
 | `minecord.social.msg.bypass` | Message players who turned messages off or ignore you |  |
