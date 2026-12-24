@@ -11,6 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-2022, windows-2025]
+        only: [nowall, nowidget]
     timeout-minutes: 12
     defaults:
       run:
@@ -21,11 +22,13 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
-      - run: npx electron tools/try-widget.js
+      - run: npx electron tools/try-widget.js; echo "CODE $LASTEXITCODE"; exit $LASTEXITCODE
+        env:
+          ONLY: ${{ matrix.only }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: shots-${{ matrix.os }}
+          name: shots-${{ matrix.os }}-${{ matrix.only }}
           path: launcher/screenshots/
       - if: always()
         shell: pwsh

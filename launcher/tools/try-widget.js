@@ -28,6 +28,10 @@ const api = {
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 const page = (html) => `data:text/html,${encodeURIComponent(html)}`;
 let failed = 0;
+let wallpaper;
+process.on('uncaughtException', (e) => console.log('UNCAUGHT', e.stack));
+process.on('exit', (c) => console.log('EXIT', c));
+if (process.env.ONLY) setInterval(() => console.log('alive'), 1000);
 
 function check(what, ok) {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
@@ -109,8 +113,12 @@ async function round(name) {
   check('another window stays above the widget when the widget is clicked', topAt({ x: x + 50, y: y + 60 }) === handle(other));
   await shot(`${name}-3`);
   other.destroy();
+  if (process.env.ONLY === 'nowall') wallpaper.destroy();
+  if (process.env.ONLY === 'nowidget') widget.close();
+  await sleep(1000);
+  console.log('KILL');
   const before = widget.window;
-  powershell('Stop-Process -Name explorer -Force; Start-Sleep 5; if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer }; exit 0');
+  require('node:child_process').exec('powershell.exe -NoProfile -Command "Stop-Process -Name explorer -Force; Start-Sleep 5; if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer }; exit 0"', (e, out, err) => console.log('KILLED', e?.message, out, err));
   check('the widget is back after Explorer restarted', await until(25, () => widget.window && widget.window !== before && api.root(api.at(middle), 2) === own()));
   console.log(`     same window as before: ${widget.window === before}, on: ${launcher.store.data.widget.on}, on top: ${kindOf(topAt(middle))}`);
   // The live wallpaper program starts after the widget: the icons can move to another window.
@@ -129,7 +137,7 @@ app.whenReady().then(async () => {
   const { icons, behind } = layers();
   console.log(`icons in ${icons}, wallpaper in ${kindOf(behind)}`);
   const { bounds } = screen.getPrimaryDisplay();
-  const wallpaper = new BrowserWindow({ ...bounds, frame: false, focusable: false });
+  wallpaper = new BrowserWindow({ ...bounds, frame: false, focusable: false });
   wallpaper.loadURL(page('<body style="margin:0;background:linear-gradient(120deg,#e0218a,#ffb000);height:100vh">'));
   api.setParent(handle(wallpaper), behind);
   await sleep(2000);
