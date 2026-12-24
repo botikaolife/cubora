@@ -118,6 +118,7 @@
 /security [signals | handled|dismiss <number> [note] | actions | ok <number> [note] | access [player [ok]] | check]
 /security handled <number> [note], or /security dismiss <number> [note] when it was nothing.
 /security signals | actions | access | check
+/settings discord §7- the settings of your Discord server
 /settings list [module] §7- show values
 /settings reset <key> §7- back to config.yml or the default
 /settings set <key> <value> §7- change one (on/off, a number, or text)
@@ -162,6 +163,7 @@ accepted; case {1} was lifted.
 Account linking is turned off on this server.
 Achievement unlocked: §e{1}§7 - {2}{3}
 Actions: survival, world <world>, game <game>, games, parkour, command <command>. Players run a command themselves, with their own permissions.
+add
 Add a friend
 Add confirm to take it over. Add replace to also overwrite what Cubora already has.
 Add what it does with /automation do {1} add <step>, then try it
@@ -273,6 +275,7 @@ Change the description
 Change the tag
 Change them in /settings, module World rules. Separate worlds with commas; * means all.
 Changed to {1} [{2}].
+Channels, roles, welcome, log, AutoMod and more
 Charged {1} for the teleport.
 Charged {1}.
 Check these first
@@ -327,8 +330,12 @@ Click to type this command
 Click when you are happy with the trade
 Click, then finish the line: {1}
 Click: apply now
+Click: choose
 Click: finish setup
+Click: open
 Click: turn {1}
+Click: turn {1} in this world
+Click: {1}
 Close
 Close this shop
 closed
@@ -503,6 +510,7 @@ Flag {1} is now {2} on all your claims.
 Flat land where everyone builds freely
 for
 For a permanent ban use /ban.
+for each Discord server of the bot.
 For {1}
 for {1}
 for {1}.
@@ -851,6 +859,7 @@ Nothing risky was found in the settings Cubora knows.
 Nothing to change.
 Nothing to claim yet. Earn season XP from quests, jobs and daily rewards.
 Nothing to roll back for {1} in that time{2}{3}
+Nothing was changed.
 Nothing was changed. The console says why.
 Nothing was changed. To take it over: /datamove {1}{2} confirm
 Nothing was done. /automation run {1} really does it.
@@ -994,6 +1003,7 @@ player.
 Players buy {1} for {2}
 Players can't buy here
 Players can't sell here
+Players get your sounds when they join ({1} KB). /sounds reload sends a changed pack.
 Players sell {1} for {2}
 Players who were never here can't join for {1}. Everyone else can. A restart also opens the door.
 Players without one of these get {1}. Your own wording goes in plugins/Minecord/lang/.
@@ -1102,6 +1112,7 @@ Rising gravity
 Roll dice for everyone nearby
 Rolled back {1}: restored {2}, removed {3}, left {4} alone.
 Room for: {1}
+Rules and features of this world only.
 Runner compass
 Running: §f{1}
 s were
@@ -1258,6 +1269,7 @@ Switch between global and local chat
 Switch the modules shown in green or red.
 Switch: {1}{2}
 Take back a player's access to your claims
+take off
 Take out another amount
 Take out {1}
 Take over data from EssentialsX or another money plugin, and export Cubora's
@@ -1296,6 +1308,7 @@ That did not work (database error). Try again.
 That did not work (your balance may be full, or a database error). You got your items back.
 That did not work. Ask the staff.
 That did not work. See the console.
+That did not work. See the server log.
 That did not work: {1}.
 That didn't work (database error).
 That didn't work (database error). Nothing was paid and the items went back.
@@ -1343,6 +1356,7 @@ That was stopped, because commands and menus started each other in a loop.
 That was your last life.
 That world does not draw its twists. /twist set random {1} changes that.
 That world is not open right now.
+That world is not there any more.
 That world is removed. /worlds restore {1} opens it again.
 That would go over the account limit.
 That would join the shop of {1}. Sneak while placing it.
@@ -1364,6 +1378,8 @@ The chest is full.
 The chest of this shop is gone, so the shop is closed.
 The clan bank needs the economy, which is off on this server.
 The database from before is in plugins/Minecord/datamove. Delete it when you are happy with the result.
+The Discord bot is in no Discord server yet. Invite it first.
+The Discord bot is not connected right now.
 The Discord bot is not connected.
 the door closes for new players for {1} minutes.
 The door is open again. {1} new players were refused.
@@ -1436,12 +1452,14 @@ The server already matches
 The server already matches this profile.
 The server is in maintenance. Please come back later.
 The server's first world can't be removed.
+The settings could not be read. Try again.
 The shop doesn't buy what you're holding.
 The shop has nothing for sale yet.
 The shop is closed.
 The shop is closed. The chest and what is in it are still yours.
 The shop is closed. The chest and what is in it stay.
 The shop isn't buying anything right now.
+The sounds you recorded for this server
 The spawn of this world is here now.
 The tag {1} is taken.
 The teleport cost of {1} could not be charged.
@@ -1475,6 +1493,7 @@ There are no menus.
 There are no mines yet.{1}
 There are no open bounties.
 There are no quests on this server.
+There are no recorded sounds yet. Record them in the Cubora launcher, on its Sounds page.
 There are no rules yet. /automation template shows ready-made ones, /automation create <name> <when> starts your own.
 There are no templates.
 There are no warps yet.
@@ -1511,11 +1530,13 @@ There is no world called {1}.
 There is no world called {1}. See /worlds list.
 There is no {1} called {2}.
 There is not enough room above you. Go lower.
+There is nothing on that Discord server that fits. Check the bot's rights there.
 There were no alerts.
 These files say who plays here and what they have. Don't make them public.
 They are not ready
 They are ready
 They keep it, unless you add replace.
+This can't be changed in this world.
 This challenge pays money, and the economy is off here.
 This chunk belongs to {1}.
 This chunk belongs to {1}{2}
@@ -1555,6 +1576,8 @@ This removes the clan home {1}.
 This removes the island of {1} and everything on it. It cannot be undone. Type it again within 30 seconds to confirm.
 This removes the {1} {2}. Do it again within 30 seconds to confirm.
 This removes your island and everything on it for all {1} members. It cannot be undone. Type it again within 30 seconds to confirm.
+This server has its own sounds. Do you want to hear them?
+This server has no Discord bot yet. The launcher's Discord page helps with that.
 This server has no island challenges.
 This server has no local chat (chat.local-radius is 0).
 This server has no mine ranks (gameplay.mines.ladder is empty).
@@ -1591,6 +1614,7 @@ Turn money into a banknote
 Turn your PvP on or off (ops can also set it for another player)
 Twist for this world
 Type /blocklog confirm within {1} seconds to do it. Nothing has changed yet.
+Type it in chat. §fdefault §7goes back to the default, §fcancel §7leaves it as it is.
 Type {1} or {2}.
 Undoing {1} would change:
 Unknown command.
@@ -1739,6 +1763,7 @@ Usage: /seen <player>
 Usage: /sell hand | /sell all
 Usage: /setwarp <name> [icon material]  (letters, numbers, - and _, up to 24 characters)
 Usage: /sky <day|noon|evening|night|sun|rain|thunder> [world]
+Usage: /sounds [reload]
 Usage: /speed <1-10> [walk|fly] [player]  (2 = normal walking, 1 = normal flying)
 Usage: /staffchat <message>
 Usage: /tempban <player> <length> [reason...]  (length: 30m, 12h, 7d, 1w)
@@ -1773,6 +1798,7 @@ Use on or off.
 Use one of: on, off.
 Use one of: {1}.
 Value: {1}
+Value: §e{1}
 Values changed since then stay as they are. Type it again within 30 seconds to confirm.
 version {1}
 version {1} by {2}
@@ -1823,6 +1849,7 @@ within {1} blocks
 Within {1} blocks: {2}
 word>
 words>
+World: {1}
 Worlds
 Write a message.
 Write it like: /mine fill {1} STONE 80, COAL_ORE 15, IRON_ORE 5
@@ -2019,6 +2046,7 @@ You lost power and now have {1}. It returns with time.
 You made {1}{2}{3}
 You may look up history but not roll it back.
 You may not build here.
+You may not change the settings of a world.
 You may not revoke punishments.
 You may not use this chest.
 You may only change your own nickname.
@@ -2084,6 +2112,7 @@ Your clan may have {1} home{2}. Remove one with /clan delhome <name>.
 Your daily quests
 Your daily reward is ready: /daily{1}.
 Your delivery box is empty.
+Your Discord
 Your faction already owns this chunk.
 Your faction has no home. An officer sets it with /faction sethome.
 Your faction holds {1} chunks and has {2} power. More members or time give more power.
@@ -2295,6 +2324,7 @@ Your wallet cannot hold that much.
 {1} now leads {2}.
 {1} now runs when: {2}.
 {1} of these players already have money in Cubora. {2}
+{1} of {2} on
 {1} offers an alliance. An officer accepts with /faction ally {2}.
 {1} open friend request{2}: /friend requests
 {1} owns this plot.

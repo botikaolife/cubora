@@ -125,6 +125,10 @@ span.head-icon { display: grid; place-items: center; background: var(--raised); 
 .drop { border: 2px dashed var(--edge); border-radius: 8px; padding: 18px 20px; }
 .drop.over { border-color: var(--grass); background: #22301e; }
 
+/* sounds */
+.take { margin-top: 5px; }
+meter, progress { width: 100%; max-width: 360px; accent-color: var(--grass); }
+
 /* lists of switches, tabs */
 .panel.lines > .line { padding: 9px 0; margin: 0; }
 .panel.lines > .line + .line { border-top: 1px solid var(--edge); }

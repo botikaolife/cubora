@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, net, powerSaveBlocker, safeStorage, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, net, powerSaveBlocker, safeStorage, session, shell, systemPreferences } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -8,6 +8,7 @@ const network = require('./core/net');
 const discord = require('./core/discord');
 const hosts = require('./core/hosts');
 const setups = require('./core/setups');
+const sounds = require('./core/sounds');
 const { Launcher } = require('./core/launcher');
 const { UserError } = network;
 
@@ -67,6 +68,13 @@ function googleClient(resources) {
   }
 }
 
+/** The only thing the window may use is the microphone, for the Sounds page. */
+async function mayUse(contents, permission, details) {
+  const microphone = permission === 'media' && details.mediaTypes?.length === 1 && details.mediaTypes[0] === 'audio';
+  if (!microphone || contents !== window?.webContents || contents.getURL().split('#')[0] !== PAGE_URL) return false;
+  return process.platform === 'darwin' ? systemPreferences.askForMediaAccess('microphone') : true;
+}
+
 /** What a page may ask for the open server: the name of the action, and what is done with its arguments. */
 const forServer = {
   start: (server, takeOver) => server.start({ takeOver: takeOver === true }),
@@ -120,6 +128,12 @@ const forServer = {
   setResourcePack: (server, url, required) => server.setResourcePack(String(url), required),
   requireResourcePack: (server, required) => server.requireResourcePack(required),
   removeResourcePack: (server) => server.removeResourcePack(),
+  trySound: (_, samples) => sounds.prepare(samples),
+  keepSound: (server, id, samples) => server.keepSound(String(id), samples),
+  removeTake: (server, file) => server.removeTake(String(file)),
+  readTake: (server, file) => server.readTake(String(file)),
+  giveSounds: (server) => server.giveSounds(),
+  playForAll: (server, id) => server.playForAll(String(id)),
 };
 
 const actions = {
@@ -322,7 +336,7 @@ if (!app.requestSingleInstanceLock()) {
     // Otherwise Chromium downloads a dictionary from Google.
     session.defaultSession.setSpellCheckerLanguages([]);
     session.defaultSession.setSpellCheckerEnabled(false);
-    session.defaultSession.setPermissionRequestHandler((_, __, callback) => callback(false));
+    session.defaultSession.setPermissionRequestHandler((contents, permission, callback, details) => mayUse(contents, permission, details).then(callback, () => callback(false)));
     network.useFetch((url, options) => net.fetch(url, options));
     // macOS needs a menu for copy and paste to work; the others look tidier without one.
     if (process.platform === 'darwin') Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]));

@@ -241,6 +241,10 @@ Cubora is an open-source **all-in-one Minecraft server platform and Discord bot*
 
 **Status:** IMPLEMENTED IN SOURCE (2026-12-23). A desktop app in `launcher/` that sets up and runs a server on the owner's computer, and hands out the plugin for hosting providers. Several servers, bringing in an existing one, and a setup from plain vanilla with categories and several worlds were added the same day. Run on Linux with real Paper servers (1.21.11 and 26.3), without players. Also added 2026-12-24: a Plugins page with Modrinth search, a fuller home page and settings, a resource pack from a link, and optional automatic Minecraft updates (tried on Linux only). Also added 2026-12-24: sharing a setup, running one server in turns with friends, and moving a server as one file (tried on Linux with real servers and a plain folder, not with a real cloud drive). Signing in with Google is written but waits for an app registration at Google. Not built: signed installers, controlling a server at a provider.
 
+## Follow-up: own sounds
+
+**Status:** IMPLEMENTED IN SOURCE (2026-12-24). A Sounds page in the launcher and the module `sounds`, see [SOUNDS.md](SOUNDS.md). No migration. The whole way from a recording to the download was tried on Linux with a stand-in for the microphone and a test player on Paper 1.21.11; the download also on 1.20.1, 1.20.4 and 26.4.1. Not tried with a real Minecraft game, a real microphone, on Windows or macOS, or through playit.gg.
+
 ## Follow-up: the same settings everywhere
 
 **Status:** IMPLEMENTED IN SOURCE (2026-12-24). The launcher, Minecraft and Discord change the same settings, see [SETTINGS.md](SETTINGS.md). Module `discordsettings` for `/settings` on Discord. No migration. Tried on Paper 1.20.4 with a test player and a stand-in for Discord, and in the launcher on Linux. Not tried on real Discord.

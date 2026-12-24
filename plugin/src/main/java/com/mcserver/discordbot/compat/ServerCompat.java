@@ -33,7 +33,38 @@ public final class ServerCompat {
     private static final Method RESPAWN = method(org.bukkit.entity.Player.class, "getPotentialRespawnLocation");
     private static final Method BED = method(org.bukkit.entity.Player.class, "getPotentialBedLocation");
 
+    // Several resource packs at a time came with Minecraft 1.20.3.
+    private static final Method ADD_PACK = method(org.bukkit.entity.Player.class, "addResourcePack", UUID.class, String.class, byte[].class, String.class, boolean.class);
+    private static final Method REMOVE_PACK = method(org.bukkit.entity.Player.class, "removeResourcePack", UUID.class);
+    private static final Method PACK_ID = method(org.bukkit.event.player.PlayerResourcePackStatusEvent.class, "getID");
+
     private ServerCompat() { }
+
+    /**
+     * Offers a resource pack next to the one of server.properties. False when this version of Minecraft only takes one
+     * and the server already has its own; that one is left alone.
+     */
+    @SuppressWarnings("deprecation") // text prompts are what both old and new versions have
+    public static boolean addPack(org.bukkit.entity.Player player, UUID id, String url, byte[] sha1, String prompt, boolean required) {
+        if (ADD_PACK != null) {
+            call(ADD_PACK, player, id, url, sha1, prompt, required);
+            return true;
+        }
+        if (!org.bukkit.Bukkit.getResourcePack().isEmpty()) return false;
+        player.setResourcePack(url, sha1, prompt, required);
+        return true;
+    }
+
+    /** Takes a pack of {@link #addPack} away. Older games keep it until they leave. */
+    public static void removePack(org.bukkit.entity.Player player, UUID id) {
+        if (REMOVE_PACK != null) call(REMOVE_PACK, player, id);
+    }
+
+    /** Whether the event is about this pack. Older versions have only one and do not say. */
+    public static boolean isPack(org.bukkit.event.player.PlayerResourcePackStatusEvent event, UUID id) {
+        return PACK_ID == null || id.equals(call(PACK_ID, event));
+    }
+
 
     /** Where the player's bed or anchor is, without looking whether it still stands; null without one. */
     public static com.mcserver.discordbot.game.SavedLocation bed(org.bukkit.entity.Player player) {

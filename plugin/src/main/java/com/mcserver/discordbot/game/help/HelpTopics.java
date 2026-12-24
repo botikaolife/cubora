@@ -63,6 +63,7 @@ public final class HelpTopics {
                     of("manhunt", "manhunt"),
                     of("twists", "twist"),
                     of("troll", "troll"),
+                    of("sounds", "sounds"),
                     of("gameevents", "gameevent"),
                     of("menus", "menu"))),
             new Topic("land", "Land claims", "GRASS_BLOCK",

@@ -76,6 +76,7 @@ With one server, the launcher opens it at once. With several it asks which one. 
 - **Features > Your Discord** has the channels, roles, welcome, log, AutoMod and more of each Discord server of the bot. The server has to be on, and the bot connected.
 - Changes on the Features page work at once while the server runs. While it is off they wait for the next start.
 - The bot token is stored encrypted by Windows, macOS or the key ring of your Linux desktop. Without a key ring it is in a file only your user can read. It never goes into the server folder or a backup.
+- On the **Sounds** page you record sounds of the game yourself, see [SOUNDS.md](SOUNDS.md).
 - A backup holds worlds, plugins and settings. Restoring keeps what was there in a folder beside the server. Backups are on the same disk, so copy important ones elsewhere.
 - The launcher sends no statistics. It contacts papermc.io (Paper), adoptium.net (Java), discord.com (your bot) github.com (updates), Google (only after you sign in there) and Mojang (the faces on the Players page, asked by account id), when it needs something there. Paper itself also contacts Mojang.
 
@@ -90,6 +91,7 @@ With one server, the launcher opens it at once. With several it asks which one. 
 | Friends elsewhere can't join | They need another address than those at home: see How friends join |
 | "You are not whitelisted" | Add the name on the Players page |
 | The bot stays offline | Discord bot page, **Check the bot** |
+| The microphone does not work | Windows: Settings > Privacy & security > Microphone, allow desktop apps. Or record with something else and press **Use a file** |
 | The AppImage does not open | Use the `.deb`, or start it with `--appimage-extract-and-run` |
 
 More in [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
