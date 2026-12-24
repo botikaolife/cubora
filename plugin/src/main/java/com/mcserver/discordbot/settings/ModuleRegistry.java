@@ -1,5 +1,7 @@
 package com.mcserver.discordbot.settings;
 
+import java.util.Set;
+import java.util.HashSet;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -69,6 +71,19 @@ public final class ModuleRegistry {
         }
         if (requirements(a).contains(b) || requirements(b).contains(a)) throw new IllegalStateException(a + " needs and conflicts with " + b);
         return this;
+    }
+
+    private final Set<Set<String>> apartByWorlds = new HashSet<>();
+
+    /** A conflict of two modules that does not count with several worlds, because no world has both of them on. */
+    public synchronized ModuleRegistry apartByWorlds(String a, String b) {
+        apartByWorlds.add(Set.of(a, b));
+        return conflicts(a, b);
+    }
+
+    /** Whether the two exclude each other on the whole server. {@code several}: the worlds module is on. */
+    public synchronized boolean clash(String a, String b, boolean several) {
+        return conflicts(a).contains(b) && !(several && apartByWorlds.contains(Set.of(a, b)));
     }
 
     /** Modules that cannot run together with this one. */

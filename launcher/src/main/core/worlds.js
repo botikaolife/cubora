@@ -17,13 +17,13 @@ const ANSWER = /^Cubora worlds (done|failed): (.*)$/;
  */
 const KINDS = [
   { id: 'skyblock', name: 'Skyblock', text: 'A small island in the sky that you make grow. Everyone together at first; on the Worlds page you can give each their own.', many: false },
-  { id: 'lifesteal', name: 'Lifesteal', text: 'Every kill takes a heart. Lose the last one and you are out.', many: true, clashes: ['hardcore'] },
+  { id: 'lifesteal', name: 'Lifesteal', text: 'Every kill takes a heart. Lose the last one and you are out.', many: true },
   { id: 'creative', name: 'Creative', text: 'Unlimited blocks on flat land, for building together.', many: true },
   { id: 'plots', name: 'Creative plots', text: 'Unlimited blocks, and everyone has a plot of their own.', many: false },
-  { id: 'hardcore', name: 'Hardcore', text: 'Three lives. After that you can only watch.', many: true, clashes: ['lifesteal'] },
-  { id: 'fun', name: 'Fun', text: 'Survival with a funny twist that changes: ten times smaller, random drops, a floor of lava...', many: true },
+  { id: 'hardcore', name: 'Hardcore', text: 'Three lives. After that you can only watch.', many: true },
+  { id: 'fun', name: 'Challenges', text: 'Survival with a twist, like in challenge videos: ten times smaller, random drops, a floor of lava...', many: true },
   { id: 'manhunt', name: 'Manhunt', text: 'One runs and tries to kill the dragon, the others hunt. Every round has a new map.', many: false },
-  { id: 'survival', name: 'Another survival', text: 'One more normal world, for another group.', many: true },
+  { id: 'survival', name: 'Another survival world', text: 'One more normal world with its own items, for another group.', many: true },
 ];
 
 /** The first world of a server has the id "survival", and the lobby its own. */
@@ -65,14 +65,13 @@ function check({ kind, name }) {
   return { kind, name: text, id: toId(text) || kind };
 }
 
-/** The worlds of the setup: known kinds, each name once, nothing that can not be together. */
+/** The worlds of the setup: known kinds, each name once. */
 function checkAll(wanted) {
   const out = [];
   if (!Array.isArray(wanted)) throw new UserError('Unknown kind of world.');
   for (const one of wanted) {
     const kind = KINDS.find((known) => known.id === one?.kind);
     if (!kind) throw new UserError('Unknown kind of world.');
-    if (out.some((other) => kind.clashes?.includes(other.kind))) throw new UserError('Lifesteal and Hardcore can not be on one server together.');
     const made = check({ kind: kind.id, name: one.name || kind.name });
     while (RESERVED.includes(made.id) || out.some((other) => other.id === made.id)) made.id = `${made.id.slice(0, 22)}_2`;
     out.push(made);

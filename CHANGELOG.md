@@ -8,11 +8,17 @@
 - **If friends take turns** running the server, everyone needs the new launcher.
 
 ### Changed
+- **New licence: AGPL, version 3 or later** (it was MIT). Who shares Cubora or a changed version of it, or lets others use a changed version over a network, gives the source code and keeps the credit. Selling is allowed, and addons of your own may have any licence. 1.0.0-beta.1 and beta.2 stay under MIT. See [NOTICE.md](https://github.com/botikaolife/minecord/blob/main/NOTICE.md).
+- `/cubora about` (for everyone) and the launcher's Licence box show the credit and where the source code is.
+- **The setup in the launcher is clearer:** the first step shows the choice between one survival world and a lobby with game modes, only Minecraft versions that Paper has finished are offered, and a wrong number of players or a folder that is already used is told right there.
+- **Feature groups have been sorted again,** and switching a group on switches on everything in it.
+- **Lifesteal and Hardcore can be on one server,** each in a world of its own. The "Fun" world is called "Challenges" in the launcher.
 - **Everything is called Cubora now:** the downloads, the installed app and its folder, `cubora.jar`, `plugins/Cubora`, the `/cubora` command, `cubora.…` permissions, `%cubora_…%` placeholders and the plugin API.
 - **A new arrival place in the lobby:** all figures stand in a half circle in front of you, with the endless parkour right there. The games are behind one figure instead of one each. An existing village is built again at the next start; the old one is copied to `plugins/Cubora/old-lobby`.
 - Operators in creative mode can build in the lobby without `/hub edit`.
 - The starter kit and the daily reward reminder no longer come in the lobby, but in the worlds they belong to. New Skyblock, hardcore, creative, plots and fun worlds start without them.
 - In a new Skyblock world everyone starts on the same island. The Worlds page changes that to an island for each.
+- Launcher: on Windows the desktop widget stays on your desktop **above live wallpapers** such as Wallpaper Engine and Lively, also after Win+D. The widget wallpapers of beta 2, which replaced your own wallpaper, are gone; the launcher removes them.
 
 ### Added
 - **In the lobby:** a compass for the game modes, double jump and speed. Each has a switch.
@@ -21,6 +27,7 @@
 - **Spawn protection per world:** off, or how many blocks.
 - **Plain Minecraft** for a survival world with one button.
 - The player list shows who is in which game mode (`worlds.show-mode`).
+- **Make your own addon:** a short guide ([docs/ADDONS.md](docs/ADDONS.md)) and a working example to copy (`examples/addon`).
 - Prepared a version for the Microsoft Store, for computers where Windows' Smart App Control does not let the unsigned installer run. It is not in the Store yet.
 - [Privacy](docs/PRIVACY.md): what the app keeps, and who it talks to.
 

@@ -50,7 +50,7 @@ public final class ModeModules {
         bool(r, "hardcore.zero-ban", false, "Players without lives cannot join until someone brings them back.");
         bool(r, "hardcore.announce", true, "Announces eliminations and returns.");
         r.define(SettingDefinition.string("hardcore.season", "hardcore", "1", 32, null, "Season name; a new name starts everyone fresh (old seasons are kept)."));
-        r.conflicts("hearts", "hardcore");
+        r.apartByWorlds("hearts", "hardcore");
 
         module(r, "plots", "Creative plots", "A plot world where players claim, share and reset building plots: /plot.");
         integer(r, "plots.size", 32, 16, 128, "Plot side in blocks. Fixed once the plot world is created.");

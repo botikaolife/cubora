@@ -24,6 +24,8 @@ const PAGE_URL = pathToFileURL(PAGE).href;
 const LINKS = {
   eula: 'https://aka.ms/MinecraftEULA',
   project: 'https://github.com/botikaolife/minecord',
+  source: 'https://github.com/botikaolife/minecord',
+  licence: 'https://github.com/botikaolife/minecord/blob/main/NOTICE.md',
   problems: 'https://github.com/botikaolife/minecord/issues',
   releases: 'https://github.com/botikaolife/minecord/releases',
   apiDocs: 'https://github.com/botikaolife/minecord/blob/main/docs/API.md',
@@ -173,8 +175,6 @@ const actions = {
   cancel: () => launcher.cancelInstall(),
   widget: () => desktopWidget.info(),
   setWidget: (changes) => desktopWidget.change(changes || {}),
-  addWallpaper: (id) => desktopWidget.addWallpaper(String(id)),
-  removeWallpaper: (id) => desktopWidget.removeWallpaper(String(id)),
 
   /** Lets the user point at the server they already have, and tells what is in it. */
   async chooseServer() {
@@ -230,7 +230,9 @@ const actions = {
   },
   async chooseFolder() {
     const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'Folder for your server', properties: ['openDirectory', 'createDirectory'] });
-    return canceled ? null : filePaths[0];
+    if (canceled) return null;
+    launcher.checkRoot(filePaths[0]);
+    return filePaths[0];
   },
   async savePlugin() {
     const { canceled, filePath } = await dialog.showSaveDialog(window, {

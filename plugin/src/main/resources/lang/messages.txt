@@ -157,6 +157,7 @@ A time§7: {1}
 A title has at most 48 characters and no colour codes.
 A tournament ends with its final. /gameevent cancel {1} calls it off.
 A tournament lasts until its final is played.
+About Cubora, and its administration
 Accept a teleport request
 accepted
 accepted; case {1} was lifted.
@@ -422,7 +423,7 @@ Crate keys, odds and opening
 Crates: {1}. /crate odds <crate>
 Create or move a warp
 Creative building on a plot of your own
-Cubora administration
+Cubora by botikaolife and contributors, https://github.com/botikaolife/minecord
 Cubora command help
 Cubora help
 Cubora settings
@@ -520,6 +521,7 @@ for {1}
 for {1}.
 forever.
 free land
+Free software under the AGPL, version 3 or later, without any warranty. The source code is at that address.
 Freeze a player who is online: they cannot move away, use commands, build or fight until unfrozen
 Friend requests
 Friend requests, your friend list and teleporting to friends
@@ -1696,7 +1698,7 @@ Usage: /crate [keys | list | odds <crate> | open <crate> | give <player> <crate>
 Usage: /crate give <player> <{1}> <count>
 Usage: /crate odds <{1}>
 Usage: /crate open <{1}>
-Usage: /cubora <reload|check|report>
+Usage: /cubora <reload|check|report|about>
 Usage: /customcommand alias <new name> <command>. For example: /customcommand alias hub warp hub
 Usage: /customcommand copy <name> <new name>
 Usage: /customcommand create <name> <answer>. For example: /customcommand create rules &eBe kind and have fun!
@@ -2286,6 +2288,7 @@ Your wallet cannot hold that much.
 {1} is kept for an event right now.
 {1} is made for its feature. Only a survival world can be plain Minecraft.
 {1} is made for this feature. /worlds remove {2} closes the whole world.
+{1} is made for {2}. The two can't be in one world.
 {1} is no longer in {2}.
 {1} is no longer your friend.
 {1} is not accepting private messages from you.
