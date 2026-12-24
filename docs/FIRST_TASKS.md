@@ -79,6 +79,12 @@ Done when: two or three new examples have an `about` line and `CustomFileTest` p
 
 ## Small Java tasks
 
+### Write a funny twist
+
+"Minecraft, but ..." is one file of 30 to 80 lines. Ideas that nobody has written yet: everyone's inventory is shuffled every five minutes, jumping makes you jump higher each time, looking at a creature makes it angry, it rains anvils, sprinting turns the ground into ice, every crafted thing is a random one.
+
+Done when: [TWISTS.md](TWISTS.md) is followed, `TwistsTest` passes, and you played it on your own server for a few minutes.
+
 ### Let `!dice` on Discord roll `2d6`
 
 `DiceCommand` only understands a number of sides and quietly rolls six when it gets something else. `/roll` in Minecraft already reads `2d6`, with the rules in `RoleplayRules`.

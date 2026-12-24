@@ -60,6 +60,8 @@ public final class HelpTopics {
                     of("privacy", "mydata"))),
             new Topic("play", "Games and events", "FIREWORK_ROCKET", join(
                     of("arenas", "arena", "duel"),
+                    of("manhunt", "manhunt"),
+                    of("twists", "twist"),
                     of("gameevents", "gameevent"),
                     of("menus", "menu"))),
             new Topic("land", "Land claims", "GRASS_BLOCK",

@@ -100,6 +100,7 @@
 /joinguard [status | lock [time] | unlock]
 /lives [player] | top | eliminated | give <player>{1}
 /mail clear removes the mail you have read.
+/manhunt join | leave{1}
 /menu create <name> <rows> <title>, edit <name>, title|rows|permission <name> <value>, template, copy <name> <new>, delete <name>, reload.
 /menu item <name> <slot> <{1}> <value>. lore, do and if take add <line>, insert <n> <line>, remove <n> or move <n> <to>; icon takes an item name or hand.
 /mine pos1 | pos2 | selection | create <name> | fill <name> <BLOCK weight, ...> | rank <name> <rank|none> | timer <name> <minutes> | setspawn <name> | refill <name> | info <name> | delete <name> | setrank <player> <rank> [prestige]
@@ -127,6 +128,7 @@
 /setup status §7- is setup done, and what is on or off
 /setup §7- open the setup wizard
 /wlrequests approve <name> or /wlrequests deny <name>
+/worlds create manhunt makes one.
 /worlds shows the worlds, /worlds go <world> takes you there.
 /{1} is already a command of the server.
 /{1} is not in use: {2}.
@@ -141,10 +143,13 @@ A banknote must be between {1} and {2}.
 A bounty must be at least {1}.
 A character name has 3 to 24 letters; spaces, ' and - may be inside it.
 A flood is {1} new players in {2} seconds. Then {3} /joinguard lock [time] | unlock
+A Manhunt is running, so you are watching. /manhunt join makes you a hunter.
 a member.
 A menu can't have that name.
+A new map is being made. The server pauses for 5 to 20 seconds.
 A random teleport costs {1}.
 A restart is due in {1}. /restartwarn cancel to stop it.
+A round is running already. /manhunt stop ends it.
 A shop costs {1}, and you don't have that.
 A time§7: {1}
 A title has at most 48 characters and no colour codes.
@@ -154,6 +159,7 @@ Accept a teleport request
 accepted
 accepted; case {1} was lifted.
 Account linking is turned off on this server.
+Achievement unlocked: §e{1}§7 - {2}{3}
 Actions: survival, world <world>, game <game>, games, parkour, command <command>. Players run a command themselves, with their own permissions.
 Add a friend
 Add confirm to take it over. Add replace to also overwrite what Cubora already has.
@@ -171,6 +177,7 @@ Allow pvp, explosions or public containers on your claims
 Already searching for a spot - hold on.
 An admin turned your PvP off.
 An admin turned your PvP on.
+An event uses {1} now, so the line is closed.
 an officer.
 An ordinary Minecraft world with its own Nether and End
 an unknown date
@@ -181,6 +188,7 @@ and more
 and need {1}.
 and officers
 and radius.
+and {1} home{2}
 and {1} more
 And {1} more. /group menu shows them all.
 and {1} more; the console shows all of them.
@@ -199,6 +207,7 @@ Applying anyway leaves those modules off.
 Arenas
 Arenas are switched off: /settings set arenas.enabled on
 Ask a player to teleport to you
+Ask staff to make one.
 Ask to teleport to a player
 Asked your party to come. They have a minute.
 Asked {1} to be friends.
@@ -225,15 +234,17 @@ Banknote: {1}
 Best at {1}:
 Best: {1}
 bid {1}
+Big and small mobs
 Block history: inspect, lookup and rollback
 Blocks broken: §f{1} §8| §7Blocks placed: §f{2}
 Both corners set from your selection. Next: /mine create <name>.
 bought
 Bought listing #{1} for {2}.
 Bought {1} {2} for {3}.
-bought {1}x {2} for {3}.
 Bought {1}x {2} for {3}.
+bought {1}x {2} for {3}.
 Bring a player to you (staff)
+Bring it to your own flag
 Brought {1} to you.
 Browse kits
 Build in creative mode
@@ -296,6 +307,7 @@ Clans: members, homes, bank, levels and leaderboards
 Cleared the name, age and bio of {1}.
 Click a figure to play
 Click for more
+Click names above to choose who runs.
 Click to accept
 Click to change
 Click to join
@@ -432,7 +444,9 @@ Disband
 Disband the clan
 Discord events: see what is planned and answer
 Done - {1} now has {2}.
+Earth, stone and sand burn you after three seconds. Stay on wood, leaves, water or cobblestone.
 Edit: {1}
+Effect of the minute
 Eliminated
 Emotes are turned off on this server.
 Empty
@@ -444,8 +458,15 @@ Enemies: §c{1}
 Enjoy your new hat.
 Event reminder: {1} starts in {2}.
 Every block between the corners ({1}) will be replaced when the mine fills. Players arrive where you stand. Type it again within 30 seconds to confirm.
+Every block drops a random item. Dirt can be a diamond, and diamonds can be dirt.
+Every block drops a whole stack at once.
+Every creature you kill explodes a second later. Run.
 Every duel arena is in use. Try again in a moment.
+Every few minutes all players swap places. Leave the others a trap!
 Every game that can be built by itself has an arena.
+Every minute each player gets another random effect, good or bad.
+Every new creature has another size: tiny cows, giant chickens and house-high zombies.
+Every runner was caught.
 Every sensitive action was looked at.
 Every team grows its own island in the sky
 Every {1} per player.
@@ -455,12 +476,17 @@ Everyone is in it
 everyone is in it
 Everyone is in it.
 Everyone is in {1} already.
+Everyone is ten times bigger. Caves are off limits.
+Everyone is ten times smaller. Grass is a jungle now.
 Everyone may visit your island.
+Everyone shares the same hearts. When one player dies, all do.
 Everyone starts fresh in season {1}, and eliminated players return. Season {2} is kept. Type the command again within 30 seconds to confirm.
+Everyone swapped places!
 Everyone who takes part
 everything (operator)
 Everything Cubora stored since then is replaced: money, homes, claims, clans, punishments, links and settings. The worlds and what players carry stay as they are now, so items that were sold, stored or cashed in since then can exist twice or be missing.
 Everything is kept. The limits are privacy.keep-... in /settings.
+Exploding mobs
 Faction home set.
 Factions
 Factions cannot claim land in this world.
@@ -473,8 +499,8 @@ Flag {1} is now {2} on all your claims.
 Flat land where everyone builds freely
 for
 For a permanent ban use /ban.
-for {1}
 For {1}
+for {1}
 for {1}.
 forever.
 free land
@@ -490,13 +516,15 @@ From the console use /hearts set <player> <amount>.
 From the console use /lives set <player> <amount>.
 From the console: /clan top, info <clan> or admin.
 From the console: /faction list, info <faction> or admin.
-from {1}
 From {1}
+from {1}
 from {1}.
+Full stacks
 Game: {1}.
 Gave {1} to {2}.
 Gave {1} {2} keys to {3}.
 Get off first.
+Giant players
 Give a time from 5s to 1h, for example 5m.
 Give minutes from 1 to 10080, or 0 for no timer.
 Give up the chunk you stand in
@@ -505,6 +533,7 @@ Go to the hub first: /hub
 Go to the hub, where figures take you to the game modes; staff build it here
 Go to the leader
 Goal: {1}. So far {2}.
+Gravity gets stronger.
 Groups
 Growing from {1} to {2} blocks costs {3}. Type it again within 30 seconds to buy.
 Guided setup: choose which Minecraft features this server uses
@@ -533,8 +562,10 @@ How much do you put in?
 How much do you take out?
 How the server is doing: lag, memory, players, trends and alerts
 Hub
+Hunting: §f{1}
 I don't know a player called {1} (they must have joined this server once).
 I don't know a player called {1}.
+I want to play
 Ignore a player, or list who you ignore
 Imported. Nothing on the server changed; look at it with /profiles list and /profiles preview.
 In circulation: §a{1} §7across {2} accounts.
@@ -543,6 +574,7 @@ Inspector off.
 Inspector on: click a block to see its history.
 Interest paid into your bank: {1}.
 Interest: {1}% a day on up to {2}.
+into
 Invite someone
 Invite someone and play together
 Invite to your party
@@ -588,6 +620,8 @@ key
 keys
 Kick an online player
 Kick from the clan
+Kill the dragon and stay alive
+Kill the dragon while the others hunt you
 Kills: §f{1} §8| §7Deaths: §f{2} §8| §7K/D: §f{3}
 Kits
 Kits are turned off on this server.
@@ -606,6 +640,7 @@ Leave
 leave
 Leave or disband
 Leave the clan
+Leave the list
 Leave the party
 Leave your own island first.
 Leave{1}
@@ -626,6 +661,7 @@ Lift every mute a player has
 Like this for {1}{2}
 Link your Discord account: type /link for a code, or /link skip to stop being asked.
 Link your Minecraft account to Discord (no code = get one, a code from /link in Discord, or skip = stop asking)
+Linked! Your Discord account is now connected to §e{1}§a.
 List mines and go to one
 List or open your homes
 List players near you
@@ -663,6 +699,10 @@ Make your own commands and short names
 Make, check and put back copies of Cubora's data and the worlds
 Making a backup{1}...
 Making the world. The server pauses for 5 to 20 seconds.
+Manhunt
+Manhunt needs at least two players. They join with /manhunt join.
+Manhunt was switched off.
+Manhunt: runners try to kill the dragon while hunters chase them
 Mark two corners in one world first: /mine pos1 and /mine pos2.
 Member
 Members
@@ -678,6 +718,7 @@ Mine {1} was refilled.
 Minecord help
 Minecord settings
 Minecord setup
+minecraft:block.note_block.hat
 Mines
 Mines are marked by hand: /mine help.
 Mines §7- /mine <name> takes you there
@@ -691,6 +732,7 @@ Mute a player in Minecraft chat (length like 30m, 12h, 7d or perm)
 Name a clan.
 Name a menu: /menu edit <name>
 Name a rule: /automation {1} <rule>
+Name a world too. See /worlds list.
 Name a world. See /worlds list.
 New home where you stand
 New leader
@@ -714,6 +756,7 @@ No hearts: you killed {1} only a moment ago.
 No help topic called {1}.
 No home called '{1}'.
 No home called '{1}'. Yours: {2}.
+No hunter is left.
 No jobs are set up on this server.
 No kit called '{1}'. Use /kits to see yours.
 No mine is called {1}.
@@ -731,6 +774,8 @@ No profile is applied, or the last one was undone.
 No report #{1}.
 No requests are waiting.
 No restart is planned.
+No round is running.
+No round is running. On the list: {1}
 No shop in this world trades that.
 no special rules
 No statistics recorded yet.
@@ -739,6 +784,7 @@ No transactions on page {1}.
 No waiting request from {1}.
 No warp called '{1}'.
 No whitelist requests are waiting.
+No world has a twist right now.
 No, go back
 nobody
 Nobody else was ready, so you win this one.
@@ -769,7 +815,10 @@ Not changed: {1}.
 Not completed yet. Players open the wizard with /setup; the console can use /setup apply <preset>.
 Not copied: {1}.
 Not deleted: {1}.
+Not during a Manhunt. /manhunt leave takes you out.
 Not during a match. /arena leave takes you out.
+Not enough players arrived.
+not enough players were ready
 Not enough room in your inventory for the {1} kit. Make some space and try again.
 Not given: {1}.
 Not in the hub, plot or island world.
@@ -819,10 +868,14 @@ On Discord: §f{1}
 on, off
 on: you see private messages between other players.
 Once per player.
+One block in ten has a creature inside. It can be a chicken or a creeper.
+One health bar
 One moment, your clan is being saved.
+One of these accounts was linked to a different account recently. Try again in {1}, or ask staff.
 One of you is already in a trade.
-online
+One safe block
 Online
+online
 Online: §a{1}
 Only plain items sell (no names, enchantments or damage).
 Only players can answer events. Staff manage them with /event on Discord.
@@ -902,6 +955,8 @@ or none>
 Or run §e/link§7 in Discord and enter that code here with §e/link <code>§7.
 Other plugins that Cubora works with:
 Other plugins use the money of {1} now. /settings set vault.prefer on puts Cubora first, after /settings set vault.enabled off and on.
+Otherwise one runner is drawn.
+out of
 Over time: /health trend, /health days, /health alerts.
 Paid {1} to {2}. You now have {3}.
 Party
@@ -918,6 +973,7 @@ Place {1}
 Place, list, check or cancel bounties
 Place: {1}.
 Placed a {1} bounty on {2}. You have {3} left.
+Places are swapped every {1}.
 Plan one with /gameevent create <{1}> <when> <title>.
 Planned {1} as #{2} for {3}.{4}
 Play minigames in arenas: queue, watch, results; staff build and set them up here
@@ -939,10 +995,11 @@ Please wait {1} before sending another report.
 plot
 Plot {1},{2} belongs to {3}. Trusted: {4}.
 Plot {1},{2} is yours. /plot trust <player> lets friends build.
-plots
 Plots
+plots
 Plots are still loading; try again in a moment.
 Plots need a world, once: /plot admin createworld.
+Points at the nearest runner
 Prefix "{1}", suffix "{2}"
 Preset: {1}
 Prestige is turned off on this server.
@@ -952,6 +1009,7 @@ Previous page
 Problem
 profiles/{1} exists and is different. Type it again within 30 seconds to replace it.
 Punishments and reports stay, and payments stay without your name. Your inventory belongs to Minecraft and stays too.
+put
 Put in another amount
 Put in {1}
 Put §fnot§7 in front to turn one around.
@@ -962,6 +1020,7 @@ PvP is now off. Nobody can hurt you, and you can't hurt others.
 PvP is now on.
 Q: back to config.yml or default
 Radius must be 1 to {1}.
+Random drops
 Random teleport failed. Try again.
 Random teleport is turned off on this server.
 Random teleport only works in overworld-type worlds (it is not available in this world).
@@ -1026,9 +1085,12 @@ Right like this: /security access {1} ok. Not right: take it away with {2}.
 Right now {1}.
 Right-click to cash it in.
 Right-click to gain a heart.
+Rising gravity
 Roll dice for everyone nearby
 Rolled back {1}: restored {2}, removed {3}, left {4} alone.
 Room for: {1}
+Runner compass
+Running: §f{1}
 s were
 Saved as version {1}. The profile now leaves {2} alone.
 Saved as version {1}. The server itself has not changed.
@@ -1042,6 +1104,8 @@ Say for how long, from 1m to 7d: /joinguard lock 30m
 Say how far back: 6h, 24h or 7d.
 Say whose: /party join <player>
 Season {1} has started.
+second.
+seconds.
 See private messages between other players
 See, copy or ask to delete what Cubora stores about you
 seen {1} ago
@@ -1112,9 +1176,11 @@ sold you {1}x {2} for {3}.
 Sold {1} items for {2}{3}§a.
 Sold {1} items; the tax took all {2}.
 Sold {1}x {2} for {3}.
+Somebody has to hunt. Choose fewer runners.
 Someone else leads the party
 Someone has bid on it, so it can't be cancelled.
 Someone just upgraded the island. Nothing was taken.
+Someone left the line, so {1} waits for more players.
 Something did not work. Staff can see why.
 Something is in the way above you, at {1} {2} {3}. It needs {4}x{5} blocks of air from 10 blocks above you.
 Something stopped the way back. Join again to try once more.
@@ -1122,12 +1188,14 @@ Spawn protection is turned off on this server.
 Speed must be a whole number from 1 to {1}.
 staff get a signal.
 Staff reset {1}: you can claim it again.
+Staff stopped it.
 Staff: /arena build <name> <game> makes a ready arena above you. Your own map: /arena create <name> <game>, then /arena edit <name> <{1}>, then /arena open <name>. Also info, close, stop and delete.
 Staff: /gameevent create <{1}> <when> <title>, where when is now, 30m, 18:00 or 2026-12-24T18:00. Then set <number> <title|start|minutes|repeat|option> <value>, here <number>, reward <number> <place or all> <reward>, start, end, cancel and rewards <number>.
 Staff: /group help
 Staff: /group menu | list | info <group> | members <group> | player <player> | history <player> | check <player> <permission>
 Staff: /hub build makes a ready hub, /hub games builds arenas for it, /hub edit lets you build there. /hub setspawn and /hub setparkour use your own lobby. /hub npc changes the figures.
 Staff: /menu create <name> <rows> <title>, /menu edit <name>, /menu template, /menu help.
+Staff: /twist set <twist|random|off> [world] | roll [world] | list. /worlds create fun makes a world for it.
 Staff: /worlds create <kind> [id] [name] | info <world> | set <world> <feature or rule> <value> | rename <world> <name> | remove <world> | restore <world>
 Stand at the corner in game.
 Stand at the place in game.
@@ -1143,6 +1211,7 @@ Start
 start
 Start a clan
 Start a party
+Start the hunt
 Start the mine ladder again with a higher prestige
 Started {1}. /automation history {2} shows how it went.
 Starting a clan costs money, and the economy is off on this server.
@@ -1157,10 +1226,15 @@ Step outside the mine first: players arrive where you stand now.
 Step {1}
 Still missing: {1}.
 Stop or start receiving private messages
+Stop §f{1}
 Stopped the match. Everyone got their things back.
+Surprise in the block
 Survival
 Survival where every kill takes a heart
+Survival with a funny twist, such as being ten times smaller
 Survival with only a few lives
+Swapped places
+Swapping places in {1}...
 Switch between global and local chat
 Switch the modules shown in green or red.
 Switch: {1}{2}
@@ -1196,6 +1270,7 @@ That banknote is no longer valid, so it was removed.
 That bundle is empty.
 That chest is a shop already.
 That clan is ending.
+That code is invalid or has expired. Run §e/link§c in Discord again.
 That command is switched off.
 That destination's world is not loaded.
 That did not work (database error). Try again.
@@ -1246,6 +1321,7 @@ That reward is already there. For more, remove it with clear and set a higher am
 That trade can't start right now.
 That was stopped, because commands and menus started each other in a loop.
 That was your last life.
+That world does not draw its twists. /twist set random {1} changes that.
 That world is not open right now.
 That world is removed. /worlds restore {1} opens it again.
 That would go over the account limit.
@@ -1272,6 +1348,7 @@ the door closes for new players for {1} minutes.
 The door is open again. {1} new players were refused.
 The door is open for everyone.
 The door was not closed.
+The dragon is dead.
 The economy is switched off, so it is only paid if that is on when the event ends.
 The economy is turned off on this server.
 The economy is turned off, so money can't be traded.
@@ -1279,6 +1356,11 @@ The economy is turned off.
 The endless parkour is closed right now.
 The event could not be stored.
 The export failed. The console says why.
+The floor gets hot! Get off it.
+The floor is lava
+The floor is lava!
+The floor turns to lava in {1}...
+The funny twist of a world, such as tiny players or random drops; staff choose it here
 The home must be on your own land.
 The hub is being built. Try again in a moment.
 The hub is protected from you again.
@@ -1286,7 +1368,13 @@ The hub is protected.
 The hub is protected. /hub edit lets you build here.
 The hub is ready. Every game mode that is switched on gets a figure by itself.
 The hub stands already: /hub takes you there. /hub rebuild puts it back as it was at first.
+The hunt begins! Running: §f{1}§7. They win when the dragon dies, the hunters when every runner is dead.
+The hunters are free!
+The hunters win!
 The island is gone.
+The island is level {1}.
+The island is now {1}x{2} blocks.
+The island of {1} was deleted.
 The island world is ready. Players start with /island create.
 The item in your hand cannot be repaired or is not damaged.
 The language files could not be read. See the console.
@@ -1295,12 +1383,16 @@ The last {1}: average TPS, slowest TPS, most memory, most players.
 The lobby is being built. This takes about a minute.
 The lobby stands already.
 The lowest bid now is {1}.
+The Manhunt world was closed.
 The minimum payment is {1}.
 The name {1} is taken.
+The new map could not be made (see the server log).
+The new twist: {1}.
 The next daily clean-up deletes: {1}.
 The parkour is full right now. Try again in a moment.
 The parkour is only for players who can't fly right now.
 The parkour starts on this plate now. It uses the air from {1} to {2} blocks above, {3} blocks to each side.
+The party was disbanded.
 The plot is clean.
 The plot is free again.
 The plot now belongs to {1}.
@@ -1310,7 +1402,11 @@ The price must be at least {1}.
 The random-teleport area is outside this world's border. An admin should check rtp.min-radius, rtp.max-radius and rtp.center-x/z.
 The report could not be made. The console says why.
 The request was dropped because one of you is dead.
+The round is starting. Try again in a moment.
+The round was called off. {1}
 The rule {1} can't be read: {2}.
+The runners win!
+The safe block is now §f{1}§7. You have {2} seconds to get there.
 The sale failed, so your items were given back.
 The season is {1}. A new name starts everyone fresh: season <name>
 The seasonal reward track
@@ -1330,6 +1426,7 @@ The tag {1} is taken.
 The teleport cost of {1} could not be charged.
 The teleport was blocked.
 The trade went through but delivery failed. Your items will be given to you when you next join.
+The twist here: §f{1}§7. {2}
 The way never ends. How far can you get?
 The world could not be created (see the server log).
 The world could not be loaded (see the server log).
@@ -1378,6 +1475,8 @@ There is no hub yet. /hub build makes one.
 There is no hub yet.{1}
 There is no island world yet.{1}
 There is no job called {1}. See /jobs.
+There is no Manhunt world yet. /worlds create manhunt makes one.
+There is no Manhunt world yet.{1}
 There is no mob called {1} that can stand here.
 There is no open arena for that. See /arena list.
 There is no open duel arena.
@@ -1441,10 +1540,14 @@ This server has no mine ranks (gameplay.mines.ladder is empty).
 This shop is closed.
 This world has no Nether and no End.
 This world no longer exists
+Tiny players
 To ask the staff for it: §f/mydata delete confirm
 To show it in chat, put {{1}} in the chat format: /settings set chat.format <format>.
 Toggle flying for yourself or another player
 Toggle invulnerability
+too few players are left
+Too many wrong codes. Wait a few minutes and try again.
+took
 Took back your request to {1}.
 Took this chunk from {1}.
 TPS {1}{2} §7(1 min), {3} (5 min), {4} (15 min). A tick takes §f{5} ms§7 of 50.
@@ -1461,6 +1564,7 @@ Turn Cubora features on or off and change their numbers
 Turn maintenance mode on or off
 Turn money into a banknote
 Turn your PvP on or off (ops can also set it for another player)
+Twist for this world
 Type /blocklog confirm within {1} seconds to do it. Nothing has changed yet.
 Type {1} or {2}.
 Undoing {1} would change:
@@ -1468,6 +1572,7 @@ Unknown command.
 Unknown game mode: {1}. Use survival, creative, adventure or spectator.
 Unknown module: {1}. Modules: {2}.
 Unknown time: {1}. Use 30m, 6h or 3d.
+Unlinked. §7Use §e/link§7 if you want to link again.
 untrust
 Upgrades cost money, and the economy is off here.
 Usage from the console: /nick <nickname|off> <player>
@@ -1574,6 +1679,7 @@ Usage: /kitreset <player> <kit|all>
 Usage: /mail send <player> <text>
 Usage: /mail send <player> <text> | /mail read | /mail clear
 Usage: /maintenance [on|off]
+Usage: /manhunt start random [how many runners]
 Usage: /menu create <name> <rows 1-6> <title>. For example: /menu create server 3 &8Server menu
 Usage: /menu item <name> <slot> <{1}> <value>
 Usage: /menu {1} {2} <{3}{4}
@@ -1614,6 +1720,7 @@ Usage: /tphere <player>
 Usage: /tpto <player>
 Usage: /trade <player> | accept | deny | cancel | money <amount>
 Usage: /trade money <amount>  (0 removes your offer). In the window, the red and green buttons do the same.
+Usage: /twist set <twist|random|off> [world]
 Usage: /unban <player>
 Usage: /unfreeze <player>
 Usage: /unmute <player>
@@ -1727,12 +1834,14 @@ You are already on the parkour.
 You are already there.
 You are at +, north is up. §aYours §bally §cenemy §fother§7. Here: {1}
 You are back in the game.
+You are back in {1}
 You are handling report #{1}.
 You are in a fight for {1} seconds. Don't leave.
 You are in creative here. Your survival items are kept and come back when you leave.
 You are in the group {1} for {2}.
 You are in the group {1} now.
 You are in the line for {1} ({2}), {3} waiting{4}
+You are in this round already.
 You are in {1} already.
 You are muted.
 You are no longer in the group {1}.
@@ -1743,8 +1852,12 @@ You are not in a group.
 You are not in a party. Start one with /party invite <player>.
 You are not in a {1}, so nobody got that message. You talk in public chat again.
 You are not in an arena or a line.
+You are not on the list.
 You are now a {1}.
 You are now rank {1}.
+You are off the list.
+You are on the list already. {1} want to play.
+You are on the list for Manhunt.
 You are on the {1}§7 team{2}{3}
 You are out yourself.
 You are ready{1}
@@ -1796,6 +1909,7 @@ You claimed this chunk ({1}{2}). /trust <player> lets friends build.
 You claimed {1} in bounties on {2}.
 You could not join: the island is full or gone.
 You deleted an island not long ago. Wait before starting another, or join a friend's.
+You did not arrive in time, so this round starts without you.
 You don't have access to the {1} kit.
 You don't have permission to bid.
 You don't have permission to buy on the auction house.
@@ -1817,6 +1931,7 @@ You don't have that job.
 You don't have that much there.
 You don't have that much.
 You don't have {1} of these.
+You feel light again.
 You found a treasure!
 You gained a heart. You have {1}.
 You gave {1} a life. You have {2} left.
@@ -1856,6 +1971,7 @@ You have {1} friend request{2}: /friend requests
 You have {1} item deliveries waiting: /collect
 You have {1} shops already. Remove one first.
 You have {1} unread mail. Read it with /mail read.
+You have {1} {2} for a minute!
 You ignore nobody. Use /ignore <player>.
 You ignore: {1}. /ignore <player> again to stop.
 You join this clan.
@@ -1865,6 +1981,7 @@ You leave the clan.
 You leave the party.
 You left the arena.
 You left the line.
+You left the round. /worlds takes you somewhere else.
 You left {1}. Its levels are gone.
 You lost a heart. You have {1} left.
 You lost a life. You have {1} left.
@@ -1875,6 +1992,7 @@ You may not build here.
 You may not revoke punishments.
 You may not use this chest.
 You may only change your own nickname.
+You may only stand on one kind of block. It changes every two minutes.
 You may only use this on yourself.
 You must be within {1} blocks of {2} to trade.
 You need more than {1} for that.
@@ -1903,10 +2021,13 @@ You play no character. Make one with /character create <name>.
 You receive private messages again.
 You received the {1} kit.
 You revived {1}. You have {2} left.
+You start light as on the moon. Every minute you get heavier, until it starts again.
 You still have to pass the last checkpoint.
 You talk in public chat again.
 You took out a heart. You have {1} left.
 You took {1} from {2}. You have {3}.
+You were caught. You can play again in the next round.
+You were caught. You can watch the rest of the round.
 You were kicked from {1}.
 You were teleported to {1}.
 You've already used the {1} kit (it can only be claimed once).
@@ -1928,6 +2049,7 @@ Your chat now goes to staff only. /sc again to stop.
 Your chest shops while you were away: {1}. /chestshop log
 Your clan has no home. An officer sets one with /clan sethome.
 Your clan is full ({1}).
+Your clan is now {1} [{2}].
 Your clan may have {1} home{2}. Remove one with /clan delhome <name>.
 Your daily quests
 Your daily reward is ready: /daily{1}.
@@ -1964,6 +2086,7 @@ Your lives, and giving one away
 Your mail ({1}):
 Your mailbox is empty.
 Your match in {1} is ready. {2}
+Your Minecraft account isn't linked to Discord. Use §e/link§7 to link it.
 Your money offer: §f{1}
 Your mute was lifted. You can chat again.
 your own
@@ -1999,6 +2122,7 @@ Your wallet cannot hold that much.
 {1} already is your friend.
 {1} already is {2}
 {1} already leads it.
+{1} and {2}{3}
 {1} appealed case {2} from Discord. /appeals
 {1} appealed case {2}. /appeals
 {1} asked to join (not whitelisted). /wlrequests approve {2}
@@ -2008,7 +2132,7 @@ Your wallet cannot hold that much.
 {1} can run again for {2}.
 {1} can run again for {2}{3}
 {1} can use /tpa again in {2}.
-{1} can't be on in {2}: items are free there.
+{1} can't be on in {2}: its items stay out of trade and other worlds.
 {1} can't be read: {2}
 {1} can't be read: {2}.
 {1} can't duel right now.
@@ -2021,12 +2145,14 @@ Your wallet cannot hold that much.
 {1} could not start, so this command is unavailable. Please tell a staff member.
 {1} denied your teleport request.
 {1} denied your trade request.
+{1} disconnected and keeps their place for {2} minutes.
 {1} does not let friends teleport to them.
 {1} does not take clan invitations from you.
 {1} does not take friend requests.
 {1} does not take party invitations from you.
 {1} Every event also has title, start, minutes and repeat.
 {1} exists already.
+{1} finished the challenge {2}: {3}.
 {1} for {2}.
 {1} from your party is teleporting to you.
 {1} gave you a life. You have {2}.
@@ -2087,11 +2213,13 @@ Your wallet cannot hold that much.
 {1} is not frozen.
 {1} is not in {2}{3}
 {1} is not muted.
+{1} is not on the list. They join with /manhunt join.
 {1} is not online.
 {1} is not online. Only a player who is online can be frozen.
 {1} is not out.
 {1} is not your friend.
 {1} is now rank {2}.
+{1} is now {2}
 {1} is off in {2}.
 {1} is on in {2}.
 {1} is on.{2}
@@ -2108,6 +2236,15 @@ Your wallet cannot hold that much.
 {1} is turned off on this server.
 {1} is waiting to play {2}. Join with /arena join {3}
 {1} is §aonline §7right now.
+{1} joined the clan.
+{1} joined the faction.
+{1} joined the island.
+{1} joined the line for {2} ({3}).
+{1} joined the party.
+{1} leads the party now.
+{1} left the clan.
+{1} left the faction.
+{1} left the island.
 {1} lost {2}, but you are already full.
 {1} may now build and open containers on all your claims.
 {1} may now build on this plot.
@@ -2117,6 +2254,7 @@ Your wallet cannot hold that much.
 {1} more.
 {1} more. Use a longer word.
 {1} needs a map of its own. Build it, then use /arena create {2} {3}.
+{1} needs Minecraft {2} or newer.
 {1} no longer builds on {2}.
 {1} no longer has access to your claims.
 {1} not running
@@ -2126,13 +2264,19 @@ Your wallet cannot hold that much.
 {1} now leads {2}.
 {1} now runs when: {2}.
 {1} of these players already have money in Cubora. {2}
+{1} offers an alliance. An officer accepts with /faction ally {2}.
 {1} open friend request{2}: /friend requests
 {1} owns this plot.
 {1} paid you {2} from Discord.
 {1} paid you {2}.
 {1} playing
+{1} reached level {2}!§7 Room for {3} members{4}.
 {1} set a new parkour record: {2} jumps!
+{1} set {2} to {3} ({4}).
+{1} starts in {2}{3}
 {1} still counts you as an enemy.
+{1} took a chunk of your land at {2}, {3}!
+{1} took land from {2}.
 {1} took {2}. You have {3} left.
 {1} values changed and {2} did not:
 {1} waiting
@@ -2141,9 +2285,15 @@ Your wallet cannot hold that much.
 {1} wants to teleport to you.
 {1} wants to trade. Use §a/trade accept {2}§7 or §c/trade deny {3}§7.
 {1} wants you to teleport to them.
+{1} was brought back.
+{1} was closed.
+{1} was disbanded.
+{1} was kicked by {2}.
 {1} was last seen §f{2} ago §7({3}).
 {1} was never in a group.
 {1} was not trusted here.
+{1} was removed from the island.
+{1} was removed.
 {1} were already in Cubora and stayed as they are.
 {1} will lead the clan and you become an officer.
 {1} will lead the party.
@@ -2178,6 +2328,7 @@ Your wallet cannot hold that much.
 {1}: {2} is now {3}.
 {1}: {2} {3},{4},{5} to {6},{7},{8}, {9} blocks, {10} mined. Filling: {11}. Rank: {12}. Timer: {13} min.
 {1}: §f{2}§7 (change: privacy {3}{4})
+{1}Safe block: {2}{3}
 {1}Wallet: {2}, bank: {3}.
 {1}x {2}§7 at {3}{4}{5}
 {1}x {2}§7 by {3}{4}
@@ -2186,12 +2337,21 @@ Your wallet cannot hold that much.
 {1}{2}{3}. §fPlot {4},{5} §7- trusted: {6}
 {1}{2}{3}. §f{4} §7- level §a{5}
 {1}{2}{3}. §f{4} §7- rank §a{5}{6}
+{1}{2}{3}{4} the clan bank. It holds {5}.
+{1}§7 died, and so did everyone else.
+{1}§7 gave up.
+{1}§7 joins the hunters.
 {1}§7 may: §f{2}
+{1}§7 wants to play Manhunt. Join with §f/manhunt join
+{1}§7 was away for too long and is out.
+{1}§7 was caught. Still running: {2}.
+{1}§7 {2} Everyone stays on the list: /manhunt start begins the next round on a new map.
 {1}§7: {2} won of {3}{4}
 {1}§7{2} ago §b{3}§7: §f{4}
 {1}§7{2}, given by {3}
 | /clan withdraw <amount>
 | set <player> <amount> | season <name>
+| start [runner names, or random and how many] | stop
 §7(/security signals)
 §7(last seen {1} ago)
 §7(rank {1})

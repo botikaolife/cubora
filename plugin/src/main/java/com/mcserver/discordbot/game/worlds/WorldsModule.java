@@ -10,6 +10,8 @@ import com.mcserver.discordbot.game.mode.ModeWorlds;
 import com.mcserver.discordbot.game.plot.PlotsModule;
 import com.mcserver.discordbot.game.teleport.SafeLocation;
 import com.mcserver.discordbot.game.teleport.TeleportService;
+import com.mcserver.discordbot.game.twist.Twist;
+import com.mcserver.discordbot.game.twist.Twists;
 import com.mcserver.discordbot.game.util.Confirm;
 import com.mcserver.discordbot.game.util.Lookup;
 import com.mcserver.discordbot.game.util.Msg;
@@ -46,9 +48,11 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.io.File;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -72,6 +76,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
     private static final String FAILED = "Cubora worlds failed: ";
 
     private static final String PREFIX = "cubora_";
+    private static final String MAP_USED = "map-used";
     private static final int DAY = 6000;
     private static final List<String> STAFF = List.of("create", "set", "rename", "remove", "restore", "json");
 
@@ -215,7 +220,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
         if (keeper.pending(p)) return "Your items are on their way. Try again in a moment.";
         if (!running || !command.equalsIgnoreCase("collect")) return null;
         WorldBook.Entry e = book.of(p.getWorld().getName());
-        return e == null || e.kind().creative ? "Not in this world. What waits for you stays safe." : null;
+        return e == null || e.kind().ownItems() ? "Not in this world. What waits for you stays safe." : null;
     }
 
     /** The worlds players can go to, for the hub's figures. Empty while there is only one. */
@@ -232,13 +237,106 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
         return n;
     }
 
+    // ---- worlds that a module plays in
+
+    /** A game world as the modules {@code twists} and {@code manhunt} see it: its id, name and the server worlds it has. */
+    public record Ground(String id, String name, List<String> worlds) { }
+
+    private static Ground ground(WorldBook.Entry e) {
+        return new Ground(e.id(), e.name(), e.worlds());
+    }
+
+    /** The open worlds with a twist, each with the choice that was made for it. */
+    public Map<Ground, String> twisted() {
+        Map<Ground, String> out = new LinkedHashMap<>();
+        if (running) {
+            for (WorldBook.Entry e : book.open()) {
+                String choice = value(e, WorldRule.TWIST);
+                if (!choice.equals(Twists.OFF) && !book.offIn(e, "twists")) out.put(ground(e), choice);
+            }
+        }
+        return out;
+    }
+
+    /** Chooses the twist of a world, like {@code /worlds set}. */
+    public void twist(CommandSender by, String id, String choice) {
+        WorldBook.Entry e = book.get(id);
+        answer(by, e == null || e.removed() ? Answer.failed("There is no world called " + id + ". See /worlds list.") : set(e, WorldRule.TWIST.id(), choice, by.getName()));
+    }
+
+    /** The id of the game world the player is in, or {@code lobby}. */
+    public String at(Player p) {
+        return book.idOf(p.getWorld().getName());
+    }
+
+    public List<String> ids() {
+        return book.open().stream().map(WorldBook.Entry::id).toList();
+    }
+
+    /** True when the player has the items of the world they are in, so those may be changed. */
+    public boolean settled(Player p) {
+        return running && keeper.settled(p);
+    }
+
+    /** The world for Manhunt, or null when there is none. */
+    public Ground manhunt() {
+        WorldBook.Entry e = running ? book.find(WorldKind.MANHUNT) : null;
+        return e == null || e.removed() || Bukkit.getWorld(e.world()) == null ? null : ground(e);
+    }
+
+    /** Where someone arrives in a game world; null when it is not loaded. */
+    public Location spawnOf(String id) {
+        WorldBook.Entry e = book.get(id);
+        return e == null ? null : spawn(e);
+    }
+
+    /** Remembers with the Manhunt world whether its map was played on. */
+    public void mapUsed(boolean used) {
+        WorldBook.Entry e = book.find(WorldKind.MANHUNT);
+        if (e == null) return;
+        String value = used ? "on" : "off";
+        book.rule(e.id(), MAP_USED, value);
+        db.async(() -> store.rule(e.id(), MAP_USED, value));
+    }
+
+    public boolean mapUsed() {
+        WorldBook.Entry e = book.find(WorldKind.MANHUNT);
+        return e != null && "on".equals(book.rule(e.id(), MAP_USED));
+    }
+
+    /**
+     * Gives the Manhunt world a new map with another seed. The old one is unloaded and stays on the disk; its folders
+     * are returned so that the caller can decide about them. Null when the new map could not be made.
+     */
+    public List<File> newManhuntMap(String actor) {
+        WorldBook.Entry old = book.find(WorldKind.MANHUNT);
+        int n = 2;
+        while (ModeWorlds.folderExists(PREFIX + old.id() + "_" + n)) n++;
+        WorldBook.Entry now = new WorldBook.Entry(old.id(), old.name(), old.kind(), PREFIX + old.id() + "_" + n, false);
+        if (!load(now)) return null;
+        Location out = Bukkit.getWorlds().get(0).getSpawnLocation().add(0.5, 0, 0.5);
+        List<File> folders = new ArrayList<>();
+        save(now); // from here on the old map belongs to no made world
+        applyRules(now);
+        for (String name : old.worlds()) {
+            World w = Bukkit.getWorld(name);
+            if (w == null) continue;
+            for (Player p : w.getPlayers()) p.teleport(out);
+            File folder = w.getWorldFolder();
+            if (Bukkit.unloadWorld(w, false)) folders.add(folder);
+            else plugin.getLogger().warning("The world " + name + " stays loaded until the next restart.");
+        }
+        audit.record(actor, "worlds.newmap", now.id(), now.world());
+        return folders;
+    }
+
     // ---- items
 
     private String itemsOf(Player p) {
         if (!running) return WorldBook.MAIN;
         WorldBook.Entry e = book.of(p.getWorld().getName());
         if (settings.getBoolean("worlds.separate-items")) return e == null ? WorldBook.LOBBY : e.id();
-        return e != null && e.kind().creative ? e.id() : WorldBook.MAIN; // free items never leave their world
+        return e != null && e.kind().ownItems() ? e.id() : WorldBook.MAIN; // free items never leave their world
     }
 
     private GameMode startMode(Player p) {
@@ -313,7 +411,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
                     w.setGameRule(GameRule.DO_WEATHER_CYCLE, !on);
                     if (on) w.setStorm(false);
                 }
-                case MONSTERS -> { } // onSpawn
+                case MONSTERS, TWIST -> { } // onSpawn and the module twists
             }
         }
     }
@@ -321,6 +419,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
     /** What holds right now, also when it was never set here. */
     private String value(WorldBook.Entry e, WorldRule rule) {
         String stored = book.rule(e.id(), rule.id());
+        if (rule == WorldRule.TWIST) return stored != null ? stored : Twists.OFF;
         World w = Bukkit.getWorld(e.world());
         if (w == null || rule == WorldRule.MONSTERS) return stored != null ? stored : rule == WorldRule.DIFFICULTY ? "normal" : "on";
         if (rule == WorldRule.DIFFICULTY) return w.getDifficulty().name().toLowerCase(Locale.ROOT);
@@ -516,7 +615,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
     private Answer switchOn(WorldBook.Entry e, String module, String actor) {
         for (String one : book.withNeeds(module)) {
             ModuleDefinition def = settings.registry().module(one);
-            if (WorldBook.FEATURES.contains(one) && e.kind().locked(one)) return Answer.failed(def.displayName() + " can't be on in " + e.name() + ": items are free there.");
+            if (WorldBook.FEATURES.contains(one) && e.kind().locked(one)) return Answer.failed(def.displayName() + " can't be on in " + e.name() + ": its items stay out of trade and other worlds.");
             if (modules.state(one) == ModuleManager.State.RUNNING) {
                 if (WorldBook.FEATURES.contains(one)) feature(e, one, true);
                 continue;
@@ -541,7 +640,13 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
         WorldRule rule = WorldRule.find(what);
         if (rule != null) {
             String value = rule.read(text);
-            if (value == null) return Answer.failed("Use one of: " + (rule.options.isEmpty() ? "on, off" : String.join(", ", rule.options)) + ".");
+            if (value == null) return Answer.failed("Use one of: " + (rule.options.isEmpty() ? "on, off" : String.join(", ", options(rule))) + ".");
+            if (rule == WorldRule.TWIST) {
+                Twist.Info twist = Twists.find(value);
+                if (twist != null && !twist.works()) return Answer.failed(twist.name() + " needs Minecraft " + twist.since() + " or newer.");
+                Answer needed = value.equals(Twists.OFF) ? null : switchOn(e, "twists", actor);
+                if (needed != null && !needed.ok()) return needed;
+            }
             rule(e, rule, value);
             audit.record(actor, "worlds.set", e.id(), rule.id() + " = " + value);
             return Answer.done(rule.label + " in " + e.name() + ": " + value + ".");
@@ -566,6 +671,11 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
         return answer;
     }
 
+    /** The options that work on this version of Minecraft. */
+    private static List<String> options(WorldRule rule) {
+        return rule == WorldRule.TWIST ? Twists.choicesHere() : rule.options;
+    }
+
     private Answer create(CommandSender by, String[] args) {
         String word = args.length < 2 ? "" : args[1];
         if (word.equalsIgnoreCase(WorldBook.LOBBY)) return lobby(by);
@@ -576,7 +686,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
         WorldBook.Entry there = book.get(id);
         if (there != null && there.kind() == kind) return there.removed() ? restore(there, by.getName()) : Answer.done(there.name() + " exists already.");
         if (there != null) return Answer.failed("There is already a world called " + id + ".");
-        WorldBook.Entry single = kind.many() ? null : book.find(kind);
+        WorldBook.Entry single = kind.single() ? book.find(kind) : null;
         if (single != null) return Answer.failed("There can be only one world of this kind, and " + single.id() + " is it.");
         String name = args.length > 3 ? name(Lookup.rest(args, 3)) : args.length > 2 ? Character.toUpperCase(id.charAt(0)) + id.substring(1) : kind.label;
         if (name.isEmpty()) return Answer.failed("Use 1 to 32 characters for the name.");
@@ -654,7 +764,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
                 if (w != null && !Bukkit.unloadWorld(w, true)) plugin.getLogger().warning("The world " + name + " stays loaded until the next restart.");
             }
         }
-        if (e.kind().needs != null && (!e.kind().many() || book.offEverywhere(e.kind().needs))) modules.setEnabled(e.kind().needs, false, by.getName());
+        if (e.kind().needs != null && (e.kind().single() || book.offEverywhere(e.kind().needs))) modules.setEnabled(e.kind().needs, false, by.getName());
         audit.record(by.getName(), "worlds.remove", e.id(), e.world());
         refresh();
         return Answer.done(e.name() + " is removed. Its files stay on the disk.");
@@ -771,7 +881,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
             o.put("id", k.id());
             o.put("name", k.label);
             o.put("about", k.about);
-            o.put("many", k.many());
+            o.put("many", !k.single());
             o.put("exists", book.find(k) != null);
             kinds.add(o);
         }
@@ -816,8 +926,13 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
             f.put("type", r.options.isEmpty() ? "switch" : "choice");
             if (!r.options.isEmpty()) {
                 DataArray options = DataArray.empty();
-                r.options.forEach(options::add);
+                options(r).forEach(options::add);
                 f.put("options", options);
+                if (r == WorldRule.TWIST) {
+                    DataObject labels = DataObject.empty();
+                    for (String one : options(r)) labels.put(one, Twists.label(one));
+                    f.put("labels", labels);
+                }
             }
             f.put("value", value(e, r));
             rules.add(f);
@@ -849,6 +964,6 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
             return Lookup.matching(out, args);
         }
         WorldRule rule = args.length == 4 ? WorldRule.find(args[2]) : null;
-        return args.length != 4 ? List.of() : Lookup.matching(rule == null || rule.options.isEmpty() ? List.of("on", "off") : rule.options, args);
+        return args.length != 4 ? List.of() : Lookup.matching(rule == null || rule.options.isEmpty() ? List.of("on", "off") : options(rule), args);
     }
 }

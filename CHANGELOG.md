@@ -16,6 +16,9 @@
 - Launcher: a **World** page with buttons for time, weather, difficulty and game rules such as "always day".
 - Launcher: the **Players** page shows faces, and a "may join" switch for everyone the server knows.
 
+- **Fun worlds**, with the new module `twists`: `/worlds create fun` makes a survival world with a funny twist, chosen by you or drawn by chance. There are 13, such as players ten times smaller or bigger, random drops, full stacks, a floor of lava, one shared health bar and exploding mobs. `/twist` changes it, and any world can have one. See [docs/TWISTS.md](docs/TWISTS.md).
+- **Manhunt**, with the new module `manhunt`: `/worlds create manhunt`, then `/manhunt`. Runners are chosen or drawn, hunters get a compass that points at them, and every round has a new map.
+
 ### Fixed
 - Launcher: a wrong Minecraft name is pointed out at the field, not only when you press Install.
 

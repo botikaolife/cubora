@@ -16,10 +16,14 @@ public enum WorldKind {
     PLOTS("Plots", "Creative building on a plot of your own", "sheep", "BRICKS", "plots", true, false,
             Set.of("economy", "claims", "protection", "achievements"), Map.of("pvp", "off", "monsters", "off", "mob-damage", "off", "always-day", "on", "clear-weather", "on")),
     SKYBLOCK("Skyblock", "Every team grows its own island in the sky", "turtle", "OAK_SAPLING", "islands", false, false,
-            Set.of("economy", "claims", "protection", "rtp", "backpacks"), Map.of());
+            Set.of("economy", "claims", "protection", "rtp", "backpacks"), Map.of()),
+    FUN("Fun", "Survival with a funny twist, such as being ten times smaller", "parrot", "SLIME_BLOCK", "twists", false, true,
+            Set.of("economy", "claims"), Map.of("twist", "random")),
+    MANHUNT("Manhunt", "Kill the dragon while the others hunt you", "pillager", "COMPASS", "manhunt", false, true,
+            Set.of("homes", "warps", "tpa", "rtp", "economy", "trade", "kits", "claims", "protection", "rewards", "achievements"), Map.of("pvp", "on", "keep-inventory", "off"));
 
     /** Modules that make a mode of their own: in a new world only the one its kind needs is on. */
-    static final Set<String> MODES = Set.of("hearts", "hardcore", "factions", "roleplay");
+    static final Set<String> MODES = Set.of("hearts", "hardcore", "factions", "roleplay", "twists");
     /** Where items are free these would turn them into money, or carry them into another world. */
     static final Set<String> NOT_WITH_FREE_ITEMS = Set.of("shop", "chestshops", "auction", "banknotes", "backpacks", "crates", "hearts", "hardcore");
 
@@ -57,8 +61,18 @@ public enum WorldKind {
         return this != PLOTS && this != SKYBLOCK;
     }
 
+    /** Kinds of which a server has one at most. */
+    boolean single() {
+        return !many() || this == MANHUNT;
+    }
+
+    /** Items here cost nothing or are wiped, so they never leave, also when worlds share their items. */
+    boolean ownItems() {
+        return creative || this == FUN || this == MANHUNT;
+    }
+
     boolean locked(String module) {
-        return creative && NOT_WITH_FREE_ITEMS.contains(module);
+        return ownItems() && NOT_WITH_FREE_ITEMS.contains(module);
     }
 
     static WorldKind find(String id) {

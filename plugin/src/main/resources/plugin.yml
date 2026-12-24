@@ -561,6 +561,15 @@ commands:
     usage: "/worlds [list | go <world>]"
     aliases: [world]
     permission: minecord.worlds
+  twist:
+    description: "The funny twist of a world, such as tiny players or random drops; staff choose it here"
+    usage: "/twist [list | set <twist|random|off> [world] | roll [world]]"
+    aliases: [twists]
+    permission: minecord.twist
+  manhunt:
+    description: "Manhunt: runners try to kill the dragon while hunters chase them"
+    usage: "/manhunt [join | leave | status | start [runners | random <number>] | stop]"
+    permission: minecord.manhunt
   arena:
     description: "Play minigames in arenas: queue, watch, results; staff build and set them up here"
     usage: "/arena [list | join <arena|game> | leave | watch <arena> | stats [player] | top <game> | help]"
@@ -813,6 +822,10 @@ permissions:
       minecord.hub.admin: true
       minecord.worlds: true
       minecord.worlds.admin: true
+      minecord.twist: true
+      minecord.twist.admin: true
+      minecord.manhunt: true
+      minecord.manhunt.manage: true
       minecord.arenas: true
       minecord.arenas.admin: true
       minecord.gameevents: true
@@ -1351,6 +1364,18 @@ permissions:
     default: true
   minecord.worlds.admin:
     description: "Make, change and remove worlds"
+    default: op
+  minecord.twist:
+    description: "See which funny twist a world has"
+    default: true
+  minecord.twist.admin:
+    description: "Choose and draw the funny twist of a world"
+    default: op
+  minecord.manhunt:
+    description: "Play Manhunt"
+    default: true
+  minecord.manhunt.manage:
+    description: "Start and stop a Manhunt and choose who runs"
     default: op
   minecord.arenas:
     description: "Play in arenas and duel other players"

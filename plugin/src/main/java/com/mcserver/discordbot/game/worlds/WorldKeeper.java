@@ -103,6 +103,11 @@ public final class WorldKeeper implements Listener {
         return p.getPersistentDataContainer().getOrDefault(key, PersistentDataType.STRING, WorldBook.MAIN);
     }
 
+    /** True when the player carries what belongs to the world they are in, and nobody else keeps items of theirs. */
+    boolean settled(Player p) {
+        return !pending(p) && !busy.test(p) && carries(p).equals(wanted.apply(p));
+    }
+
     /** True while the player's things are on their way. */
     public boolean pending(Player p) {
         return pending.contains(p.getUniqueId());
