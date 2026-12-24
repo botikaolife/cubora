@@ -28,13 +28,13 @@ Some Windows 11 computers have **Smart App Control**. It blocks Cubora completel
 
 You have two choices:
 
-- **Wait for the signed version.** We are preparing one for the Microsoft Store, which should run with Smart App Control on. This is the safer choice.
+- **Leave it on.** This is the safer choice, but this version then does not run on your PC. There is no signed version yet.
 - **Turn Smart App Control off for now.** Before you do, know that:
   - It protects your **whole PC**, not only from Cubora. While it is off, other unknown programs are not stopped by it either. Microsoft Defender goes on working.
   - It has to stay off as long as you use this version, not only while you install it.
   - **You may not be able to turn it back on.** With recent Windows 11 updates you can, in the same place. On an older Windows 11 only a reset or a new installation of Windows brings it back, so install all Windows updates first.
 
-To turn it off: open **Windows Security**, then **App & browser control**, **Smart App Control settings**, and choose **Off**. Then open the `.exe` again. When you stop using this version, or the signed one is out, turn it back on there.
+To turn it off: open **Windows Security**, then **App & browser control**, **Smart App Control settings**, and choose **Off**. Then open the `.exe` again. When you stop using this version, or there is a signed one, turn it back on there.
 
 On a school or work computer, ask whoever looks after it.
 
