@@ -1,0 +1,31 @@
+name: tmp widget
+on:
+  push:
+    branches: [claude/project-thread-8m9l3g]
+permissions:
+  contents: read
+jobs:
+  widget:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: launcher
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx electron tools/try-widget.js
+        env:
+          EXPERIMENT: '1'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.os }}
+          path: launcher/screenshots/
