@@ -132,7 +132,7 @@ function install(kind, parent) {
   fs.writeFileSync(path.join(folder, 'index.html'), page);
   const about = kind === 'engine'
     ? ['project.json', { title: 'Cubora widget', type: 'web', file: 'index.html', preview: 'icon.png', general: { properties: {} } }]
-    : ['LivelyInfo.json', { Title: 'Cubora widget', Desc: 'Your Cubora server on the desktop.', Author: 'Cubora', License: 'MIT', Type: 'web', FileName: 'index.html', Thumbnail: 'icon.png', Preview: 'icon.png' }];
+    : ['LivelyInfo.json', { Title: 'Cubora widget', Desc: 'Your Cubora server on the desktop.', Author: 'Cubora', License: 'AGPL-3.0-or-later', Type: 'web', FileName: 'index.html', Thumbnail: 'icon.png', Preview: 'icon.png' }];
   fs.writeFileSync(path.join(folder, about[0]), JSON.stringify(about[1], null, 2));
   return folder;
 }

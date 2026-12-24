@@ -8,6 +8,8 @@
 - **If friends take turns** running the server, everyone needs the new launcher.
 
 ### Changed
+- **New licence: AGPL, version 3 or later** (it was MIT). Who shares Cubora or a changed version of it, or lets others use a changed version over a network, gives the source code and keeps the credit. Selling is allowed, and addons of your own may have any licence. 1.0.0-beta.1 and beta.2 stay under MIT. See [NOTICE.md](https://github.com/botikaolife/minecord/blob/main/NOTICE.md).
+- `/cubora about` (for everyone) and the launcher's Licence box show the credit and where the source code is.
 - **Everything is called Cubora now:** the downloads, the installed app and its folder, `cubora.jar`, `plugins/Cubora`, the `/cubora` command, `cubora.…` permissions, `%cubora_…%` placeholders and the plugin API.
 
 ### Added
