@@ -28,7 +28,7 @@ final class PlayerWebhook {
      * @param plain   posts the same line the plain way
      * @param problem gets the reason when the webhook could not be used
      */
-    void send(TextChannel channel, String name, String avatarUrl, String text, Runnable plain, Consumer<String> problem) {
+    void send(TextChannel channel, String name, String avatarUrl, String text, Runnable sent, Runnable plain, Consumer<String> problem) {
         CompletableFuture<Webhook> ready = usable(name) ? hook(channel) : null;
         if (ready == null) {
             plain.run();
@@ -42,7 +42,7 @@ final class PlayerWebhook {
             try {
                 webhook.sendMessage(text).setUsername(name).setAvatarUrl(avatarUrl)
                         .setAllowedMentions(List.<Message.MentionType>of())
-                        .queue(ok -> { }, error -> fail(ready, error, plain, problem));
+                        .queue(ok -> sent.run(), error -> fail(ready, error, plain, problem));
             } catch (RuntimeException e) {
                 fail(ready, e, plain, problem);
             }

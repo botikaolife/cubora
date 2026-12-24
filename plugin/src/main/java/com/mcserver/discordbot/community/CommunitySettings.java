@@ -99,6 +99,28 @@ public class CommunitySettings {
         settings.set(guildId, AUTOROLE_EXCLUDED, AutoRoleRules.joinIds(userIds));
     }
 
+    /** The drawn welcome picture of one server. On until an admin switches it off. */
+    public record Picture(boolean enabled, String style, String title) { }
+
+    public static final String DEFAULT_TITLE = "Welcome!";
+
+    public Picture picture(String guildId) {
+        return new Picture(flag(guildId, "welcome.picture", true), settings.get(guildId, "welcome.picture-style", "grass"),
+                settings.get(guildId, "welcome.picture-title", DEFAULT_TITLE));
+    }
+
+    public void setPicture(String guildId, boolean on) {
+        settings.set(guildId, "welcome.picture", String.valueOf(on));
+    }
+
+    public void setPictureStyle(String guildId, String style) {
+        settings.set(guildId, "welcome.picture-style", style);
+    }
+
+    public void setPictureTitle(String guildId, String title) {
+        settings.set(guildId, "welcome.picture-title", title);
+    }
+
     private boolean flag(String guildId, String key, boolean fallback) {
         String value = settings.get(guildId, key);
         return value == null ? fallback : value.equalsIgnoreCase("true");

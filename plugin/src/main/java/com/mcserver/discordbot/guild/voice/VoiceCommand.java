@@ -48,6 +48,7 @@ public class VoiceCommand extends ListenerAdapter implements BotCommand, SlashCa
     private final GuildModules modules;
     private final DiscordAudit audit;
     private final Supplier<JDA> jda;
+    private volatile Supplier<List<String>> playing;
 
     public VoiceCommand(Database db, GuildConfig config, GuildModules modules, DiscordAudit audit, Supplier<JDA> jda) {
         this.db = db;
@@ -85,8 +86,36 @@ public class VoiceCommand extends ListenerAdapter implements BotCommand, SlashCa
                 new SubcommandData("kick", "Remove someone from your room and keep them out").addOptions(
                         new OptionData(OptionType.USER, "user", "Who", true)),
                 new SubcommandData("claim", "Take over a room whose owner left"),
+                new SubcommandData("who", "See who is in a voice call and who is playing"),
                 new SubcommandData("transfer", "Give your room to someone inside it").addOptions(
                         new OptionData(OptionType.USER, "user", "New owner", true)));
+    }
+
+    /** @param players the Minecraft names of those playing; may block */
+    public void playing(Supplier<List<String>> players) {
+        this.playing = players;
+    }
+
+    private void who(SlashCommandInteractionEvent event, Guild guild, Member asker) {
+        StringBuilder out = new StringBuilder("**In voice**\n");
+        int before = out.length();
+        for (VoiceChannel channel : guild.getVoiceChannels()) {
+            // Only rooms the asker can see anyway.
+            if (!asker.hasPermission(channel, Permission.VIEW_CHANNEL)) continue;
+            List<String> names = channel.getMembers().stream().filter(m -> !m.getUser().isBot()).map(Member::getAsMention).toList();
+            if (!names.isEmpty()) out.append("<#").append(channel.getId()).append(">: ").append(String.join(", ", names)).append('\n');
+        }
+        if (out.length() == before) out.append("Nobody.\n");
+        Supplier<List<String>> players = playing;
+        out.append("\n**Playing Minecraft**\n");
+        try {
+            List<String> names = players == null ? List.of() : players.get();
+            out.append(names.isEmpty() ? "Nobody." : com.mcserver.discordbot.bridge.BridgeFormat.escapeMarkdown(String.join(", ", names)));
+        } catch (RuntimeException e) {
+            out.append("The server did not answer.");
+        }
+        String text = out.length() > 2000 ? out.substring(0, 1999) + "…" : out.toString();
+        Interactions.reply(event, text);
     }
 
     private String owner(String channelId) {
@@ -99,6 +128,10 @@ public class VoiceCommand extends ListenerAdapter implements BotCommand, SlashCa
         Member member = event.getMember();
         if (guild == null || member == null) return;
         String sub = event.getSubcommandName() == null ? "" : event.getSubcommandName();
+        if (sub.equals("who")) {
+            who(event, guild, member);
+            return;
+        }
         if (sub.equals("setup")) {
             if (!Staff.isManager(member)) {
                 Interactions.reply(event, "You need the Manage Server permission to set up voice rooms.");

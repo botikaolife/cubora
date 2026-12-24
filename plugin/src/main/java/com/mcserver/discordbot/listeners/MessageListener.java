@@ -80,11 +80,11 @@ public class MessageListener extends ListenerAdapter {
             return;
         }
 
-        // Not a command - award chat XP and, if this is the bridge channel, relay to Minecraft.
-        if (leveling.test(event.getGuild().getId())) awardXp(event);
+        // Not a command. Relaying comes first, so nothing else delays the line in Minecraft.
         if (chatBridge.relays(BridgeEvent.FROM_DISCORD) && chatBridge.isBridgeChannel(event.getChannel().getId())) {
             relayToMinecraft(event);
         }
+        if (leveling.test(event.getGuild().getId())) awardXp(event);
     }
 
     private void relayToMinecraft(MessageReceivedEvent event) {
@@ -110,6 +110,10 @@ public class MessageListener extends ListenerAdapter {
         String displayName = minecraftName != null ? minecraftName
                 : event.getMember() != null ? event.getMember().getEffectiveName() : event.getAuthor().getName();
         chatBridge.sendToMinecraft(BridgeInbound.sanitize(displayName, 32), line);
+        StringBuilder words = new StringBuilder(message.getContentDisplay());
+        for (BridgeInbound.File file : files) words.append(' ').append(file.url());
+        chatBridge.relayAcross(event.getChannel().getId(), displayName, event.getAuthor().getEffectiveAvatarUrl(),
+                event.getGuild().getName(), words.toString().strip());
     }
 
     @Override

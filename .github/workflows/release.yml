@@ -99,9 +99,20 @@ jobs:
       - name: Take the release notes from the changelog
         env:
           VERSION: ${{ needs.check.outputs.version }}
+          FILES: ${{ github.server_url }}/${{ github.repository }}/releases/download/${{ inputs.tag }}
         run: |
-          awk -v head="## [$VERSION]" 'index($0, "## ") == 1 { on = index($0, head) == 1; next } on' CHANGELOG.md > notes.md
-          test -s notes.md
+          set -euo pipefail
+          awk -v head="## [$VERSION]" 'index($0, "## ") == 1 { on = index($0, head) == 1; next } on' CHANGELOG.md > changes.md
+          test -s changes.md
+          # The file list is at the very bottom of a release page, so the download comes first.
+          {
+            echo "# [⬇️ Download for Windows]($FILES/MineCord-Launcher-Windows.exe)"
+            echo
+            echo "Linux: [Ubuntu, Debian, Mint]($FILES/MineCord-Launcher-Linux.deb) · [other]($FILES/MineCord-Launcher-Linux.AppImage). Server at a hosting provider: [minecord.jar]($FILES/minecord.jar)."
+            echo
+            echo "**Everything is open source. Let's revive peak Minecraft.**"
+            cat changes.md
+          } > notes.md
 
       - uses: actions/download-artifact@v4
         with:

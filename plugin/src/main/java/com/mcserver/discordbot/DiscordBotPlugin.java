@@ -261,13 +261,14 @@ public class DiscordBotPlugin extends JavaPlugin {
         AfkManager afkManager = new AfkManager();
         reminderManager = new ReminderManager();
         // A channel chosen with /bridge (stored in the database) wins over config.yml. One quick row read at startup.
-        String bridgeChannel = ChatBridge.resolveChannelId(settingsStore.findAny(ChatBridge.SETTING_KEY), config.bridgeChannelId());
+        String bridgeChannel = ChatBridge.resolveChannels(settingsStore.findAll(ChatBridge.SETTING_KEY), config.bridgeChannelId());
         ChatBridge chatBridge = new ChatBridge(this, bridgeChannel,
                 new BridgeSwitches(() -> moduleManager.isRunning(BridgeEvent.MODULE), sharedSettings::getBoolean), config.playerHeads());
         bridgeForNotices = chatBridge;
 
         CommunitySettings community = new CommunitySettings(settingsStore);
         MemberListener memberListener = new MemberListener(community, linkStore, linkedRoles, msg -> getLogger().warning(msg));
+        memberListener.background(new File(getDataFolder(), "welcome/background.png"));
         AutoModStore autoModStore = new AutoModStore(settingsStore);
         AutoModListener autoMod = new AutoModListener(autoModStore, new AutoModEngine(), moderationStore,
                 settingsStore.resolver("log-channel-id", config::logChannelId), msg -> getLogger().warning(msg));
@@ -284,6 +285,11 @@ public class DiscordBotPlugin extends JavaPlugin {
                 () -> serverBridge.callSyncBlocking(() -> new com.mcserver.discordbot.guild.status.StatusBoardCommand.Minecraft(
                         Bukkit.getOnlinePlayers().size(), Bukkit.getMaxPlayers(), ServerNotice.shortVersion(Bukkit.getBukkitVersion()))),
                 msg -> getLogger().warning(msg), this::syncSlashCommands);
+        communityWiring.plugin(this);
+        communityWiring.playing(() -> serverBridge.callSyncBlocking(() -> Bukkit.getOnlinePlayers().stream()
+                // Vanished staff stay hidden.
+                .filter(p -> gameplay == null || gameplay.services() == null || !gameplay.services().staff().isVanished(p.getUniqueId()))
+                .map(org.bukkit.entity.Player::getName).sorted(String.CASE_INSENSITIVE_ORDER).toList()));
         // The old ticket staff role in config.yml still counts as a staff role for every community module.
         communityWiring.config().fallback(com.mcserver.discordbot.guild.Staff.LEGACY_TICKET_ROLE, config::ticketStaffRoleId);
         com.mcserver.discordbot.guild.GuildModules guildModules = communityWiring.modules();

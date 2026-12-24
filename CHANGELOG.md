@@ -15,6 +15,13 @@
 - Launcher: a new server starts as **plain Minecraft** instead of a server style. In the setup you add groups of features, or single ones. The same groups are on the Features page.
 
 ### Added
+- A linked player's Discord rank shows in Minecraft: its name and colour above the head, in the TAB list and in chat (`ranksync.name-tags`).
+- Linked OPs get a real Administrator role on Discord and lose it with their OP (`ranksync.op-admin`, only while `online-mode` is on).
+- A drawn welcome picture with the member's avatar and name, in several styles or on your own background (`/welcome action:picture`).
+- The Discord log also covers the game (joins, deaths, advancements, commands) and server changes such as roles and timeouts. Log messages are silent.
+- `/incall` in Minecraft and a ♪ in the TAB list show who is in a Discord call; `/voice who` on Discord shows calls and who is playing.
+- The chat bridge connects several Discord servers, one channel in each, and repeats what is said in one in the others.
+- `/bridge` shows how long the last Minecraft message took to reach Discord. Discord messages are relayed before anything else is done with them.
 - A brand new, empty Discord server is built by the bot as soon as it joins. Switch it off with `setup.auto-build: false`.
 - Seven Discord themes: Cubora Classic, Cozy Cottage, Royal Kingdom, Nether Fortress, Starlight End, Neon Arcade and Clean. A theme is one file, so you can [make your own](docs/DISCORD_THEMES.md).
 - `bridge.player-heads` in `config.yml` switches the player heads in Discord chat off.
