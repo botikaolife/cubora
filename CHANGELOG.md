@@ -20,6 +20,7 @@
 - `/sky` sets day, night or the weather, with a menu, for operators.
 - Command suggestions no longer list every command a second time as `minecord:...`.
 - A short guide to [shaders](docs/SHADERS.md), which each player installs for themselves.
+- Launcher: the Discord page now walks you through the bot step by step, sends a test message and asks whether it arrived, and changes the bot's name, profile picture and banner.
 - A linked player's Discord rank shows in Minecraft: its name and colour above the head, in the TAB list and in chat (`ranksync.name-tags`).
 - Linked OPs get a real Administrator role on Discord and lose it with their OP (`ranksync.op-admin`, only while `online-mode` is on).
 - A drawn welcome picture with the member's avatar and name, in several styles or on your own background (`/welcome action:picture`).
