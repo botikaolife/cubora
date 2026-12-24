@@ -28,6 +28,7 @@ Cubora is one download that sets up a Minecraft server on your own computer and 
 
 - **Runs on your own computer.** The launcher gets Java, Paper and the plugin, and starts the server. No command line and no config files.
 - **Manage it with buttons.** Who may join, operators, time of day, weather and a few game rules.
+- **A desktop widget, if you want it.** Is the server on, who plays, the address; also as a wallpaper for Wallpaper Engine or Lively.
 - **The Discord bot lives inside the server.** Chat bridge, account linking, tickets, giveaways and moderation, without hosting a bot anywhere.
 - **More than 100 features, each with a switch.** Turn on homes, shops, clans or minigames, and leave off what you don't want. Turning one off keeps its data.
 - **Free and open source.** No account, no premium version, no statistics.
@@ -45,6 +46,8 @@ Cubora was called MineCord before. The download files still carry that name, and
 **At a hosting provider, or on a Paper server you already have:** you only need the plugin, [**minecord.jar**](https://github.com/botikaolife/minecord/releases/latest/download/minecord.jar).
 
 > **This is a beta.** The Discord features have automatic tests but have not been tried with a real bot yet, and the Minecraft side was played with scripted test players. Try it on a new server first, keep backups, and [tell us](https://github.com/botikaolife/minecord/issues) what breaks.
+
+You need Windows 10 or newer (64-bit) or Linux, 8 GB of memory, about 2 GB of free disk, and Minecraft: Java Edition for everyone who joins.
 
 ## Start in five minutes
 
