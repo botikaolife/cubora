@@ -39,6 +39,31 @@ jobs:
           path: plugin/target/cubora.jar
           if-no-files-found: error
 
+  widget:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: launcher
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: launcher/package-lock.json
+      - run: npm ci
+      - name: Try the widget over a live wallpaper
+        run: npx electron tools/try-widget.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-widget
+          path: launcher/screenshots/
+          if-no-files-found: ignore
+
   launcher:
     needs: plugin
     strategy:
