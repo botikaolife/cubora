@@ -15,10 +15,28 @@ If your server is at a hosting provider, you don't need the launcher, only the p
 
 The app is not signed with a paid certificate, so Windows and macOS warn about it. Only go on if you downloaded it from this repository; `launcher-checksums.txt` beside the download has the checksums.
 
-- **Windows:** open the `.exe` you downloaded. At "Windows protected your PC" press **More info**, then **Run anyway**. If there is no such button and it says **Smart App Control**, Windows does not let this file run at all. Please don't turn that protection off for us; a version from the Microsoft Store, which it does allow, is being prepared.
+- **Windows:** open the `.exe` you downloaded. At "Windows protected your PC" press **More info**, then **Run anyway**. No such button? See [Smart App Control](#if-smart-app-control-blocks-it).
 - **macOS:** the download is coming soon. When it is there: open the `.dmg` (`arm64` for Apple chips, `x64` for Intel) and drag the app to Applications. If macOS refuses to open it, go to System Settings, Privacy & Security, and press **Open Anyway**.
 - **Ubuntu, Debian, Mint:** open the `.deb` you downloaded, or use `sudo apt install ./` and its name.
 - **Other Linux:** make the `.AppImage` executable and open it.
+
+### If Smart App Control blocks it
+
+Some Windows 11 computers have **Smart App Control**. It blocks Cubora completely, and there is no **Run anyway**.
+
+**Why:** it stops programs that Microsoft does not know well and that have no digital signature. A signature shows who made a file and that nobody changed it. Cubora does not have one yet. Windows has [no way to allow just one app](https://support.microsoft.com/windows/smart-app-control-faq-285ea03d-fa88-4d56-882e-6698afdb7003).
+
+You have two choices:
+
+- **Wait for the signed version.** We are preparing one for the Microsoft Store, which should run with Smart App Control on. This is the safer choice.
+- **Turn Smart App Control off for now.** Before you do, know that:
+  - It protects your **whole PC**, not only from Cubora. While it is off, other unknown programs are not stopped by it either. Microsoft Defender goes on working.
+  - It has to stay off as long as you use this version, not only while you install it.
+  - **You may not be able to turn it back on.** With recent Windows 11 updates you can, in the same place. On an older Windows 11 only a reset or a new installation of Windows brings it back, so install all Windows updates first.
+
+To turn it off: open **Windows Security**, then **App & browser control**, **Smart App Control settings**, and choose **Off**. Then open the `.exe` again. When you stop using this version, or the signed one is out, turn it back on there.
+
+On a school or work computer, ask whoever looks after it.
 
 ## Set up a server
 

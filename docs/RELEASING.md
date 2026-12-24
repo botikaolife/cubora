@@ -43,6 +43,8 @@ The `.exe` is not signed. Windows shows “Windows protected your PC”, and on 
 
 The Store helps only those who install from the Store. The `.exe` on GitHub stays unsigned until one of the next two is done.
 
+Until the Store version is out, people are told about this in `README.md` (under the download button), `docs/LAUNCHER.md` and the text that `release.yml` puts on a release page. **When it is out, take those notes away** and link to the Store there.
+
 ### Setting up the Store, once
 
 1. Register at [storedeveloper.microsoft.com](https://storedeveloper.microsoft.com) as an individual. Start there, not in Partner Center, or it is not free.
