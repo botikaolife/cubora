@@ -160,6 +160,7 @@ window.cubora.on('widget', (info) => {
   app.values.widget = info;
   if (app.page === 'home') render();
 });
+window.cubora.on('record', (id) => { if (app.state?.sounds) recordAsked(id); });
 window.cubora.on('lines', addLines);
 window.cubora.on('reset', (lines) => {
   app.lines = lines;

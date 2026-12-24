@@ -514,6 +514,9 @@ public final class GameplayModule {
         });
         bind("twist", "twists", twists);
 
+        com.mcserver.discordbot.game.oneblock.OneBlockModule oneBlock = new com.mcserver.discordbot.game.oneblock.OneBlockModule(plugin, worlds);
+        modules.bind("oneblock", listenerModule("oneblock", oneBlock, oneBlock::start, oneBlock::stop));
+
         mines = new MinesModule(plugin, db, config, settings, new MineStore(db, economyStore), teleports, directory, audit, outside);
         modules.bind("mines", listenerModule("mines", mines, mines::start, mines::stop));
         for (String name : List.of("mine", "rankup", "prestige")) bind(name, "mines", mines);

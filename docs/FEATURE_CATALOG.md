@@ -97,6 +97,7 @@ Rules that change survival. Some do not go together in one world.
 | Factions | Groups fight over land and power: /faction. | `factions` |
 | Creative plots | A world where everyone builds on their own plot: /plot. | `plots` |
 | Funny twists | Something is different in a world: tiny players, random drops and more: /twist. | `twists` |
+| One Block | A world with a single block that comes back each time you break it. | `oneblock` |
 | Manhunt | One runs, the others hunt: /manhunt. | `manhunt` |
 | Skyblock | A world where every team grows its own island: /island. | `islands` |
 | Prison mines | Mines that refill, and ranks to climb: /mine. | `mines` |

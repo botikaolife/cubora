@@ -141,6 +141,11 @@ public final class ModeWorlds {
     }
 
     /** Paper 26.1 moved worlds from the server folder into the main world's {@code dimensions/minecraft} folder. */
+    /** A world with nothing in it, for One Block. */
+    public static World empty(String name) {
+        return new org.bukkit.WorldCreator(name).generator(new VoidGenerator()).generateStructures(false).createWorld();
+    }
+
     public static boolean folderExists(String world) {
         return folder(world) != null;
     }

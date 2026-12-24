@@ -2,7 +2,7 @@
 
 Both need the module `worlds` ([WORLDS.md](WORLDS.md)), and making the world switches everything on that it needs.
 
-## A world with a funny twist
+## Chaos Modes: a world where something is different
 
 ```
 /worlds create fun
@@ -10,7 +10,7 @@ Both need the module `worlds` ([WORLDS.md](WORLDS.md)), and making the world swi
 /twist add random-drops
 ```
 
-A fun world is an ordinary survival world where something is different. At first the twist is `random`: a new one is drawn every 20 minutes of play (`twists.random-minutes`), and `/twist roll` draws at once. A world can have several at once: `/twist` opens a menu where you tick them (two that change the same thing, such as tiny and giant, replace each other). `/twist set tiny,lava-floor` sets them in one go, and `/worlds set <world> twist <twist>` gives any world a twist, also from the console.
+A Chaos Modes world is an ordinary survival world where something is different. Its modes are called twists in commands. Whoever comes into one while it is empty is asked what to play, or to be surprised (`twists.pick-on-join`). At first it is `random`: a new one is drawn every 20 minutes of play (`twists.random-minutes`), and `/twist roll` draws at once. A world can have several at once: `/twist` opens a menu where you tick them (two that change the same thing, such as tiny and giant, replace each other). In that menu a right click on the tiny players switches between usual and tiny legs. `/twist set tiny,lava-floor` sets them in one go, and `/worlds set <world> twist <twist>` gives any world one, also from the console.
 
 | Twist | What happens |
 |---|---|
@@ -23,16 +23,26 @@ A fun world is an ordinary survival world where something is different. At first
 | `one-block` | Only one kind of block is safe to stand on, a new one every two minutes |
 | `random-effect` | Every minute each player gets a random potion effect |
 | `shared-health` | Everyone shares one health bar |
-| `gravity` | Gravity grows every minute, then starts again. Minecraft 1.20.5 or newer |
-| `exploding-mobs` | Creatures you kill explode |
-| `surprise-mobs` | One block in ten has a creature inside |
-| `swap` | Players swap places every 5 minutes (`twists.swap-minutes`) |
-| `mixed-mobs` | New creatures have all sizes. Minecraft 1.20.5 or newer |
+| `swap` | Death swap: players swap places every 5 minutes (`twists.swap-minutes`). Whoever dies within 30 seconds in the place you came from is your point |
+| `letters` | Every minute one letter is drawn. When the countdown ends, every block around the players that does not start with it is gone for 3 seconds |
+| `say-it` | Write the name of a block in the chat, and it is gone around everyone for 8 seconds (once every 20 seconds) |
+| `rising-lava` | A line of heat rises one block every 6 seconds and burns whoever is below it. No block changes |
+| `grow` | Every 20 blocks you break, you grow. Dying makes you small again. Minecraft 1.20.5 or newer |
 | `our-sounds` | The sounds recorded in the launcher are heard in this world only, and each friend with recordings of their own uses them when hurt, dying, eating or levelling up. Switches the module `sounds` on. Never drawn at random |
 
 Minecraft itself allows 16 times bigger or smaller at most.
 
 Things from a fun world never leave it, and shops can't be switched on there, because some twists give things for free. If you give an ordinary world such a twist, its players keep what they get.
+
+`letters` and `say-it` take real blocks away for a few seconds and put them back as they were. Chests, signs and other blocks that hold something stay. If the server crashes in those seconds, the blocks can stay gone.
+
+## One Block
+
+```
+/worlds create oneblock
+```
+
+One block in the sky. Break it and the next one is there; after 100 blocks come caves and ores, then snow, desert, jungle, the Nether, the End, and from 1000 everything mixed. Now and then the block is a chest, and creatures appear on it. It is the module `oneblock`. The count is kept in the world, so `/worlds renew oneblock` starts over.
 
 ## Manhunt
 
@@ -54,7 +64,7 @@ Whoever was caught watches the rest. Whoever comes later joins the hunters. A ru
 
 A twist is one class in `plugin/src/main/java/com/mcserver/discordbot/game/twist/`.
 
-1. Copy a twist that is close to your idea. `BoomTwist` reacts to something that happens, `EffectTwist` does something every minute, `SizeTwist` changes the players.
+1. Copy a twist that is close to your idea. `SharedHealthTwist` reacts to something that happens, `EffectTwist` does something every minute, `SizeTwist` changes the players.
 2. Give it an `INFO` with an id, a name, one sentence and an icon. The id is stored, so it can't change later.
 3. Add it to the list in `Twists.java`.
 4. Add a line to the table above, and run `python3 tools/list-messages.py`.
@@ -68,7 +78,7 @@ What you can count on:
 - `stage.players()` are those who play right now, `stage.later(ticks, ...)` waits, `stage.hint(player, text)` shows a line above the hotbar.
 - `Boosts` changes size, speed, reach or gravity, and never writes that to the player's file.
 
-Please keep it kind to the server: no work on many blocks or creatures every tick, and a limit on everything that you spawn or drop. The oldest version is Minecraft 1.20.1; for anything newer use `.needs(...)` as in `GravityTwist`.
+Please keep it kind to the server: no work on many blocks or creatures every tick, and a limit on everything that you spawn or drop. The oldest version is Minecraft 1.20.1; for anything newer use `.needs(...)` as in `GrowTwist`.
 
 ## Hide among the sheep
 

@@ -322,6 +322,16 @@ function connect() {
   });
   launcher.on('progress', (progress) => send('progress', progress));
   launcher.on('notice', (notice) => send('notice', notice));
+  launcher.on('record', (id) => {
+    if (!window) return;
+    // In front of the game for a moment, so that whoever asked sees it.
+    if (window.isMinimized()) window.restore();
+    window.setAlwaysOnTop(true);
+    window.show();
+    window.focus();
+    window.setAlwaysOnTop(false);
+    send('record', id);
+  });
 }
 
 function createWindow() {

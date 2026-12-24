@@ -21,6 +21,7 @@ The server pauses for 5 to 20 seconds while a world is made, and its log may say
 | `plots` | Creative building on plots (module `plots`), once per server | money, claims, achievements, kits, daily rewards |
 | `skyblock` | Islands in the sky (module `islands`), once per server. Everyone starts on the same one | money, claims, random teleport, backpacks, kits, daily rewards |
 | `fun` | Survival with a funny twist (module `twists`), drawn by chance at first: [TWISTS.md](TWISTS.md) | money, claims, spawn protection, kits, daily rewards |
+| `oneblock` | One block in the sky that comes back (module `oneblock`): [TWISTS.md](TWISTS.md#one-block) | claims, spawn protection, random teleport, lifesteal, hardcore |
 | `manhunt` | Runners against hunters on a new map each round (module `manhunt`), once per server: [TWISTS.md](TWISTS.md) | homes, warps, teleport requests, random teleport, money, trading, kits, claims, spawn protection, daily rewards, achievements |
 
 - `/worlds create <kind> [id] [name]` makes a world. The id becomes part of its folder name, `cubora_<id>`.

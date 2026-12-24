@@ -153,6 +153,7 @@ A Manhunt is running, so you are watching. /manhunt join makes you a hunter.
 a member.
 A menu can't have that name.
 A new map is being made. The server pauses for 5 to 20 seconds.
+A new phase begins: §f{1}§7!
 A random teleport costs {1}.
 A restart is due in {1}. /restartwarn cancel to stop it.
 A round is running already. /manhunt stop ends it.
@@ -245,8 +246,8 @@ Banknote: {1}
 Best at {1}:
 Best: {1}
 bid {1}
-Big and small mobs
 Block history: inspect, lookup and rollback
+Block {1} §7· {2}{3}
 Blocks broken: §f{1} §8| §7Blocks placed: §f{2}
 Both corners set from your selection. Next: /mine create <name>.
 bought
@@ -437,10 +438,12 @@ Cubora help
 Cubora settings
 Cubora setup
 Cubora {1} on Minecraft {2}:
+Custom sounds
 Daily reward: §a{1}§7. Streak: §e{2}{3}§7.
 Data
 day
 days
+Death swap
 Decide what players asked about their personal data
 Declined.
 Delete a warp
@@ -479,15 +482,14 @@ Ends the party for everyone
 Enemies: §c{1}
 Enjoy your new hat.
 Event reminder: {1} starts in {2}.
+Every 20 blocks you break, you get bigger. Dying makes you small again.
 Every block between the corners ({1}) will be replaced when the mine fills. Players arrive where you stand. Type it again within 30 seconds to confirm.
 Every block drops a random item. Dirt can be a diamond, and diamonds can be dirt.
 Every block drops a whole stack at once.
-Every creature you kill explodes a second later. Run.
 Every duel arena is in use. Try again in a moment.
-Every few minutes all players swap places. Leave the others a trap!
 Every game that can be built by itself has an arena.
+Every minute all blocks vanish, except those that start with the drawn letter.
 Every minute each player gets another random effect, good or bad.
-Every new creature has another size: tiny cows, giant chickens and house-high zombies.
 Every round of Manhunt gets a new map by itself.
 Every runner was caught.
 Every sensitive action was looked at.
@@ -510,7 +512,6 @@ Everyone who takes part
 everything (operator)
 Everything Cubora stored since then is replaced: money, homes, claims, clans, punishments, links and settings. The worlds and what players carry stay as they are now, so items that were sold, stored or cashed in since then can exist twice or be missing.
 Everything is kept. The limits are privacy.keep-... in /settings.
-Exploding mobs
 Faction home set.
 Factions
 Factions cannot claim land in this world.
@@ -561,8 +562,8 @@ Go to the hub first: /hub
 Go to the hub, where figures take you to the game modes; staff build it here
 Go to the leader
 Goal: {1}. So far {2}.
-Gravity gets stronger.
 Groups
+Grow as you mine
 Growing from {1} to {2} blocks costs {3}. Type it again within 30 seconds to buy.
 Guided setup: choose which Minecraft features this server uses
 Hand the clan over first (/clan leader <member>), or end it with /clan disband.
@@ -571,6 +572,7 @@ Handled by: §f{1}
 Harmless pranks for staff: sounds, songs, fake lag, chickens and more
 Has not answered yet
 Heart
+Heat climbs from below and burns everyone under its line. Keep building up!
 Help
 Hide among the sheep §7has started. {1} hide, {2} look.
 Hide among the sheep: everyone but the seeker looks like a sheep.
@@ -771,6 +773,7 @@ Name a menu: /menu edit <name>
 Name a rule: /automation {1} <rule>
 Name a world too. See /worlds list.
 Name a world. See /worlds list.
+New effect in {1}...
 New home where you stand
 New leader
 New players can't join for another {1}. {2} were refused.
@@ -912,7 +915,6 @@ on the same map
 on, off
 on: you see private messages between other players.
 Once per player.
-One block in ten has a creature inside. It can be a chicken or a creeper.
 One health bar
 One moment, your clan is being saved.
 One of these accounts was linked to a different account recently. Try again in {1}, or ask staff.
@@ -922,6 +924,7 @@ Online
 online
 Online: §a{1}
 Only an operator can do that for an operator.
+Only one letter
 Only plain items sell (no names, enchantments or damage).
 Only players can answer events. Staff manage them with /event on Discord.
 Only players can appeal.
@@ -1003,7 +1006,6 @@ Or run §e/link§7 in Discord and enter that code here with §e/link <code>§7.
 Other plugins that Cubora works with:
 Other plugins use the money of {1} now. /settings set vault.prefer on puts Cubora first, after /settings set vault.enabled off and on.
 Otherwise one runner is drawn.
-Our own sounds
 out of
 Over time: /health trend, /health days, /health alerts.
 Paid {1} to {2}. You now have {3}.
@@ -1140,7 +1142,6 @@ Right now {1}.
 Right-click to cash it in.
 Right-click to choose where to go
 Right-click to gain a heart.
-Rising gravity
 Roll dice for everyone nearby
 Rolled back {1}: restored {2}, removed {3}, left {4} alone.
 Room for: {1}
@@ -1158,6 +1159,7 @@ Saved: {1}, {2} {3}.
 Saved: {1}x {2}{3}{4}.
 Say for how long, from 1m to 7d: /joinguard lock 30m
 Say how far back: 6h, 24h or 7d.
+Say it, it vanishes
 Say whose: /party join <player>
 Season {1} has started.
 second.
@@ -1236,6 +1238,7 @@ Sold {1} items for {2}{3}§a.
 Sold {1} items; the tax took all {2}.
 Sold {1}x {2} for {3}.
 Somebody else
+Somebody else is playing here now.
 Somebody has to hunt. Choose fewer runners.
 Someone else leads the party
 Someone has bid on it, so it can't be cancelled.
@@ -1293,12 +1296,10 @@ Stop or start receiving private messages
 Stop §f{1}
 Stopped the match. Everyone got their things back.
 Stopped.
-Surprise in the block
 Survival
 Survival where every kill takes a heart
 Survival with a funny twist, such as being ten times smaller
 Survival with only a few lives
-Swapped places
 Swapping places in {1}...
 Switch between global and local chat
 Switch the modules shown in green or red.
@@ -1458,6 +1459,8 @@ The item in your hand cannot be repaired or is not damaged.
 The language files could not be read. See the console.
 The last one is still working. Wait for its message.
 The last {1}: average TPS, slowest TPS, most memory, most players.
+The lava rises
+The lava starts again from height {1}.
 The lobby is being built. This takes about a minute.
 The lobby stands already.
 The lowest bid now is {1}.
@@ -1467,6 +1470,7 @@ The name {1} is taken.
 The new map could not be made (see the server log).
 The new twist: {1}.
 The next daily clean-up deletes: {1}.
+The next letter is §f{1}§7. In {2} seconds only blocks that start with it are left.
 The parkour is full right now. Try again in a moment.
 The parkour is only for players who can't fly right now.
 The parkour starts on this plate now. It uses the air from {1} to {2} blocks above, {3} blocks to each side.
@@ -1478,6 +1482,7 @@ The plot world is ready. Players start with /plot auto.
 The price just changed. Look again.
 The price must be at least {1}.
 The random-teleport area is outside this world's border. An admin should check rtp.min-radius, rtp.max-radius and rtp.center-x/z.
+The recording window opens on the computer whose Cubora launcher runs this server. Somewhere else nothing opens.
 The report could not be made. The console says why.
 The request was dropped because one of you is dead.
 The round is starting. Try again in a moment.
@@ -1817,7 +1822,7 @@ Usage: /seen <player>
 Usage: /sell hand | /sell all
 Usage: /setwarp <name> [icon material]  (letters, numbers, - and _, up to 24 characters)
 Usage: /sky <day|noon|evening|night|sun|rain|thunder> [world]
-Usage: /sounds [reload]
+Usage: /sounds [record|reload]
 Usage: /speed <1-10> [walk|fly] [player]  (2 = normal walking, 1 = normal flying)
 Usage: /staffchat <message>
 Usage: /tempban <player> <length> [reason...]  (length: 30m, 12h, 7d, 1w)
@@ -1878,6 +1883,7 @@ was
 Wear the item in your hand
 Weight {1}, {2} permissions
 Welcome!
+What do you want to play?
 What happened
 What happened in {1}, page {2}
 What is the new tag?
@@ -1911,6 +1917,7 @@ word>
 words>
 World: {1}
 Worlds
+Write a block in the chat, such as stone, and it vanishes around everyone.
 Write a message.
 Write it like: /mine fill {1} STONE 80, COAL_ORE 15, IRON_ORE 5
 Write the time as 30m, 18:00 or 2026-12-24T18:00 (time zone {1}), not in the past.
@@ -2055,12 +2062,12 @@ You don't have that job.
 You don't have that much there.
 You don't have that much.
 You don't have {1} of these.
-You feel light again.
 You found a treasure!
 You gained a heart. You have {1}.
 You gave {1} a life. You have {2} left.
 You go back to rank {1} and rank-ups cost {2}% more. Your money and items stay. Type it again within 30 seconds to confirm.
 You got your items back from the arena.
+You grow!
 You have been banned from this server.
 You have new mail from {1}. Read it with /mail read.
 You have no characters. Make one with /character create <name>.
@@ -2148,8 +2155,8 @@ You play no character. Make one with /character create <name>.
 You receive private messages again.
 You received the {1} kit.
 You revived {1}. You have {2} left.
-You start light as on the moon. Every minute you get heavier, until it starts again.
 You still have to pass the last checkpoint.
+You swap places every few minutes. Leave a trap: if they die in it, you score.
 You talk in public chat again.
 You took out a heart. You have {1} left.
 You took {1} from {2}. You have {3}.
@@ -2469,6 +2476,8 @@ Your wallet cannot hold that much.
 {1}: {2} is now {3}.
 {1}: {2} {3},{4},{5} to {6},{7},{8}, {9} blocks, {10} mined. Filling: {11}. Rank: {12}. Timer: {13} min.
 {1}: §f{2}§7 (change: privacy {3}{4})
+{1}Lava at height {2} · you are at {3}
+{1}Only {2} blocks stay in {3} seconds
 {1}Safe block: {2}{3}
 {1}Wallet: {2}, bank: {3}.
 {1}x {2}§7 at {3}{4}{5}
@@ -2483,10 +2492,12 @@ Your wallet cannot hold that much.
 {1}§7 gave up.
 {1}§7 joins the hunters.
 {1}§7 may: §f{2}
+{1}§7 said §f{2}§7, and it is gone!
 {1}§7 wants to play Manhunt. Join with §f/manhunt join
 {1}§7 was away for too long and is out.
 {1}§7 was caught. Still running: {2}.
 {1}§7 {2} Everyone stays on the list: /manhunt start begins the next round on a new map.
+{1}§7's trap got §f{2}§7! Points: {3}
 {1}§7: {2} won of {3}{4}
 {1}§7{2} ago §b{3}§7: §f{4}
 {1}§7{2}, given by {3}

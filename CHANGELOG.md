@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- "Funny twists" are now **Chaos Modes**, with new ones: only one letter, say it and it's gone, the lava rises, grow as you mine. Swapped places is now Death swap with points. Whoever comes into an empty Chaos Modes world is asked what to play. Tiny players is one mode with a choice of legs.
+- Removed: rising gravity, exploding mobs, surprise in the block, big and small mobs.
+- New world kind **One Block** (module `oneblock`).
+- Own sounds: choose the microphone, hear the sound in the game first, and `/sounds record` brings up the launcher's recording page on the host's computer.
+
 ### Added
 - Launcher: **let a friend run your server with just their email address.** They sign in with Google, choose the server, and press Start; the newest world travels by itself. It appears once the project is registered at Google.
 
