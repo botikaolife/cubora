@@ -17,6 +17,7 @@
 - Launcher: on Windows the desktop widget stays on your desktop **above live wallpapers** such as Wallpaper Engine and Lively, also after Win+D. The widget wallpapers of beta 2, which replaced your own wallpaper, are gone; the launcher removes them.
 
 ### Added
+- **Make your own addon:** a short guide ([docs/ADDONS.md](docs/ADDONS.md)) and a working example to copy (`examples/addon`).
 - Prepared a version for the Microsoft Store, for computers where Windows' Smart App Control does not let the unsigned installer run. It is not in the Store yet.
 - [Privacy](docs/PRIVACY.md): what the app keeps, and who it talks to.
 

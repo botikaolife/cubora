@@ -10,6 +10,7 @@
 | [DESIGN_DISCORD.md](DESIGN_DISCORD.md) | Discord commands, embeds and permissions |
 | [COMPATIBILITY.md](COMPATIBILITY.md) | Which versions and plugins were tried |
 | [INTEGRATIONS.md](INTEGRATIONS.md) | Vault, PlaceholderAPI, LuckPerms, Geyser, WorldEdit, WorldGuard |
+| [ADDONS.md](ADDONS.md) | Make your own addon, with an example to copy |
 | [API.md](API.md) | For developers of other plugins |
 | [DISCORD_THEMES.md](DISCORD_THEMES.md) | Making your own theme for the Discord server that `/setup` builds |
 | [SETTINGS.md](SETTINGS.md) | What you can set in the launcher, in Minecraft and on Discord |
