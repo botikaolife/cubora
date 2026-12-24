@@ -9,8 +9,21 @@
 - On Discord, `/link` is the one command for your account: `/account` and `/unlink` are now options of it. `/linkedrole` is hidden from members without Manage Server.
 - The Discord library is updated to JDA 6.7.0, which handles the channels Discord has hidden from bots since 16 November 2026.
 - The launcher no longer points to one hosting provider; it lists several.
+- Discord `/setup` is new. It asks who the server is for, how many people there are and what you use, shows what it will build, and never deletes anything. Run it again whenever you want to change something. Everyone can see the screen, only an Administrator can press the buttons.
+- General chat and Minecraft chat are now **one channel**. The bot finds yours, also when it is only called "chat", and you can pick another. Minecraft messages show the player's head and name; joins and deaths are small grey lines; a picture sent on Discord is a short `[picture]` in the game that opens on click.
+- The five old Discord layouts are gone, and so is a layout saved with the old Customize screen. Channels that were already built stay.
 
 ### Added
+- A linked player's Discord rank shows in Minecraft: its name and colour above the head, in the TAB list and in chat (`ranksync.name-tags`).
+- Linked OPs get a real Administrator role on Discord and lose it with their OP (`ranksync.op-admin`, only while `online-mode` is on).
+- A drawn welcome picture with the member's avatar and name, in several styles or on your own background (`/welcome action:picture`).
+- The Discord log also covers the game (joins, deaths, advancements, commands) and server changes such as roles and timeouts. Log messages are silent.
+- `/incall` in Minecraft and a ♪ in the TAB list show who is in a Discord call; `/voice who` on Discord shows calls and who is playing.
+- The chat bridge connects several Discord servers, one channel in each, and repeats what is said in one in the others.
+- `/bridge` shows how long the last Minecraft message took to reach Discord. Discord messages are relayed before anything else is done with them.
+- A brand new, empty Discord server is built by the bot as soon as it joins. Switch it off with `setup.auto-build: false`.
+- Seven Discord themes: Cubora Classic, Cozy Cottage, Royal Kingdom, Nether Fortress, Starlight End, Neon Arcade and Clean. A theme is one file, so you can [make your own](docs/DISCORD_THEMES.md).
+- `bridge.player-heads` in `config.yml` switches the player heads in Discord chat off.
 - **Several worlds on one server**, with the new module `worlds` (off by default): `/worlds create` makes survival, Lifesteal, hardcore, creative, plots and Skyblock worlds, and the lobby is built with the first one.
 - Features can be switched per world, so money can be off in Skyblock while profiles work everywhere. Each world has its own rules (PvP, difficulty, always day and more), items, ender chest, XP and bed. See [docs/WORLDS.md](docs/WORLDS.md).
 - Launcher: a **World** page with buttons for time, weather, difficulty and game rules such as "always day".

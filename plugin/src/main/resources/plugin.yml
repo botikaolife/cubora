@@ -17,6 +17,9 @@ commands:
     description: "Link your Minecraft account to Discord (no code = get one, a code from /link in Discord, or skip = stop asking)"
     usage: /link [code|skip]
     permission: minecord.link
+  incall:
+    description: "See who is in a Discord voice call"
+    usage: /incall
   unlink:
     description: "Remove the link between your Minecraft account and Discord"
     usage: /unlink

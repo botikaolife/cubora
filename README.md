@@ -4,15 +4,21 @@
 
 # Cubora
 
-**Run your own Minecraft server with friends, in a few clicks.**
+**Everything is open source. Let's revive peak Minecraft.**
 
-Formerly called MineCord.
+Run your own Minecraft server with friends, in a few clicks.
+
+<a href="https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Windows.exe"><img src="docs/images/download-windows.svg" width="420" alt="Download Cubora for Windows"></a>
+
+One click downloads the `.exe`. Windows warns about it: press **More info**, then **Run anyway**.
+
+[Linux and other downloads](#download)
 
 [![Release](https://img.shields.io/github/v/release/botikaolife/minecord?include_prereleases&label=release&color=6cc24a)](https://github.com/botikaolife/minecord/releases/latest)
 [![Paper 1.20.1+](https://img.shields.io/badge/Paper-1.20.1%20and%20newer-6cc24a)](docs/COMPATIBILITY.md)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-6cc24a)](LICENSE)
 
-[**Download**](#download) · [Features](#what-is-in-it) · [Guide](docs/LAUNCHER.md) · [Report a problem](https://github.com/botikaolife/minecord/issues) · [Help build it](#help-build-it)
+[Features](#what-is-in-it) · [Guide](docs/LAUNCHER.md) · [Report a problem](https://github.com/botikaolife/minecord/issues) · [Help build it](#help-build-it)
 
 </div>
 
@@ -34,7 +40,7 @@ Cubora is one download that sets up a Minecraft server on your own computer and 
 |---|---|---|
 | [**Download for Windows**](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Windows.exe) | Coming soon | [**Ubuntu, Debian, Mint**](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.deb) · [**Other**](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.AppImage) |
 
-The download files still carry the old MineCord name until the next release, and the released beta is the version from before the rename.
+Cubora was called MineCord before. The download files still carry that name, and the released beta is the version from before the rename.
 
 **At a hosting provider, or on a Paper server you already have:** you only need the plugin, [**minecord.jar**](https://github.com/botikaolife/minecord/releases/latest/download/minecord.jar).
 

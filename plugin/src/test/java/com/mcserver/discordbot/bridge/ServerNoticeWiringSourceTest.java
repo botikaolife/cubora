@@ -80,7 +80,7 @@ class ServerNoticeWiringSourceTest {
         String s = read(PKG + "bridge/ChatBridge.java");
         int at = s.indexOf("public void sendNotice(");
         String body = s.substring(at, s.indexOf("\n    }\n", at));
-        assertTrue(body.contains("channel()"));
+        assertTrue(body.contains("channels()"));
         assertTrue(body.contains("sendMessageEmbeds("));
         // An embed description does not ping; the text is also escaped by ServerNotice.
         assertFalse(body.contains(".complete()"));

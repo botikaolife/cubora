@@ -80,11 +80,11 @@ public class MessageListener extends ListenerAdapter {
             return;
         }
 
-        // Not a command - award chat XP and, if this is the bridge channel, relay to Minecraft.
-        if (leveling.test(event.getGuild().getId())) awardXp(event);
+        // Not a command. Relaying comes first, so nothing else delays the line in Minecraft.
         if (chatBridge.relays(BridgeEvent.FROM_DISCORD) && chatBridge.isBridgeChannel(event.getChannel().getId())) {
             relayToMinecraft(event);
         }
+        if (leveling.test(event.getGuild().getId())) awardXp(event);
     }
 
     private void relayToMinecraft(MessageReceivedEvent event) {
@@ -92,9 +92,10 @@ public class MessageListener extends ListenerAdapter {
         // Pins, boosts, new threads and the like are not something a person said.
         if (message.getType().isSystem()) return;
         // getContentDisplay() renders mentions as names instead of raw <@id> tags.
-        String line = BridgeInbound.line(message.getContentDisplay(), message.getAttachments().size(),
-                message.getStickers().size(), 256);
-        if (line.isBlank()) return;
+        List<BridgeInbound.File> files = message.getAttachments().stream()
+                .map(a -> new BridgeInbound.File(a.getUrl(), a.isImage(), a.isVideo())).toList();
+        List<BridgeInbound.Part> line = BridgeInbound.parts(message.getContentDisplay(), files, message.getStickers().size(), 256);
+        if (line.isEmpty()) return;
         if (!chatBridge.allowFromDiscord(event.getAuthor().getId())) {
             // Tells the author this one did not arrive. Fails quietly without the Add Reactions permission.
             try {
@@ -109,6 +110,10 @@ public class MessageListener extends ListenerAdapter {
         String displayName = minecraftName != null ? minecraftName
                 : event.getMember() != null ? event.getMember().getEffectiveName() : event.getAuthor().getName();
         chatBridge.sendToMinecraft(BridgeInbound.sanitize(displayName, 32), line);
+        StringBuilder words = new StringBuilder(message.getContentDisplay());
+        for (BridgeInbound.File file : files) words.append(' ').append(file.url());
+        chatBridge.relayAcross(event.getChannel().getId(), displayName, event.getAuthor().getEffectiveAvatarUrl(),
+                event.getGuild().getName(), words.toString().strip());
     }
 
     @Override

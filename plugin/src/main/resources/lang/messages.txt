@@ -1207,8 +1207,8 @@ Stand on a full block, with nothing where your feet are.
 Stand on faction land first.
 Stand on your island first.
 Stand outside the mine, so refills don't bury anyone.
-Start
 start
+Start
 Start a clan
 Start a party
 Start the hunt

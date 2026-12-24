@@ -32,7 +32,7 @@ public class BridgeCommand implements BotCommand {
     @Override public String getName() { return "bridge"; }
     @Override public String getDescription() { return "Set the Minecraft chat bridge channel and choose what it relays"; }
     @Override public String getUsage() { return "!bridge [#channel | off | <chat|join-quit|deaths|advancements|server|discord> <on|off>]"; }
-    @Override public String getExample() { return "!bridge #minecraft-chat"; }
+    @Override public String getExample() { return "!bridge #general"; }
     @Override public String getCategory() { return "Utility"; }
 
     @Override
@@ -68,18 +68,16 @@ public class BridgeCommand implements BotCommand {
                 event.replyPrivate("I need the Embed Links permission in " + target.getAsMention() + ".");
                 return;
             }
-            settings.set(guild.getId(), ChatBridge.SETTING_KEY, target.getId());
-            settings.removeOthers(ChatBridge.SETTING_KEY, guild.getId());
-            bridge.setChannelId(target.getId());
-            event.replyPrivate("Bridge channel set to " + target.getAsMention() + ".");
+            bridge.choose(settings, guild, target.getId());
+            int others = bridge.channelIds().size() - 1;
+            event.replyPrivate("Bridge channel of this Discord server set to " + target.getAsMention() + "."
+                    + (others > 0 ? " " + others + " other Discord server(s) share the same chat." : ""));
             return;
         }
 
         if (args.length > 0 && args[0].equalsIgnoreCase(ChatBridge.OFF)) {
-            settings.set(guild.getId(), ChatBridge.SETTING_KEY, ChatBridge.OFF);
-            settings.removeOthers(ChatBridge.SETTING_KEY, guild.getId());
-            bridge.setChannelId("");
-            event.replyPrivate("Bridge switched off. Use `bridge #channel` to turn it back on.");
+            bridge.choose(settings, guild, null);
+            event.replyPrivate("Bridge switched off for this Discord server. Use `bridge #channel` to turn it back on.");
             return;
         }
 
@@ -88,10 +86,14 @@ public class BridgeCommand implements BotCommand {
             return;
         }
 
-        String current = bridge.getChannelId();
-        StringBuilder reply = new StringBuilder(current == null || current.isBlank()
-                ? "The bridge is **off**. Use `bridge #channel` to pick a channel."
+        String current = bridge.channelIn(guild);
+        StringBuilder reply = new StringBuilder(current == null
+                ? "The bridge is **off** here. Use `bridge #channel` to pick a channel."
                 : "The bridge channel is <#" + current + ">.");
+        if (bridge.channelIds().size() > (current == null ? 0 : 1)) reply.append("\nConnected Discord servers: ").append(bridge.channelIds().size()).append('.');
+        long delay = bridge.lastDelayMillis();
+        reply.append("\nDelay: Discord ping ").append(guild.getJDA().getGatewayPing()).append(" ms, last Minecraft message ")
+                .append(delay < 0 ? "not measured yet" : "arrived in " + delay + " ms").append('.');
         if (!bridge.moduleOn()) reply.append("\nThe chat bridge module is off. Turn it on with `/settings` in game.");
         reply.append('\n');
         for (BridgeEvent e : BridgeEvent.values()) {

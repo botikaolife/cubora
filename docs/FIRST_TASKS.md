@@ -62,14 +62,13 @@ Done when: `docs/FRIENDS_SERVER.md` leads from an empty Paper server to a small 
 
 ## Settings files, almost no Java
 
-### Add a Discord server layout
+### Add a Discord theme
 
-A layout is a list of roles and channels that `/setup` on Discord can build. One task for each: `lifesteal`, `skyblock` and `roleplay`.
+A theme is how the server that `/setup` builds on Discord looks: its emojis, names and colours. It is one JSON file, no Java. Ideas: `lifesteal`, `skyblock`, `roleplay`, `ocean`, `space-station`.
 
-1. Copy `plugin/src/main/resources/themes/minimal.json` and change the id, the name, the roles and the channels.
-2. Add the id to `BUNDLED` in `plugin/src/main/java/com/mcserver/discordbot/setup/ThemeLoader.java`.
+Follow [DISCORD_THEMES.md](DISCORD_THEMES.md).
 
-Done when: `SetupTest` passes. It reads every layout and names mistakes.
+Done when: `BlueprintTest` and `SetupScreensTest` pass. They read every theme and name the mistake.
 
 ### Add ready-made automations
 

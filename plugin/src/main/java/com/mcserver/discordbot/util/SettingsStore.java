@@ -41,6 +41,11 @@ public class SettingsStore {
                 row -> row.getString(1), key);
     }
 
+    /** Every guild's non-blank value for this key. */
+    public java.util.List<String> findAll(String key) {
+        return db.query("SELECT value FROM settings WHERE key = ? AND value <> '' ORDER BY guild_id", row -> row.getString(1), key);
+    }
+
     /** Deletes this key for every guild except {@code keepGuildId}. */
     public void removeOthers(String key, String keepGuildId) {
         db.update("DELETE FROM settings WHERE key = ? AND guild_id <> ?", key, keepGuildId);

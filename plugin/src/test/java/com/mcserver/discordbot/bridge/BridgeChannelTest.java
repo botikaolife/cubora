@@ -28,4 +28,11 @@ class BridgeChannelTest {
         assertEquals("", ChatBridge.resolveChannelId(null, ""));
         assertEquals("", ChatBridge.resolveChannelId(null, null));
     }
+
+    @Test
+    void everyDiscordServerKeepsItsOwnChannel() {
+        assertEquals("111,222", ChatBridge.resolveChannels(java.util.List.of("111", "off", "222"), "999"));
+        assertEquals("", ChatBridge.resolveChannels(java.util.List.of("off"), "999"));
+        assertEquals("999", ChatBridge.resolveChannels(java.util.List.of(), "999"));
+    }
 }
