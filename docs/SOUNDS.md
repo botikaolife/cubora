@@ -14,7 +14,7 @@ A **Microphone** list chooses which one records. **Hear it in the game first** p
 
 ## While you play
 
-Type `/sounds record` in the game, or `/sounds record <sound>`, and the launcher comes to the front with its Sounds page. This needs `cubora.sounds` (operators) and works only on the computer where the launcher runs the server. A plugin cannot open a window on anyone else's computer: friends who play from their own PC have no recording window. They can send you an audio file for **Use a file**, or record on your computer.
+Type `/sounds record` in the game, or for one sound such as `/sounds record pig`, and the launcher comes to the front with its Sounds page and plays that sound in the game first (your own recording, once you replaced it). This needs `cubora.sounds` (operators) and works only on the computer where the launcher runs the server. A plugin cannot open a window on anyone else's computer: friends who play from their own PC have no recording window. They can send you an audio file for **Use a file**, or record on your computer.
 
 ## How it works for players
 

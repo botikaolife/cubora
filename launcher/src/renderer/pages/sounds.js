@@ -128,6 +128,12 @@ function recordAsked(id) {
   const known = allSounds().some((sound) => sound.id === id);
   if (studio.phase !== 'recording') Object.assign(studio, { id: known ? id : null, phase: 'idle', samples: null });
   go('sounds');
+  // The game's own sound first, so that whoever records knows what to copy.
+  const { server } = app.state;
+  if (studio.phase === 'idle' && server.state === 'running' && server.players.length > 0) {
+    if (!studio.id) studio.id = nextSound();
+    call('playForAll', studio.id).catch(() => {}); // the button under Record plays it again
+  }
   findMicrophones().then(() => render());
 }
 
