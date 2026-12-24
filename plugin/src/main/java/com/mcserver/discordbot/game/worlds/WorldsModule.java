@@ -259,7 +259,9 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
         for (WorldRule r : WorldRule.values()) {
             Map<String, String> labels = new LinkedHashMap<>();
             if (r == WorldRule.TWIST) for (String one : options(r)) labels.put(one, Twists.label(one));
-            rules.add(new RuleView(r.id(), r.label, r.about, r.options.isEmpty() ? List.of() : options(r), labels, value(e, r)));
+            String value = value(e, r);
+            if (r == WorldRule.TWIST) labels.put(value, Twists.label(value)); // several twists have a name together
+            rules.add(new RuleView(r.id(), r.label, r.about, r.options.isEmpty() ? List.of() : options(r), labels, value));
         }
         return new View(e.id(), e.name(), features, rules);
     }
@@ -290,6 +292,12 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
             }
         }
         return out;
+    }
+
+    /** What was chosen for the twists of a world; "off" for a world that is not there. */
+    public String choice(String id) {
+        WorldBook.Entry e = book.get(id);
+        return e == null || e.removed() ? Twists.OFF : value(e, WorldRule.TWIST);
     }
 
     /** Chooses the twist of a world, like {@code /worlds set}. */
@@ -682,10 +690,16 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
             String value = rule.read(text);
             if (value == null) return Answer.failed("Use one of: " + (rule.options.isEmpty() ? "on, off" : String.join(", ", options(rule))) + ".");
             if (rule == WorldRule.TWIST) {
-                Twist.Info twist = Twists.find(value);
-                if (twist != null && !twist.works()) return Answer.failed(twist.name() + " needs Minecraft " + twist.since() + " or newer.");
+                for (String id : Twists.picked(value)) {
+                    Twist.Info twist = Twists.find(id);
+                    if (!twist.works()) return Answer.failed(twist.name() + " needs Minecraft " + twist.since() + " or newer.");
+                }
                 Answer needed = value.equals(Twists.OFF) ? null : switchOn(e, "twists", actor);
                 if (needed != null && !needed.ok()) return needed;
+                if (Twists.picked(value).contains(Twists.VOICES)) {
+                    ModuleManager.Result sounds = modules.setEnabled("sounds", true, actor);
+                    if (!sounds.ok()) return Answer.failed(sounds.message());
+                }
             }
             rule(e, rule, value);
             audit.record(actor, "worlds.set", e.id(), rule.id() + " = " + value);

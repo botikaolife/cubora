@@ -59,6 +59,20 @@ test('recordings become a pack that Minecraft can read', async () => {
   assert.equal(fs.existsSync(pack), false);
 });
 
+test('a friend has a voice of their own, apart from the sounds of the game', async () => {
+  const server = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'cubora-voice-'));
+  await sounds.add(server, 'hurt', recording(), 'Alex_1');
+  const [take] = sounds.takes(server);
+  assert.equal(take.voice, 'alex_1');
+  assert.match(take.file, /^voice\/alex_1\/hurt-[0-9a-f]{8}\.ogg$/);
+  assert.deepEqual(Object.keys(sounds.events(sounds.takes(server))), []);
+  assert.deepEqual(Object.keys(sounds.voiceEvents(sounds.takes(server))), ['voice.alex_1.hurt']);
+  await assert.rejects(sounds.add(server, 'pig', recording(), 'Alex'), /own voice/);
+  await assert.rejects(sounds.add(server, 'hurt', recording(), '../x'), /not a Minecraft name/);
+  await sounds.remove(server, take.file);
+  assert.equal(sounds.takes(server).length, 0);
+});
+
 test('only known sounds and files are touched', async () => {
   const server = temporary();
   await assert.rejects(sounds.add(server, '../pig', recording()), /Unknown sound/);

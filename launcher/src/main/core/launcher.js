@@ -93,6 +93,7 @@ class Launcher extends EventEmitter {
       hosts,
       categories: categories.list,
       worldKinds: worlds.KINDS,
+      twists: worlds.TWISTS,
       servers: this.installed().map((server) => server.summary()),
       installing: Boolean(this.installing),
       receiving: Boolean(this.receiving),

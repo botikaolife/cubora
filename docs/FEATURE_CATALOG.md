@@ -92,7 +92,8 @@ A different way to play.
 | Creative plots | A world where everyone builds on their own plot: /plot. | `plots` |
 | Funny twists | Something is different in a world: tiny players, random drops and more: /twist. | `twists` |
 | Manhunt | One runs, the others hunt: /manhunt. | `manhunt` |
-| Troll commands | Harmless pranks for operators: scary sounds, fake lag, chicken rain: /troll. | `troll` |
+| Troll commands | Harmless pranks for operators: scary sounds, fake lag, chicken rain, things that vanish for a moment: /troll. | `troll` |
+| Hide among the sheep | Look like a sheep and don't get found: /sheep. | `sheep` |
 | Own sounds | Players hear sounds you recorded on the Sounds page, such as your own oink. | `sounds` |
 | Skyblock | A world where every team grows its own island: /island. | `islands` |
 | Prison mines | Mines that refill, and ranks to climb: /mine. | `mines` |

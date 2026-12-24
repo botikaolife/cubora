@@ -45,6 +45,27 @@ public final class SoundsModule implements Listener, CommandExecutor, TabComplet
     private boolean on;
     private boolean told;
 
+    /** Server worlds that have the twist "our sounds". With none, the sounds are heard everywhere. */
+    private java.util.function.Supplier<java.util.Set<String>> only = java.util.Set::of;
+    /** Who was given the pack. */
+    private final java.util.Set<java.util.UUID> given = new java.util.HashSet<>();
+    private org.bukkit.scheduler.BukkitTask watch;
+
+    public void only(java.util.function.Supplier<java.util.Set<String>> worlds) {
+        this.only = worlds;
+    }
+
+    /** Gives and takes the pack as people go into and out of the worlds that have the sounds. */
+    private void follow() {
+        if (pack == null) return;
+        java.util.Set<String> where = only.get();
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            boolean should = where.isEmpty() || where.contains(p.getWorld().getName());
+            if (should && !given.contains(p.getUniqueId())) give(p);
+            else if (!should && given.remove(p.getUniqueId())) ServerCompat.removePack(p, ID);
+        }
+    }
+
     public SoundsModule(Plugin plugin, SettingsService settings) {
         this.plugin = plugin;
         this.settings = settings;
@@ -58,6 +79,7 @@ public final class SoundsModule implements Listener, CommandExecutor, TabComplet
             throw new IllegalStateException("This server does not let Cubora answer on the Minecraft port", e);
         }
         on = true;
+        watch = Bukkit.getScheduler().runTaskTimer(plugin, this::follow, 20, 20);
         load(problem -> {
             if (problem != null) plugin.getLogger().warning("The sound pack could not be read: " + problem);
         });
@@ -65,6 +87,8 @@ public final class SoundsModule implements Listener, CommandExecutor, TabComplet
 
     public void stop() {
         on = false;
+        if (watch != null) watch.cancel();
+        given.clear();
         closeDoor();
         if (pack != null) for (Player p : Bukkit.getOnlinePlayers()) ServerCompat.removePack(p, ID);
         pack = null;
@@ -100,15 +124,18 @@ public final class SoundsModule implements Listener, CommandExecutor, TabComplet
         }
         // The game stands still for a moment while it loads a pack, so nobody gets the same one twice.
         if (before != null && fresh.path().equals(before.path())) return;
+        given.clear();
         for (Player p : Bukkit.getOnlinePlayers()) give(p);
     }
 
     private void give(Player p) {
         SoundPack now = pack;
-        if (now == null) return;
+        java.util.Set<String> where = only.get();
+        if (now == null || !where.isEmpty() && !where.contains(p.getWorld().getName())) return;
         String elsewhere = settings.get("sounds.address").trim();
         String url = elsewhere.isEmpty() ? now.url(p.getVirtualHost()) : elsewhere;
         if (url == null) return;
+        given.add(p.getUniqueId());
         if (!ServerCompat.addPack(p, ID, url, now.sha1(), Msg.tr(p, PROMPT), settings.getBoolean("sounds.required")) && !told) {
             told = true;
             plugin.getLogger().warning("Before Minecraft 1.20.3 a player can only have one resource pack. This server already has one in server.properties, so its own sounds are not sent.");
@@ -118,6 +145,11 @@ public final class SoundsModule implements Listener, CommandExecutor, TabComplet
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         give(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+        given.remove(event.getPlayer().getUniqueId());
     }
 
     @EventHandler

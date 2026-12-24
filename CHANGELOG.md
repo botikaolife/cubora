@@ -30,6 +30,11 @@
 - Launcher: on Windows the desktop widget stays on your desktop **above live wallpapers** such as Wallpaper Engine and Lively, also after Win+D. The widget wallpapers of beta 2, which replaced your own wallpaper, are gone; the launcher removes them.
 
 ### Added
+- **Several twists in one world:** tick as many as you like, in the game (`/twist`) or on the launcher's Worlds page, also while making a "Challenges" world.
+- **Two kinds of tiny:** only smaller (walks up a block as usual), or with tiny legs.
+- **Our own sounds is a twist now:** recorded sounds can be kept to one world, and each friend can have their own ouch, death cry, munching and level cheer. The launcher's Sounds page is opened from the Worlds page.
+- **Hide among the sheep** (`/sheep`): look like a sheep in a flock while a seeker looks for you.
+- **A fuller troll menu:** choose sounds and songs, more sounds, and the player's things vanish for 5 seconds and come back.
 - Launcher: **let a friend run your server with just their email address.** They sign in with Google, choose the server, and press Start; the newest world travels by itself. It appears once the project is registered at Google.
 - **Make your own addon:** a short guide ([docs/ADDONS.md](docs/ADDONS.md)) and a working example to copy (`examples/addon`).
 - Prepared a version for the Microsoft Store, for computers where Windows' Smart App Control does not let the unsigned installer run. It is not in the Store yet.

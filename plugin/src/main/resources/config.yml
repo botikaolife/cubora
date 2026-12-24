@@ -418,6 +418,8 @@ gameplay:
     enabled: false             # /twist: something is different in a world, such as tiny players. Needs worlds; /worlds create fun switches it on
   manhunt:
     enabled: false             # /manhunt: runners against hunters. Needs worlds; /worlds create manhunt switches it on
+  sheep:
+    enabled: false             # /sheep: hide among the sheep, a seeker looks for the players
   troll:
     enabled: false             # /troll: harmless pranks for staff; each prank has its own switch in /settings
   sounds:

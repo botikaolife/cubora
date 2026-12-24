@@ -6,14 +6,16 @@ Both need the module `worlds` ([WORLDS.md](WORLDS.md)), and making the world swi
 
 ```
 /worlds create fun
-/twist set tiny
+/twist add tiny
+/twist add random-drops
 ```
 
-A fun world is an ordinary survival world where something is different. At first the twist is `random`: a new one is drawn every 20 minutes of play (`twists.random-minutes`), and `/twist roll` draws at once. `/twist` opens a menu, and `/worlds set <world> twist <twist>` gives any world a twist, also from the console.
+A fun world is an ordinary survival world where something is different. At first the twist is `random`: a new one is drawn every 20 minutes of play (`twists.random-minutes`), and `/twist roll` draws at once. A world can have several at once: `/twist` opens a menu where you tick them (two that change the same thing, such as tiny and giant, replace each other). `/twist set tiny,lava-floor` sets them in one go, and `/worlds set <world> twist <twist>` gives any world a twist, also from the console.
 
 | Twist | What happens |
 |---|---|
-| `tiny` | Everyone is 10 times smaller (`twists.tiny-times`, up to 16). Minecraft 1.20.5 or newer |
+| `tiny` | Everyone is 10 times smaller but moves and jumps as usual, and walks up a single block (`twists.tiny-times`, up to 16). Minecraft 1.20.5 or newer |
+| `tiny-real` | As small, with tiny legs: slow, and a single block is too high to jump. Minecraft 1.20.5 or newer |
 | `giant` | Everyone is 10 times bigger (`twists.giant-times`, up to 16). Minecraft 1.20.5 or newer |
 | `random-drops` | Every block drops a random item |
 | `stack-drops` | Every block drops a whole stack. With 300 things on the ground of a chunk, blocks drop as usual |
@@ -26,6 +28,7 @@ A fun world is an ordinary survival world where something is different. At first
 | `surprise-mobs` | One block in ten has a creature inside |
 | `swap` | Players swap places every 5 minutes (`twists.swap-minutes`) |
 | `mixed-mobs` | New creatures have all sizes. Minecraft 1.20.5 or newer |
+| `our-sounds` | The sounds recorded in the launcher are heard in this world only, and each friend with recordings of their own uses them when hurt, dying, eating or levelling up. Switches the module `sounds` on. Never drawn at random |
 
 Minecraft itself allows 16 times bigger or smaller at most.
 
@@ -66,3 +69,14 @@ What you can count on:
 - `Boosts` changes size, speed, reach or gravity, and never writes that to the player's file.
 
 Please keep it kind to the server: no work on many blocks or creatures every tick, and a limit on everything that you spawn or drop. The oldest version is Minecraft 1.20.1; for anything newer use `.needs(...)` as in `GravityTwist`.
+
+## Hide among the sheep
+
+Switch the module `sheep` on (`/settings set sheep.enabled on`). Players type `/sheep join`, then an operator stands on open, flat ground and types `/sheep start`, or `/sheep start 2` for two seekers. It takes at least two players.
+
+- Everyone but the seeker looks like a white sheep among 30 real ones, and walks at a sheep's pace.
+- Sneaking lets your sheep graze. F (swap hands) makes it baa.
+- The seeker is blind for 15 seconds, then hits the sheep they think are players. After 5 real sheep the seeker is out.
+- The hidden sheep win when the 4 minutes are over.
+
+Nothing is stored and nobody gets hurt. The numbers are settings: `sheep.flock`, `sheep.radius`, `sheep.minutes`, `sheep.head-start`, `sheep.guesses`.

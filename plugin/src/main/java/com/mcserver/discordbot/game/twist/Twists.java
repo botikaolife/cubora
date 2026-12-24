@@ -3,6 +3,7 @@ package com.mcserver.discordbot.game.twist;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.random.RandomGenerator;
 
 /** Every twist there is. Pure. */
@@ -11,6 +12,7 @@ public final class Twists {
     /** <b>Add a new twist here.</b> The order is the one of the menu. */
     static final List<Twist.Info> ALL = List.of(
             SizeTwist.TINY,
+            SizeTwist.TINY_REAL,
             SizeTwist.GIANT,
             RandomDropsTwist.INFO,
             StackDropsTwist.INFO,
@@ -22,9 +24,15 @@ public final class Twists {
             BoomTwist.INFO,
             SurpriseTwist.INFO,
             SwapTwist.INFO,
-            MixedMobsTwist.INFO);
+            MixedMobsTwist.INFO,
+            VoicesTwist.INFO);
+
+    /** Twists that change the same thing, so a world can only have one of each set. */
+    private static final List<Set<String>> EITHER = List.of(Set.of("tiny", "tiny-real", "giant"), Set.of("random-drops", "stack-drops"));
 
     public static final String OFF = "off";
+    /** The twist that needs the module {@code sounds} too. */
+    public static final String VOICES = VoicesTwist.ID;
     /** One after the other, drawn by chance. */
     public static final String RANDOM = "random";
 
@@ -55,14 +63,49 @@ public final class Twists {
         return choices(here());
     }
 
+    /**
+     * What a world was given: "off", "random", or twists with commas between them. Null when there is something else in
+     * it. Of two that don't go together, the later one stays.
+     */
+    public static String read(String text) {
+        String value = text.toLowerCase(Locale.ROOT).replace(" ", "");
+        if (value.equals(OFF) || value.equals(RANDOM)) return value;
+        List<String> out = new ArrayList<>();
+        for (String id : value.split(",")) {
+            if (id.isEmpty()) continue;
+            if (find(id) == null) return null;
+            out.removeIf(other -> other.equals(id) || clash(other, id));
+            out.add(id);
+        }
+        return out.isEmpty() ? null : String.join(",", out);
+    }
+
+    static boolean clash(String a, String b) {
+        return EITHER.stream().anyMatch(set -> set.contains(a) && set.contains(b));
+    }
+
+    /** The twists named in a choice; empty for "off" and "random". */
+    public static List<String> picked(String choice) {
+        return choice.equals(OFF) || choice.equals(RANDOM) ? List.of() : List.of(choice.split(","));
+    }
+
+    /** A choice with one twist ticked or unticked. */
+    static String toggle(String choice, String id) {
+        List<String> now = new ArrayList<>(picked(choice));
+        if (!now.remove(id)) now.add(id);
+        return now.isEmpty() ? OFF : read(String.join(",", now));
+    }
+
     public static String label(String choice) {
-        Twist.Info t = find(choice);
-        return t != null ? t.name() : choice.equals(RANDOM) ? "Random" : "No twist";
+        if (choice.equals(RANDOM)) return "Random";
+        List<String> names = new ArrayList<>();
+        for (String id : picked(choice)) if (find(id) != null) names.add(find(id).name());
+        return names.isEmpty() ? "No twist" : String.join(", ", names);
     }
 
     /** Draws a twist, never the same one twice in a row. */
     static Twist.Info draw(List<Twist.Info> from, Twist.Info last, RandomGenerator chance) {
-        List<Twist.Info> rest = from.stream().filter(t -> t != last).toList();
+        List<Twist.Info> rest = from.stream().filter(t -> t != last && t != VoicesTwist.INFO).toList(); // recorded voices are no surprise
         return rest.isEmpty() ? last : rest.get(chance.nextInt(rest.size()));
     }
 }
