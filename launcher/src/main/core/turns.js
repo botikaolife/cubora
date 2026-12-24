@@ -13,6 +13,8 @@ const LOOK_MS = 60_000; // while the server is on: is it still our turn?
 const SIGN_MS = 5 * 60_000; // and how often the others get a sign of life
 const STALE_MS = 15 * 60_000;
 
+const ADDRESS = /^[\w-]+(\.[\w-]+)+(:\d{1,5})?$/;
+
 const cleanName = (name) => {
   const text = String(name || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 30);
   if (!text) throw new UserError('Enter your name, so that your friends see who runs the server.');
@@ -26,10 +28,10 @@ function check(state) {
   if (state.format > FORMAT) throw new UserError('This server was shared with a newer launcher. Update yours first.');
   if (state.format !== FORMAT || !Number.isInteger(state.turn) || !world || typeof world.ref !== 'string' || !/^[0-9a-f]{64}$/.test(world.sha256)
     || !/^\d+(\.\d+)+$/.test(world.minecraft)) throw new UserError('What is in the shared place is damaged.');
-  const text = (value) => String(value ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 60);
+  const text = (value) => String(value ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 64); // as long as a checksum
   return {
     format: FORMAT, name: text(state.name) || 'Minecraft server', turn: state.turn,
-    holder: holder ? { name: text(holder.name), nonce: String(holder.nonce), since: Number(holder.since) || 0, seen: Number(holder.seen) || 0 } : null,
+    holder: holder ? { name: text(holder.name), nonce: String(holder.nonce), since: Number(holder.since) || 0, seen: Number(holder.seen) || 0, address: typeof holder.address === 'string' && ADDRESS.test(holder.address) ? holder.address : null } : null,
     world: {
       ref: world.ref, sha256: world.sha256, size: Number(world.size) || 0, minecraft: world.minecraft, by: text(world.by), at: Number(world.at) || 0,
       plugin: { version: text(world.plugin?.version), sha256: text(world.plugin?.sha256) },
@@ -73,9 +75,9 @@ class Turns {
     const { place, me, turn, nonce, changed } = this.mine;
     const { holder, world, turn: newest } = this.state || {};
     return {
-      kind: place.kind, folder: place.folder || null, code: place.kind === 'google' ? inviteCode(place.files) : null, owner: Boolean(place.driveFolder), me, holding: Boolean(nonce), changed,
+      kind: place.kind, folder: place.folder || null, code: place.kind === 'google' ? inviteCode(place.file) : null, owner: Boolean(place.owner), me, holding: Boolean(nonce), changed,
       problem: this.problem, known: Boolean(this.state), behind: newest > turn,
-      holder: holder && holder.nonce !== nonce ? { name: holder.name, since: holder.since, stale: isStale(holder) } : null,
+      holder: holder && holder.nonce !== nonce ? { name: holder.name, since: holder.since, stale: isStale(holder), address: holder.address } : null,
       world: world && { at: world.at, by: world.by, size: world.size },
     };
   }
@@ -105,17 +107,20 @@ class Turns {
 
   // ---- beginning and ending it ---------------------------------------------------------------------
 
-  async create(place, me, options) {
+  /** `live`: the server is on meanwhile, so the first turn is this computer's. */
+  async create(place, me, options, { live = false } = {}) {
     const { server } = this;
     if (this.mine) throw new UserError('This server is shared already.');
     const name = cleanName(me);
     const target = places.open(place, this.google);
     if (await target.read()) throw new UserError('There is already a shared server in this place. Choose an empty folder, or join that server from the start page.');
     await this.saveToken();
-    const world = await this.send(target, 1, name, options);
-    this.state = { format: FORMAT, name: server.store.data.name, turn: 1, holder: null, world };
+    const world = await this.send(target, 1, name, options, live);
+    const holder = live ? this.asHolder(name, crypto.randomBytes(8).toString('hex')) : null;
+    this.state = { format: FORMAT, name: server.store.data.name, turn: 1, holder, world };
     await target.write(this.state);
-    server.store.set({ shared: { place, me: name, turn: 1, nonce: null, changed: false } });
+    server.store.set({ shared: { place, me: name, turn: 1, nonce: holder?.nonce || null, changed: live } });
+    if (live) this.watch();
     server.changed();
   }
 
@@ -139,6 +144,16 @@ class Turns {
     this.server.changed();
   }
 
+  /** What the others see of whoever runs it; with the address for friends, if there is one, so that they can join. */
+  asHolder(name, nonce) {
+    return { name, nonce, since: Date.now(), seen: Date.now(), address: this.address() };
+  }
+
+  address() {
+    const { online, tunnel } = this.server.store.data;
+    return (online && tunnel?.address) || null;
+  }
+
   // ---- a turn --------------------------------------------------------------------------------------
 
   /** Takes the turn and makes sure that the newest world is here. `takeOver`: also from someone who gave no sign for long. */
@@ -152,7 +167,7 @@ class Turns {
         throw new UserError(`${state.holder.name} is running this server right now. You can start it when ${state.holder.name} has stopped it.`);
       }
       const nonce = crypto.randomBytes(8).toString('hex');
-      await place.write({ ...state, holder: { name: this.mine.me, nonce, since: Date.now(), seen: Date.now() } });
+      await place.write({ ...state, holder: this.asHolder(this.mine.me, nonce) });
       await new Promise((resolve) => { setTimeout(resolve, this.settleMs ?? place.settleMs); });
       state = await this.readFrom(place);
       if (state.holder?.nonce !== nonce) throw new UserError(`${state.holder?.name || 'Somebody else'} started this server at the same moment, so it stays off here.`);
@@ -231,7 +246,7 @@ class Turns {
     clearInterval(this.timer);
     const name = this.state?.holder?.name || this.state?.world.by || 'Somebody else';
     this.set({ nonce: null });
-    this.server.notice('error', `${name} went on with this server meanwhile, so what happened here since then was not shared. It is still on this computer: see Share and move.`);
+    this.server.notice('error', `${name} went on with this server meanwhile, so what happened here since then was not shared. It is still on this computer: see the Share page.`);
     return false;
   }
 
@@ -276,7 +291,7 @@ class Turns {
       this.state = state;
       this.problem = null;
       if (state.holder?.nonce !== this.mine.nonce) this.lost();
-      else if (Date.now() - state.holder.seen > SIGN_MS) await place.write({ ...state, holder: { ...state.holder, seen: Date.now() } });
+      else if (Date.now() - state.holder.seen > SIGN_MS || state.holder.address !== this.address()) await place.write({ ...state, holder: { ...state.holder, seen: Date.now(), address: this.address() } });
     } catch (error) {
       this.problem = error.message; // no connection for a moment; the next one tells
     }
@@ -284,14 +299,14 @@ class Turns {
   }
 }
 
-const INVITE = /^CUBORA-DRIVE-([\w-]{10,}(?:\.[\w-]{10,}){2})$/;
-const inviteCode = (files) => `CUBORA-DRIVE-${files.join('.')}`;
+const INVITE = /^CUBORA-DRIVE-([\w-]{10,})$/;
+const inviteCode = (file) => `CUBORA-DRIVE-${file}`;
 
-/** The files behind the code a friend sent. */
-function filesOf(code) {
+/** The file behind the code a friend sent. */
+function fileOf(code) {
   const match = INVITE.exec(String(code).trim());
   if (!match) throw new UserError('This is not an invitation code. It starts with CUBORA-DRIVE-.');
-  return match[1].split('.');
+  return match[1];
 }
 
-module.exports = { Turns, check, cleanName, filesOf, inviteCode };
+module.exports = { Turns, check, cleanName, fileOf, inviteCode };

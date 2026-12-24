@@ -233,6 +233,10 @@ dialog p { margin: 10px 0 22px; color: var(--muted); }
 .friends .copy { padding: 10px 16px; }
 .friends .copy code { font-size: 18px; overflow-wrap: anywhere; }
 
+/* parts most people don't need */
+.fold summary { cursor: pointer; font-weight: 600; }
+.fold[open] > * + * { margin-top: 12px; }
+
 /* the Discord page */
 .log.discord > :not(.discord) { display: none; }
 .steps.make { padding-left: 26px; }

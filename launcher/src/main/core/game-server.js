@@ -1067,14 +1067,23 @@ class GameServer extends EventEmitter {
   /** From now on friends run this server in turns, through this place. */
   async share(place, me) {
     this.needInstalled();
-    this.needOff();
-    await this.job('share', (options) => this.turns.create(place, me, options));
+    if (['starting', 'stopping'].includes(this.server.state)) throw new UserError('Wait until the server has started or stopped.');
+    const live = this.server.state === 'running';
+    await this.job('share', async (options) => {
+      if (live) await this.saveOff();
+      try {
+        await this.turns.create(place, me, options, { live });
+      } finally {
+        if (live) this.saveOn();
+      }
+    });
+    if (live && this.server.state === 'stopped') await this.handBack(); // stopped while the world was on its way
   }
 
   /** After a stop. Waits for what else is being done; the launcher closes only when this is through. */
   handBack() {
     this.handing = this.giveBack().catch((error) => {
-      this.complain(new UserError(`The world was not shared yet, so your friends can not go on. ${error.message} Then press Share it now on the Share and move page.`));
+      this.complain(new UserError(`The world was not shared yet, so your friends can not go on. ${error.message} Then press Share it now on the Share page.`));
     });
     return this.handing;
   }
