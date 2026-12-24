@@ -22,8 +22,8 @@ public final class ReplyPolicy {
         ERROR(Visibility.PRIVATE),
         /** A result about the invoker only (unlinking, "check your DMs"). */
         PERSONAL_RESULT(Visibility.PRIVATE),
-        /** The /setup wizard: an owner-or-admin session with an unsaved draft; its buttons are bound to the invoker. */
-        SETUP_WIZARD(Visibility.PRIVATE),
+        /** The /setup screen: everyone may watch the server being planned; its buttons work for administrators only. */
+        SETUP_WIZARD(Visibility.SHARED),
         /** {@code /ticket open}: the reply only points at the new channel, which is the shared UI. */
         TICKET_OPEN(Visibility.PRIVATE),
         /** {@code /ticket close}: everyone inside the ticket channel should see that it is closing. */

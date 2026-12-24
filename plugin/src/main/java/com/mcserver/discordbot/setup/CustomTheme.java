@@ -12,7 +12,7 @@ import java.util.TreeSet;
 import java.util.regex.Pattern;
 
 /**
- * A server owner's own layout: a base theme with some roles, categories or channels left out and others
+ * An admin's own changes to a theme: a base theme with some roles, categories or channels left out and others
  * renamed. Pure data. {@link #apply} returns an ordinary {@link Theme}, so {@link SetupPlanner} and
  * {@link ServerBuilder} need no special case. Permissions, access levels and features always come from
  * the base theme, so a custom theme can never grant more than the theme it started from.
@@ -105,35 +105,6 @@ public record CustomTheme(String baseId, Set<String> removed, Map<String, String
         return new Theme(ID, title.length() <= 50 ? title : title.substring(0, 50),
                 "Your own layout, based on the " + baseId + " theme.",
                 List.copyOf(roles), List.copyOf(categories), Map.copyOf(bindings));
-    }
-
-    /** One setting per line: {@code base=}, {@code remove=} and {@code rename.<key>=}. */
-    public String encode() {
-        StringBuilder out = new StringBuilder("base=").append(baseId);
-        if (!removed.isEmpty()) out.append("\nremove=").append(String.join(",", removed));
-        renames.forEach((key, name) -> out.append("\nrename.").append(key).append('=').append(name));
-        return out.toString();
-    }
-
-    /** @throws IllegalArgumentException if the stored text is damaged; nothing is guessed or dropped */
-    public static CustomTheme decode(String text) {
-        String base = null;
-        Set<String> removed = new TreeSet<>();
-        Map<String, String> renames = new TreeMap<>();
-        Set<String> seen = new HashSet<>();
-        for (String line : text.split("\n")) {
-            int eq = line.indexOf('=');
-            if (eq < 0) throw new IllegalArgumentException("bad custom theme line: " + line);
-            String key = line.substring(0, eq);
-            String value = line.substring(eq + 1);
-            requireUnique(seen, key, "the custom theme repeats " + key);
-            if (key.equals("base")) base = value;
-            else if (key.equals("remove")) removed.addAll(List.of(value.split(",", -1)));
-            else if (key.startsWith("rename.")) renames.put(key.substring("rename.".length()), value);
-            else throw new IllegalArgumentException("unknown custom theme setting " + key);
-        }
-        if (base == null) throw new IllegalArgumentException("the custom theme has no base");
-        return new CustomTheme(base, removed, renames);
     }
 
     private void requireKnownKeys(Theme base) {

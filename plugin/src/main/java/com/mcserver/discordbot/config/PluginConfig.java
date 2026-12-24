@@ -35,7 +35,9 @@ public record PluginConfig(
         boolean pvpDefaultEnabled,
         long pvpToggleCooldownSeconds,
         boolean pvpActionBar,
-        boolean firstRunDm) {
+        boolean firstRunDm,
+        boolean autoBuild,
+        boolean playerHeads) {
 
     public static final String TOKEN_PLACEHOLDER = "YOUR_BOT_TOKEN_HERE";
     /** An environment variable for the token, so it need not be in a file. It wins over config.yml. */
@@ -110,7 +112,9 @@ public record PluginConfig(
                 src.getBoolean("pvp.default-enabled", true),
                 pvpCooldown,
                 src.getBoolean("pvp.action-bar", true),
-                src.getBoolean("setup.first-run-dm", true));
+                src.getBoolean("setup.first-run-dm", true),
+                src.getBoolean("setup.auto-build", true),
+                src.getBoolean("bridge.player-heads", true));
     }
 
     /** A list of Discord IDs; entries that are not valid IDs are skipped with a warning. */

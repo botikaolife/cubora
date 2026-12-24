@@ -32,7 +32,7 @@ public class BridgeCommand implements BotCommand {
     @Override public String getName() { return "bridge"; }
     @Override public String getDescription() { return "Set the Minecraft chat bridge channel and choose what it relays"; }
     @Override public String getUsage() { return "!bridge [#channel | off | <chat|join-quit|deaths|advancements|server|discord> <on|off>]"; }
-    @Override public String getExample() { return "!bridge #minecraft-chat"; }
+    @Override public String getExample() { return "!bridge #general"; }
     @Override public String getCategory() { return "Utility"; }
 
     @Override

@@ -1,0 +1,12 @@
+{
+  "id": "clean",
+  "name": "Clean",
+  "emoji": "⬜",
+  "description": "Plain names without emojis or decoration.",
+  "color": "#99aab5",
+  "text": "{name}",
+  "voice": "{name}",
+  "category": "{name}",
+  "upper-categories": true,
+  "welcome": "Welcome to **{server}**, {mention}."
+}

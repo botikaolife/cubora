@@ -25,6 +25,9 @@ bridge:
   # Leave blank to disable the whole bridge.
   channel-id: ""
   discord-to-minecraft: true
+  # Minecraft chat shows up in Discord under the player's own name and head, like a normal message.
+  # Needs Manage Webhooks. false = one plain bot message per line.
+  player-heads: true
   minecraft-to-discord:
     chat: true
     join-quit: true
@@ -55,6 +58,9 @@ pvp:
   action-bar: true
 
 setup:
+  # Build a brand new, empty Discord server as soon as the bot joins it. A server with anything in it is never
+  # touched without /setup.
+  auto-build: true
   # DM the server owner once, when the bot joins a server that has not been set up, to point them at /setup.
   first-run-dm: true
 

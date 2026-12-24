@@ -490,8 +490,8 @@ From the console use /hearts set <player> <amount>.
 From the console use /lives set <player> <amount>.
 From the console: /clan top, info <clan> or admin.
 From the console: /faction list, info <faction> or admin.
-from {1}
 From {1}
+from {1}
 from {1}.
 Game: {1}.
 Gave {1} to {2}.
@@ -1139,8 +1139,8 @@ Stand on a full block, with nothing where your feet are.
 Stand on faction land first.
 Stand on your island first.
 Stand outside the mine, so refills don't bury anyone.
-Start
 start
+Start
 Start a clan
 Start a party
 Start the mine ladder again with a higher prestige
