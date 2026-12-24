@@ -191,7 +191,9 @@ public class ChatBridge {
         String shown = name + " (" + serverName + ")";
         for (TextChannel c : channels()) {
             if (c.getId().equals(from)) continue;
-            webhook(c).send(c, shown.length() > 80 ? shown.substring(0, 80) : shown, avatarUrl, BridgeFormat.message(message),
+            // Already Discord text, so it is not escaped (that would break links); nothing in it can ping.
+            webhook(c).send(c, shown.length() > 80 ? shown.substring(0, 80) : shown, avatarUrl,
+                    message.length() > 2000 ? message.substring(0, 2000) : message,
                     () -> { }, () -> post(c, BridgeFormat.chat(shown, message), () -> { }), this::warnOnce);
         }
     }
