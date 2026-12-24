@@ -12,4 +12,7 @@ if (!fs.existsSync(source)) {
 }
 fs.mkdirSync(path.dirname(target), { recursive: true });
 fs.copyFileSync(source, target);
+// Sign in with Google is only offered by a build that has these two (docs/LAUNCHER.md, "Google sign-in").
+const { GOOGLE_CLIENT_ID: id = '', GOOGLE_CLIENT_SECRET: secret = '' } = process.env;
+fs.writeFileSync(path.join(__dirname, '..', 'resources', 'google.json'), JSON.stringify({ id, secret }));
 console.log(`Packed ${source}`);

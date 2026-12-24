@@ -58,7 +58,7 @@ async function matches(file, algorithm, expected) {
  * Downloads to `file`, which only ever holds a complete download with the right checksum.
  * A file that is already there and correct is kept.
  */
-async function download(url, file, { sha256: short, sha512: long, size = 0, onProgress = () => {}, signal } = {}) {
+async function download(url, file, { sha256: short, sha512: long, size = 0, onProgress = () => {}, signal, headers } = {}) {
   const [algorithm, expected] = long ? ['sha512', long] : ['sha256', short];
   if (!new RegExp(`^[0-9a-f]{${long ? 128 : 64}}$`, 'i').test(expected || '')) throw new UserError(`No checksum was given for ${path.basename(file)}, so it was not downloaded.`);
   if (await matches(file, algorithm, expected)) return file;
@@ -72,7 +72,7 @@ async function download(url, file, { sha256: short, sha512: long, size = 0, onPr
   let done = 0;
   let out;
   try {
-    const response = await request(url, { signal: stop });
+    const response = await request(url, { signal: stop, headers });
     if (!response.ok) throw new UserError(`The download of ${path.basename(file)} failed (${response.status}). Try again in a few minutes.`);
     const total = Number(response.headers.get('content-length')) || size;
     out = await fs.promises.open(part, 'w');

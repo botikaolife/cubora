@@ -60,6 +60,9 @@ An Electron app in plain JavaScript, without a build step. It only talks to the 
 | `src/main/core/worlds.js` | The kinds of worlds in the setup, and the console format of `/worlds json` (see `WORLDS.md`) |
 | `src/main/core/discord-settings.js` | The settings of a Discord server, and the console format of `/settings discord` (see `SETTINGS.md`) |
 | `src/main/core/importing.js`, `nbt.js` | Recognises and copies a server made elsewhere |
+| `src/main/core/archive.js` | A whole server as one zip, without secrets, and unpacking what comes from elsewhere |
+| `src/main/core/setups.js` | A setup as a code or file. Everything read from one is checked, because a stranger may have made it |
+| `src/main/core/turns.js`, `places.js`, `drive.js`, `google.js` | One server that friends run in turns: who has the turn, and where the newest world is (a folder, or Google Drive through its API) |
 | `src/main/core/plugins.js`, `modrinth.js`, `zip.js` | The Plugins page: what a jar says about itself, adding and switching off, and finding plugins on Modrinth |
 | `src/main/core/resource-pack.js`, `stats.js` | Checking a resource pack address; memory, processor and tick speed for the home page |
 | `src/main/core/` others | One job each: `java`, `paper`, `backups`, `discord`, `releases`, `properties`, `net`; `sources` has every outside address |

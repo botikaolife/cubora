@@ -23,7 +23,8 @@ code, .log { font-family: "Cascadia Mono", Consolas, "SF Mono", Menlo, "Ubuntu M
 main:focus-visible { outline: none; }
 
 /* controls */
-button, input, select { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+textarea { width: 100%; min-height: 84px; resize: vertical; background: var(--ground); border: 1px solid #5d6b68; border-radius: 6px; padding: 8px 11px; font-family: "Cascadia Mono", Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", monospace; font-size: 13px; }
 button { background: var(--raised); border: 1px solid var(--edge); border-radius: 6px; padding: 7px 16px; cursor: pointer; }
 button:hover:not(:disabled) { background: #323c3f; }
 button:disabled { opacity: .5; cursor: default; }
@@ -161,6 +162,7 @@ section.console { max-width: none; height: calc(100vh - 88px); }
 .welcome { min-height: calc(100vh - 88px); justify-content: center; }
 .logo { width: 84px; }
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 8px 0; }
+.choices.three { grid-template-columns: repeat(3, 1fr); }
 .choice { display: flex; flex-direction: column; gap: 6px; padding: 22px; text-align: left; background: var(--panel); }
 .choice strong { font-size: 18px; }
 .choice span { color: var(--muted); }
