@@ -89,6 +89,17 @@ function lanAddresses() {
 }
 
 /**
+ * Installed from the Microsoft Store, Windows moves what Java puts into AppData, its temporary folder too. The small
+ * socket files Java talks to itself with don't survive that, and the server would not start. So they go elsewhere.
+ */
+function storeFlags(fromStore = process.windowsStore) {
+  if (!fromStore) return [];
+  const folder = path.join(os.homedir(), 'Cubora', '.temp');
+  fs.mkdirSync(folder, { recursive: true });
+  return [`-Djdk.net.unixdomain.tmpdir=${folder}`];
+}
+
+/**
  * One server the launcher looks after: its files, its process and what waits for its next start. Emits "state"
  * (something to redraw), "line" (console), "progress" ({ step, done, total } or null) and "notice"
  * ({ kind: ok|warn|error, text }).
@@ -615,7 +626,7 @@ class GameServer extends EventEmitter {
     delete env.MINECORD_TOKEN;
     const token = this.token();
     if (token) env.MINECORD_TOKEN = token;
-    this.server.start({ java: javaPath, args: this.arguments(), cwd: this.store.serverDir, env });
+    this.server.start({ java: javaPath, args: [...storeFlags(), ...this.arguments()], cwd: this.store.serverDir, env });
     this.turns.touch();
     this.turns.watch();
   }

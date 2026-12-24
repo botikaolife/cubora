@@ -186,11 +186,6 @@ jobs:
           $data = Get-ChildItem "$env:LOCALAPPDATA/Packages/$($package.PackageFamilyName)/LocalCache" -Recurse -Filter launcher.json
           if (-not $data) { throw 'The launcher did not run as a package' }
           Write-Host "Data: $($data.FullName)"
-      - name: TEMP signatures
-        if: always()
-        shell: pwsh
-        run: |
-          Get-ChildItem dist/win-unpacked,$env:LOCALAPPDATA/Packages/CuboraTest*,$env:TEMP,$env:APPDATA/*ubora*,$env:APPDATA/minecord* -Recurse -Include *.exe,*.dll,*.node -ErrorAction SilentlyContinue | ForEach-Object { $g = Get-AuthenticodeSignature $_.FullName; "$($g.Status) | $($g.SignerCertificate.Subject -replace ',.*') | $($_.FullName)" } | Sort-Object
       - uses: actions/upload-artifact@v4
         if: always()
         with:
