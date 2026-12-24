@@ -24,6 +24,8 @@ There is no signed version yet.
 
 [Features](#what-is-in-it) · [Guide](docs/LAUNCHER.md) · [Report a problem](https://github.com/botikaolife/cubora/issues) · [Help build it](#help-build-it)
 
+Follow Cubora: [Discord](https://discord.gg/YEbB3juR5r) · [YouTube](https://www.youtube.com/@getcubora) · [TikTok](https://www.tiktok.com/@getcubora) · [Instagram](https://www.instagram.com/getcubora/)
+
 </div>
 
 ![The hub village that Cubora builds: houses with market stalls around a big oak](docs/images/hub-village.jpg)
