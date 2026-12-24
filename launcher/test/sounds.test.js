@@ -94,3 +94,13 @@ test('the list of sounds is complete and has nothing twice', () => {
     for (const event of sound.events) assert.match(event, /^[a-z0-9_.]+$/);
   }
 });
+
+test('typing /sounds record in the game asks for the recording page, and chat can not', () => {
+  const { Server } = require('../src/main/core/server');
+  const server = new Server();
+  const asked = [];
+  server.on('record', (id) => asked.push(id));
+  server.handle('[12:00:00 INFO]: [Cubora] Cubora sounds record: Alex entity.pig');
+  server.handle('[12:00:01 INFO]: <Alex> [Cubora] Cubora sounds record: Alex entity.cow');
+  assert.deepEqual(asked, ['entity.pig']);
+});

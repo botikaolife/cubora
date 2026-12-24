@@ -22,10 +22,12 @@ public enum WorldKind {
     MANHUNT("Manhunt", "Kill the dragon while the others hunt you", "pillager", "COMPASS", "manhunt", false, true,
             Set.of("homes", "warps", "tpa", "rtp", "economy", "trade", "kits", "claims", "protection", "rewards", "achievements"), Map.of("pvp", "on", "keep-inventory", "off")),
     FACTIONS("Factions", "Groups claim land and fight over it", "iron_golem", "IRON_SWORD", "factions", false, true,
-            Set.of("claims"), Map.of("pvp", "on"));
+            Set.of("claims"), Map.of("pvp", "on")),
+    ONEBLOCK("One Block", "One block in the sky that comes back when you break it", "turtle", "GRASS_BLOCK", "oneblock", false, false,
+            Set.of("claims", "protection", "rtp"), Map.of());
 
     /** Modules that make a mode of their own: in a new world only the one its kind needs is on. */
-    static final Set<String> MODES = Set.of("hearts", "hardcore", "factions", "roleplay", "twists");
+    static final Set<String> MODES = Set.of("hearts", "hardcore", "factions", "roleplay", "twists", "oneblock");
     /** Where items are free these would turn them into money, or carry them into another world. */
     static final Set<String> NOT_WITH_FREE_ITEMS = Set.of("shop", "chestshops", "auction", "banknotes", "backpacks", "crates", "hearts", "hardcore");
 

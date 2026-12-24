@@ -156,6 +156,7 @@ class GameServer extends EventEmitter {
       this.changed();
     });
     this.server.on('players', () => this.changed());
+    this.server.on('record', (id) => this.emit('record', id));
     this.botOnline = false; // the running plugin has said that its bot is in a Discord server
     this.server.on('line', (line) => {
       if (!this.botOnline && BOT_ONLINE.test(line)) {

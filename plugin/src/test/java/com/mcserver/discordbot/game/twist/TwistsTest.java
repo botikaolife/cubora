@@ -49,7 +49,7 @@ class TwistsTest {
         assertEquals("tiny,swap", Twists.toggle("tiny", "swap"));
         assertEquals("off", Twists.toggle("tiny", "tiny"));
         assertEquals("swap", Twists.toggle("random", "swap"));
-        assertEquals("Tiny players, Swapped places", Twists.label("tiny,swap"));
+        assertEquals("Tiny players, Death swap", Twists.label("tiny,swap"));
     }
 
     @Test
@@ -80,12 +80,24 @@ class TwistsTest {
     }
 
     @Test
-    void gravityGrowsAndStartsAgain() {
-        assertEquals(0.3, GravityTwist.strength(0));
-        assertEquals(0.3, GravityTwist.strength(59));
-        assertEquals(0.5, GravityTwist.strength(60));
-        assertEquals(4, GravityTwist.strength(7 * 60));
-        assertEquals(0.3, GravityTwist.strength(8 * 60));
+    void twistsThatAreGoneAreLeftOut() {
+        assertEquals("tiny", Twists.read("tiny,gravity"));
+        assertEquals("off", Twists.read("mixed-mobs"));
+        assertNull(Twists.read("gravity,nothing"));
+    }
+
+    @Test
+    void aSentenceNamesABlock() {
+        assertEquals(Material.OAK_LOG, SayTwist.named("no more oak log!"));
+        assertEquals(Material.STONE, SayTwist.named("Stone"));
+        assertNull(SayTwist.named("hello there, air"));
+    }
+
+    @Test
+    void growingHasALimit() {
+        assertEquals(0, GrowTwist.extra(19));
+        assertEquals(0.25, GrowTwist.extra(20));
+        assertEquals(3, GrowTwist.extra(100_000));
     }
 
     @Test

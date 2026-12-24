@@ -170,18 +170,23 @@ public final class SoundsModule implements Listener, CommandExecutor, TabComplet
             SoundPack now = pack;
             if (now == null) Msg.info(sender, "There are no recorded sounds yet. Record them in the Cubora launcher, on its Sounds page.");
             else Msg.info(sender, "Players get your sounds when they join (" + now.kilobytes() + " KB). /sounds reload sends a changed pack.");
+        } else if (args[0].equalsIgnoreCase("record") && sender instanceof Player p) {
+            // The launcher reads this line and opens its recording page. It only takes plain ids.
+            String sound = args.length > 1 && args[1].matches("[a-z0-9_.-]{1,40}") ? args[1] : "";
+            plugin.getLogger().info("Cubora sounds record: " + p.getName() + " " + sound);
+            Msg.info(sender, "The recording window opens on the computer whose Cubora launcher runs this server. Somewhere else nothing opens.");
         } else if (args[0].equalsIgnoreCase("reload")) {
             // The launcher reads these two lines, so they stay as they are in every language.
             load(problem -> sender.sendMessage(problem == null ? "Cubora sounds done: " + (pack == null ? "none" : pack.kilobytes() + " KB") : "Cubora sounds failed: " + problem));
         } else {
-            Msg.info(sender, "Usage: /sounds [reload]");
+            Msg.info(sender, "Usage: /sounds [record|reload]");
         }
         return true;
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
-        return args.length == 1 && sender.hasPermission(MANAGE) && "reload".startsWith(args[0].toLowerCase(java.util.Locale.ROOT)) ? List.of("reload") : List.of();
+        return args.length == 1 && sender.hasPermission(MANAGE) ? List.of("record", "reload").stream().filter(s -> s.startsWith(args[0].toLowerCase(java.util.Locale.ROOT))).toList() : List.of();
     }
 
     // ---- Paper has this in the server, but not in its API

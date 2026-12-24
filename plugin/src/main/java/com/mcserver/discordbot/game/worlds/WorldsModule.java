@@ -378,6 +378,18 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
         return out;
     }
 
+    /** Whether this is a world made for Chaos Modes. */
+    public boolean chaos(String id) {
+        WorldBook.Entry e = running ? book.get(id) : null;
+        return e != null && !e.removed() && e.kind() == WorldKind.FUN;
+    }
+
+    /** The open One Block worlds. */
+    public List<Ground> oneBlock() {
+        if (!running) return List.of();
+        return book.open().stream().filter(e -> e.kind() == WorldKind.ONEBLOCK && !book.offIn(e, "oneblock")).map(WorldsModule::ground).toList();
+    }
+
     /** What was chosen for the twists of a world; "off" for a world that is not there. */
     public String choice(String id) {
         WorldBook.Entry e = book.get(id);
@@ -482,7 +494,8 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
 
     /** @param seed for a world that is made now; null for one by chance */
     private boolean load(WorldBook.Entry e, Long seed) {
-        World over = world(e.world(), World.Environment.NORMAL, e.kind() == WorldKind.CREATIVE, seed);
+        World over = e.kind() == WorldKind.ONEBLOCK && Bukkit.getWorld(e.world()) == null ? ModeWorlds.empty(e.world())
+                : world(e.world(), World.Environment.NORMAL, e.kind() == WorldKind.CREATIVE, seed);
         if (over == null) return false;
         if (!e.kind().dimensions) return true;
         return world(e.worlds().get(1), World.Environment.NETHER, false, over.getSeed()) != null

@@ -169,10 +169,23 @@ function twistPanel(world, set) {
     if (on) list.push(id);
     set('twist', list.join(',') || 'off');
   };
-  return h('div.panel.lines', h('h2', `Funny twists in ${world.name}`),
+  const line = (one) => tickLine(`twist-${one.id}`, one.name, one.text, picked.includes(one.id), (e) => tick(one.id, e.target.checked));
+  // A variant, such as tiny legs, is one tick under its mode and changes it.
+  const mode = (one) => {
+    const variant = offered.find((other) => other.of === one.id);
+    if (!variant) return line(one);
+    const legs = picked.includes(variant.id);
+    return [
+      tickLine(`twist-${one.id}`, one.name, one.text, legs || picked.includes(one.id), (e) => tick(legs ? variant.id : one.id, e.target.checked)),
+      (legs || picked.includes(one.id)) && h('div.variant', tickLine(`twist-${variant.id}`, variant.name, variant.text, legs, (e) => tick(e.target.checked ? variant.id : one.id, true))),
+    ];
+  };
+  return h('div.panel.lines', h('h2', `Chaos Modes in ${world.name}`),
     h('p.help', 'Something is different in this world. Tick as many as you like.'),
-    tickLine('twist-random', 'Surprise us', 'A new twist by chance every 20 minutes.', rule.value === 'random', (e) => set('twist', e.target.checked ? 'random' : 'off')),
-    offered.map((one) => tickLine(`twist-${one.id}`, one.name, one.text, picked.includes(one.id), (e) => tick(one.id, e.target.checked))),
+    tickLine('twist-random', 'Surprise us', 'A new mode by chance every 20 minutes.', rule.value === 'random', (e) => set('twist', e.target.checked ? 'random' : 'off')),
+    offered.filter((one) => !one.of && !one.apart).map(mode),
+    h('h3', 'Sounds'),
+    offered.filter((one) => one.apart).map(line),
     soundsButton());
 }
 

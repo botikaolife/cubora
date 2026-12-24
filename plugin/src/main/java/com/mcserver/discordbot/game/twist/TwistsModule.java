@@ -21,7 +21,10 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -282,9 +285,89 @@ public final class TwistsModule implements Listener, CommandExecutor, TabComplet
             List<MenuManager.Entry> out = new ArrayList<>();
             out.add(entry(p, world, Twists.OFF, "BARRIER", "Everything is as usual.", choice));
             out.add(entry(p, world, Twists.RANDOM, "ENDER_EYE", "A new twist is drawn from time to time.", choice));
-            for (Twist.Info t : Twists.here()) out.add(entry(p, world, t.id(), t.icon(), t.about(), choice));
+            for (Twist.Info t : Twists.here()) {
+                if (t == SizeTwist.TINY_REAL) continue; // chosen on the tiny players
+                out.add(t == SizeTwist.TINY ? tiny(p, world, choice) : entry(p, world, t.id(), t.icon(), t.about(), choice));
+            }
             return out;
         }));
+    }
+
+    /** One entry for both kinds of tiny: a left click ticks it, a right click changes the legs. */
+    private MenuManager.Entry tiny(Player p, String world, String now) {
+        boolean legs = Twists.picked(now).contains(SizeTwist.TINY_REAL.id());
+        Twist.Info shown = legs ? SizeTwist.TINY_REAL : SizeTwist.TINY;
+        MenuManager.Entry plain = entry(p, world, shown.id(), shown.icon(), shown.about(), now);
+        ItemStack item = plain.item().clone();
+        ItemMeta meta = item.getItemMeta();
+        List<net.kyori.adventure.text.Component> lore = new ArrayList<>(meta.hasLore() ? meta.lore() : List.of());
+        lore.add(text(p, legs ? "§7Right-click: usual legs" : "§7Right-click: tiny legs"));
+        meta.lore(lore);
+        item.setItemMeta(meta);
+        return new MenuManager.Entry(item, click -> {
+            if (!click.isRightClick()) {
+                plain.onClick().accept(click);
+                return;
+            }
+            if (!p.hasPermission(ADMIN)) {
+                Msg.err(p, "You don't have permission.");
+                return;
+            }
+            String other = legs ? SizeTwist.TINY.id() : SizeTwist.TINY_REAL.id();
+            String current = worlds.choice(world);
+            if (!Twists.picked(current).contains(other)) worlds.twist(p, world, Twists.toggle(current, other));
+            menu(p, world);
+        });
+    }
+
+    // ---- choosing on the way in
+
+    /** Whoever comes into an empty Chaos Modes world is asked what to play there. */
+    private void offer(Player p) {
+        String world = worlds.at(p);
+        if (!mayPick(p, world)) return;
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (clock != null && p.isOnline() && world.equals(worlds.at(p)) && mayPick(p, world)) picker(p, world);
+        }, 40);
+    }
+
+    private boolean mayPick(Player p, String world) {
+        if (!settings.getBoolean("twists.pick-on-join") || !p.hasPermission(USE) || !worlds.chaos(world)) return false;
+        return Bukkit.getOnlinePlayers().stream().noneMatch(other -> other != p && world.equals(worlds.at(other)));
+    }
+
+    private void picker(Player p, String world) {
+        MenuManager.open(p, MenuManager.paged("What do you want to play?", () -> {
+            List<MenuManager.Entry> out = new ArrayList<>();
+            out.add(choose(p, world, Twists.RANDOM, "ENDER_EYE", "Surprise me: a new mode from time to time."));
+            for (Twist.Info t : Twists.here()) if (t != VoicesTwist.INFO) out.add(choose(p, world, t.id(), t.icon(), t.about()));
+            return out;
+        }));
+    }
+
+    private MenuManager.Entry choose(Player p, String world, String id, String icon, String about) {
+        Material m = Material.matchMaterial(icon);
+        List<String> lore = new ArrayList<>(LoreWrap.wrap("§7" + about, WRAP));
+        lore.add("§eClick to play");
+        return new MenuManager.Entry(Items.make(m == null || !m.isItem() ? Material.PAPER : m, 1, "§d" + Twists.label(id), lore), click -> {
+            MenuManager.close(p);
+            // Asked again here: somebody may have come in while the menu was open.
+            if (!p.hasPermission(ADMIN) && !mayPick(p, world)) {
+                Msg.err(p, "Somebody else is playing here now.");
+                return;
+            }
+            worlds.twist(p, world, id);
+        });
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onArrive(PlayerChangedWorldEvent e) {
+        offer(e.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onJoin(PlayerJoinEvent e) {
+        offer(e.getPlayer());
     }
 
     private MenuManager.Entry entry(Player p, String world, String id, String icon, String about, String now) {

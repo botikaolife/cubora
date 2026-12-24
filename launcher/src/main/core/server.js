@@ -9,6 +9,8 @@ const KEPT_LINES = 3000;
 const STUCK_AFTER_MS = 90_000;
 const NAME = '[A-Za-z0-9_.]{1,20}';
 const INFO = /^\[[\d:]+ INFO\]: (.*)$/;
+/* Cubora says that somebody wants to record a sound. From the start of the line, so that chat can't ask. */
+const RECORD = /^\[Cubora\] Cubora sounds record: \w{1,16} ([a-z0-9_.-]*)$/;
 const JOINED = new RegExp(`^(${NAME})\\[/[^\\]]+\\] logged in with entity id `);
 const LEFT = new RegExp(`^(${NAME}) lost connection: `);
 
@@ -105,6 +107,8 @@ class Server extends EventEmitter {
       this.expected = true; // /stop typed in the game, on Discord or here
       this.setState('stopping');
     }
+    const record = RECORD.exec(text);
+    if (record) this.emit('record', record[1]);
     let match = JOINED.exec(text);
     if (match) {
       this.players.set(match[1], { name: match[1], since: Date.now() });

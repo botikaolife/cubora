@@ -41,7 +41,7 @@ enum WorldRule {
     boolean fits(WorldKind kind) {
         return switch (this) {
             case ISLANDS -> kind == WorldKind.SKYBLOCK;
-            case SPAWN_PROTECTION -> kind != WorldKind.SKYBLOCK && kind != WorldKind.PLOTS && kind != WorldKind.MANHUNT;
+            case SPAWN_PROTECTION -> kind != WorldKind.SKYBLOCK && kind != WorldKind.PLOTS && kind != WorldKind.MANHUNT && kind != WorldKind.ONEBLOCK;
             default -> true;
         };
     }

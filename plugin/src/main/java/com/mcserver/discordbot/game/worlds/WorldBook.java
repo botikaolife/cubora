@@ -28,9 +28,9 @@ final class WorldBook {
 
     /** Features that can differ from world to world. All others are for the whole server. */
     static final List<String> FEATURES = List.of("homes", "warps", "tpa", "rtp", "economy", "trade", "kits", "claims", "protection", "blocklog", "rewards", "banknotes", "shop",
-            "chestshops", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks", "workstations", "panel", "combatlog", "hearts", "hardcore", "factions", "roleplay", "twists", "sheep");
+            "chestshops", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks", "workstations", "panel", "combatlog", "hearts", "hardcore", "factions", "roleplay", "twists", "sheep", "oneblock");
 
-    private static final Set<String> LOBBY_OFF = Set.of("rtp", "trade", "kits", "rewards", "quests", "claims", "banknotes", "shop", "chestshops", "jobs", "crates", "backpacks", "workstations", "combatlog", "hearts", "hardcore", "factions");
+    private static final Set<String> LOBBY_OFF = Set.of("rtp", "trade", "kits", "rewards", "quests", "claims", "banknotes", "shop", "chestshops", "jobs", "crates", "backpacks", "workstations", "combatlog", "hearts", "hardcore", "factions", "oneblock");
 
     /** @param world the overworld's name on the server */
     record Entry(String id, String name, WorldKind kind, String world, boolean removed) {

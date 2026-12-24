@@ -6,6 +6,10 @@
 - Discord server: headings look like `-= SUPPORT =-`; the chat category is **Social** with an **announcements** channel that only the owner and admins write in; voice rooms are **Voice I, II, III**; there is no screenshots or coordinates channel any more. A server built before keeps its channels where they are.
 - The bot's question after joining now points to the launcher.
 - Tickets and their buttons look clearer, and building again puts the ticket buttons back if the channel has none.
+- "Funny twists" are now **Chaos Modes**, with new ones: only one letter, say it and it's gone, the lava rises, grow as you mine. Swapped places is now Death swap with points. Whoever comes into an empty Chaos Modes world is asked what to play. Tiny players is one mode with a choice of legs.
+- Removed: rising gravity, exploding mobs, surprise in the block, big and small mobs.
+- New world kind **One Block** (module `oneblock`).
+- Own sounds: choose the microphone, hear the sound in the game first, and `/sounds record` brings up the launcher's recording page on the host's computer.
 
 ### Added
 - **On-screen panel:** a small panel at the side of the screen under the name Cubora. You choose what is on it: name, rank, money, world, players online, ping. `/panel` hides it for one player.

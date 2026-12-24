@@ -107,6 +107,7 @@ Lifesteal, hardcore lives or factions in your survival world.
 | Factions | Groups fight over land and power: /faction. | `factions` |
 | Creative plots | A world where everyone builds on their own plot: /plot. | `plots` |
 | Funny twists | Something is different in a world: tiny players, random drops and more: /twist. | `twists` |
+| One Block | Start on a single block in the sky that comes back each time you break it. | `oneblock` |
 | Manhunt | One runs, the others hunt: /manhunt. | `manhunt` |
 | Skyblock | A world where every team grows its own island: /island. | `islands` |
 | Prison mines | Mines that refill, and ranks to climb: /mine. | `mines` |

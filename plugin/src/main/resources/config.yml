@@ -432,6 +432,8 @@ gameplay:
     enabled: false             # /twist: something is different in a world, such as tiny players. Needs worlds; /worlds create fun switches it on
   manhunt:
     enabled: false             # /manhunt: runners against hunters. Needs worlds; /worlds create manhunt switches it on
+  oneblock:
+    enabled: false             # a world with one block that comes back. Needs worlds; /worlds create oneblock switches it on
   sheep:
     enabled: false             # /sheep: hide among the sheep, a seeker looks for the players
   troll:
