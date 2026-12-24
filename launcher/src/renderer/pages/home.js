@@ -88,26 +88,20 @@ function statsPanel() {
     stat('Processor', processor === null || processor === undefined ? '…' : `${processor}%`, 'of this computer'));
 }
 
-/** Off until wanted. The wallpaper buttons only show when Wallpaper Engine or Lively is on this computer. */
+/** Off until wanted. */
 function widgetPanel() {
   const info = app.values.widget;
   if (!info) return null;
-  const change = (event, ...args) => act(event, async () => {
-    app.values.widget = await call(...args);
+  const change = (changes) => act(null, async () => {
+    app.values.widget = await call('setWidget', changes);
     render();
     return true;
   });
   return h('div.panel', { id: 'widget' },
-    h('label.line', h('span', h('strong', 'Desktop widget'), h('span.help.block', 'A small window with the server, players, memory and address. Drag it where you like.')),
-      toggle({ id: 'widget-on', checked: info.on, label: 'Desktop widget', onchange: (e) => change(null, 'setWidget', { on: e.target.checked }) })),
+    h('label.line', h('span', h('strong', 'Desktop widget'), h('span.help.block', 'A small window with the server, players, memory and address. It stays on your desktop, also above Wallpaper Engine, Lively and other live wallpapers. Drag it where you like.')),
+      toggle({ id: 'widget-on', checked: info.on, label: 'Desktop widget', onchange: (e) => change({ on: e.target.checked }) })),
     info.on && h('label.line', h('span', 'Keep it above other windows'),
-      toggle({ id: 'widget-top', checked: info.onTop, label: 'Keep the widget above other windows', onchange: (e) => change(null, 'setWidget', { onTop: e.target.checked }) })),
-    info.programs.map((program) => h('div.line', h('span', program.name, h('span.help.block', program.added
-      ? `Choose “Cubora widget” in ${program.name}. If it is not in the list, close ${program.name} completely and open it again.`
-      : `A wallpaper with the widget on it. It takes the place of your wallpaper while you choose it.`)),
-    h('button.small', { id: `wallpaper-${program.id}`, onclick: async (event) => {
-      if (await change(event, program.added ? 'removeWallpaper' : 'addWallpaper', program.id) && !program.added) notice('ok', `Added to ${program.name}.`);
-    } }, program.added ? 'Remove wallpaper' : 'Add wallpaper'))));
+      toggle({ id: 'widget-top', checked: info.onTop, label: 'Keep the widget above other windows', onchange: (e) => change({ onTop: e.target.checked }) })));
 }
 
 async function readWidget() {
