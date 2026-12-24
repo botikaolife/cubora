@@ -243,7 +243,7 @@ Cubora is an open-source **all-in-one Minecraft server platform and Discord bot*
 
 ## Follow-up: own sounds
 
-**Status:** IMPLEMENTED IN SOURCE (2026-12-24). A Sounds page in the launcher and the module `sounds`, see [SOUNDS.md](SOUNDS.md). No migration. The whole way from a recording to the download was tried on Linux with a stand-in for the microphone and a test player on Paper 1.21.11; the download also on 1.20.1, 1.20.4 and 26.4.1. Not tried with a real Minecraft game, a real microphone, on Windows or macOS, or through playit.gg.
+**Status:** IMPLEMENTED IN SOURCE (2026-12-24). A Sounds page in the launcher and the module `sounds`, see [SOUNDS.md](SOUNDS.md). No migration. The whole way from a recording to the download was tried on Linux with a stand-in for the microphone and a test player on Paper 1.21.11; the download also on 1.20.1, 1.20.4 and 26.4.1. The installer trial also keeps a recording and downloads the pack on Windows. Not tried with a real Minecraft game, a real microphone, on macOS, or through playit.gg.
 
 ## Follow-up: the same settings everywhere
 
