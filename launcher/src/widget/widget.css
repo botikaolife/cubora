@@ -17,8 +17,3 @@ button { -webkit-app-region: no-drag; font: inherit; color: inherit; background:
 #address-line { display: flex; align-items: center; gap: 8px; }
 code { font-family: "Cascadia Mono", Consolas, Menlo, "Ubuntu Mono", monospace; user-select: text; }
 #show { margin-top: auto; align-self: start; }
-
-/* As a wallpaper: the same card in the corner, above the taskbar. */
-.wallpaper { background: linear-gradient(160deg, #1d2a20, #14181a 55%, #101315); display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 3vw 8vh 0; }
-.wallpaper #card { height: auto; width: 300px; background: #14181ae6; border-radius: 10px; zoom: 1.25; }
-.wallpaper .window-only { display: none; }

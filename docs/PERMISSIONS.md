@@ -102,7 +102,7 @@ to everyone, whatever they may do.
 |---|---|---|
 | `cubora.*` | Everything Cubora offers |  |
 | `cubora.activity` | Use /activity to read a player's activity log | `/activity` |
-| `cubora.admin` | /cubora <reload/check/report> | `/cubora` `/integrations` |
+| `cubora.admin` | /cubora <reload/check/report> | `/integrations` |
 | `cubora.adminutils.anvil` | Use /anvil | `/anvil` |
 | `cubora.adminutils.enderchest` | Use /enderchest | `/enderchest` |
 | `cubora.adminutils.enderchest.others` | Use /enderchest on other players |  |

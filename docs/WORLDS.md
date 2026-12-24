@@ -16,7 +16,7 @@ The server pauses for 5 to 20 seconds while a world is made, and its log may say
 |---|---|---|
 | `survival` | An ordinary world with its own Nether and End | |
 | `lifesteal` | Survival where a kill takes a heart (module `hearts`) | claims, backpacks |
-| `hardcore` | Survival with a few lives (module `hardcore`); not together with `lifesteal` | homes, random teleport, money, backpacks |
+| `hardcore` | Survival with a few lives (module `hardcore`); never in the same world as `lifesteal` | homes, random teleport, money, backpacks |
 | `creative` | Flat land where everyone builds in creative mode | money, claims, achievements |
 | `plots` | Creative building on plots (module `plots`), once per server | money, claims, achievements |
 | `skyblock` | An island for each team (module `islands`), once per server | money, claims, random teleport, backpacks |

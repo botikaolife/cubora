@@ -59,6 +59,8 @@ textarea { resize: vertical; }
 .switch::after { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 14px; border-radius: 2px; background: var(--muted); transition: translate .15s; }
 .switch:checked { background: var(--grass-deep); border-color: var(--grass); }
 .switch:checked::after { background: var(--grass); translate: 18px; }
+.switch:indeterminate { border-color: var(--grass); }
+.switch:indeterminate::after { background: var(--grass); translate: 9px; }
 .switch:disabled { opacity: .4; cursor: default; }
 
 /* layout */
