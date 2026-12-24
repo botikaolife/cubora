@@ -15,6 +15,11 @@
 - Launcher: a new server starts as **plain Minecraft** instead of a server style. In the setup you add groups of features, or single ones. The same groups are on the Features page.
 
 ### Added
+- **Troll commands** (module `troll`, off by default): `/troll <player> sound|song|lag|boom|ban|spin|chickens` for operators, with a menu. Nothing is damaged, given or taken, each prank has its own switch, and every use is in the audit log.
+- **Set the starter kit in the game:** carry what new players should get and type `/kit set starter`. `/kit add`, `remove`, `show` and `join` work from the console too.
+- `/sky` sets day, night or the weather, with a menu, for operators.
+- Command suggestions no longer list every command a second time as `minecord:...`.
+- A short guide to [shaders](docs/SHADERS.md), which each player installs for themselves.
 - A linked player's Discord rank shows in Minecraft: its name and colour above the head, in the TAB list and in chat (`ranksync.name-tags`).
 - Linked OPs get a real Administrator role on Discord and lose it with their OP (`ranksync.op-admin`, only while `online-mode` is on).
 - A drawn welcome picture with the member's avatar and name, in several styles or on your own background (`/welcome action:picture`).

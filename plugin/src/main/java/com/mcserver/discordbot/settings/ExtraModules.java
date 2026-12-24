@@ -2,11 +2,11 @@ package com.mcserver.discordbot.settings;
 
 import java.util.List;
 
-/** Permission groups, chest shops, worlds, the hub, twists and Manhunt: modules on top of the finished roadmap phases. All ship switched off. */
+/** Permission groups, chest shops, worlds, the hub, twists, Manhunt and trolls: modules on top of the finished roadmap phases. All ship switched off. */
 public final class ExtraModules {
 
     /** Ids in registration order. */
-    public static final List<String> IDS = List.of("groups", "chestshops", "worlds", "hub", "twists", "manhunt");
+    public static final List<String> IDS = List.of("groups", "chestshops", "worlds", "hub", "twists", "manhunt", "troll");
 
     private ExtraModules() { }
 
@@ -50,6 +50,17 @@ public final class ExtraModules {
         bool(r, "manhunt.announce", true, "Everyone hears when somebody wants to play.");
         bool(r, "manhunt.keep-maps", false, "Keeps the map of a round on the disk when the next one gets a new map. Otherwise it is deleted.");
         r.requires("manhunt", "worlds");
+
+        module(r, "troll", "Troll commands", "Harmless pranks for staff: scary sounds, songs, fake lag, chicken rain and more: /troll.");
+        bool(r, "troll.sound", true, "A scary sound behind somebody's back.");
+        bool(r, "troll.song", true, "A short tune only they hear.");
+        bool(r, "troll.lag", true, "Fake lag: now and then they are put back where they just were.");
+        bool(r, "troll.boom", true, "An explosion that only they see and hear. Nothing is damaged.");
+        bool(r, "troll.ban", true, "A fake ban message, followed by \"just kidding\".");
+        bool(r, "troll.spin", true, "Their view spins round for a moment.");
+        bool(r, "troll.chickens", true, "Baby chickens rain on them and vanish again.");
+        integer(r, "troll.lag-seconds", 10, 2, 60, "How long fake lag lasts.");
+        integer(r, "troll.cooldown-seconds", 10, 0, 3600, "Seconds before the same player can be pranked again.");
     }
 
     private static void module(ModuleRegistry r, String id, String name, String description) {

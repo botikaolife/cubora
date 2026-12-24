@@ -10,6 +10,7 @@
 'set' is reserved. Pick another warp name.
 '{1}' isn't an item, so the icon was not changed.
 (fee {1})
+(given to new players)
 (keep your {1}-day streak)
 (next at {1})
 (none found).
@@ -143,6 +144,7 @@ A banknote must be between {1} and {2}.
 A bounty must be at least {1}.
 A character name has 3 to 24 letters; spaces, ' and - may be inside it.
 A flood is {1} new players in {2} seconds. Then {3} /joinguard lock [time] | unlock
+A kit holds at most {1} stacks, you carry {2}.
 A Manhunt is running, so you are watching. /manhunt join makes you a hunter.
 a member.
 A menu can't have that name.
@@ -170,6 +172,7 @@ Age: §f{1}
 All clans
 All games
 All its members are in other clans now.
+All pranks stopped.
 All rewards of {1} removed.
 Allies: §b{1}
 allow
@@ -263,6 +266,7 @@ Cancel trade
 Cancel your teleport request or pending teleport
 Cancelled your bounty on {1}; {2} refunded.
 Cannot be applied
+Carry what the kit should hold, then type this again.
 Cashed a banknote for {1}. Balance: {2}.
 Challenge a player to a duel in a free arena
 Change game mode
@@ -310,6 +314,7 @@ Click for more
 Click names above to choose who runs.
 Click to accept
 Click to change
+Click to choose a prank
 Click to join
 Click to play
 Click to put it in your chat box
@@ -317,6 +322,7 @@ Click to put something here
 Click to remove your money offer
 Click to see its members
 Click to see them in chat
+Click to set it
 Click to take it back
 Click to teleport
 Click to type this command
@@ -513,6 +519,7 @@ Friends ({1} of {2})
 From a template
 From nothing: you type what starts it
 From the console use /hearts set <player> <amount>.
+From the console use /kit add <name> <item> [amount].
 From the console use /lives set <player> <amount>.
 From the console: /clan top, info <clan> or admin.
 From the console: /faction list, info <faction> or admin.
@@ -528,6 +535,7 @@ Giant players
 Give a time from 5s to 1h, for example 5m.
 Give minutes from 1 to 10080, or 0 for no timer.
 Give up the chunk you stand in
+Give {1} a moment: {2} s.
 Go to another world of this server; staff make worlds and choose what works in each
 Go to the hub first: /hub
 Go to the hub, where figures take you to the game modes; staff build it here
@@ -540,6 +548,7 @@ Guided setup: choose which Minecraft features this server uses
 Hand the clan over first (/clan leader <member>), or end it with /clan disband.
 Hand the faction over first (/faction leader <player>), or end it with /faction disband.
 Handled by: §f{1}
+Harmless pranks for staff: sounds, songs, fake lag, chickens and more
 Has not answered yet
 Heart
 Help
@@ -613,6 +622,7 @@ Join {1}
 Jump from block to block. New ones appear by themselves. How far can you get?
 jump.
 jumps.
+Just kidding! Nobody banned you.
 Keep new players out for a while, for example during a bot attack
 Kept as a template. Use it with /{1} template {2} <new name>.
 Kept when the module is switched off. Never deleted.
@@ -623,6 +633,8 @@ Kick from the clan
 Kill the dragon and stay alive
 Kill the dragon while the others hunt you
 Kills: §f{1} §8| §7Deaths: §f{2} §8| §7K/D: §f{3}
+Kit names may use letters, numbers, - and _ (1 to 24 characters).
+Kit {1}{2}:
 Kits
 Kits are turned off on this server.
 kits.yml
@@ -758,6 +770,7 @@ No home called '{1}'.
 No home called '{1}'. Yours: {2}.
 No hunter is left.
 No jobs are set up on this server.
+No kit called '{1}'.
 No kit called '{1}'. Use /kits to see yours.
 No mine is called {1}.
 No mine is called {1}. See /mine list.
@@ -768,6 +781,7 @@ No open reports.
 No open signals.
 No other money plugin is running behind Vault.
 No pending request from {1}.
+No player called '{1}' is online.
 No player called {1} has been here.
 No plugin has announced this permission, so check the spelling.
 No profile is applied, or the last one was undone.
@@ -826,6 +840,7 @@ Not in the hub, plot or island world.
 Not in this world. What waits for you stays safe.
 not loaded
 Not now: {1}.
+Not right now.
 Not saved: {1}.
 not seen yet
 Note: {1}
@@ -1001,6 +1016,7 @@ plots
 Plots are still loading; try again in a moment.
 Plots need a world, once: /plot admin createworld.
 Points at the nearest runner
+Pranked {1}: {2}.
 Prefix "{1}", suffix "{2}"
 Preset: {1}
 Prestige is turned off on this server.
@@ -1129,6 +1145,7 @@ Set a home at your location
 Set both corners first, at most {1} blocks apart in total.
 Set or remove a nickname
 Set the server spawn to your location
+Set the time of day or the weather, with a menu
 Set up: /group create <name> [weight] | delete <group> | set <group> weight|prefix|suffix|everyone <value> | parent <group> add|remove <other group>
 Set walking or flying speed (1-10)
 Settings in config.yml
@@ -1188,6 +1205,8 @@ Someone left the line, so {1} waits for more players.
 Something did not work. Staff can see why.
 Something is in the way above you, at {1} {2} {3}. It needs {4}x{5} blocks of air from 10 blocks above you.
 Something stopped the way back. Join again to try once more.
+Songs: ode, twinkle, birthday
+Sounds: {1}
 Spawn protection is turned off on this server.
 Speed must be a whole number from 1 to {1}.
 staff get a signal.
@@ -1232,6 +1251,7 @@ Still missing: {1}.
 Stop or start receiving private messages
 Stop §f{1}
 Stopped the match. Everyone got their things back.
+Stopped.
 Surprise in the block
 Survival
 Survival where every kill takes a heart
@@ -1320,6 +1340,7 @@ that player
 That player must be online to receive money.
 That player went offline.
 That plot changed meanwhile. Try again.
+That prank is switched off ({1}).
 That report has no place in a loaded world.
 That reward is already there. For more, remove it with clear and set a higher amount.
 That trade can't start right now.
@@ -1543,8 +1564,10 @@ This server has no island challenges.
 This server has no local chat (chat.local-radius is 0).
 This server has no mine ranks (gameplay.mines.ladder is empty).
 This shop is closed.
+This world has no day or weather. Name another one: /sky {1} <world>
 This world has no Nether and no End.
 This world no longer exists
+Time and weather
 Tiny players
 To ask the staff for it: §f/mydata delete confirm
 To show it in chat, put {{1}} in the chat format: /settings set chat.format <format>.
@@ -1563,6 +1586,8 @@ Trade request denied.
 Trade request sent to {1}.
 Trade with {1} complete.
 Trading is turned off on this server.
+Troll whom?
+Troll {1}
 trust
 Try it
 Turn Cubora features on or off and change their numbers
@@ -1680,6 +1705,9 @@ Usage: /jobs [list | join <job> | leave <job> | stats | top <job>]
 Usage: /jobs top <job>
 Usage: /jobs {1} <job>
 Usage: /kick <player> [reason...]
+Usage: /kit add <name> <item> [amount, at most one stack]
+Usage: /kit join <name> <on|off>  (give it to new players)
+Usage: /kit remove <name> <item>
 Usage: /kitreset <player> <kit|all>
 Usage: /mail send <player> <text>
 Usage: /mail send <player> <text> | /mail read | /mail clear
@@ -1718,6 +1746,7 @@ Usage: /roll [dice], like d20 or 2d6. Up to 20 dice with 1000 sides.
 Usage: /seen <player>
 Usage: /sell hand | /sell all
 Usage: /setwarp <name> [icon material]  (letters, numbers, - and _, up to 24 characters)
+Usage: /sky <day|noon|evening|night|sun|rain|thunder> [world]
 Usage: /speed <1-10> [walk|fly] [player]  (2 = normal walking, 1 = normal flying)
 Usage: /staffchat <message>
 Usage: /tempban <player> <length> [reason...]  (length: 30m, 12h, 7d, 1w)
@@ -1725,6 +1754,7 @@ Usage: /tphere <player>
 Usage: /tpto <player>
 Usage: /trade <player> | accept | deny | cancel | money <amount>
 Usage: /trade money <amount>  (0 removes your offer). In the window, the red and green buttons do the same.
+Usage: /troll <player> <sound|song|lag|boom|ban|spin|chickens|stop>
 Usage: /twist set <twist|random|off> [world]
 Usage: /unban <player>
 Usage: /unfreeze <player>
@@ -1893,6 +1923,7 @@ You can't afford {1}.
 You can't bid on your own listing.
 You can't change other players' PvP.
 You can't do that any more.
+You can't do that now.
 You can't do that right now.
 You can't do that to yourself.
 You can't give a life to {1}.
@@ -1909,6 +1940,7 @@ You can't start the parkour right now.
 You can't teleport during a fight.
 You can't teleport while you are dead.
 You can't trade with yourself.
+You can't use /sky now.
 You can't use that right now.
 You claimed this chunk ({1}{2}). /trust <player> lets friends build.
 You claimed {1} in bounties on {2}.
@@ -1942,6 +1974,7 @@ You gained a heart. You have {1}.
 You gave {1} a life. You have {2} left.
 You go back to rank {1} and rank-ups cost {2}% more. Your money and items stay. Type it again within 30 seconds to confirm.
 You got your items back from the arena.
+You have been banned from this server.
 You have new mail from {1}. Read it with /mail read.
 You have no characters. Make one with /character create <name>.
 You have no claims.
@@ -2183,6 +2216,7 @@ Your wallet cannot hold that much.
 {1} has nothing left to lose.
 {1} has played for §f{2}§7.
 {1} has the same or a higher staff level than you.
+{1} has to be left alone right now.
 {1} has to leave the clan.
 {1} has to leave the party.
 {1} has two teams. Use redspawn and bluespawn.
