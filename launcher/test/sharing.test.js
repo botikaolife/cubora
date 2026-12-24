@@ -10,6 +10,7 @@ const yazl = require('yazl');
 const archive = require('../src/main/core/archive');
 const setups = require('../src/main/core/setups');
 const network = require('../src/main/core/net');
+const { run, TAR } = require('../src/main/core/run');
 const { inviteCode } = require('../src/main/core/turns');
 const { Launcher } = require('../src/main/core/launcher');
 
@@ -104,7 +105,7 @@ test('a file from elsewhere is unpacked, found in its folders, and can not reach
   const folder = temporary();
   write(folder, { 'backup/server.properties': 'motd=Tar\n' });
   fs.symlinkSync('/etc', path.join(folder, 'backup', 'link'));
-  await require('../src/main/core/run').run('tar', ['-czf', path.join(folder, 'b.tar.gz'), '-C', folder, 'backup']);
+  await run(TAR, ['-czf', path.join(folder, 'b.tar.gz'), '-C', folder, 'backup']);
   const tar = await launcher.unpackServer(path.join(folder, 'b.tar.gz'));
   assert.deepEqual([tar.motd, fs.existsSync(path.join(tar.from, 'link', 'hosts'))], ['Tar', false]);
 });
