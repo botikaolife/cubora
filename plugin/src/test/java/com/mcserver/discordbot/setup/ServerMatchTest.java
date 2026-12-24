@@ -111,10 +111,10 @@ class ServerMatchTest {
     void thePreviewMarksOnlyAServerThatHasSomethingAndIsCutAtALine() {
         SetupPlanner.Existing nothing = (type, key, name) -> null;
         String fresh = SetupPlanner.preview(plan(nothing, "classic"), 3500);
-        assertTrue(fresh.contains("💬」general"));
+        assertTrue(fresh.contains("⨠「💬」general"));
         assertFalse(fresh.contains("➕"));
         String some = SetupPlanner.preview(plan(match(List.of(thing("1", Type.TEXT, "general")), MadeItems.NONE, null, true), "classic"), 3500);
-        assertTrue(some.contains("✏️ # 💬」general  (now general)"), some);
+        assertTrue(some.contains("✏️ # ⨠「💬」general  (now general)"), some);
         assertTrue(some.contains("➕"));
         String cut = SetupPlanner.preview(plan(nothing, "classic"), 200);
         assertTrue(cut.length() <= 200);

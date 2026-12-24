@@ -65,4 +65,46 @@ function change(server, key, value) {
   return `settings discord set ${server.id} ${key} ${text}`.trim();
 }
 
-module.exports = { isAll, isOne, isAnswer, answer, parseAll, parseOne, change };
+// ---- building the Discord server: the questions of /setup --------------------------------------------
+
+const SETUP = 'Cubora discord setup: ';
+const WORD = /^[a-z0-9-]{1,32}$/;
+const PARTS = ['welcome', 'rules', 'how-to-join', 'tutorial', 'tickets'];
+
+const isSetup = (text) => text.startsWith(SETUP) || isAnswer(text);
+const parseSetup = (line) => read(line, SETUP);
+
+const number = (id) => {
+  if (!/^\d{15,20}$/.test(id)) throw new UserError('Unknown Discord server or channel.');
+  return id;
+};
+
+/** The answers as the plugin reads them. What is left out stays as it was. */
+function answers(given = {}) {
+  const out = [];
+  for (const key of ['audience', 'size', 'look', 'names']) {
+    if (given[key] === undefined) continue;
+    if (!WORD.test(given[key])) throw new UserError('Unknown answer.');
+    out.push(`${key}=${given[key]}`);
+  }
+  if (given.uses) {
+    if (!given.uses.every((use) => WORD.test(use))) throw new UserError('Unknown answer.');
+    out.push(`uses=${given.uses.join(',')}`);
+  }
+  return out.join(';');
+}
+
+const askSetup = (id, given) => `settings discord setup ${number(id)} ${answers(given)}`.trim();
+
+/** @param old ids from the list of old things that the user agreed to delete */
+function build(id, given, old = []) {
+  const all = answers(given) || 'same';
+  return `settings discord build ${number(id)} ${all}${old.length ? ` delete=${old.map(number).join(',')}` : ''}`;
+}
+
+function post(id, part, channel) {
+  if (!PARTS.includes(part)) throw new UserError('Unknown message.');
+  return `settings discord post ${number(id)} ${part} ${number(channel)}`;
+}
+
+module.exports = { isSetup, parseSetup, askSetup, build, post, isAll, isOne, isAnswer, answer, parseAll, parseOne, change };

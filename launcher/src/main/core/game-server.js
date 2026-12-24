@@ -138,6 +138,8 @@ class GameServer extends EventEmitter {
     this.server.on('line', (line) => {
       if (!this.botOnline && BOT_ONLINE.test(line)) {
         this.botOnline = true;
+        this.toldAddress = null;
+        this.tellAddress();
         this.changed();
       }
       this.emit('line', line);
@@ -334,18 +336,50 @@ class GameServer extends EventEmitter {
     this.changed();
   }
 
+  /** Runs a console command that ends with "done" or "failed". Resolves with the answer, or throws it. */
+  async askDiscord(command, firstMs = 10_000) {
+    if (this.server.state !== 'running') throw new UserError('Start the server first.');
+    const [line] = await this.server.ask([command], discordSettings.isAnswer, { idleMs: 50, firstMs });
+    if (!line) throw new UserError('Cubora did not answer. The console may say why.');
+    const { ok, text } = discordSettings.answer(line);
+    if (!ok) throw new UserError(text);
+    return text;
+  }
+
+  /** The questions of /setup, and what a build with these answers would do. */
+  async readDiscordSetup(id, given) {
+    this.needInstalled();
+    const command = discordSettings.askSetup(id, given);
+    if (this.server.state !== 'running') throw new UserError('Start the server first.');
+    const [line] = await this.server.ask([command], discordSettings.isSetup, { idleMs: 50 });
+    const setup = discordSettings.parseSetup(line);
+    if (!setup) throw new UserError(discordSettings.isAnswer(line || '') ? discordSettings.answer(line).text : 'Cubora did not answer. It may be too old for this: look at the Updates page.');
+    return setup;
+  }
+
+  buildDiscord(id, given, old) {
+    return this.askDiscord(discordSettings.build(id, given, old));
+  }
+
+  postOnDiscord(id, part, channel) {
+    return this.askDiscord(discordSettings.post(id, part, channel));
+  }
+
+  /** Discord shows the address for friends. Said again after every start, because friends may have a new one by then. */
+  async tellAddress() {
+    const address = this.store.data.tunnel?.address;
+    if (!address || !this.botOnline || this.toldAddress === address || !/^[\w.:-]+$/.test(address)) return;
+    this.toldAddress = address;
+    await this.askDiscord(`settings discord address ${address}`).catch(() => {}); // an older Cubora does not know it
+  }
+
   /** Changes one setting of a Discord server. Resolves with Cubora's answer, or throws it when it was refused. */
   async setOnDiscord(id, key, value) {
     this.needInstalled();
     const open = this.discordSettings?.open;
     const command = discordSettings.change(open?.id === id ? open : null, key, value);
-    if (this.server.state !== 'running') throw new UserError('Start the server first.');
     try {
-      const [line] = await this.server.ask([command], discordSettings.isAnswer, { idleMs: 50 });
-      if (!line) throw new UserError('Cubora did not answer. The console may say why.');
-      const { ok, text } = discordSettings.answer(line);
-      if (!ok) throw new UserError(text);
-      return text;
+      return await this.askDiscord(command);
     } finally {
       await this.readDiscordSettings(id);
     }
@@ -944,6 +978,14 @@ class GameServer extends EventEmitter {
 
   sendBotTest(channel) {
     return discord.sendTest(this.savedToken(), channel);
+  }
+
+  writeAsBot(channel, text) {
+    return discord.write(this.savedToken(), channel, text);
+  }
+
+  botProfile() {
+    return discord.profile(this.savedToken());
   }
 
   /** The user saw the test message on Discord. */

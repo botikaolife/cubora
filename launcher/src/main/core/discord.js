@@ -7,6 +7,17 @@ const { UserError, request } = require('./net');
 const SERVER_MEMBERS = (1 << 14) | (1 << 15);
 const MESSAGE_CONTENT = (1 << 18) | (1 << 19);
 
+// The limited forms are the only flags Discord lets an application change itself.
+const WANTED = (1 << 15) | (1 << 19);
+const PRESENCE = 1 << 13;
+
+function missingIntents(flags) {
+  const missing = [];
+  if (!(flags & SERVER_MEMBERS)) missing.push('Server Members Intent');
+  if (!(flags & MESSAGE_CONTENT)) missing.push('Message Content Intent');
+  return missing;
+}
+
 // Administrator: the bot can build and change the Discord server without a list of separate rights.
 // The other side of it: whoever gets the token can do anything on that Discord server.
 const PERMISSIONS = 8n;
@@ -23,9 +34,15 @@ async function check(raw) {
   if (response.status === 401) throw new UserError('Discord does not accept this token. Press "Reset Token" on the Bot page and copy the new one.');
   if (!response.ok) throw new UserError(`Discord answered with an error (${response.status}). Try again in a few minutes.`);
   const app = await response.json();
-  const missing = [];
-  if (!(app.flags & SERVER_MEMBERS)) missing.push('Server Members Intent');
-  if (!(app.flags & MESSAGE_CONTENT)) missing.push('Message Content Intent');
+  let missing = missingIntents(app.flags);
+  if (missing.length) {
+    // The bot may switch them on for itself while it is in fewer than 100 servers.
+    try {
+      missing = missingIntents((await api(token, '/applications/@me', { method: 'PATCH', body: { flags: (app.flags & PRESENCE) | WANTED } })).flags);
+    } catch {
+      // The page then says which ones to switch on by hand.
+    }
+  }
   return { token, bot: { id: String(app.id), name: String(app.bot?.username || app.name) }, missing };
 }
 
@@ -85,6 +102,34 @@ async function sendTest(token, channel) {
   await api(token, `/channels/${snowflake(channel)}/messages`, { method: 'POST', body: { content: TEST_MESSAGE, allowed_mentions: { parse: [] } } });
 }
 
+/** Writes as the bot. Only people and roles named in the text are pinged, never everyone. */
+async function write(token, channel, text) {
+  const content = String(text || '').trim();
+  if (!content) throw new UserError('Write something first.');
+  if (content.length > 2000) throw new UserError('A message on Discord has at most 2000 characters.');
+  await api(token, `/channels/${snowflake(channel)}/messages`, { method: 'POST', body: { content, allowed_mentions: { parse: ['users', 'roles'] } } });
+}
+
+/** The name and pictures the bot has on Discord now. A picture that can't be fetched is left out. */
+async function profile(token) {
+  const user = await api(token, '/users/@me');
+  const fetched = async (kind, hash, size) => {
+    if (!/^\w+$/.test(hash || '')) return null;
+    try {
+      const response = await request(`${sources.discordPictures}/${kind}/${snowflake(String(user.id))}/${hash}.${hash.startsWith('a_') ? 'gif' : 'png'}?size=${size}`, { signal: AbortSignal.timeout(20_000) });
+      return response.ok ? picture(Buffer.from(await response.arrayBuffer())) : null;
+    } catch {
+      return null;
+    }
+  };
+  const [avatar, banner] = await Promise.all([fetched('avatars', user.avatar, 128), fetched('banners', user.banner, 480)]);
+  return { name: String(user.username), avatar, banner };
+}
+
+const LOOKS_LIKE_TOKEN = /^[\w-]{20,}\.[\w-]{5,}\.[\w-]{20,}$/;
+/** What was copied, if it can be a token; anything else stays where it is. */
+const pastedToken = (text) => (LOOKS_LIKE_TOKEN.test(String(text).trim()) ? String(text).trim() : null);
+
 /** A chosen picture file as the data address Discord takes. */
 function picture(bytes) {
   const start = bytes.subarray(0, 4).toString('hex');
@@ -111,4 +156,4 @@ async function saveProfile(token, { name, avatar, banner } = {}) {
   return { name: String(user.username) };
 }
 
-module.exports = { PERMISSIONS, check, inviteUrl, servers, channels, sendTest, picture, saveProfile };
+module.exports = { PERMISSIONS, check, inviteUrl, servers, channels, sendTest, write, profile, pastedToken, picture, saveProfile };

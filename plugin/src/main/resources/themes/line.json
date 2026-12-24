@@ -1,0 +1,11 @@
+{
+  "id": "line",
+  "name": "Line",
+  "emoji": "📏",
+  "description": "A thin line between the emoji and the name.",
+  "color": "#2ecc71",
+  "text": "{emoji}┃{name}",
+  "voice": "{emoji}┃{name}",
+  "category": "{emoji}┃{name}",
+  "welcome": "👋 Welcome to **{server}**, {mention}! You are member number **{count}**."
+}

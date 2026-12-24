@@ -18,12 +18,13 @@ import org.junit.jupiter.api.io.TempDir;
 class SetupScreensTest {
 
     private static final ThemeLoader.Library LIBRARY = new ThemeLoader.Library(ThemeLoader.bundled(), List.of());
+    private static final List<OldThings.Old> OLD = List.of(new OldThings.Old("7", "text", "old-`news`"), new OldThings.Old("8", "role", "Old"));
     private final SetupScreens screens = new SetupScreens(LIBRARY);
 
     private static SetupRunner.Draft draft(SetupChoices choices, SetupPlanner.Existing existing, List<String> missing) {
         SetupPlanner.Plan plan = SetupPlanner.plan(LIBRARY.theme(choices), Set.copyOf(Theme.FEATURES), existing);
         SetupPreflight.Facts facts = new SetupPreflight.Facts(5, 5, item -> 0, Set.of());
-        return new SetupRunner.Draft(plan, SetupPreflight.check(plan, facts), missing, false);
+        return new SetupRunner.Draft(plan, SetupPreflight.check(plan, facts), missing, false, OLD);
     }
 
     private static List<Button> buttons(SetupScreens.Screen screen) {
@@ -42,6 +43,7 @@ class SetupScreensTest {
                     SetupChoices choices = SetupChoices.usual(audience, size).withLook(look.id()).withUses(Theme.FEATURES);
                     SetupSession s = new SetupSession("abc", "1", choices);
                     s.editor = new CustomThemeEditor(LIBRARY.base(choices));
+                    s.listed = OLD;
                     for (SetupSession.Step step : SetupSession.Step.values()) {
                         s.step = step;
                         SetupScreens.Screen screen = screens.draw(s, draft(choices, (type, key, name) -> null, List.of()));
@@ -65,8 +67,36 @@ class SetupScreensTest {
         SetupSession s = new SetupSession("abc", "1", null);
         s.step = SetupSession.Step.LOOK;
         String text = screens.draw(s, null).embed().getDescription();
-        for (Look look : LIBRARY.looks()) assertTrue(text.contains(look.name()), look.name());
-        assertTrue(text.contains("`💬」general`"));
+        for (Look look : LIBRARY.looks()) assertTrue(text.contains("`" + Blueprint.sample(look) + "`"), look.name());
+    }
+
+    @Test
+    void onlyWhatIsInTheListCanBeDeleted() {
+        List<OldThings.Old> many = new ArrayList<>();
+        for (int i = 0; i < 500; i++) many.add(new OldThings.Old("" + i, "text", "a-channel-with-a-long-name-" + i));
+        SetupSession s = new SetupSession("abc", "1", null);
+        s.step = SetupSession.Step.OLD;
+        s.listed = OldThings.fitting(many, 3500);
+        s.oldTotal = many.size();
+        assertTrue(s.listed.size() > 50 && s.listed.size() < 500);
+        SetupScreens.Screen screen = screens.draw(s, null);
+        String text = screen.embed().getDescription();
+        for (OldThings.Old one : s.listed) assertTrue(text.contains("`#" + one.name() + "`"));
+        assertTrue(text.contains((500 - s.listed.size()) + " more do not fit here and will stay"));
+        assertFalse(button(screen, "Delete these " + s.listed.size() + " and build").isDisabled());
+        assertTrue(s.order().delete().isEmpty(), "nothing is agreed to before the button is pressed");
+        assertEquals("`#old-'news'`\n", OldThings.line(OLD.get(0)));
+    }
+
+    @Test
+    void theAddressIsCheckedAndExplained() {
+        for (String good : List.of("", "play.example.com", "a.gl.joinmc.link", "203.0.113.5:25565", "[2001:db8::1]:25565", "localhost")) {
+            assertEquals(null, ServerAddress.problem(good), good);
+        }
+        for (String bad : List.of("two words", "a`b", "@everyone", "https://x.y", "x:port", "-a.com")) assertTrue(ServerAddress.problem(bad) != null, bad);
+        String how = SetupContent.howToJoin(java.util.Map.of("chat", "5"), "play.example.com", "1.21.11");
+        assertTrue(how.contains("\nplay.example.com\n") && how.contains("1.21.11") && how.contains("Add Server"));
+        assertTrue(SetupContent.howToJoin(java.util.Map.of("chat", "5"), "", "1.21.11").contains("<#5>"));
     }
 
     @Test
@@ -104,6 +134,7 @@ class SetupScreensTest {
                 SetupSession s = new SetupSession("abc", "1", seen ? choices : null);
                 s.step = step;
                 s.editor = new CustomThemeEditor(LIBRARY.base(choices));
+                s.listed = OLD;
                 SetupPlanner.Existing found = (t, k, n) -> new SetupPlanner.Match("1", n, false);
                 buttons(screens.draw(s, draft(choices, found, List.of()))).forEach(b -> drawn.add(b.getCustomId().split(":", 3)[2]));
             }
@@ -116,18 +147,18 @@ class SetupScreensTest {
     void ownFilesAreAddedAndOldCopiesAndBrokenOnesAreNot(@TempDir Path dir) throws Exception {
         String head = "\"name\":\"N\",\"emoji\":\"x\",\"description\":\"d\",\"color\":\"#010203\"";
         Files.writeString(dir.resolve("a.json"), "{\"id\":\"mine\"," + head + "}");
-        Files.writeString(dir.resolve("b.json"), "{\"id\":\"cozy\"," + head + "}");
+        Files.writeString(dir.resolve("b.json"), "{\"id\":\"dot\"," + head + "}");
         Files.writeString(dir.resolve("c.json"), "{\"id\":\"layout\",\"name\":\"L\",\"roles\":[{\"key\":\"a\",\"staff\":true}]}");
         Files.writeString(dir.resolve("d.json"), "{oops");
         List<String> warnings = new ArrayList<>();
         ThemeLoader.Library library = ThemeLoader.load(dir.toFile(), warnings::add);
         assertEquals(LIBRARY.looks().size() + 1, library.looks().size());
-        assertEquals("N", library.look("cozy").name());
+        assertEquals("N", library.look("dot").name());
         assertEquals(List.of("layout"), library.layouts().stream().map(Theme::id).collect(Collectors.toList()));
         assertEquals(1, warnings.size());
         assertTrue(warnings.get(0).contains("d.json"));
         SetupSession s = new SetupSession("abc", "1", SetupChoices.usual(Blueprint.Audience.FRIENDS, Blueprint.Size.SMALL).withLook("layout"));
         SetupPlanner.Plan plan = SetupPlanner.plan(library.theme(s.choices), Set.copyOf(Theme.FEATURES), (t, k, n) -> null);
-        new SetupScreens(library).draw(s, new SetupRunner.Draft(plan, new SetupPreflight.Result(List.of(), List.of()), List.of(), false));
+        new SetupScreens(library).draw(s, new SetupRunner.Draft(plan, new SetupPreflight.Result(List.of(), List.of()), List.of(), false, List.of()));
     }
 }

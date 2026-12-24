@@ -6,6 +6,8 @@ import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.entities.channel.concrete.Category;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.VoiceChannel;
+import net.dv8tion.jda.api.entities.channel.attribute.ICategorizableChannel;
+import net.dv8tion.jda.api.entities.channel.middleman.GuildChannel;
 import net.dv8tion.jda.api.managers.channel.concrete.TextChannelManager;
 import net.dv8tion.jda.api.exceptions.ErrorResponseException;
 import net.dv8tion.jda.api.requests.restaction.ChannelAction;
@@ -24,7 +26,7 @@ import java.util.function.Consumer;
 /**
  * Creates the roles, categories and channels of a {@link SetupPlanner.Plan} in a real server.
  *
- * Nothing is deleted. Existing things are reused untouched, except the ones the plan restyles. Blocking calls ({@code complete()}),
+ * {@link #build} deletes nothing; {@link #clean} deletes what an admin agreed to. Existing things are reused untouched, except the ones the plan restyles. Blocking calls ({@code complete()}),
  * so run it on a worker thread, never on a JDA event thread. JDA's rate limiter spaces the requests, and
  * one failing step never stops the rest, except where {@link BuildControl} says the build must stop (time
  * spent, three failed requests in a row) or a Discord limit is reached for that kind of item. Every item is
@@ -222,6 +224,54 @@ public final class ServerBuilder {
         }
         return new Result(List.copyOf(report.created()), List.copyOf(report.restyled()), List.copyOf(report.reused()),
                 List.copyOf(report.failed()), List.copyOf(report.skipped()), ids, made, Set.copyOf(fresh));
+    }
+
+    /** What {@link #clean} did. @param ids what is gone now */
+    public record Cleaned(List<String> deleted, List<String> failed, Set<String> ids) {
+        static final Cleaned NOTHING = new Cleaned(List.of(), List.of(), Set.of());
+    }
+
+    /**
+     * Deletes old channels, categories and roles after a build. A channel that stays but stood in an old category moves
+     * to its new one first.
+     *
+     * @param old what the admin saw in the list and agreed to
+     */
+    static Cleaned clean(Guild guild, SetupPlanner.Plan plan, Result built, List<OldThings.Old> old, BuildControl control) {
+        BuildReport report = new BuildReport();
+        BuildRun run = new BuildRun(control, report, ServerBuilder::errorCode, null);
+        Set<String> going = new HashSet<>();
+        for (OldThings.Old one : old) going.add(one.id());
+        for (SetupPlanner.Item item : plan.items()) {
+            if (item.match() == null || item.parentKey() == null) continue;
+            Category home = built.ids().get(item.parentKey()) == null ? null : guild.getCategoryById(built.ids().get(item.parentKey()));
+            if (home != null && guild.getGuildChannelById(item.match().id()) instanceof ICategorizableChannel channel
+                    && channel.getParentCategoryId() != null && going.contains(channel.getParentCategoryId())) {
+                run.call(item.type(), () -> channel.getManager().setParent(home).complete());
+            }
+        }
+        List<OldThings.Old> order = new ArrayList<>(old);
+        order.sort(Comparator.comparingInt(one -> one.role() ? 2 : one.kind().equals("category") ? 1 : 0));
+        List<String> deleted = new ArrayList<>();
+        Set<String> gone = new HashSet<>();
+        for (OldThings.Old one : order) {
+            SetupPlanner.Type type = one.role() ? SetupPlanner.Type.ROLE : SetupPlanner.Type.TEXT;
+            BuildRun.Attempt<Boolean> attempt = run.call(type, () -> {
+                Role role = one.role() ? guild.getRoleById(one.id()) : null;
+                GuildChannel channel = one.role() ? null : guild.getGuildChannelById(one.id());
+                if (role != null) role.delete().reason("Old, deleted by /setup").complete();
+                else if (channel != null) channel.delete().reason("Old, deleted by /setup").complete();
+                return true;
+            });
+            if (attempt.ok()) {
+                deleted.add(one.label());
+                gone.add(one.id());
+            } else if (attempt.blocked()) report.skipped(one.label(), attempt.blockedReason());
+            else report.failed(one.label(), attempt.failure(), "Not deleted. " + attempt.detail());
+        }
+        List<String> failed = new ArrayList<>(report.failed());
+        failed.addAll(report.skipped());
+        return new Cleaned(List.copyOf(deleted), List.copyOf(failed), Set.copyOf(gone));
     }
 
     private static int place(List<String> order, String id) {

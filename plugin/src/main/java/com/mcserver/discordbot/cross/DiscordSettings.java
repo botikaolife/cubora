@@ -5,6 +5,9 @@ import com.mcserver.discordbot.bridge.ChatBridge;
 import com.mcserver.discordbot.guild.GuildModules;
 import com.mcserver.discordbot.guild.RoleSafety;
 import com.mcserver.discordbot.settings.ModuleManager;
+import com.mcserver.discordbot.setup.SetupRemote;
+import com.mcserver.discordbot.setup.SetupRunner;
+import com.mcserver.discordbot.setup.SetupService;
 import com.mcserver.discordbot.util.SettingsStore;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.Permission;
@@ -39,9 +42,11 @@ public final class DiscordSettings {
     private final AutoModStore autoMod;
     private final FeedStore feeds;
     private final Runnable resync;
+    private final SetupRemote setup;
 
     /** @param resync brings Discord's list of commands in line after a feature was switched for one server */
-    public DiscordSettings(CrossContext ctx, SettingsStore store, ChatBridge bridge, AutoModStore autoMod, Runnable resync) {
+    public DiscordSettings(CrossContext ctx, SettingsStore store, ChatBridge bridge, AutoModStore autoMod, Runnable resync, SetupRunner setup) {
+        this.setup = new SetupRemote(setup);
         this.ctx = ctx;
         this.store = store;
         this.bridge = bridge;
@@ -126,13 +131,57 @@ public final class DiscordSettings {
                 if (problem != null) return fail(problem);
             }
         }
+        if (key.equals(SetupService.ADDRESS_KEY)) return setup.address(guild, value, actor(guild, player));
         write(guild, o, value);
         String what = o.type() == GuildOptions.Type.TEXT ? "changed" : value.isEmpty() ? "default" : value;
-        String by = player == null ? null : ctx.links.getDiscordId(player);
-        ctx.discordAudit.record(guildId, by != null ? by : guild.getSelfMember().getId(), "settings", key, what + " (" + actor + ", outside Discord)");
+        ctx.discordAudit.record(guildId, actor(guild, player), "settings", key, what + " (" + actor + ", outside Discord)");
         ctx.game.audit().record(actor, "discord.set", key, what);
         return new ModuleManager.Result(true, o.type() == GuildOptions.Type.TEXT ? o.name() + (value.isEmpty() ? " is back to the default." : " is saved.")
                 : o.name() + ": " + describe(guildId, o, GuildOptions.shown(o, value)) + ".");
+    }
+
+    /** The Discord account of a player, or the bot itself for the console and for someone who is not linked. */
+    private String actor(Guild guild, UUID player) {
+        String by = player == null ? null : ctx.links.getDiscordId(player);
+        return by != null ? by : guild.getSelfMember().getId();
+    }
+
+    // ---- building the Discord server, from outside Discord
+
+    /** The questions of /setup and what a build would do, or null when the bot is not in that Discord server. */
+    public DataObject setup(String guildId, String answers) {
+        Guild guild = guild(guildId);
+        return guild == null ? null : setup.json(guild, answers);
+    }
+
+    public ModuleManager.Result build(String guildId, String answers, List<String> delete, UUID player, String actor) {
+        Guild guild = guild(guildId);
+        if (guild == null) return fail("The bot is not connected to that Discord server.");
+        ModuleManager.Result result = setup.build(guild, answers, delete, actor(guild, player));
+        if (result.ok()) ctx.game.audit().record(actor, "discord.build", guildId, delete.size() + " to delete");
+        return result;
+    }
+
+    /** For the game: says what would happen, and builds after "confirm". Never deletes. */
+    public ModuleManager.Result buildFromGame(String guildId, boolean confirmed, UUID player, String actor) {
+        Guild guild = guild(guildId);
+        if (guild == null) return fail("The bot is not connected to that Discord server.");
+        try {
+            return confirmed ? build(guildId, "", List.of(), player, actor) : new ModuleManager.Result(true, setup.inWords(guild));
+        } catch (IllegalArgumentException e) {
+            return fail(e.getMessage());
+        }
+    }
+
+    public ModuleManager.Result post(String guildId, String part, String channelId, UUID player) {
+        Guild guild = guild(guildId);
+        return guild == null || !channelId.matches("\\d{15,20}") ? fail("The bot is not connected to that Discord server.") : setup.post(guild, part, channelId, actor(guild, player));
+    }
+
+    /** The launcher has an address for friends; every Discord server that has no other one shows it. */
+    public void address(String address) {
+        JDA jda = ctx.connected();
+        if (jda != null) setup.addressFromLauncher(jda.getGuilds(), address);
     }
 
     private static boolean isPlace(GuildOptions.Option o) {

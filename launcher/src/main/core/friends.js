@@ -300,6 +300,7 @@ class Friends extends EventEmitter {
           server.store.set({ tunnel: { ...tunnel, address: live.display_address } });
           this.emit('notice', { kind: 'ok', text: `The address of ${server.store.data.name} is ${live.display_address}` });
           found = true;
+          server.tellAddress?.();
         }
       }
       if (found) this.sync(); // it may only have been on to get the address

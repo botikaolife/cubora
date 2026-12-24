@@ -3,19 +3,25 @@ package com.mcserver.discordbot.setup;
 import com.mcserver.discordbot.guild.DiscordAudit;
 import com.mcserver.discordbot.support.RulesService;
 import com.mcserver.discordbot.util.EmbedUtil;
+import com.mcserver.discordbot.util.SettingsStore;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.MessageEmbed;
+import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
@@ -29,11 +35,17 @@ public class SetupRunner {
      *
      * @param chatId       the shared chat channel an admin picked, or null
      * @param restyleFound also give the theme's names to channels the server already had
+     * @param delete       ids of old things to delete: only what the admin saw in a list and agreed to
      */
-    public record Order(SetupChoices choices, String chatId, boolean restyleFound) { }
+    public record Order(SetupChoices choices, String chatId, boolean restyleFound, Set<String> delete) { }
 
-    /** A plan and everything the preview says about it. @param untouched the server is as Discord makes it */
-    public record Draft(SetupPlanner.Plan plan, SetupPreflight.Result check, List<String> missing, boolean untouched) {
+    /**
+     * A plan and everything the preview says about it.
+     *
+     * @param untouched the server is as Discord makes it
+     * @param old       what the server has and the plan does not use
+     */
+    record Draft(SetupPlanner.Plan plan, SetupPreflight.Result check, List<String> missing, boolean untouched, List<OldThings.Old> old) {
         public boolean ready() {
             return missing.isEmpty() && check.ok();
         }
@@ -53,6 +65,10 @@ public class SetupRunner {
     private final DiscordAudit audit;
     private final Consumer<String> warn;
     private final GuildBuildGuard guard = new GuildBuildGuard();
+    /** The progress of a build that runs now, by Discord server. */
+    private final Map<String, String> progress = new ConcurrentHashMap<>();
+    /** The summary of the last build since the start, by Discord server. */
+    private final Map<String, MessageEmbed> last = new ConcurrentHashMap<>();
     private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "Cubora-Setup");
         t.setDaemon(true);
@@ -68,9 +84,70 @@ public class SetupRunner {
     }
 
     /** @param themeFolder where the owner's own themes are; made when it is missing */
-    public static SetupRunner create(File themeFolder, SetupService service, RulesService rules, DiscordAudit audit, Consumer<String> warn) {
+    public static SetupRunner create(File themeFolder, SetupService service, SettingsStore settings, RulesService rules, DiscordAudit audit,
+                                     Predicate<String> ticketDesk, String version, String website, Consumer<String> warn) {
         themeFolder.mkdirs();
-        return new SetupRunner(ThemeLoader.load(themeFolder, warn), service, new SetupContent(rules), audit, warn);
+        return new SetupRunner(ThemeLoader.load(themeFolder, warn), service,
+                new SetupContent(settings, rules, ticketDesk, new SetupContent.Facts(version, website)), audit, warn);
+    }
+
+    /** What a build that runs now is doing, or null. */
+    String progress(String guildId) {
+        return progress.get(guildId);
+    }
+
+    /** The summary of the last build since the server started, or null. */
+    MessageEmbed last(String guildId) {
+        return last.get(guildId);
+    }
+
+    /** Posts the message of one part again. */
+    void repost(Guild guild, String part, TextChannel channel, String actorId) {
+        audit.record(guild.getId(), actorId, "setup.post", channel.getId(), part);
+        content.send(guild, part, channel, made(guild), color(guild), error -> warn.accept("Could not post " + part + " in " + guild.getName() + ": " + error));
+    }
+
+    /**
+     * Sets the address people join with and shows it everywhere on this Discord server.
+     *
+     * @param actorId who did it
+     * @return why not, or null
+     */
+    public String address(Guild guild, String text, String actorId) {
+        String problem = ServerAddress.problem(text.strip());
+        if (problem == null) changeAddress(guild, text.strip(), false, actorId);
+        return problem;
+    }
+
+    /** The address the launcher opened. A Discord server where someone chose another one by hand keeps that. */
+    public void addressFromLauncher(Guild guild, String address) {
+        if (service.isConfigured(guild.getId()) && service.addressIsOurs(guild.getId())) changeAddress(guild, address, true, guild.getSelfMember().getId());
+    }
+
+    private void changeAddress(Guild guild, String address, boolean auto, String actorId) {
+        String before = service.address(guild.getId());
+        if (before.equals(address)) return;
+        service.storeAddress(guild.getId(), address, auto);
+        audit.record(guild.getId(), actorId, "setup.address", address, "");
+        showAddress(guild);
+        if (!address.isEmpty()) ServerAddress.announce(guild, service, made(guild), address, before.isEmpty());
+    }
+
+    private void showAddress(Guild guild) {
+        content.refreshJoin(guild, made(guild), color(guild));
+        ServerAddress.show(guild, service, service.address(guild.getId()));
+    }
+
+    private Map<String, String> made(Guild guild) {
+        Map<String, String> ids = new HashMap<>();
+        service.made(guild.getId()).items().forEach((key, item) -> ids.put(key, item.id()));
+        return ids;
+    }
+
+    private Integer color(Guild guild) {
+        SetupChoices choices = service.choices(guild.getId());
+        Look look = choices == null ? null : library.look(choices.look());
+        return look == null ? null : look.color();
     }
 
     public ThemeLoader.Library library() {
@@ -82,14 +159,14 @@ public class SetupRunner {
     }
 
     /** What this order would do to the server now. @throws IllegalArgumentException in plain language when it cannot be built */
-    public Draft draft(Guild guild, Order order) {
+    Draft draft(Guild guild, Order order) {
         Theme theme = library.theme(order.choices());
         if (theme == null) throw new IllegalArgumentException("That theme is not installed any more. Pick another one.");
         ServerMatch.Snapshot now = ServerBuilder.snapshot(guild);
         String chat = order.chatId() != null ? order.chatId() : service.chatChannel(guild);
         ServerMatch match = new ServerMatch(now, service.made(guild.getId()), chat, order.restyleFound());
         SetupPlanner.Plan plan = SetupPlanner.plan(theme, Set.copyOf(Theme.FEATURES), match);
-        return new Draft(plan, SetupPreflight.check(plan, facts(guild)), ServerBuilder.missingPermissions(guild), now.untouched());
+        return new Draft(plan, SetupPreflight.check(plan, facts(guild)), ServerBuilder.missingPermissions(guild), now.untouched(), OldThings.find(guild, plan, service.addressChannel(guild.getId())));
     }
 
     private static SetupPreflight.Facts facts(Guild guild) {
@@ -103,14 +180,15 @@ public class SetupRunner {
      * Starts the build. The plan is made again on the worker, because the server may have changed since the preview.
      *
      * @param actorId  who asked for it, for the audit log
-     * @param progress gets a line now and then
+     * @param shown    gets a line now and then
      * @param done     gets the summary, and the result or null when the build broke off
      * @return false when a build already runs on this server
      */
-    public boolean start(Guild guild, Order order, String actorId, Consumer<MessageEmbed> progress,
+    public boolean start(Guild guild, Order order, String actorId, Consumer<MessageEmbed> shown,
                          BiConsumer<MessageEmbed, ServerBuilder.Result> done) {
         String guildId = guild.getId();
         if (!guard.tryStart(guildId)) return false;
+        progress.put(guildId, "Working");
         try {
             worker.execute(() -> {
                 MessageEmbed summary;
@@ -120,26 +198,42 @@ public class SetupRunner {
                     if (!draft.ready()) throw new IllegalStateException(String.join(" ", draft.problems()));
                     SetupPlanner.Plan plan = draft.plan();
                     int total = plan.items().size();
-                    ServerBuilder.Result result = ServerBuilder.build(guild, plan, BuildControl.standard(), draft.untouched(),
-                            report -> progress.accept(building(plan.theme().name(), BuildControl.progressLine(report.handled(), total))));
+                    BuildControl control = BuildControl.standard();
+                    ServerBuilder.Result result = ServerBuilder.build(guild, plan, control, draft.untouched(), report -> {
+                        String line = BuildControl.progressLine(report.handled(), total);
+                        progress.put(guildId, line);
+                        shown.accept(building(plan.theme().name(), line));
+                    });
                     built = result;
                     service.remember(guildId, order.choices(), result);
+                    // Only what is still no part of the plan; something may have changed since the admin agreed.
+                    List<OldThings.Old> going = draft.old().stream().filter(one -> order.delete().contains(one.id())).toList();
+                    ServerBuilder.Cleaned cleaned = ServerBuilder.Cleaned.NOTHING;
+                    if (!going.isEmpty() && result.clean()) {
+                        progress.put(guildId, "Deleting " + going.size() + " old ones");
+                        cleaned = ServerBuilder.clean(guild, plan, result, going, control);
+                    }
                     Look look = library.look(order.choices().look());
-                    List<String> configured = service.configure(guild, plan, result, order.chatId() != null, look == null ? "" : look.welcome());
+                    List<String> configured = service.configure(guild, plan, result, order.chatId() != null, look == null ? "" : look.welcome(), cleaned.ids());
                     audit.record(guildId, actorId, "setup.build", plan.theme().id(), result.created().size() + " made, "
-                            + result.restyled().size() + " restyled, " + result.failed().size() + " failed");
+                            + result.restyled().size() + " restyled, " + result.failed().size() + " failed"
+                            + (cleaned.deleted().isEmpty() ? "" : ", deleted " + String.join(", ", cleaned.deleted())));
                     content.post(guild, result, look == null ? null : look.color());
-                    summary = summary(plan.theme().name(), result, configured);
+                    if (!service.address(guildId).isEmpty()) ServerAddress.show(guild, service, service.address(guildId));
+                    summary = summary(plan.theme().name(), result, configured, cleaned, !going.isEmpty() && !result.clean());
                 } catch (RuntimeException e) {
                     warn.accept("Discord setup stopped in " + guild.getName() + ": " + e);
                     summary = EmbedUtil.base().setTitle("❌ Setup stopped").setDescription(SummaryView.stopped(e.getMessage())).build();
                 } finally {
                     guard.finish(guildId);
+                    progress.remove(guildId);
                 }
+                last.put(guildId, summary);
                 done.accept(summary, built);
             });
         } catch (RuntimeException e) {
             guard.finish(guildId);
+            progress.remove(guildId);
             throw e;
         }
         return true;
@@ -149,12 +243,16 @@ public class SetupRunner {
         return EmbedUtil.base().setTitle("🏗️ Building " + theme + "...").setDescription(line).build();
     }
 
-    private static MessageEmbed summary(String theme, ServerBuilder.Result result, List<String> configured) {
+    private static MessageEmbed summary(String theme, ServerBuilder.Result result, List<String> configured,
+                                        ServerBuilder.Cleaned cleaned, boolean oldKept) {
         EmbedBuilder embed = EmbedUtil.base().setTitle(SummaryView.title(result.clean(), theme))
                 .setDescription(SummaryView.counts(result.created().size(), result.restyled().size(), result.reused().size()));
         for (SummaryView.Field field : SummaryView.fields(configured, result.failed(), result.skipped())) {
             embed.addField(field.name(), field.value(), false);
         }
+        if (!cleaned.deleted().isEmpty()) embed.addField("Deleted (" + cleaned.deleted().size() + ")", SummaryView.lines(cleaned.deleted()), false);
+        if (!cleaned.failed().isEmpty()) embed.addField("Could not be deleted (" + cleaned.failed().size() + ")", SummaryView.lines(cleaned.failed()), false);
+        if (oldKept) embed.addField("The old ones are still there", "Not everything could be made, so I deleted nothing. Fix the problem and run `/setup` again.", false);
         return embed.setFooter(SummaryView.FOOTER).build();
     }
 }
