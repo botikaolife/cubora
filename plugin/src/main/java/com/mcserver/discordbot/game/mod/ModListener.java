@@ -31,7 +31,7 @@ import java.util.logging.Level;
  *
  * <p>Muted chat is cancelled on Paper's {@link AsyncChatEvent} at the earliest priority, so the chat bridge's
  * {@code MONITOR}, {@code ignoreCancelled} listener never relays it to Discord. The two command lists are read
- * through suppliers on every use, so {@code /minecord reload} applies without re-registering anything.
+ * through suppliers on every use, so {@code /cubora reload} applies without re-registering anything.
  */
 public final class ModListener implements Listener {
 

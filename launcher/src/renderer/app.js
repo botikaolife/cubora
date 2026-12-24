@@ -117,7 +117,7 @@ function addLines(fresh) {
   if (atEnd) log.scrollTop = log.scrollHeight;
 }
 
-window.minecord.on('state', (state) => {
+window.cubora.on('state', (state) => {
   const typing = document.activeElement?.closest?.('.settings, .setup') && ['text', 'number', 'password'].includes(document.activeElement.type);
   const started = app.state?.server?.state !== 'running' && state.server?.state === 'running';
   const installing = app.state?.installing !== state.installing;
@@ -128,23 +128,23 @@ window.minecord.on('state', (state) => {
   if (typing && !installing) { drawNav(); drawWork(); } // a half-typed value must not be thrown away
   else render();
 });
-window.minecord.on('widget', (info) => {
+window.cubora.on('widget', (info) => {
   app.values.widget = info;
   if (app.page === 'home') render();
 });
-window.minecord.on('lines', addLines);
-window.minecord.on('reset', (lines) => {
+window.cubora.on('lines', addLines);
+window.cubora.on('reset', (lines) => {
   app.lines = lines;
   if (app.page === 'console') render();
 });
-window.minecord.on('progress', (progress) => {
+window.cubora.on('progress', (progress) => {
   const step = app.progress?.step;
   app.progress = progress;
   if (!app.state) return;
   drawWork();
   if (app.page === 'setup' && app.state.installing && progress?.step !== step) render();
 });
-window.minecord.on('notice', ({ kind, text }) => notice(kind, text));
+window.cubora.on('notice', ({ kind, text }) => notice(kind, text));
 
 setInterval(() => { if (app.page === 'home' && app.state?.server?.state === 'running') readStats(); }, 5000);
 

@@ -23,7 +23,7 @@ class UpgradeCopyTest {
 
     @Test
     void anUpgradeLeavesTheOldDatabaseBesideTheNewOne() throws Exception {
-        File file = dir.resolve("minecord.db").toFile();
+        File file = dir.resolve("cubora.db").toFile();
         try (Connection c = raw(file); Statement st = c.createStatement()) {
             for (int v = 0; v < 5; v++) for (String sql : Migrations.STEPS.get(v)) st.execute(sql);
             st.execute("PRAGMA user_version = 5");
@@ -32,7 +32,7 @@ class UpgradeCopyTest {
         try (Database db = Database.open(file)) {
             assertEquals(Migrations.latestVersion(), db.schemaVersion());
         }
-        File copy = dir.resolve("minecord-before-upgrade-v5.db").toFile();
+        File copy = dir.resolve("cubora-before-upgrade-v5.db").toFile();
         assertTrue(copy.isFile());
         try (Connection c = raw(copy); Statement st = c.createStatement(); ResultSet r = st.executeQuery("SELECT name, (SELECT user_version FROM pragma_user_version) FROM players")) {
             assertTrue(r.next());
@@ -43,7 +43,7 @@ class UpgradeCopyTest {
 
     @Test
     void aNewOrCurrentDatabaseIsNotCopied() {
-        File file = dir.resolve("minecord.db").toFile();
+        File file = dir.resolve("cubora.db").toFile();
         Database.open(file).close();
         Database.open(file).close();
         for (String name : dir.toFile().list()) assertFalse(name.contains("before-upgrade"), name);

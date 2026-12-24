@@ -83,7 +83,7 @@ public final class CrossModules {
         integer(r, "accounts.relink-cooldown-hours", ACCOUNTS, 24, 0, 720, "Hours before a linked account can move to another one (0 = no wait).");
 
         r.define(SettingDefinition.string("ranksync.permission-allow", RANKSYNC,
-                "minecord.homes.,minecord.rtp.free,minecord.chat.colour,minecord.backpack.large", 200, null,
+                "cubora.homes.,cubora.rtp.free,cubora.chat.colour,cubora.backpack.large", 200, null,
                 "Permissions a role may give, comma separated; a trailing dot allows a group."));
         bool(r, NameTags.SWITCH_TAGS, RANKSYNC, true, "Show linked players' Discord rank and colour on their name, in the TAB list and chat.");
         bool(r, NameTags.SWITCH_VOICE, RANKSYNC, true, "Mark who is in a Discord voice call in the TAB list; /incall lists them.");

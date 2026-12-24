@@ -25,19 +25,23 @@ import java.util.Random;
 public final class ModeWorlds {
 
     public enum Kind {
-        PLOTS(ModeWorlds.PLOTS), ISLANDS(ModeWorlds.ISLANDS);
+        PLOTS, ISLANDS;
 
-        final String world;
-
-        Kind(String world) {
-            this.world = world;
+        String world() {
+            return this == PLOTS ? plots : islands;
         }
     }
 
     public record Layout(String world, int size, int gap) { }
 
-    public static final String PLOTS = "minecord_plots";
-    public static final String ISLANDS = "minecord_islands";
+    // Not constants: a server from before Cubora's new name has these worlds under other names, see keepNames.
+    private static volatile String plots;
+    private static volatile String islands;
+    private static volatile String hub;
+
+    static {
+        forgetNames();
+    }
 
     /** Y of the ground in the plot world. */
     public static final int GROUND = 64;
@@ -52,12 +56,42 @@ public final class ModeWorlds {
     }
 
     /** The world of the hub module. It is empty; what stands there comes from {@code HubPlan}. */
-    public static final String HUB = "minecord_hub";
+    public static String hub() {
+        return hub;
+    }
+
+    public static String plots() {
+        return plots;
+    }
+
+    public static String islands() {
+        return islands;
+    }
+
+    /** Worlds that were made earlier keep their name. Call it once the database is open, before any module starts. */
+    public static void keepNames(Database db) {
+        forgetNames();
+        String made = "SELECT world FROM mc_mode_worlds WHERE kind = ?";
+        plots = orElse(db.queryOne(made, r -> r.getString(1), Kind.PLOTS.name()), plots);
+        islands = orElse(db.queryOne(made, r -> r.getString(1), Kind.ISLANDS.name()), islands);
+        hub = orElse(db.queryOne("SELECT value FROM mc_hub WHERE key = 'world'", r -> r.getString(1)), hub);
+    }
+
+    /** Back to what a new server gets. */
+    public static void forgetNames() {
+        plots = "cubora_plots";
+        islands = "cubora_islands";
+        hub = "cubora_hub";
+    }
+
+    private static String orElse(String made, String otherwise) {
+        return made == null || made.isBlank() ? otherwise : made;
+    }
 
     /** True for a world made by one of the modes, whether or not it is switched on. */
     public static boolean reserved(String world) {
-        if (HUB.equalsIgnoreCase(world)) return true;
-        for (Kind k : Kind.values()) if (k.world.equalsIgnoreCase(world)) return true;
+        if (hub.equalsIgnoreCase(world)) return true;
+        for (Kind k : Kind.values()) if (k.world().equalsIgnoreCase(world)) return true;
         return false;
     }
 
@@ -91,10 +125,10 @@ public final class ModeWorlds {
      */
     public String create(Kind kind, int size, int gap, long now) {
         if (layout(kind) != null) return "That world already exists.";
-        if (folderExists(kind.world)) {
-            return "There is already a folder called " + kind.world + " on the server that Cubora did not make. Move it away first.";
+        if (folderExists(kind.world())) {
+            return "There is already a folder called " + kind.world() + " on the server that Cubora did not make. Move it away first.";
         }
-        Layout layout = new Layout(kind.world, size, gap);
+        Layout layout = new Layout(kind.world(), size, gap);
         if (load(kind, layout) == null) return "The world could not be created (see the server log).";
         db.update("INSERT INTO mc_mode_worlds(kind, world, size, gap, created_at) VALUES (?,?,?,?,?)", kind.name(), layout.world(), size, gap, now);
         return null;
@@ -102,8 +136,8 @@ public final class ModeWorlds {
 
     /** Loads or makes the hub's world; null when Bukkit refuses. */
     public static World hubWorld() {
-        World loaded = Bukkit.getWorld(HUB);
-        return loaded != null ? loaded : new WorldCreator(HUB).generator(new VoidGenerator()).generateStructures(false).createWorld();
+        World loaded = Bukkit.getWorld(hub);
+        return loaded != null ? loaded : new WorldCreator(hub).generator(new VoidGenerator()).generateStructures(false).createWorld();
     }
 
     /** Paper 26.1 moved worlds from the server folder into the main world's {@code dimensions/minecraft} folder. */

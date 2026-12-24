@@ -1,6 +1,6 @@
 # Cubora - config.yml
 # Paste your Discord bot token below. Keep this file private: never share it or commit it.
-# Safer: leave it as it is and put the token in the environment variable MINECORD_TOKEN, which wins over this line.
+# Safer: leave it as it is and put the token in the environment variable CUBORA_TOKEN, which wins over this line.
 token: "YOUR_BOT_TOKEN_HERE"
 
 # Command prefix for "!help"-style commands (1-5 characters, no spaces).
@@ -11,7 +11,7 @@ features:
   # false = only /slash commands work; "!" messages are treated as normal chat.
   prefix-commands: true
   # false = no chat XP, no level-up messages, and /rank + /leaderboard are removed (also from Discord's command list).
-  # Applies on /minecord reload, no restart needed.
+  # Applies on /cubora reload, no restart needed.
   leveling: true
 
 # Commands to switch off completely (neither "!name" nor "/name" exists).
@@ -52,7 +52,7 @@ linked:
 pvp:
   # What PvP is set to for a player who has never used /pvp.
   default-enabled: true
-  # Seconds a player must wait between /pvp toggles (0 = no cooldown). Ops with minecord.pvp.bypass-cooldown skip it.
+  # Seconds a player must wait between /pvp toggles (0 = no cooldown). Ops with cubora.pvp.bypass-cooldown skip it.
   toggle-cooldown-seconds: 30
   # Tell the attacker on the action bar (true) or in chat (false) when a hit is blocked.
   action-bar: true
@@ -66,7 +66,7 @@ setup:
 
 leveling:
   # XP per message (1-1000), and the per-user cooldown (seconds, 0-86400) between messages that award XP.
-  # Applies on /minecord reload.
+  # Applies on /cubora reload.
   xp-per-message: 15
   cooldown-seconds: 60
 
@@ -96,7 +96,7 @@ server-admin:
 
 # ---------------------------------------------------------------------------------------------
 # Gameplay: homes, warps, spawn, teleports, economy, trading, kits and player statistics.
-# None of this needs a Discord token. Limits, cooldowns and messages apply after /minecord reload;
+# None of this needs a Discord token. Limits, cooldowns and messages apply after /cubora reload;
 # switching a whole feature on or off needs a server restart.
 # ---------------------------------------------------------------------------------------------
 gameplay:
@@ -104,7 +104,7 @@ gameplay:
   # They work as before. false suggests every command.
   short-command-list: true
   teleport:
-    warmup-seconds: 3          # wait before a teleport happens (0 = instant). minecord.teleport.bypass-warmup skips it
+    warmup-seconds: 3          # wait before a teleport happens (0 = instant). cubora.teleport.bypass-warmup skips it
     cancel-on-move: true       # moving to another block cancels a waiting teleport
     cancel-on-damage: true
     safe-check: true           # refuse (or nudge) destinations with lava, no floor, or blocks in the way
@@ -115,12 +115,12 @@ gameplay:
       tpa: 10
       back: 10
       rtp: 300
-    # No player teleport (home, warp, spawn, tpa, back, rtp) may end in these worlds. minecord.teleport.bypass-worlds skips this.
+    # No player teleport (home, warp, spawn, tpa, back, rtp) may end in these worlds. cubora.teleport.bypass-worlds skips this.
     blocked-worlds: []
 
   homes:
     enabled: true
-    default-limit: 3           # permission minecord.homes.<n> raises it; minecord.homes.unlimited removes it
+    default-limit: 3           # permission cubora.homes.<n> raises it; cubora.homes.unlimited removes it
     gui: true                  # /homes opens a menu (false = clickable chat list)
     blocked-worlds: []         # worlds where /sethome is refused, e.g. [world_the_end]
 
@@ -128,7 +128,7 @@ gameplay:
     enabled: true
     gui: true
     max: 50
-    per-warp-permission: false # true = players need minecord.warp.<name> for each warp
+    per-warp-permission: false # true = players need cubora.warp.<name> for each warp
 
   spawn:
     enabled: true
@@ -138,7 +138,7 @@ gameplay:
   tpa:
     enabled: true
     request-timeout-seconds: 60
-    request-cooldown-seconds: 5  # minimum gap between two requests from the same player (minecord.teleport.bypass-cooldown skips it)
+    request-cooldown-seconds: 5  # minimum gap between two requests from the same player (cubora.teleport.bypass-cooldown skips it)
 
   rtp:
     enabled: true
@@ -183,12 +183,12 @@ gameplay:
     kinds: [join, quit, death]
     # A command listed here is logged without its arguments ("/msg <hidden>"). Names only, no slash.
     private-commands: [msg, tell, w, whisper, r, reply, me, teammsg, tm, mail, pm, t, login, l, register, reg, unregister, changepassword, passwd, password]
-    # Rows older than this many days are deleted (1 to 3650). Removal runs at start, every 6 hours and on /minecord reload.
+    # Rows older than this many days are deleted (1 to 3650). Removal runs at start, every 6 hours and on /cubora reload.
     retention-days: 30
 
   announcements:
     enabled: true
-    # Seconds between two announcements (30 to 86400). Read again on /minecord reload.
+    # Seconds between two announcements (30 to 86400). Read again on /cubora reload.
     interval-seconds: 300
     # order = one after the other, then from the start again. random = a random one, never the same twice in a row.
     mode: order
@@ -201,18 +201,18 @@ gameplay:
     #   - "&6Tip: &7type /help to see what you can do, %player%."
     #   - "&7%online% of %max% players are online."
     #   - text: "&cStaff: /activity <player> shows what a player did recently."
-    #     permission: minecord.activity
+    #     permission: cubora.activity
     #   - text: "&aWelcome to the nether, %player%! Watch your step."
     #     worlds: [world_nether]
     messages: []
 
   protection:
     enabled: true
-    # Blocks around the world spawn, as a square on x and z at every height (0 = off, up to 512). Read again on /minecord reload.
+    # Blocks around the world spawn, as a square on x and z at every height (0 = off, up to 512). Read again on /cubora reload.
     radius: 16
     # Worlds that are protected (names, any case). Empty = every world.
     worlds: []
-    # What a player without minecord.protection.bypass is stopped from: break, place and/or interact (doors, chests, buttons).
+    # What a player without cubora.protection.bypass is stopped from: break, place and/or interact (doors, chests, buttons).
     # An empty list protects nothing. Explosions, pistons, fluids, mobs and PvP are not covered.
     actions: [break, place]
 
@@ -285,7 +285,7 @@ gameplay:
   jobs:
     enabled: false             # /jobs
     # <job> <BREAK|KILL|FISH> <target> <money> <xp>. Targets are materials or mobs; * is a wildcard, ANY matches all.
-    # Unripe crops never pay. /minecord reload applies changes.
+    # Unripe crops never pay. /cubora reload applies changes.
     pay:
       - "miner BREAK STONE 0.05 1"
       - "miner BREAK DEEPSLATE 0.05 1"
@@ -343,7 +343,7 @@ gameplay:
       - "rare 15 ITEM NETHERITE_SCRAP 1"
 
   backpacks:
-    enabled: false             # /backpack: 27 slots, 54 with minecord.backpack.large
+    enabled: false             # /backpack: 27 slots, 54 with cubora.backpack.large
 
   # Server modes. /profiles switches on a matching set (Lifesteal, Skyblock, Prison ...) after showing you every change.
   # Their numbers and switches are in /settings.
@@ -362,7 +362,7 @@ gameplay:
   islands:
     enabled: false             # /island: Skyblock, its world is made with /island admin createworld
     # <id> <MATERIAL> <count> <reward>. Handing in the items finishes the challenge once per island. A reward is MONEY <n>,
-    # ITEM <MATERIAL> <n>, KEY <crate> <n> or XP <season xp>. /minecord reload applies changes.
+    # ITEM <MATERIAL> <n>, KEY <crate> <n> or XP <season xp>. /cubora reload applies changes.
     challenges:
       - "cobble COBBLESTONE 64 MONEY 50"
       - "logs OAK_LOG 64 MONEY 100"
@@ -433,7 +433,7 @@ gameplay:
     #  - "spleef KEY common 1"
   gameevents:
     enabled: false             # /gameevent: tournaments, treasure hunts, community goals, bosses and seasons
-  # What these four do is kept in plugins/Minecord/custom/. Their options are in /settings.
+  # What these four do is kept in plugins/Cubora/custom/. Their options are in /settings.
   bundles:
     enabled: false             # /bundle: named sets of rewards
   menus:
@@ -448,7 +448,7 @@ gameplay:
     enabled: false             # /health: lag, memory, players and trends, with alerts for staff
   backups:
     enabled: false             # /backup: scheduled and checked copies of Cubora's data, and of the worlds if you want
-    folder: ""                 # Where backups go; empty = plugins/Minecord/backups. Another disk is safer.
+    folder: ""                 # Where backups go; empty = plugins/Cubora/backups. Another disk is safer.
   security:
     enabled: false             # /security: who has staff access, sensitive staff actions, warnings to look at
   joinguard:

@@ -6,7 +6,7 @@ import org.bukkit.command.CommandSender;
 /** Checks a sub-feature switch (an on/off setting inside a module) and explains a refusal the same way everywhere. */
 public final class Toggles {
 
-    private static final String MANAGE = "minecord.settings";
+    private static final String MANAGE = "cubora.settings";
 
     private Toggles() { }
 

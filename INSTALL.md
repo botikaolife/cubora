@@ -7,7 +7,7 @@ Cubora is a launcher that runs your own server, and a Paper plugin with a Discor
 | You want to | Download |
 |---|---|
 | Run the server and the bot on your own computer, without knowing how servers work | The **launcher** for [Windows](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Windows.exe), Mac (coming soon), [Ubuntu, Debian and Mint](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.deb) or [other Linux](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.AppImage). See [`docs/LAUNCHER.md`](docs/LAUNCHER.md) |
-| Use a hosting provider, or a Paper server you already have | Only the **plugin**, [`minecord.jar`](https://github.com/botikaolife/minecord/releases/latest/download/minecord.jar). Go on reading here |
+| Use a hosting provider, or a Paper server you already have | Only the [**plugin**](https://github.com/botikaolife/minecord/releases/latest/download/minecord.jar). Go on reading here |
 
 ## Requirements
 
@@ -23,7 +23,7 @@ Cubora is a launcher that runs your own server, and a Paper plugin with a Discor
 cd plugin && mvn -B -q verify
 ```
 
-The packaged jar is `plugin/target/minecord.jar`.
+The packaged jar is `plugin/target/cubora.jar`.
 
 ## Create a Discord bot (optional)
 
@@ -38,15 +38,15 @@ The packaged jar is `plugin/target/minecord.jar`.
 At a hosting provider you do the same in its panel: choose Paper as the software, upload the file to `plugins` in the file manager, restart. The launcher's **Hosting provider** page lists companies that let you upload your own plugin.
 
 1. Stop the Paper server.
-2. Copy `minecord.jar` into `plugins/`.
-3. Start the server once to create `plugins/Minecord/config.yml` and the local database.
+2. Copy the plugin's `.jar` file into `plugins/`.
+3. Start the server once to create `plugins/Cubora/config.yml` and the local database.
 4. Configure the bot token if Discord is being used, and configure only the features you need.
 5. Restart the server after changing settings that are not documented as live-reloadable.
 6. Check console output for actionable configuration or connection errors.
 
 ## Data and backups
 
-Cubora's current local database is stored under `plugins/Minecord/`. Back up the entire Cubora data directory before upgrades ([`docs/UPGRADING.md`](docs/UPGRADING.md)). When the server is running, SQLite may also have WAL/SHM sidecar files; stop the server or use a consistent backup procedure before copying the database.
+Cubora's current local database is stored under `plugins/Cubora/`. Back up the entire Cubora data directory before upgrades ([`docs/UPGRADING.md`](docs/UPGRADING.md)). When the server is running, SQLite may also have WAL/SHM sidecar files; stop the server or use a consistent backup procedure before copying the database.
 
 Disabling a module should retain its data. Do not manually delete tables or configuration keys to turn a feature off.
 
@@ -56,7 +56,7 @@ Disabling a module should retain its data. Do not manually delete tables or conf
 
 ## Before you open the server
 
-Run `/minecord check`. It looks at Java, the Paper version, the bot, accounts, backups, the database, disk space and other plugins, and says what to do. More help is in [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md).
+Run `/cubora check`. It looks at Java, the Paper version, the bot, accounts, backups, the database, disk space and other plugins, and says what to do. More help is in [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md).
 
 ## Troubleshooting
 

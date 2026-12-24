@@ -7,6 +7,7 @@ const { pathToFileURL } = require('node:url');
 const network = require('./core/net');
 const discord = require('./core/discord');
 const hosts = require('./core/hosts');
+const oldName = require('./core/old-name');
 const { theme } = require('./core/themes');
 const setups = require('./core/setups');
 const sounds = require('./core/sounds');
@@ -14,9 +15,7 @@ const { Launcher } = require('./core/launcher');
 const { Widget } = require('./widget-window');
 const { UserError } = network;
 
-// The app was called MineCord Launcher. That name stays inside: it decides where the settings are kept and,
-// on macOS and Linux, which key the saved bot token is locked with.
-app.setName('MineCord Launcher');
+app.setPath('userData', oldName.settingsFolder(app.getPath('appData'), app.getPath('userData')));
 
 const PAGE = path.join(__dirname, '..', 'renderer', 'index.html');
 const PAGE_URL = pathToFileURL(PAGE).href;
@@ -226,7 +225,7 @@ const actions = {
   },
   async savePlugin() {
     const { canceled, filePath } = await dialog.showSaveDialog(window, {
-      title: 'Save the Cubora plugin', defaultPath: path.join(app.getPath('downloads'), 'minecord.jar'), filters: [{ name: 'Plugin', extensions: ['jar'] }],
+      title: 'Save the Cubora plugin', defaultPath: path.join(app.getPath('downloads'), 'cubora.jar'), filters: [{ name: 'Plugin', extensions: ['jar'] }],
     });
     if (canceled) return null;
     await launcher.savePlugin(filePath);
@@ -245,7 +244,7 @@ const actions = {
     const { store } = launcher.current;
     const folders = {
       server: store.serverDir, plugins: path.join(store.serverDir, 'plugins'), backups: store.backupDir,
-      logs: path.join(store.serverDir, 'logs'), cubora: path.join(store.serverDir, 'plugins', 'Minecord'),
+      logs: path.join(store.serverDir, 'logs'), cubora: oldName.dataFolder(store.serverDir),
     };
     if (!Object.hasOwn(folders, which)) throw new UserError('Unknown folder.');
     fs.mkdirSync(folders[which], { recursive: true });
@@ -265,7 +264,7 @@ const actions = {
   },
 };
 
-ipcMain.handle('minecord', async (event, action, ...args) => {
+ipcMain.handle('cubora', async (event, action, ...args) => {
   if (event.senderFrame?.url.split('#')[0] !== PAGE_URL || !Object.hasOwn(actions, action)) return { ok: false, error: 'Not allowed.' };
   try {
     return { ok: true, value: await actions[action](...args) };
@@ -381,7 +380,7 @@ if (!app.requestSingleInstanceLock()) {
     else Menu.setApplicationMenu(null);
     const resources = app.isPackaged ? process.resourcesPath : path.join(__dirname, '..', '..', 'resources');
     launcher = new Launcher({
-      dataDir: app.getPath('userData'), version: app.getVersion(), bundledPlugin: path.join(resources, 'minecord.jar'), protect, reveal,
+      dataDir: app.getPath('userData'), version: app.getVersion(), bundledPlugin: path.join(resources, 'cubora.jar'), protect, reveal,
       openPage: (url) => shell.openExternal(url), googleClient: googleClient(resources),
     });
     connect();

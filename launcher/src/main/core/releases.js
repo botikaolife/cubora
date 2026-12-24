@@ -30,7 +30,7 @@ async function latest() {
     if (error.status === 404) return null;
     throw error;
   }
-  const jar = (release.assets || []).find((asset) => asset.name === 'minecord.jar');
+  const jar = (release.assets || []).find((asset) => asset.name === 'cubora.jar');
   const digest = /^sha256:([0-9a-f]{64})$/.exec(jar?.digest || '');
   return {
     version: String(release.tag_name).replace(/^v/, ''),

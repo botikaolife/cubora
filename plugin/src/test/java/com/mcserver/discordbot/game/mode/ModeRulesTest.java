@@ -55,7 +55,7 @@ class ModeRulesTest {
         assertEquals(Material.GRASS_BLOCK, ModeWorlds.original(0, ModeWorlds.GROUND, 0, 32, 7));
         assertEquals(Material.SMOOTH_STONE, ModeWorlds.original(33, ModeWorlds.GROUND, 0, 32, 7));
         assertEquals(Material.AIR, ModeWorlds.original(0, ModeWorlds.GROUND + 1, 0, 32, 7));
-        assertTrue(ModeWorlds.reserved("minecord_plots"));
+        assertTrue(ModeWorlds.reserved("cubora_plots"));
         assertFalse(ModeWorlds.reserved("world"));
     }
 

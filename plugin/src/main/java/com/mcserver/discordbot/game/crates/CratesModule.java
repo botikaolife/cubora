@@ -113,7 +113,7 @@ public final class CratesModule implements CommandExecutor, TabCompleter {
             Msg.err(sender, "Only players can open crates.");
             return;
         }
-        if (!sender.hasPermission("minecord.crates.open")) {
+        if (!sender.hasPermission("cubora.crates.open")) {
             Msg.err(sender, "You don't have permission to open crates.");
             return;
         }
@@ -147,7 +147,7 @@ public final class CratesModule implements CommandExecutor, TabCompleter {
     }
 
     private void give(CommandSender sender, String[] args, Map<String, List<CrateCatalog.Entry>> crates) {
-        if (!sender.hasPermission("minecord.crates.admin")) {
+        if (!sender.hasPermission("cubora.crates.admin")) {
             Msg.err(sender, "You don't have permission.");
             return;
         }

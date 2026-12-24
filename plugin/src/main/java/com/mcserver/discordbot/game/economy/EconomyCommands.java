@@ -93,7 +93,7 @@ public final class EconomyCommands implements CommandExecutor, TabCompleter {
             });
             return;
         }
-        if (!sender.hasPermission("minecord.balance.others")) {
+        if (!sender.hasPermission("cubora.balance.others")) {
             Msg.err(sender, "You can only check your own balance.");
             return;
         }
@@ -189,7 +189,7 @@ public final class EconomyCommands implements CommandExecutor, TabCompleter {
     }
 
     private void eco(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("minecord.eco")) {
+        if (!sender.hasPermission("cubora.eco")) {
             Msg.err(sender, "You don't have permission.");
             return;
         }
@@ -238,7 +238,7 @@ public final class EconomyCommands implements CommandExecutor, TabCompleter {
     }
 
     private void ecolog(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("minecord.eco.log")) {
+        if (!sender.hasPermission("cubora.eco.log")) {
             Msg.err(sender, "You don't have permission.");
             return;
         }

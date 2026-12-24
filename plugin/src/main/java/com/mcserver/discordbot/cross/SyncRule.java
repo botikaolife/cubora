@@ -50,8 +50,8 @@ public final class SyncRule {
      */
     public static String permissionProblem(String node, String allowList) {
         if (node == null || !node.matches("[a-z0-9_-]+(\\.[a-z0-9_-]+)+")) return "That isn't a plain permission name (no wildcards).";
-        if (node.contains("bypass") || node.contains(".admin") || node.startsWith("minecord.settings") || node.startsWith("minecord.setup")
-                || node.startsWith("minecord.staff") || node.startsWith("minecord.mod.") || node.startsWith("minecord.rank.")) {
+        if (node.contains("bypass") || node.contains(".admin") || node.startsWith("cubora.settings") || node.startsWith("cubora.setup")
+                || node.startsWith("cubora.staff") || node.startsWith("cubora.mod.") || node.startsWith("cubora.rank.")) {
             return "Administration, staff, bypass and rank permissions can't come from a role (map ranks with /ranksync add).";
         }
         for (String raw : List.of(allowList.split(","))) {

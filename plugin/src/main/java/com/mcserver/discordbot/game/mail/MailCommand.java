@@ -66,7 +66,7 @@ public final class MailCommand implements CommandExecutor, TabCompleter, Listene
     }
 
     private void send(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("minecord.mail.send")) {
+        if (!sender.hasPermission("cubora.mail.send")) {
             Msg.err(sender, "You don't have permission to send mail.");
             return;
         }

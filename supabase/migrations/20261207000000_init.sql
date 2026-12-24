@@ -1,4 +1,4 @@
--- Minecord initial schema
+-- Cubora initial schema
 -- Multi-tenant: every resource belongs to a user (profiles.id = auth.users.id).
 -- Dashboard users reach data through Row Level Security as the `authenticated` role.
 -- The backend and bot use the service role (bypasses RLS) and are the only writers

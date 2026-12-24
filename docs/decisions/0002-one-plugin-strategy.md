@@ -4,11 +4,11 @@
 
 ## Context
 
-MineCord aims to reduce the number of separate Minecraft plugins and Discord bots a server owner must configure, while remaining open source and simple to deploy.
+Cubora aims to reduce the number of separate Minecraft plugins and Discord bots a server owner must configure, while remaining open source and simple to deploy.
 
 ## Decision
 
-1. Build commonly needed Minecraft and Discord capabilities as MineCord modules.
+1. Build commonly needed Minecraft and Discord capabilities as Cubora modules.
 2. Every user-facing module and meaningful subfeature is independently toggleable.
 3. Modules use shared identity, permission, economy, notification, event and audit services where appropriate.
 4. Provide optional compatibility adapters for specialist plugins. Core features do not require Vault, LuckPerms, PlaceholderAPI, Geyser, WorldEdit or another plugin.

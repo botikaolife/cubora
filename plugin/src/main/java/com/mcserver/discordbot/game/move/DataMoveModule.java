@@ -45,7 +45,7 @@ import java.util.function.Supplier;
  */
 public final class DataMoveModule implements CommandExecutor, TabCompleter {
 
-    public static final String PERMISSION = "minecord.datamove";
+    public static final String PERMISSION = "cubora.datamove";
     private static final int PLAYERS_PER_TICK = 25;
     private static final int SHOWN = 5;
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
@@ -249,7 +249,7 @@ public final class DataMoveModule implements CommandExecutor, TabCompleter {
             if (running.test("homes")) for (Player p : Bukkit.getOnlinePlayers()) homes.loadAsync(p.getUniqueId());
             Msg.ok(to, "Taken over from " + in.from + ": " + d.accounts() + " balances, " + d.homes() + " homes and " + d.warps() + " warps.");
             if (d.kept() > 0) Msg.info(to, d.kept() + " were already in Cubora and stayed as they are.");
-            Msg.info(to, "The database from before is in plugins/Minecord/datamove. Delete it when you are happy with the result.");
+            Msg.info(to, "The database from before is in plugins/Cubora/datamove. Delete it when you are happy with the result.");
             problems(to, in);
         });
     }
@@ -277,7 +277,7 @@ public final class DataMoveModule implements CommandExecutor, TabCompleter {
             }
             StringBuilder said = new StringBuilder();
             rows.forEach((table, n) -> said.append(said.isEmpty() ? "" : ", ").append(table.replace('_', ' ')).append(' ').append(n));
-            Msg.ok(to, "Written to plugins/Minecord/datamove/" + name + ": " + said + ".");
+            Msg.ok(to, "Written to plugins/Cubora/datamove/" + name + ": " + said + ".");
             Msg.info(to, "These files say who plays here and what they have. Don't make them public.");
         });
     }

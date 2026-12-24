@@ -6,6 +6,7 @@ import com.mcserver.discordbot.bridge.ChatBridge;
 import com.mcserver.discordbot.settings.ModuleLifecycle;
 import org.bukkit.event.HandlerList;
 import com.mcserver.discordbot.game.GameplayModule;
+import com.mcserver.discordbot.game.mode.ModeWorlds;
 import com.mcserver.discordbot.game.audit.AuditLog;
 import com.mcserver.discordbot.game.doctor.Checkup;
 import com.mcserver.discordbot.game.ops.Erasures;
@@ -137,6 +138,7 @@ import net.dv8tion.jda.api.requests.GatewayIntent;
 import net.dv8tion.jda.api.utils.ChunkingFilter;
 import net.dv8tion.jda.api.utils.MemberCachePolicy;
 import org.bukkit.Bukkit;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
@@ -172,6 +174,19 @@ public class DiscordBotPlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        Plugin old = OldName.beside();
+        if (old != null) {
+            getLogger().severe("Cubora is on this server twice. Stop the server, delete plugins/" + OldName.fileOf(old) + " and start again. Your data comes along. Until then this one stays off.");
+            return;
+        }
+        try {
+            if (OldName.bringAlong(getDataFolder().toPath())) getLogger().info("The data from before the new name is now in plugins/Cubora.");
+        } catch (IOException | RuntimeException e) {
+            getLogger().severe("The data from before the new name could not be moved to plugins/Cubora, so Cubora does not start: " + e
+                    + ". Make sure that no other program uses the plugins folder, then start again. Nothing is lost.");
+            return;
+        }
+        getServer().getPluginManager().registerEvents(new OldName(), this);
         // A restore that staff confirmed goes first: it replaces the files that are read below.
         RestoreStep.Done restored = null;
         try {
@@ -186,16 +201,18 @@ public class DiscordBotPlugin extends JavaPlugin {
         PluginConfig config = PluginConfig.from(new BukkitConfigSource(getConfig()), msg -> getLogger().warning(msg));
 
         try {
-            database = Database.open(new File(getDataFolder(), "minecord.db"));
+            database = Database.open(new File(getDataFolder(), "cubora.db"));
         } catch (RuntimeException e) {
-            getLogger().severe("Could not open plugins/Minecord/minecord.db - Cubora will not start: " + e.getMessage());
+            getLogger().severe("Could not open plugins/Cubora/cubora.db - Cubora will not start: " + e.getMessage());
             return;
         }
+
+        ModeWorlds.keepNames(database);
 
         // One settings model for both halves: module switches and typed settings live in SettingsService.
         try {
             ModuleRegistry registry = ModuleCatalog.defaults();
-            // Reads config.yml through getConfig() each time, so /minecord reload is seen.
+            // Reads config.yml through getConfig() each time, so /cubora reload is seen.
             sharedSettings = new SettingsService(registry, new ModuleSettingsStore(database),
                     new BukkitConfigSource(this::getConfig), msg -> getLogger().warning(msg),
                     () -> Instant.now().getEpochSecond());
@@ -227,7 +244,7 @@ public class DiscordBotPlugin extends JavaPlugin {
         }
 
         if (!config.hasToken()) {
-            getLogger().severe("No Discord bot token set in config.yml or in the environment variable MINECORD_TOKEN - the Discord bot will not start (gameplay features still work).");
+            getLogger().severe("No Discord bot token set in config.yml or in the environment variable CUBORA_TOKEN - the Discord bot will not start (gameplay features still work).");
             return;
         }
 

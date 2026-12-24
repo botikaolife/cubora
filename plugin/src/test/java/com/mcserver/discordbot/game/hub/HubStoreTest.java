@@ -17,7 +17,7 @@ class HubStoreTest {
 
     @Test
     void keepsFiguresPlacesAndValues() {
-        SavedLocation at = new SavedLocation("minecord_hub", 1.5, 65, -2.5, 90, 0);
+        SavedLocation at = new SavedLocation("cubora_hub", 1.5, 65, -2.5, 90, 0);
         HubNpc n = new HubNpc("spleef", "snow_golem", HubAction.parse("game spleef"), "§bSpleef", "Dig", at, 3, false);
         store.save(n);
         assertEquals(List.of(n), store.npcs());

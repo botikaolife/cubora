@@ -10,7 +10,7 @@ import java.nio.file.Files;
 import java.util.Optional;
 
 /**
- * Loads {@code plugins/Minecord/ranks.yml} and answers "which rank is this player in, and what does it change".
+ * Loads {@code plugins/Cubora/ranks.yml} and answers "which rank is this player in, and what does it change".
  * All parsing and all limit rules live in the pure {@link RankFile}, {@link RankSet} and {@link RankLimits}; this
  * class only reads the file and asks Bukkit which rank permissions the player holds.
  *
@@ -71,7 +71,7 @@ public final class RankManager {
 
     // ---- effective limits: the rank's value, or the config.yml value passed in
 
-    /** Homes before {@code minecord.homes.<n>} permissions are added; -1 = unlimited. */
+    /** Homes before {@code cubora.homes.<n>} permissions are added; -1 = unlimited. */
     public int homeBase(Player player, int configDefault) {
         return RankLimits.homes(rankOf(player), configDefault);
     }

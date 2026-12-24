@@ -12,16 +12,16 @@ import java.util.concurrent.CompletableFuture;
 /**
  * Cubora for other plugins. Get it when you need it and don't keep it, because an owner can switch it off:
  * <pre>{@code
- * MinecordApi minecord = Bukkit.getServicesManager().load(MinecordApi.class);
- * if (minecord != null) minecord.economy().ifPresent(money -> ...);
+ * CuboraApi cubora = Bukkit.getServicesManager().load(CuboraApi.class);
+ * if (cubora != null) cubora.economy().ifPresent(money -> ...);
  * }</pre>
  * Call it on the main thread. Futures complete on the main thread too, so never block on one with {@code get()} or
  * {@code join()}: the server would wait for itself.
  */
-public interface MinecordApi {
+public interface CuboraApi {
 
     /** Goes up when something here changes in a way that can break a plugin. */
-    int VERSION = 1;
+    int VERSION = 2;
 
     default int version() {
         return VERSION;
@@ -31,7 +31,7 @@ public interface MinecordApi {
     boolean isModuleRunning(String moduleId);
 
     /** Empty while the economy module is off. */
-    Optional<MinecordEconomy> economy();
+    Optional<CuboraEconomy> economy();
 
     /** The Discord account a player linked. */
     CompletableFuture<Optional<String>> discordId(UUID player);
@@ -49,7 +49,7 @@ public interface MinecordApi {
     Optional<UUID> claimOwner(Location at);
 
     /**
-     * The value of a {@code %minecord_...%} placeholder, given without the first part: {@code "balance"}. Null for an
+     * The value of a {@code %cubora_...%} placeholder, given without the first part: {@code "balance"}. Null for an
      * unknown name. A value about an offline player can be empty the first time and known a moment later.
      */
     String placeholder(OfflinePlayer player, String name);

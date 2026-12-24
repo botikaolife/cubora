@@ -5,7 +5,7 @@ import org.bukkit.event.HandlerList;
 import java.util.UUID;
 
 /** A player unlocked one of Cubora's achievements. */
-public final class MinecordAchievementEvent extends MinecordEvent {
+public final class CuboraAchievementEvent extends CuboraEvent {
 
     private static final HandlerList HANDLERS = new HandlerList();
 
@@ -13,7 +13,7 @@ public final class MinecordAchievementEvent extends MinecordEvent {
     private final String achievement;
     private final String title;
 
-    public MinecordAchievementEvent(UUID player, String achievement, String title) {
+    public CuboraAchievementEvent(UUID player, String achievement, String title) {
         this.player = player;
         this.achievement = achievement;
         this.title = title;

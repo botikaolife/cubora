@@ -14,11 +14,12 @@ const yauzl = require('yauzl');
 const yazl = require('yazl');
 const backups = require('./backups');
 const importing = require('./importing');
+const oldName = require('./old-name');
 const properties = require('./properties');
 const { UserError } = require('./net');
 const { run, TAR } = require('./run');
 
-const CONFIG = path.join('plugins', 'Minecord', 'config.yml');
+const CONFIG = path.join('plugins', 'Cubora', 'config.yml');
 const TOKEN = /^(token[ \t]*:[ \t]*)(["']?)([^"'\s#]*)\2/m;
 const NO_TOKEN = 'YOUR_BOT_TOKEN_HERE';
 /** Passwords in server.properties for controlling the server from outside. */
@@ -36,7 +37,7 @@ function left(inner) {
 /** The bot token in Cubora's config file, or null. The launcher itself never writes one there. */
 function configToken(serverDir) {
   try {
-    const token = TOKEN.exec(fs.readFileSync(path.join(serverDir, CONFIG), 'utf8'))?.[3];
+    const token = TOKEN.exec(fs.readFileSync(path.join(oldName.dataFolder(serverDir), 'config.yml'), 'utf8'))?.[3];
     return token && token !== NO_TOKEN ? token : null;
   } catch {
     return null;
@@ -45,7 +46,7 @@ function configToken(serverDir) {
 
 /** The new text of a file that holds a secret, or null when it can go in as it is. */
 function cleaned(inner, file) {
-  if (inner === CONFIG) return fs.readFileSync(file, 'utf8').replace(TOKEN, `$1"${NO_TOKEN}"`);
+  if (oldName.renamed(inner) === CONFIG) return fs.readFileSync(file, 'utf8').replace(TOKEN, `$1"${NO_TOKEN}"`);
   if (inner !== 'server.properties') return null;
   const values = properties.read(file);
   const changes = Object.fromEntries(PASSWORDS.filter((key) => values[key]).map((key) => [key, '']));

@@ -49,10 +49,10 @@ public final class AdminRules {
 
     /** The permission for using a command on someone else. */
     public static String othersPermission(String command) {
-        return "minecord.adminutils." + command + ".others";
+        return "cubora.adminutils." + command + ".others";
     }
 
     public static String permission(String command) {
-        return "minecord.adminutils." + command;
+        return "cubora.adminutils." + command;
     }
 }

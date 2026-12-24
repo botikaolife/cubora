@@ -87,7 +87,7 @@ public final class SecurityStore {
     /** Actions on the owner's list that nobody ticked off yet, newest first. What Cubora did by itself is left out. */
     public List<AuditLog.Entry> waiting(String sensitive, long since) {
         List<AuditLog.Entry> out = new ArrayList<>();
-        db.query("SELECT id, actor, action, target, detail, created_at FROM mc_audit a WHERE created_at >= ? AND actor <> 'minecord' AND NOT EXISTS (SELECT 1 FROM mc_action_reviews v WHERE v.audit_id = a.id)"
+        db.query("SELECT id, actor, action, target, detail, created_at FROM mc_audit a WHERE created_at >= ? AND actor <> 'cubora' AND NOT EXISTS (SELECT 1 FROM mc_action_reviews v WHERE v.audit_id = a.id)"
                 + " ORDER BY id DESC", r -> {
             if (StaffPowers.sensitive(r.getString(3), sensitive)) out.add(entry(r));
             return null;

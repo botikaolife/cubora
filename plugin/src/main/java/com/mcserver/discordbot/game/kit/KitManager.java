@@ -25,10 +25,10 @@ import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 /**
- * Loads kit definitions from {@code plugins/Minecord/kits.yml}. A kit with anything unreadable in it (name, cooldown,
+ * Loads kit definitions from {@code plugins/Cubora/kits.yml}. A kit with anything unreadable in it (name, cooldown,
  * price, an item) is skipped as a whole with a console warning: a half-read kit would hand out less than it advertises,
  * or sell it for the wrong price. A kit's optional {@code rank:} must name a rank that {@code ranks.yml} defines, so
- * the ranks are read first on start and on {@code /minecord reload}.
+ * the ranks are read first on start and on {@code /cubora reload}.
  */
 public final class KitManager {
 
@@ -36,7 +36,7 @@ public final class KitManager {
                       boolean permissionRequired, double price, List<ItemStack> items, List<String> commands,
                       String rank) {
         public String permission() {
-            return "minecord.kit." + id.toLowerCase(Locale.ROOT);
+            return "cubora.kit." + id.toLowerCase(Locale.ROOT);
         }
     }
 
@@ -187,7 +187,7 @@ public final class KitManager {
         try {
             yaml.load(file);
         } catch (IOException | InvalidConfigurationException e) {
-            return "kits.yml has a mistake in it, so nothing was changed. See the console after /minecord reload.";
+            return "kits.yml has a mistake in it, so nothing was changed. See the console after /cubora reload.";
         }
         ConfigurationSection root = yaml.getConfigurationSection("kits");
         if (root == null) root = yaml.createSection("kits");

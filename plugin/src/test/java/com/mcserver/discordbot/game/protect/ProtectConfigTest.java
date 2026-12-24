@@ -50,15 +50,15 @@ class ProtectConfigTest {
         Map<String, Object> plugin = yaml("/plugin.yml");
         Map<String, Object> commands = (Map<String, Object>) plugin.get("commands");
         Map<String, Object> permissions = (Map<String, Object>) plugin.get("permissions");
-        Map<String, Object> wildcard = (Map<String, Object>) ((Map<String, Object>) permissions.get("minecord.*")).get("children");
+        Map<String, Object> wildcard = (Map<String, Object>) ((Map<String, Object>) permissions.get("cubora.*")).get("children");
         Map<String, Object> declared = (Map<String, Object>) commands.get("protection");
         assertNotNull(declared, "/protection is not in plugin.yml");
-        assertEquals("minecord.protection", declared.get("permission"));
-        for (String node : List.of("minecord.protection", "minecord.protection.bypass")) {
+        assertEquals("cubora.protection", declared.get("permission"));
+        for (String node : List.of("cubora.protection", "cubora.protection.bypass")) {
             Map<String, Object> n = (Map<String, Object>) permissions.get(node);
             assertNotNull(n, node + " is not declared");
             assertEquals("op", n.get("default"), node);
-            assertTrue(wildcard.containsKey(node), node + " missing from minecord.*");
+            assertTrue(wildcard.containsKey(node), node + " missing from cubora.*");
         }
     }
 }

@@ -12,9 +12,10 @@ const path = require('node:path');
 const yazl = require('yazl');
 const { createOggEncoder } = require('wasm-media-encoders');
 const list = require('./sound-list.json');
+const oldName = require('./old-name');
 const { UserError } = require('./net');
 
-const FOLDER = path.join('plugins', 'Minecord', 'sounds');
+const folderOf = (serverDir) => path.join(oldName.dataFolder(serverDir), 'sounds');
 const RATE = 44100;
 const MAX_SECONDS = 10;
 const MAX_TAKES = 10;
@@ -70,7 +71,7 @@ async function encode(samples) {
 function takes(serverDir) {
   let files;
   try {
-    files = fs.readdirSync(path.join(serverDir, FOLDER, 'takes'));
+    files = fs.readdirSync(path.join(folderOf(serverDir), 'takes'));
   } catch {
     return [];
   }
@@ -79,14 +80,14 @@ function takes(serverDir) {
 
 function takeFile(serverDir, file) {
   if (!takes(serverDir).some((take) => take.file === file)) throw new UserError('This recording is gone.');
-  return path.join(serverDir, FOLDER, 'takes', file);
+  return path.join(folderOf(serverDir), 'takes', file);
 }
 
 async function add(serverDir, id, samples) {
   find(id);
   if (takes(serverDir).filter((take) => take.sound === id).length >= MAX_TAKES) throw new UserError(`One sound can have ${MAX_TAKES} recordings. Remove one first.`);
   const data = await encode(prepare(samples));
-  const folder = path.join(serverDir, FOLDER, 'takes');
+  const folder = path.join(folderOf(serverDir), 'takes');
   await fs.promises.mkdir(folder, { recursive: true });
   await fs.promises.writeFile(path.join(folder, `${id}-${crypto.randomBytes(4).toString('hex')}.ogg`), data);
   await build(serverDir);
@@ -117,7 +118,7 @@ function events(all) {
 
 /** Writes the pack anew. The same recordings always give the same file, so nobody downloads it twice. */
 async function build(serverDir) {
-  const target = path.join(serverDir, FOLDER, 'pack.zip');
+  const target = path.join(folderOf(serverDir), 'pack.zip');
   const all = takes(serverDir);
   if (!all.length) {
     await fs.promises.rm(target, { force: true });
@@ -128,7 +129,7 @@ async function build(serverDir) {
   zip.addBuffer(Buffer.from(JSON.stringify(META)), 'pack.mcmeta', options);
   zip.addBuffer(Buffer.from(JSON.stringify(events(all))), 'assets/minecraft/sounds.json', options);
   for (const { file } of all) {
-    zip.addBuffer(await fs.promises.readFile(path.join(serverDir, FOLDER, 'takes', file)), `assets/cubora/sounds/${file}`, { ...options, compress: false });
+    zip.addBuffer(await fs.promises.readFile(path.join(folderOf(serverDir), 'takes', file)), `assets/cubora/sounds/${file}`, { ...options, compress: false });
   }
   zip.end();
   const parts = [];

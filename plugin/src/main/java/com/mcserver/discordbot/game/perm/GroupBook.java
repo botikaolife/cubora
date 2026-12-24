@@ -193,7 +193,7 @@ public final class GroupBook {
     public Map<String, Boolean> resolve(UUID uuid, String world, long now, Collection<String> registered, Function<String, Map<String, Boolean>> children) {
         Map<String, Boolean> out = new LinkedHashMap<>();
         for (Group g : all(uuid, now)) {
-            set(out, "minecord.rank." + g.name, true);
+            set(out, "cubora.rank." + g.name, true);
             for (String where : new String[] {"", world}) {
                 List<Rule> rules = new ArrayList<>();
                 for (Rule r : g.rules.values()) if (r.world.equalsIgnoreCase(where)) rules.add(r);

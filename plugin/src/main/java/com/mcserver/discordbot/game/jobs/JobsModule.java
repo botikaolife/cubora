@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.game.jobs;
 
+import com.mcserver.discordbot.OldName;
 import com.mcserver.discordbot.db.Database;
 import com.mcserver.discordbot.game.GameConfig;
 import com.mcserver.discordbot.game.economy.EconomyStore;
@@ -155,7 +156,7 @@ public final class JobsModule implements CommandExecutor, TabCompleter, Listener
         LivingEntity dead = e.getEntity();
         Player killer = dead.getKiller();
         if (killer == null || dead instanceof Player) return;
-        if (!settings.getBoolean("jobs.pay-spawner-mobs") && dead.getPersistentDataContainer().has(spawnerKey, PersistentDataType.BYTE)) return;
+        if (!settings.getBoolean("jobs.pay-spawner-mobs") && OldName.has(dead.getPersistentDataContainer(), spawnerKey, PersistentDataType.BYTE)) return;
         earn(killer, JobCatalog.Action.KILL, dead.getType().name());
     }
 
@@ -179,7 +180,7 @@ public final class JobsModule implements CommandExecutor, TabCompleter, Listener
     private void earn(Player player, JobCatalog.Action action, String name) {
         if (unpaidWorld.test(player.getWorld().getName())) return;
         if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) return;
-        if (!player.hasPermission("minecord.jobs")) return;
+        if (!player.hasPermission("cubora.jobs")) return;
         Map<String, Long> jobs = joined.get(player.getUniqueId());
         if (jobs == null || jobs.isEmpty()) return;
         UUID id = player.getUniqueId();
@@ -357,7 +358,7 @@ public final class JobsModule implements CommandExecutor, TabCompleter, Listener
         return out;
     }
 
-    /** For tests and /minecord reload. */
+    /** For tests and /cubora reload. */
     Map<String, List<JobCatalog.Entry>> jobs() {
         return new HashMap<>(catalog.jobs());
     }

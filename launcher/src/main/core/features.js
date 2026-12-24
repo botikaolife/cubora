@@ -6,12 +6,11 @@
  */
 
 const HEADER = 'Cubora settings';
-const OLD_HEADER = 'Minecord settings'; // a plugin from before the rename
 const MODULE = /^(.+?) \(([a-z][a-z0-9_-]*)\): (on|off|failed to start|waiting to start|not available right now) \[(set in-game|from config\.yml|default)\] - (.*)$/;
 const SETTING = /^ {2}([a-z][a-z0-9_.-]*) = (.*) \[(set in-game|from config\.yml|default); default (.*); (on or off|-?\d+ to -?\d+|up to \d+ characters)\] - (.*)$/;
 const NOTE = /^ {2}(Not running|Needs|Works better with|Needed by|Cannot run together with|Commands): (.*)$/;
 
-const isListLine = (text) => text === HEADER || text === OLD_HEADER || MODULE.test(text) || SETTING.test(text) || NOTE.test(text);
+const isListLine = (text) => text === HEADER || MODULE.test(text) || SETTING.test(text) || NOTE.test(text);
 
 const empty = (text) => (text === '(empty)' ? '' : text);
 

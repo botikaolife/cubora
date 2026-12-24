@@ -49,7 +49,7 @@ public final class CustomWiring {
         bundles = new BundlesCommand(plugin, db, bundleFile, runner, templates, directory, audit);
     }
 
-    /** {@code /minecord reload}: reads the files of what is running. */
+    /** {@code /cubora reload}: reads the files of what is running. */
     public void reload() {
         templates.reload();
         if (runner.running("bundles")) bundleFile.reload();

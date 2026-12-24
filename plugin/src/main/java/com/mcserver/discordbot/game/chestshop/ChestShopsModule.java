@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.game.chestshop;
 
+import com.mcserver.discordbot.OldName;
 import com.mcserver.discordbot.db.Database;
 import com.mcserver.discordbot.game.GameConfig;
 import com.mcserver.discordbot.game.audit.AuditLog;
@@ -71,10 +72,10 @@ import java.util.function.Function;
  */
 public final class ChestShopsModule implements CommandExecutor, TabCompleter {
 
-    public static final String USE = "minecord.chestshops";
-    public static final String CREATE = "minecord.chestshops.create";
-    public static final String ADMIN = "minecord.chestshops.admin";
-    private static final String UNLIMITED = "minecord.chestshops.unlimited";
+    public static final String USE = "cubora.chestshops";
+    public static final String CREATE = "cubora.chestshops.create";
+    public static final String ADMIN = "cubora.chestshops.admin";
+    private static final String UNLIMITED = "cubora.chestshops.unlimited";
     private static final int[] LOTS = {1, 4, 16};
     private static final int FOUND = 10;
 
@@ -243,7 +244,7 @@ public final class ChestShopsModule implements CommandExecutor, TabCompleter {
 
     /** The sign belongs to a shop that is gone: a leftover from an older copy of the world or of the database. */
     boolean leftover(Block b) {
-        return b.getState() instanceof Sign s && s.getPersistentDataContainer().has(key, PersistentDataType.LONG) && book.at(spot(b)) == null;
+        return b.getState() instanceof Sign s && OldName.has(s.getPersistentDataContainer(), key, PersistentDataType.LONG) && book.at(spot(b)) == null;
     }
 
     private void write(ShopBook.Shop s) {

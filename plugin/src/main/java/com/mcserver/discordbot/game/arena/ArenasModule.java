@@ -61,8 +61,8 @@ import java.util.function.Function;
  */
 public final class ArenasModule implements CommandExecutor, TabCompleter {
 
-    public static final String PLAY = "minecord.arenas";
-    public static final String ADMIN = "minecord.arenas.admin";
+    public static final String PLAY = "cubora.arenas";
+    public static final String ADMIN = "cubora.arenas.admin";
     private static final long INVITE_MILLIS = 60_000;
     private static final List<String> EDITS = List.of("pos1", "pos2", "selection", "spawn", "clearspawns", "watch", "out", "floor", "checkpoint", "clearcheckpoints",
             "finish", "redspawn", "bluespawn", "redflag", "blueflag", "goal", "kit", "clearkit", "min", "max", "time");
@@ -194,7 +194,7 @@ public final class ArenasModule implements CommandExecutor, TabCompleter {
     }
 
     boolean allowsCommand(String word) {
-        String name = word.startsWith("minecord:") ? word.substring("minecord:".length()) : word;
+        String name = word.startsWith("cubora:") ? word.substring("cubora:".length()) : word;
         if (name.equals("arena") || name.equals("arenas") || name.equals("minigame")) return true;
         for (String s : settings.get("arenas.commands").split(",")) if (s.strip().equalsIgnoreCase(name)) return true;
         return false;

@@ -15,10 +15,10 @@ If your server is at a hosting provider, you don't need the launcher, only the p
 
 The app is not signed with a paid certificate, so Windows and macOS warn about it. Only go on if you downloaded it from this repository; `launcher-checksums.txt` beside the download has the checksums.
 
-- **Windows:** open `MineCord-Launcher-Windows.exe`. At "Windows protected your PC" press **More info**, then **Run anyway**. If there is no such button and it says **Smart App Control**, Windows does not let this file run at all. Please don't turn that protection off for us; a version from the Microsoft Store, which it does allow, is being prepared.
+- **Windows:** open the `.exe` you downloaded. At "Windows protected your PC" press **More info**, then **Run anyway**. If there is no such button and it says **Smart App Control**, Windows does not let this file run at all. Please don't turn that protection off for us; a version from the Microsoft Store, which it does allow, is being prepared.
 - **macOS:** the download is coming soon. When it is there: open the `.dmg` (`arm64` for Apple chips, `x64` for Intel) and drag the app to Applications. If macOS refuses to open it, go to System Settings, Privacy & Security, and press **Open Anyway**.
-- **Ubuntu, Debian, Mint:** open `MineCord-Launcher-Linux.deb`, or `sudo apt install ./MineCord-Launcher-Linux.deb`.
-- **Other Linux:** make `MineCord-Launcher-Linux.AppImage` executable and open it.
+- **Ubuntu, Debian, Mint:** open the `.deb` you downloaded, or use `sudo apt install ./` and its name.
+- **Other Linux:** make the `.AppImage` executable and open it.
 
 ## Set up a server
 
@@ -140,7 +140,7 @@ Needs Node.js 22 or newer.
 ```bash
 cd launcher
 npm ci
-npm run plugin -- /path/to/minecord.jar   # or build the plugin first and leave out the path
+npm run plugin -- /path/to/cubora.jar   # or build the plugin first and leave out the path
 npm start
 npm test
 npm run dist                               # installers for the system you are on, in dist/

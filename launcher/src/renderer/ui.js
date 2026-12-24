@@ -20,7 +20,7 @@ function h(tag, props, ...children) {
   return element;
 }
 
-const call = (action, ...args) => window.minecord.call(action, ...args);
+const call = (action, ...args) => window.cubora.call(action, ...args);
 
 const $ = (id) => document.getElementById(id);
 

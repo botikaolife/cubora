@@ -14,7 +14,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 /**
- * The plugin's single SQLite database ({@code plugins/Minecord/minecord.db}).
+ * The plugin's single SQLite database ({@code plugins/Cubora/cubora.db}).
  *
  * One connection, every statement serialised through {@code synchronized}:
  * at this scale (chat XP, moderation logs, link codes) that is simpler and
@@ -28,7 +28,7 @@ public final class Database implements AutoCloseable {
 
     private final Connection connection;
     private final ExecutorService writer = Executors.newSingleThreadExecutor(runnable -> {
-        Thread thread = new Thread(runnable, "Minecord-DB");
+        Thread thread = new Thread(runnable, "Cubora-DB");
         thread.setDaemon(true);
         return thread;
     });

@@ -16,7 +16,7 @@ import java.util.function.Consumer;
  */
 public final class OpsAlerts {
 
-    public static final String SEE = "minecord.ops.alerts";
+    public static final String SEE = "cubora.ops.alerts";
     private static final long DAY = 86_400;
 
     /** @param review someone has to say that they looked at it */

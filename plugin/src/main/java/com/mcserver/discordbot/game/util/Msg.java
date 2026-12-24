@@ -5,7 +5,7 @@ import org.bukkit.command.CommandSender;
 /** Chat output in one consistent style, and the one place where a text is swapped for the owner's wording or language. */
 public final class Msg {
 
-    private static final String PREFIX = "§8[§bMinecord§8] ";
+    private static final String PREFIX = "§8[§bCubora§8] ";
 
     /** Set by the language module while it runs. */
     public interface Wording {

@@ -38,7 +38,7 @@ import java.util.function.Supplier;
  */
 public final class SettingsMenus {
 
-    public static final String PERMISSION = "minecord.settings";
+    public static final String PERMISSION = "cubora.settings";
 
     private static final Map<String, String> ICONS = Map.ofEntries(
             Map.entry("homes", "RED_BED"), Map.entry("warps", "COMPASS"), Map.entry("spawn", "GRASS_BLOCK"),

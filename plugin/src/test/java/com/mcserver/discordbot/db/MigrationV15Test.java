@@ -17,7 +17,7 @@ class MigrationV15Test {
 
     @Test
     void upgradesAV14DatabaseAndKeepsItsData() throws Exception {
-        File file = new File(Files.createTempDirectory("minecord-v15").toFile(), "minecord.db");
+        File file = new File(Files.createTempDirectory("cubora-v15").toFile(), "cubora.db");
         UUID steve = UUID.randomUUID();
         try (Connection c = new org.sqlite.JDBC().connect("jdbc:sqlite:" + file.getAbsolutePath(), new Properties());
              Statement st = c.createStatement()) {

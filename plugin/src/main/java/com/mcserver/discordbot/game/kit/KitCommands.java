@@ -26,7 +26,7 @@ import java.util.function.Function;
 /** /kit [name] and /kits; staff also change what is in a kit with /kit set, add, remove, show and join. */
 public final class KitCommands implements CommandExecutor, TabCompleter {
 
-    public static final String MANAGE = "minecord.kit.manage";
+    public static final String MANAGE = "cubora.kit.manage";
 
     private static final List<String> CHANGES = List.of("set", "add", "remove", "show", "join");
     private static final int SLOTS = 36;

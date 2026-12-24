@@ -2,12 +2,21 @@
 
 ## Unreleased
 
+### Updating from beta 1 or 2
+- **With the launcher:** close it and run the new installer over the old one. At the next start your server gets the new plugin and everything moves along. A Discord bot token saved on Linux has to be entered once more.
+- **At a hosting provider or on your own Paper server:** delete the plugin's old `.jar` file, then put `cubora.jar` in. [What moves and what to look at](https://github.com/botikaolife/minecord/blob/main/docs/UPGRADING.md#from-100-beta1-or-beta2).
+- **If friends take turns** running the server, everyone needs the new launcher.
+
+### Changed
+- **Everything is called Cubora now:** the downloads, the installed app and its folder, `cubora.jar`, `plugins/Cubora`, the `/cubora` command, `cubora.…` permissions, `%cubora_…%` placeholders and the plugin API.
+
+### Added
 - Prepared a version for the Microsoft Store, for computers where Windows' Smart App Control does not let the unsigned installer run. It is not in the Store yet.
 - [Privacy](docs/PRIVACY.md): what the app keeps, and who it talks to.
 
 ## [1.0.0-beta.2] - 2026-12-24
 
-**MineCord is now Cubora**, and the launcher is a lot bigger. Still a **beta**: keep backups.
+The launcher is a lot bigger. Still a **beta**: keep backups.
 
 ### The short version
 - **Friends join with one address.** Press **Get an address** in the launcher.
@@ -17,16 +26,8 @@
 - **A simpler Discord bot:** a new `/setup`, one shared chat, and the bot works again after a restart.
 - **Share a setup or a whole server** with a friend, or take turns running it.
 
-### Which file do I need?
-| You have | Download |
-|---|---|
-| Windows | `MineCord-Launcher-Windows.exe` |
-| Ubuntu, Debian or Mint | `MineCord-Launcher-Linux.deb` |
-| Other Linux | `MineCord-Launcher-Linux.AppImage` |
-| A server at a hosting provider, or your own Paper server | `minecord.jar` |
-
 ### Updating from beta 1
-Close the launcher and run the new installer over the old one. Servers, worlds and settings stay where they are, also under the new name: the folder `plugins/Minecord`, the file `minecord.jar`, the `/minecord` command, permissions and placeholders are still called that. If the Discord bot does not answer, give its role **Administrator** on Discord and restart the server.
+Close the launcher and run the new installer over the old one. Servers, worlds and settings stay where they are. If the Discord bot does not answer, give its role **Administrator** on Discord and restart the server.
 
 ### Good to know
 - **Not tried with a real Discord server or a group of real players yet.** The bot was tested against a stand-in, the game with scripted test players. Please [report](https://github.com/botikaolife/minecord/issues) what does not work.
@@ -60,7 +61,7 @@ Close the launcher and run the new installer over the old one. Servers, worlds a
 - **Troll commands** (module `troll`, off by default): `/troll <player> sound|song|lag|boom|ban|spin|chickens` for operators, with a menu. Nothing is damaged, given or taken, each prank has its own switch, and every use is in the audit log.
 - **Set the starter kit in the game:** carry what new players should get and type `/kit set starter`. `/kit add`, `remove`, `show` and `join` work from the console too.
 - `/sky` sets day, night or the weather, with a menu, for operators.
-- Command suggestions no longer list every command a second time as `minecord:...`.
+- Command suggestions no longer list every command a second time as `cubora:...`.
 - A short guide to [shaders](https://github.com/botikaolife/minecord/blob/main/docs/SHADERS.md), which each player installs for themselves.
 - Launcher: the Discord page now walks you through the bot step by step, sends a test message and asks whether it arrived, and changes the bot's name, profile picture and banner.
 - A linked player's Discord rank shows in Minecraft: its name and colour above the head, in the TAB list and in chat (`ranksync.name-tags`).
@@ -104,21 +105,11 @@ Close the launcher and run the new installer over the old one. Servers, worlds a
 The first release. It is a **beta**: try it on a new server or a copy, and keep backups.
 
 ### What you get
-- **The plugin** `minecord.jar` for Paper 1.20.1 and newer, with more than 100 features that you switch on and off one by one, and a Discord bot inside it.
+- **The plugin** for Paper 1.20.1 and newer, with more than 100 features that you switch on and off one by one, and a Discord bot inside it.
 - **The launcher** for Windows, macOS and Linux. It sets up a server on your own computer: Java, Paper, the plugin and, if you want, your Discord bot.
 - **Ready-made server types:** Friends SMP, Creator SMP, Lifesteal, Survival, Hardcore, Creative, Factions, Skyblock, Prison, Minigames, Events and Roleplay.
 - **A hub village** with figures that take players to the game modes, and an endless parkour.
 - Homes, shops, auctions, jobs, quests, clans, duels, team games, claims, moderation, backups, permission groups, automations, and connections to Vault, PlaceholderAPI, LuckPerms, WorldEdit, WorldGuard and Geyser.
-
-### Which file do I need?
-| You have | Download |
-|---|---|
-| Windows | `MineCord-Launcher-Windows.exe` |
-| A Mac with an Apple chip | `MineCord-Launcher-macOS-arm64.dmg` |
-| A Mac with Intel | `MineCord-Launcher-macOS-x64.dmg` |
-| Ubuntu, Debian or Mint | `MineCord-Launcher-Linux.deb` |
-| Other Linux | `MineCord-Launcher-Linux.AppImage` |
-| A server at a hosting provider, or your own Paper server | `minecord.jar` |
 
 ### Good to know
 - **The Discord features have not been tried with a real bot yet.** They have automatic tests only. Please [report](https://github.com/botikaolife/minecord/issues) what does not work.

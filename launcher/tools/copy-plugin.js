@@ -1,11 +1,11 @@
 'use strict';
 
-// Puts the built Cubora plugin where the launcher packs it: node tools/copy-plugin.js [path to minecord.jar]
+// Puts the built Cubora plugin where the launcher packs it: node tools/copy-plugin.js [path to cubora.jar]
 const fs = require('node:fs');
 const path = require('node:path');
 
-const source = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 'plugin', 'target', 'minecord.jar'));
-const target = path.join(__dirname, '..', 'resources', 'minecord.jar');
+const source = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 'plugin', 'target', 'cubora.jar'));
+const target = path.join(__dirname, '..', 'resources', 'cubora.jar');
 if (!fs.existsSync(source)) {
   console.error(`${source} is missing. Build the plugin first: cd plugin && mvn -B -q verify`);
   process.exit(1);

@@ -18,7 +18,7 @@ import java.util.function.Function;
 
 /**
  * {@code /setup}: the wizard menu for players; {@code status}, {@code presets}, {@code apply <preset>},
- * {@code module <module>} and {@code reset} as text for the console and for exact use. Permission {@code minecord.setup} (op) is enforced by
+ * {@code module <module>} and {@code reset} as text for the console and for exact use. Permission {@code cubora.setup} (op) is enforced by
  * plugin.yml and checked again here. Like {@code /settings}, it is not a module and cannot be switched off.
  */
 public final class SetupCommand implements CommandExecutor, TabCompleter {
@@ -101,7 +101,7 @@ public final class SetupCommand implements CommandExecutor, TabCompleter {
 
     private void sendStatus(CommandSender sender) {
         MinecraftSetup.Status status = setup.status();
-        Msg.raw(sender, "§6Minecord setup");
+        Msg.raw(sender, "§6Cubora setup");
         Msg.raw(sender, status.completed()
                 ? "§aCompleted (" + status.preset() + ") by " + status.by() + " on "
                         + (status.at() > 0 ? Instant.ofEpochMilli(status.at()).toString().substring(0, 10) : "an unknown date") + "."

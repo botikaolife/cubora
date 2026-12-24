@@ -63,7 +63,7 @@ public final class RtpService {
             return;
         }
         long cost = costCents(player);
-        if (cost > 0 && economy != null && config.economyEnabled() && !player.hasPermission("minecord.rtp.free")) {
+        if (cost > 0 && economy != null && config.economyEnabled() && !player.hasPermission("cubora.rtp.free")) {
             Long balance = economy.balanceIfAvailable(uuid);
             if (balance == null) {
                 Msg.err(player, "Your balance is not loaded yet - try again in a moment.");
@@ -158,7 +158,7 @@ public final class RtpService {
 
     private void go(Player player, Location spot) {
         long cost = costCents(player);
-        boolean charge = cost > 0 && economy != null && config.economyEnabled() && !player.hasPermission("minecord.rtp.free");
+        boolean charge = cost > 0 && economy != null && config.economyEnabled() && !player.hasPermission("cubora.rtp.free");
         String where = "X " + spot.getBlockX() + ", Z " + spot.getBlockZ();
         teleports.teleport(player, spot, "rtp", "a random spot (" + where + ")", false, () -> {
             if (!charge) return;

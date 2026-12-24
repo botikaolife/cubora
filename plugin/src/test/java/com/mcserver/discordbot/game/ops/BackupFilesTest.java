@@ -24,7 +24,7 @@ class BackupFilesTest {
 
     @BeforeEach
     void folder() throws Exception {
-        data = Files.createTempDirectory("minecord-backup").resolve("Minecord");
+        data = Files.createTempDirectory("cubora-backup").resolve("Cubora");
         Files.createDirectories(data.resolve("custom"));
         Files.writeString(data.resolve("config.yml"), "# file\ntoken: \"secret.token\"\nprefix: \"!\"\n");
         Files.writeString(data.resolve("custom/menus.yml"), "menus: {}");
@@ -35,13 +35,13 @@ class BackupFilesTest {
     }
 
     private void money(int amount) {
-        try (Database db = Database.open(data.resolve("minecord.db").toFile())) {
+        try (Database db = Database.open(data.resolve("cubora.db").toFile())) {
             db.update("INSERT INTO balances(uuid, balance, updated_at) VALUES ('a', ?, 1) ON CONFLICT(uuid) DO UPDATE SET balance = excluded.balance", amount);
         }
     }
 
     private int money() {
-        try (Database db = Database.open(data.resolve("minecord.db").toFile())) {
+        try (Database db = Database.open(data.resolve("cubora.db").toFile())) {
             return db.queryOne("SELECT balance FROM balances", r -> r.getInt(1));
         }
     }
@@ -93,7 +93,7 @@ class BackupFilesTest {
         assertEquals(100, money());
         String config = Files.readString(data.resolve("config.yml"));
         assertTrue(config.contains("prefix: \"!\"") && config.contains("new.token"), config);
-        assertTrue(Files.exists(d.aside().resolve("minecord.db")));
+        assertTrue(Files.exists(d.aside().resolve("cubora.db")));
         assertTrue(Files.exists(data.resolve(Erasures.FILE)));
         assertNull(RestoreStep.apply(data, NOW + 30), "only once");
         assertNull(files.pendingRestore());

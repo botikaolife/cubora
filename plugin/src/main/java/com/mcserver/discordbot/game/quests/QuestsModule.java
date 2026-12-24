@@ -110,7 +110,7 @@ public final class QuestsModule implements CommandExecutor, TabCompleter, Listen
 
     private void count(Player player, JobCatalog.Action action, String name) {
         if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) return;
-        if (!player.hasPermission("minecord.quests")) return;
+        if (!player.hasPermission("cubora.quests")) return;
         for (QuestCatalog.Quest q : mine(player.getUniqueId(), today())) {
             if (q.action() == action && JobCatalog.match(List.of(new JobCatalog.Entry("", action, q.target(), 0, 0)), action, name) != null) {
                 pending.computeIfAbsent(player.getUniqueId(), k -> new ConcurrentHashMap<>()).merge(q.id(), 1L, Long::sum);

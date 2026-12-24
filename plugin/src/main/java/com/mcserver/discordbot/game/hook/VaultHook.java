@@ -94,7 +94,7 @@ final class VaultHook extends Hook {
             case "hashCode" -> { return System.identityHashCode(self); }
             case "toString" -> { return "Cubora economy"; }
             case "isEnabled" -> { return provider != null; }
-            case "getName" -> { return "Minecord"; }
+            case "getName" -> { return "Cubora"; }
             case "hasBankSupport" -> { return false; }
             case "fractionalDigits" -> { return 2; }
             case "currencyNameSingular", "currencyNamePlural" -> { return config.currencySymbol(); }

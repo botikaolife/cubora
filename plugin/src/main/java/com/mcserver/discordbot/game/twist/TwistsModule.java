@@ -42,8 +42,8 @@ import java.util.function.Predicate;
  */
 public final class TwistsModule implements Listener, CommandExecutor, TabCompleter {
 
-    public static final String USE = "minecord.twist";
-    public static final String ADMIN = "minecord.twist.admin";
+    public static final String USE = "cubora.twist";
+    public static final String ADMIN = "cubora.twist.admin";
 
     private static final int WRAP = 38;
 

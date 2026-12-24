@@ -72,7 +72,7 @@ public final class StatsCommands implements CommandExecutor, TabCompleter {
             return true;
         }
         if (target != null && sender instanceof Player self && !self.getName().equalsIgnoreCase(target)
-                && !name.equals("seen") && !sender.hasPermission("minecord.profile.others")) {
+                && !name.equals("seen") && !sender.hasPermission("cubora.profile.others")) {
             Msg.err(sender, "You can only look at your own " + name + ".");
             return true;
         }

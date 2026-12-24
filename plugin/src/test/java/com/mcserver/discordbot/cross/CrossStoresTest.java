@@ -131,10 +131,10 @@ class CrossStoresTest {
         assertFalse(store.remove("other", id), "another server can't remove it");
         assertTrue(store.remove("g", id));
         assertNull(store.state(id, steve));
-        store.addPermission("g", "role", "minecord.homes.5");
-        store.addPermission("g", "role", "minecord.homes.5");
+        store.addPermission("g", "role", "cubora.homes.5");
+        store.addPermission("g", "role", "cubora.homes.5");
         assertEquals(1, store.permissions().size());
-        assertTrue(store.removePermission("g", "role", "minecord.homes.5"));
+        assertTrue(store.removePermission("g", "role", "cubora.homes.5"));
     }
 
     @Test

@@ -18,7 +18,7 @@ Players need nothing else. The pack comes through the same address and port as t
 
 ## Good to know
 
-- Recordings are in `plugins/Minecord/sounds` in the server's folder. They are in backups and move along with the server, also to a hosting provider.
+- Recordings are in `plugins/Cubora/sounds` in the server's folder. They are in backups and move along with the server, also to a hosting provider.
 - Everyone who joins gets the recordings on their computer. Ask people before you use their voice, and do not use music or clips that belong to others.
 - The launcher uses the microphone only while you record, and nothing is sent anywhere except to players of your server.
 - Before Minecraft 1.20.3 a player can only have one resource pack. If you also set one under Server settings, that one wins and your sounds are not sent.

@@ -3,7 +3,7 @@ package com.mcserver.discordbot.api.event;
 import org.bukkit.event.HandlerList;
 
 /** A server event (tournament, hunt, goal, boss or season) started or ended. */
-public final class MinecordGameEventEvent extends MinecordEvent {
+public final class CuboraGameEventEvent extends CuboraEvent {
 
     private static final HandlerList HANDLERS = new HandlerList();
 
@@ -12,7 +12,7 @@ public final class MinecordGameEventEvent extends MinecordEvent {
     private final String title;
     private final boolean started;
 
-    public MinecordGameEventEvent(long id, String type, String title, boolean started) {
+    public CuboraGameEventEvent(long id, String type, String title, boolean started) {
         this.id = id;
         this.type = type;
         this.title = title;

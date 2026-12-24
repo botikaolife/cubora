@@ -19,7 +19,7 @@ public record Rank(String id, int weight, String display, boolean isDefault, Map
     public static final String RTP_COST = "rtp-cost";
     /** Prefix of the per-kind cooldown keys: {@code cooldown.home}, {@code cooldown.rtp}, ... */
     public static final String COOLDOWN = "cooldown.";
-    static final String PERMISSION_PREFIX = "minecord.rank.";
+    static final String PERMISSION_PREFIX = "cubora.rank.";
     /** The value stored for "no limit" (homes only). */
     public static final long UNLIMITED = -1;
 

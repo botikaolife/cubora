@@ -34,7 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class ChatModule implements Listener, CommandExecutor, TabCompleter {
 
-    public static final String COLOUR = "minecord.chat.colour";
+    public static final String COLOUR = "cubora.chat.colour";
 
     private final SettingsService settings;
     private final RankManager ranks;
