@@ -15,6 +15,7 @@
 - Launcher: a new server starts as **plain Minecraft** instead of a server style. In the setup you add groups of features, or single ones. The same groups are on the Features page.
 
 ### Added
+- Launcher: a **desktop widget** (off until you switch it on, on the Home page) with the server, players, memory and address, and widget wallpapers for Wallpaper Engine and Lively.
 - **The same settings in the launcher, in Minecraft and on Discord.** All three change the same values, so it does not matter where you do it:
   - Launcher: the Features page has a **Your Discord** tab with the channels, roles, welcome, log, AutoMod, tickets and the rest of each Discord server. The page also reads everything again when you open it.
   - Minecraft: `/settings` is sorted into the launcher's categories, and also has the settings of each world and of your Discord. Texts are typed in chat, and only you see them.

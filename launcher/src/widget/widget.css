@@ -1,0 +1,24 @@
+:root { color-scheme: dark; font: 13px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Ubuntu", "Noto Sans", sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body { height: 100vh; overflow: hidden; background: #14181a; color: #edf2ee; user-select: none; }
+/* The window has no frame, so the card itself is where it is dragged. */
+#card { height: 100%; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; border: 1px solid #353f42; -webkit-app-region: drag; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+h1 { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+button { -webkit-app-region: no-drag; font: inherit; color: inherit; background: #283033; border: 1px solid #353f42; border-radius: 5px; padding: 1px 9px; cursor: pointer; }
+#hide { background: none; border: 0; color: #a3afaa; font-size: 18px; line-height: 1; padding: 0 2px; }
+#state { display: flex; align-items: center; gap: 7px; }
+#state i { width: 9px; height: 9px; border-radius: 2px; background: #5d6b68; }
+.running #state i { background: #7ccb57; }
+.starting #state i, .stopping #state i { background: #f0b64a; }
+#players { color: #a3afaa; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#memory { color: #a3afaa; }
+#address-line { display: flex; align-items: center; gap: 8px; }
+code { font-family: "Cascadia Mono", Consolas, Menlo, "Ubuntu Mono", monospace; user-select: text; }
+#show { margin-top: auto; align-self: start; }
+
+/* As a wallpaper: the same card in the corner, above the taskbar. */
+.wallpaper { background: linear-gradient(160deg, #1d2a20, #14181a 55%, #101315); display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 3vw 8vh 0; }
+.wallpaper #card { height: auto; width: 300px; background: #14181ae6; border-radius: 10px; zoom: 1.25; }
+.wallpaper .window-only { display: none; }
