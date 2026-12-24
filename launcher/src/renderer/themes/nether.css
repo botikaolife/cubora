@@ -1,0 +1,19 @@
+/* Warm dark red, with an orange accent. */
+:root[data-theme="nether"] {
+  --ground: #1a1112;
+  --panel: #261819;
+  --raised: #342123;
+  --hover: #412a2c;
+  --edge: #4a2f30;
+  --edge-strong: #7d5a58;
+  --text: #f7ecea;
+  --muted: #c4a8a4;
+  --faint: #ab908c;
+  --grass: #ff9a52;
+  --grass-deep: #6b3113;
+  --primary-text: #2b1204;
+  --primary-hover: #ffb076;
+  --nav: #130c0d;
+  --log: #100a0a;
+  --selected: #38200f;
+}

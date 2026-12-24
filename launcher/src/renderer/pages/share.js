@@ -125,7 +125,7 @@ function turnsPanel() {
         id: 'take-over', disabled: !idle,
         onclick: async (event) => {
           const button = { currentTarget: event.currentTarget };
-          if (await confirmFirst({ title: `Go on without ${holder.name}?`, text: `The server starts here with the world from ${when(world.at)}. What ${holder.name} did after that is then only on their computer.`, yes: 'Start here' })) act(button, () => call('start', true));
+          if (await confirmFirst({ title: `Go on without ${holder.name}?`, text: `The server starts here with the world from ${when(world.at)}. What ${holder.name} did after that is then only on their computer.`, yes: 'Start here' })) startServer({ currentTarget: button.currentTarget }, true);
         },
       }, 'Start here anyway'))),
     world && h('p.help', `Newest shared world: ${when(world.at)}, from ${world.by}, ${size(world.size)}.`),

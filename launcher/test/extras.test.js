@@ -132,3 +132,21 @@ test('a game rule is only offered where Minecraft has it', () => {
   assert.equal(world.ruleName(world.RULES.fallDamage, '1.20.1'), 'fallDamage');
   assert.equal(world.ruleName(world.RULES.fallDamage, '26.3'), 'fall_damage');
 });
+
+test('a taken port names the server that has it and offers one that nobody uses', async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cubora-ports-'));
+  const launcher = new Launcher({ dataDir, version: '1.0.0' });
+  const add = (name, state) => {
+    const server = launcher.adopt(launcher.store.add({ name, installed: true, root: path.join(dataDir, name) }));
+    server.port = () => 45565;
+    server.server.state = state;
+    return server;
+  };
+  const first = add('First', 'running');
+  launcher.opened = add('Second', 'stopped');
+  const clash = await launcher.portClash();
+  assert.deepEqual([clash.port, clash.other, clash.id], [45565, 'First', first.id]);
+  assert.notEqual(clash.free, 45565);
+  first.server.state = 'stopped';
+  assert.equal(await launcher.portClash(), null);
+});

@@ -1,0 +1,19 @@
+/* Deep blue, with a water-blue accent. */
+:root[data-theme="ocean"] {
+  --ground: #0e1720;
+  --panel: #16222e;
+  --raised: #1f2f3e;
+  --hover: #293c4e;
+  --edge: #2d4153;
+  --edge-strong: #5a748a;
+  --text: #eaf3f9;
+  --muted: #9db3c4;
+  --faint: #849bad;
+  --grass: #5cc3f0;
+  --grass-deep: #1c4f6b;
+  --primary-text: #06202e;
+  --primary-hover: #7fd2f7;
+  --nav: #0a1219;
+  --log: #081016;
+  --selected: #142b3b;
+}

@@ -34,6 +34,10 @@
 - Launcher: on Windows the desktop widget stays on your desktop **above live wallpapers** such as Wallpaper Engine and Lively, also after Win+D. The widget wallpapers of beta 2, which replaced your own wallpaper, are gone; the launcher removes them.
 
 ### Added
+- Launcher: the home page is a dashboard with players, speed, memory out of the allowed amount, processor and the addresses. The quick buttons are gone from it; time and weather are on the **Worlds** page.
+- Launcher: when a server's port is taken, **Start** offers to stop the other server or to use a free port.
+- Launcher: three more themes (ocean, nether, end).
+- Launcher: the desktop widget also shows whether the server lags, and its memory out of the allowed amount.
 - **In the lobby:** a compass for the game modes, double jump and speed. Each has a switch.
 - **Start over:** the launcher's Worlds page makes a new map, or the same one untouched. The old map stays on the disk.
 - **Your own spawn or lobby** from a `.schem` or `.nbt` file, on the Worlds page or with `/worlds build`.
