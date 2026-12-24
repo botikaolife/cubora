@@ -94,4 +94,12 @@ class ModuleCatalogTest {
             assertTrue(s.isModuleEnabled("homes"));
         }
     }
+
+    @Test
+    void lifestealAndHardcoreOnlyClashWithoutSeveralWorlds() {
+        ModuleRegistry registry = ModuleCatalog.defaults();
+        assertTrue(registry.clash("hearts", "hardcore", false));
+        assertFalse(registry.clash("hardcore", "hearts", true));
+        assertTrue(registry.clash("claims", "factions", true));
+    }
 }
