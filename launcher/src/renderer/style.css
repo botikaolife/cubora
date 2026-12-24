@@ -127,7 +127,7 @@ span.head-icon { display: grid; place-items: center; background: var(--raised); 
 
 /* how it runs, plugins */
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.panel.stats > * + * { margin-top: 0; }
+.panel.stats:not(.line):not(.form) > * + * { margin-top: 0; }
 .figure { font-size: 22px; font-weight: 650; }
 .block { display: block; }
 .drop { border: 2px dashed var(--edge); border-radius: 8px; padding: 18px 20px; }
@@ -209,3 +209,7 @@ dialog::backdrop { background: #000a; }
 dialog p { margin: 10px 0 22px; color: var(--muted); }
 @media (max-width: 960px) { main { padding: 22px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* the address for friends */
+.friends .copy { padding: 10px 16px; }
+.friends .copy code { font-size: 18px; overflow-wrap: anywhere; }

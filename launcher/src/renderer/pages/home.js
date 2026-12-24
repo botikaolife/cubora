@@ -8,7 +8,6 @@ function homePage() {
   const todo = [
     !bot && ['Connect your Discord bot', 'discord'],
     settings['white-list'] === 'true' && whitelist.length < 2 && ['Allow your friends to join', 'players'],
-    ['See how friends reach your server', 'join'],
   ].filter(Boolean);
   return h('section',
     h('div.hero', { className: `hero ${server.state}` },
@@ -20,6 +19,7 @@ function homePage() {
     sharedHint(),
     waitingWorlds.length > 0 && server.state === 'stopped' && h('p.hint', `${waitingWorlds.length === 1 ? 'One world is' : `${waitingWorlds.length} worlds are`} made at the next start, and a lobby where players choose between them. This can take some minutes.`),
     waiting > waitingWorlds.length && features && server.state === 'stopped' && h('p.hint', `${waiting - waitingWorlds.length} ${waiting - waitingWorlds.length === 1 ? 'change is' : 'changes are'} waiting for the next start.`),
+    friendsPanel(),
     on && statsPanel(),
     on && quickPanel(),
     h('div.columns',
@@ -40,7 +40,7 @@ function homePage() {
     worlds && h('div.panel', h('h2', 'Worlds'), h('ul.plain', worlds.list.filter((one) => !one.removed).map((one) => h('li',
       h('button.link', { onclick: () => { app.values.world = one.id; go('worlds'); } }, one.name), on && h('span.help', one.online === 1 ? '1 player' : `${one.online} players`))))),
     widgetPanel(),
-    h('div.panel', h('h2', 'Next steps'), h('ul.plain', todo.map(([text, page]) => h('li', h('button.link', { onclick: () => go(page) }, text))))));
+    todo.length > 0 && h('div.panel', h('h2', 'Next steps'), h('ul.plain', todo.map(([text, page]) => h('li', h('button.link', { onclick: () => go(page) }, text))))));
 }
 
 function onlinePlayer(player) {

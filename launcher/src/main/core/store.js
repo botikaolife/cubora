@@ -25,6 +25,8 @@ const DEFAULTS = {
   pendingWorlds: [], // { type, name } to make at the next start
   pendingGames: false, // the lobby still gets its minigame arenas
   pendingProfile: null,
+  online: false, // friends can reach it over the internet, through playit
+  tunnel: null, // { id, address } at playit; the address stays the same
   features: null, // what Cubora last said about its modules
   worlds: null, // what Cubora last said about its worlds
   pendingInWorlds: [], // { id, set } switches and rules of single worlds, for once those are made

@@ -1,7 +1,7 @@
 {
   "name": "minecord-launcher",
   "productName": "Cubora Launcher",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "private": true,
   "description": "Run your own Minecraft server with friends in a few clicks.",
   "license": "MIT",

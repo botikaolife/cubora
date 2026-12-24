@@ -7,6 +7,8 @@ module.exports = {
   java: 'https://api.adoptium.net/v3',
   discord: 'https://discord.com/api/v10',
   mojangProfile: 'https://sessionserver.mojang.com/session/minecraft/profile',
+  playitApi: 'https://api.playit.gg',
+  playitProgram: 'https://github.com/playit-cloud/playit-agent/releases/download',
   googleSignIn: 'https://accounts.google.com/o/oauth2/v2/auth',
   googleToken: 'https://oauth2.googleapis.com/token',
   googleRevoke: 'https://oauth2.googleapis.com/revoke',

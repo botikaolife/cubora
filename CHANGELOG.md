@@ -1,8 +1,33 @@
 # Changelog
 
-## Unreleased
+## [1.0.0-beta.2] - 2026-12-24
 
-**MineCord is now Cubora.** Your server, world and settings stay where they are. Internal names also stay: the folder `plugins/Minecord`, the file `minecord.jar`, the `/minecord` command, permissions and placeholders.
+**MineCord is now Cubora**, and the launcher is a lot bigger. Still a **beta**: keep backups.
+
+### The short version
+- **Friends join with one address.** Press **Get an address** in the launcher.
+- **A new server is plain Minecraft**, and you add what you like. Or make several worlds with a lobby, and several servers.
+- **Fun worlds and Manhunt:** tiny players, random drops, a floor of lava, or hunters against runners.
+- **Your own sounds:** record an oink, and every pig on the server sounds like you.
+- **A simpler Discord bot:** a new `/setup`, one shared chat, and the bot works again after a restart.
+- **Share a setup or a whole server** with a friend, or take turns running it.
+
+### Which file do I need?
+| You have | Download |
+|---|---|
+| Windows | `MineCord-Launcher-Windows.exe` |
+| Ubuntu, Debian or Mint | `MineCord-Launcher-Linux.deb` |
+| Other Linux | `MineCord-Launcher-Linux.AppImage` |
+| A server at a hosting provider, or your own Paper server | `minecord.jar` |
+
+### Updating from beta 1
+Close the launcher and run the new installer over the old one. Servers, worlds and settings stay where they are, also under the new name: the folder `plugins/Minecord`, the file `minecord.jar`, the `/minecord` command, permissions and placeholders are still called that. If the Discord bot does not answer, give its role **Administrator** on Discord and restart the server.
+
+### Good to know
+- **Not tried with a real Discord server or a group of real players yet.** The bot was tested against a stand-in, the game with scripted test players. Please [report](https://github.com/botikaolife/minecord/issues) what does not work.
+- The address for friends was not tried with a real playit.gg account yet, and recording was not tried with a real microphone.
+- The launcher is not signed with a paid certificate, so Windows shows a warning. Press **More info**, then **Run anyway**.
+- The German, Spanish and French texts were not checked by native speakers.
 
 ### Changed
 - The Discord bot is now invited with **Administrator**. Whoever has its token can do anything on that Discord server, so keep it secret.
@@ -15,23 +40,23 @@
 - Launcher: a new server starts as **plain Minecraft** instead of a server style. In the setup you add groups of features, or single ones. The same groups are on the Features page.
 
 ### Added
-- Launcher: a **Sounds** page. Play the sounds of the game yourself: record your oink and every pig on the server sounds like you. 47 sounds, up to ten recordings each, from the microphone or a file. Players get them when they join, through the same address as the game (module `sounds`). See [docs/SOUNDS.md](docs/SOUNDS.md).
+- Launcher: a **Sounds** page. Play the sounds of the game yourself: record your oink and every pig on the server sounds like you. 47 sounds, up to ten recordings each, from the microphone or a file. Players get them when they join, through the same address as the game (module `sounds`). See [docs/SOUNDS.md](https://github.com/botikaolife/minecord/blob/main/docs/SOUNDS.md).
 - Launcher: three themes (dark, fully black, light) and a **Developer mode** with a page of technical details, errors, folders and developer documents.
 - Launcher: more game rule switches (PvP, mob spawning, fall damage, healing, respawn, phantoms, advancements), quick buttons on the home page and **Make operator** next to who is playing.
-- Launcher: the memory slider suggests an amount for your number of players, based on [measurements](docs/PERFORMANCE.md).
+- Launcher: the memory slider suggests an amount for your number of players, based on [measurements](https://github.com/botikaolife/minecord/blob/main/docs/PERFORMANCE.md).
 - Launcher: a **desktop widget** (off until you switch it on, on the Home page) with the server, players, memory and address, and widget wallpapers for Wallpaper Engine and Lively.
 - **The same settings in the launcher, in Minecraft and on Discord.** All three change the same values, so it does not matter where you do it:
   - Launcher: the Features page has a **Your Discord** tab with the channels, roles, welcome, log, AutoMod, tickets and the rest of each Discord server. The page also reads everything again when you open it.
   - Minecraft: `/settings` is sorted into the launcher's categories, and also has the settings of each world and of your Discord. Texts are typed in chat, and only you see them.
   - Discord: the new `/settings` (module `discordsettings`) switches features and changes their settings, for the whole server or one world. It needs the admin server tier. Features that give rights or run commands can only be looked at there.
-  - What each place can change is in [docs/SETTINGS.md](docs/SETTINGS.md).
+  - What each place can change is in [docs/SETTINGS.md](https://github.com/botikaolife/minecord/blob/main/docs/SETTINGS.md).
 - Launcher: a **Starter kit** page. Add and remove items, choose whether new players get it, or copy exactly what an online player carries. It also has buttons to check the server for problems, write a support report and reload the settings files.
 - Rarely used staff commands (`/settings`, `/setup`, `/backup` and others) are no longer suggested while typing. They work as before; `gameplay.short-command-list: false` suggests everything.
 - **Troll commands** (module `troll`, off by default): `/troll <player> sound|song|lag|boom|ban|spin|chickens` for operators, with a menu. Nothing is damaged, given or taken, each prank has its own switch, and every use is in the audit log.
 - **Set the starter kit in the game:** carry what new players should get and type `/kit set starter`. `/kit add`, `remove`, `show` and `join` work from the console too.
 - `/sky` sets day, night or the weather, with a menu, for operators.
 - Command suggestions no longer list every command a second time as `minecord:...`.
-- A short guide to [shaders](docs/SHADERS.md), which each player installs for themselves.
+- A short guide to [shaders](https://github.com/botikaolife/minecord/blob/main/docs/SHADERS.md), which each player installs for themselves.
 - Launcher: the Discord page now walks you through the bot step by step, sends a test message and asks whether it arrived, and changes the bot's name, profile picture and banner.
 - A linked player's Discord rank shows in Minecraft: its name and colour above the head, in the TAB list and in chat (`ranksync.name-tags`).
 - Linked OPs get a real Administrator role on Discord and lose it with their OP (`ranksync.op-admin`, only while `online-mode` is on).
@@ -41,10 +66,10 @@
 - The chat bridge connects several Discord servers, one channel in each, and repeats what is said in one in the others.
 - `/bridge` shows how long the last Minecraft message took to reach Discord. Discord messages are relayed before anything else is done with them.
 - A brand new, empty Discord server is built by the bot as soon as it joins. Switch it off with `setup.auto-build: false`.
-- Seven Discord themes: Cubora Classic, Cozy Cottage, Royal Kingdom, Nether Fortress, Starlight End, Neon Arcade and Clean. A theme is one file, so you can [make your own](docs/DISCORD_THEMES.md).
+- Seven Discord themes: Cubora Classic, Cozy Cottage, Royal Kingdom, Nether Fortress, Starlight End, Neon Arcade and Clean. A theme is one file, so you can [make your own](https://github.com/botikaolife/minecord/blob/main/docs/DISCORD_THEMES.md).
 - `bridge.player-heads` in `config.yml` switches the player heads in Discord chat off.
 - **Several worlds on one server**, with the new module `worlds` (off by default): `/worlds create` makes survival, Lifesteal, hardcore, creative, plots and Skyblock worlds, and the lobby is built with the first one.
-- Features can be switched per world, so money can be off in Skyblock while profiles work everywhere. Each world has its own rules (PvP, difficulty, always day and more), items, ender chest, XP and bed. See [docs/WORLDS.md](docs/WORLDS.md).
+- Features can be switched per world, so money can be off in Skyblock while profiles work everywhere. Each world has its own rules (PvP, difficulty, always day and more), items, ender chest, XP and bed. See [docs/WORLDS.md](https://github.com/botikaolife/minecord/blob/main/docs/WORLDS.md).
 - Launcher: a **Plugins page**. Drag a plugin file onto it or search Modrinth; it warns about a wrong version, a mod or a missing plugin, and switches plugins off or removes them.
 - Launcher: the home page shows speed (TPS), memory, processor, the last backup and the Discord bot.
 - Launcher: more server settings, in groups (hardcore, flying, spawn protection, idle kick and others).
@@ -54,13 +79,13 @@
 - Launcher: **bring in a server you already have**. It copies the worlds, plugins and settings, and recognises the Minecraft version.
 - Launcher: the setup asks for **one world or several**. Several worlds come with game modes and a lobby, and minigames if you want.
 - Launcher: a **Worlds** page with buttons for time, weather and rules such as "always day", for each world, and which features work there. Worlds can be added, renamed and taken off.
+- Launcher: **one address for your friends**. Press Get an address, approve the computer once on playit.gg, and copy the address from the Home page. No router settings, no plugin to install, and it stays the same.
 - Launcher: **share your setup** as a code or a file, so that a friend makes the same server: features, worlds, their rules and settings. The bot token, players and buildings are never in it.
 - Launcher: **run one server in turns with friends**. When you are away, a friend goes on with the same world. It lives in a folder you share (Google Drive, OneDrive, Dropbox, Syncthing), and only one computer can run it at a time.
 - Launcher: **move a whole server** as one file between computers and hosting providers. It also brings in a `.zip` or `.tar.gz` you downloaded from a provider.
 - The profile `vanilla` (`/profiles`) switches every extra off.
 - Launcher: the **Players** page shows faces, and a "may join" switch for everyone the server knows.
-
-- **Fun worlds**, with the new module `twists`: `/worlds create fun` makes a survival world with a funny twist, chosen by you or drawn by chance. There are 13, such as players ten times smaller or bigger, random drops, full stacks, a floor of lava, one shared health bar and exploding mobs. `/twist` changes it, and any world can have one, also on the launcher's Worlds page. See [docs/TWISTS.md](docs/TWISTS.md).
+- **Fun worlds**, with the new module `twists`: `/worlds create fun` makes a survival world with a funny twist, chosen by you or drawn by chance. There are 13, such as players ten times smaller or bigger, random drops, full stacks, a floor of lava, one shared health bar and exploding mobs. `/twist` changes it, and any world can have one, also on the launcher's Worlds page. See [docs/TWISTS.md](https://github.com/botikaolife/minecord/blob/main/docs/TWISTS.md).
 - **Manhunt**, with the new module `manhunt`: `/worlds create manhunt`, then `/manhunt`. Runners are chosen or drawn, hunters get a compass that points at them, and every round has a new map.
 
 ### Fixed
