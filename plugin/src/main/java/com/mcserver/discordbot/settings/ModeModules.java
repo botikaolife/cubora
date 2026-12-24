@@ -54,7 +54,7 @@ public final class ModeModules {
 
         module(r, "plots", "Creative plots", "A plot world where players claim, share and reset building plots: /plot.");
         integer(r, "plots.size", 32, 16, 128, "Plot side in blocks. Fixed once the plot world is created.");
-        integer(r, "plots.road", 7, 3, 15, "Road width in blocks. Fixed once the plot world is created.");
+        integer(r, "plots.road", 11, 3, 15, "Road width in blocks. Fixed once the plot world is created.");
         integer(r, "plots.max", 2, 1, 100, "Plots one player may own.");
         bool(r, "plots.creative", true, "Creative mode in the plot world; survival items are kept aside and returned.");
         bool(r, "plots.visitors-use", false, "Visitors may use doors, buttons and containers on plots.");

@@ -130,7 +130,7 @@ Mix several in one world, or let chance draw a new one every 20 minutes ([guide]
 - **Ranks** such as VIP or Helper, with colours in chat and rights of their own
 - **Money:** shops, chest shops, auctions, trading, jobs, a bank, bounties
 - **Goals:** daily quests and rewards, achievements, seasons, crates, statistics
-- **Items:** starter kits and backpacks
+- **Items:** starter kits, a double ender chest and workstation commands
 
 ### 🚀 The launcher
 

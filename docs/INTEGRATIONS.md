@@ -28,7 +28,7 @@ Put `%cubora_<name>%` in any plugin that knows PlaceholderAPI.
 |---|---|
 | `balance`, `balance_raw` | Money, as `$1,250.50` or `1250.50` |
 | `rank` | Rank from `ranks.yml`, while online |
-| `clan`, `clan_tag`, `clan_role`, `clan_members` | Their clan |
+| `clan`, `clan_tag`, `clan_role`, `clan_members` | Their team |
 | `group`, `group_ends` | Their heaviest permission group, and when a timed one ends |
 | `playtime`, `playtime_hours` | Time played |
 | `kills`, `deaths`, `kd`, `mob_kills`, `logins` | Statistics |

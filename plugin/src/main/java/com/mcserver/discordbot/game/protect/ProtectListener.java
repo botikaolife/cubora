@@ -27,6 +27,8 @@ public final class ProtectListener implements Listener {
 
     private java.util.function.Function<String, Integer> radius = world -> null;
 
+    private java.util.function.Predicate<org.bukkit.World> elsewhere = world -> false;
+
     public ProtectListener(ProtectService service) {
         this.service = service;
     }
@@ -34,6 +36,11 @@ public final class ProtectListener implements Listener {
     /** @param radius the radius chosen for a world, or null for the usual one */
     public void radius(java.util.function.Function<String, Integer> radius) {
         this.radius = radius;
+    }
+
+    /** @param guarded worlds that something else protects, such as the lobby: no spawn protection on top there */
+    public void leaveAlone(java.util.function.Predicate<org.bukkit.World> guarded) {
+        elsewhere = guarded;
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
@@ -60,6 +67,7 @@ public final class ProtectListener implements Listener {
     }
 
     private void check(Cancellable event, Player player, Block block, ProtectAction action) {
+        if (elsewhere.test(block.getWorld())) return;
         Location spawn = block.getWorld().getSpawnLocation();
         Integer own = radius.apply(block.getWorld().getName());
         boolean refused = service.refuses(own == null ? service.settings().radius() : own, action, block.getWorld().getName(), spawn.getBlockX(), spawn.getBlockZ(),

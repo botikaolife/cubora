@@ -46,7 +46,7 @@ public final class ModuleCatalog {
         r.define(SettingDefinition.integer("mail.max-inbox", "mail", 50, 1, 500, null, "Most messages one mailbox holds."));
         gameplay(r, "chat", "Chat format", "Chat format with ranks, colours and an optional local channel.", false);
         r.define(SettingDefinition.string("chat.format", "chat", com.mcserver.discordbot.game.chat.ChatFormat.DEFAULT, 200, null,
-                "Chat line: {rank}, {clan}, {name}, {world}, {message}; & colours."));
+                "Chat line: {rank}, {team}, {name}, {world}, {message}; & colours."));
         r.define(SettingDefinition.integer("chat.local-radius", "chat", 0, 0, 10000, null, "Blocks local chat reaches (0 = no local channel)."));
         r.define(SettingDefinition.bool("chat.colours", "chat", true, null, "Players with cubora.chat.colour may use & colours."));
         gameplay(r, "chatfilter", "Chat filter", "Blocked words, capitals, links and spam in Minecraft chat.", false);
@@ -135,7 +135,16 @@ public final class ModuleCatalog {
         r.requires("seasons", "economy");
         gameplay(r, "crates", "Crates", "Open crates with keys; every reward's odds are shown: /crate.", false);
         r.requires("crates", "economy");
-        gameplay(r, "backpacks", "Backpacks", "A personal storage inventory: /backpack.", false);
+        gameplay(r, "backpacks", "Double ender chest", "An ender chest with twice the room: /enderchest.", false);
+        r.define(SettingDefinition.bool("backpacks.ender-chest-block", "backpacks", true, null, "Clicking an ender chest block opens the double one too."));
+        gameplay(r, "workstations", "Workstation commands", "Craft, smith and repair anywhere: /craft, /anvil, /smithing and more.", false);
+        gameplay(r, "panel", "On-screen panel", "A small panel at the side of the screen under the name Cubora: /panel.", false);
+        for (String[] line : new String[][] {{"name", "The player's name."}, {"rank", "Their rank or group."}, {"money", "Their money."},
+                {"world", "Which world they are in, when there are several."}, {"online", "How many are playing."}, {"ping", "Their connection speed (ping)."}}) {
+            r.define(SettingDefinition.bool("panel." + line[0], "panel", true, null, line[1]));
+        }
+        gameplay(r, "combatlog", "Combat log protection", "Leaving in the middle of a fight counts as dying, and nobody can teleport out of one.", false);
+        r.define(SettingDefinition.integer("combatlog.seconds", "combatlog", 15, 3, 300, null, "Seconds a fight lasts after the last hit."));
         for (String feeder : java.util.List.of("rewards", "jobs", "quests")) r.suggests(feeder, "achievements", "seasons");
         // MAJOR-IV: mode mechanics and per-world rules. Off by default; see ModeModules.
         ModeModules.register(r);

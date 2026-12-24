@@ -129,7 +129,7 @@ No Java needed.
 |---|---|---|
 | G1 | Small pictures of the `/settings` and `/profiles` menus, a chest shop and a capture the flag arena | Three or four pictures are in `docs/images/` and the README. No server address, token or name of someone who did not agree |
 | G2 | Build the plugin on Windows | [INSTALL.md](../INSTALL.md) has the steps for installing a JDK and Maven on Windows, and you followed them yourself |
-| G3 | The first evening with friends | `docs/FRIENDS_SERVER.md` leads from the download to friends joining, with a warp and a first clan, and is listed in [docs/README.md](README.md) |
+| G3 | The first evening with friends | `docs/FRIENDS_SERVER.md` leads from the download to friends joining, with a warp and a first team, and is listed in [docs/README.md](README.md) |
 | G4 | Create the Discord bot, with pictures | [INSTALL.md](../INSTALL.md) shows each step, with no token visible |
 | G5 | Five questions people will ask | Five entries with tested answers are in [TROUBLESHOOTING.md](TROUBLESHOOTING.md) |
 | G6 | Check the shader guide | You followed [SHADERS.md](SHADERS.md) and fixed what was wrong or unclear |

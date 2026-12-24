@@ -59,21 +59,11 @@
 /chestshop set buy <price or off>
 /chestshop set sell <price or off>
 /chestshop set sell|buy <price or off> changes a price. Also remove, info, list, log{1}
-/clan admin disband <clan> | restore <name> | leader <clan> <member> | rename <clan> <name> [tag] | log <clan> [page]
-/clan create
-/clan deposit
-/clan describe
-/clan invite
-/clan menu | create <name> [tag] | join <clan> | deny <clan> | info [clan] | top [level|members|kills|bank] | privacy
-/clan set {1} on|off: {2} (now {3})
-/clan sethome
-/clan tag
-/clan withdraw
 /customcommand create <name> <answer>, or alias <new name> <command> for a short name.
 /customcommand do|if <name> add <line>, insert <n> <line>, remove <n> or move <n> <to>. /automation help do lists the steps; {arg1} to {arg9} and {args} are what the player typed.
 /customcommand set <name> <{1}> <value or default>, aliases <name> <names>, info|delete <name>, copy <name> <new>, template, reload.
 /datamove essentials shows which homes, warps and money EssentialsX has{1}
-/datamove export [csv|json] writes players, balances, homes, warps, claims and clans to files.
+/datamove export [csv|json] writes players, balances, homes, warps, claims and teams to files.
 /datamove vault shows the money in another money plugin{1}
 /datarequests [list | approve <number> | deny <number> [reason] | done <number> | export <player> | retention]
 /datarequests approve | deny | done <number> [note]
@@ -133,6 +123,16 @@
 /setup status §7- is setup done, and what is on or off
 /setup §7- open the setup wizard
 /sheep join, then an operator stands on flat ground and does /sheep start.
+/team admin disband <team> | restore <name> | leader <team> <member> | rename <team> <name> [tag] | log <team> [page]
+/team create
+/team deposit
+/team describe
+/team invite
+/team menu | create <name> [tag] | join <team> | deny <team> | info [team] | top [level|members|kills|bank] | privacy
+/team set {1} on|off: {2} (now {3})
+/team sethome
+/team tag
+/team withdraw
 /wlrequests approve <name> or /wlrequests deny <name>
 /worlds create manhunt makes one.
 /worlds shows the worlds, /worlds go <world> takes you there.
@@ -177,11 +177,11 @@ Add what it does with /automation do {1} add <step>, then try it
 Admin: a player's money history
 Admin: give, take, set or reset a balance
 Age: §f{1}
-All clans
 All games
-All its members are in other clans now.
+All its members are in other teams now.
 All pranks stopped.
 All rewards of {1} removed.
+All teams
 Allies: §b{1}
 allow
 Allow pvp, explosions or public containers on your claims
@@ -207,7 +207,7 @@ Announcements are turned off on this server.
 Another character or player has that name.
 any kit
 Anyone can join
-Anyone can join: /clan join {1}
+Anyone can join: /team join {1}
 Appeal #{1} is not open.
 Appeal #{1}{2}
 Appeal one of your punishments
@@ -305,20 +305,6 @@ Claim, visit, share and reset building plots
 Claimed {1}
 Claimed. Your faction holds {1} of {2} chunks.
 Claims are still loading; try again in a moment.
-Clan
-Clan bank
-Clan bank: {1}
-Clan bank: §a{1}§7. /clan deposit <amount>{2}
-Clan chat on or off
-Clan home {1} removed.
-Clan home {1} set.
-Clan homes
-Clan homes are off on this server.
-Clan homes: {1}
-Clan homes: {1} ({2} of {3})
-Clan settings
-Clans by {1}
-Clans: members, homes, bank, levels and leaderboards
 Cleared the name, age and bio of {1}.
 Click a figure or use the compass to play
 Click for more
@@ -374,7 +360,7 @@ Could not clear your mail. See the console.
 Could not do that (database error). Nothing changed.
 Could not do that (database error). Nothing was taken.
 Could not do that (database error). You kept your heart.
-Could not end the clan (database error). Nothing changed.
+Could not end the team (database error). Nothing changed.
 Could not lift the ban. See the console.
 Could not lift the mute - nothing was changed. See the console.
 Could not list it (database error). Your item was given back.
@@ -392,8 +378,8 @@ Could not load your achievements.
 Could not load your characters (database error).
 Could not load your listings.
 Could not load your quests.
-Could not open your backpack (database error).
 Could not open your delivery box (database error).
+Could not open your ender chest (database error).
 Could not place the bounty (database error). Nothing was taken.
 Could not read appeals. See the console.
 Could not read reports. See the console.
@@ -419,8 +405,8 @@ Could not save the mute - nothing was changed. See the console.
 Could not save the warning - nothing was changed. See the console.
 Could not send the mail. See the console.
 Could not start an island (database error).
-Could not start the clan (database error). Nothing was taken.
 Could not start the faction (database error). Nothing was taken.
+Could not start the team (database error). Nothing was taken.
 Could not upgrade (database error). Nothing was taken.
 Could not use the heart (database error). Keep it and try again.
 Could not write the note (database error). Nothing was taken.
@@ -463,7 +449,7 @@ Details
 Dice are turned off on this server.
 Dig, sell and rank up
 Disband
-Disband the clan
+Disband the team
 Discord events: see what is planned and answer
 Done - {1} now has {2}.
 Earth, stone and sand burn you after three seconds. Stay on wood, leaves, water or cobblestone.
@@ -508,7 +494,7 @@ Everyone starts over in {1}{2}, without their items. The old map stays on the di
 Everyone swapped places!
 Everyone who takes part
 everything (operator)
-Everything Cubora stored since then is replaced: money, homes, claims, clans, punishments, links and settings. The worlds and what players carry stay as they are now, so items that were sold, stored or cashed in since then can exist twice or be missing.
+Everything Cubora stored since then is replaced: money, homes, claims, teams, punishments, links and settings. The worlds and what players carry stay as they are now, so items that were sold, stored or cashed in since then can exist twice or be missing.
 Everything is kept. The limits are privacy.keep-... in /settings.
 Exploding mobs
 Faction home set.
@@ -540,8 +526,8 @@ From a template
 From nothing: you type what starts it
 From the console use /hearts set <player> <amount>.
 From the console use /lives set <player> <amount>.
-From the console: /clan top, info <clan> or admin.
 From the console: /faction list, info <faction> or admin.
+From the console: /team top, info <team> or admin.
 From {1}
 from {1}
 from {1}.
@@ -565,8 +551,8 @@ Gravity gets stronger.
 Groups
 Growing from {1} to {2} blocks costs {3}. Type it again within 30 seconds to buy.
 Guided setup: choose which Minecraft features this server uses
-Hand the clan over first (/clan leader <member>), or end it with /clan disband.
 Hand the faction over first (/faction leader <player>), or end it with /faction disband.
+Hand the team over first (/team leader <member>), or end it with /team disband.
 Handled by: §f{1}
 Harmless pranks for staff: sounds, songs, fake lag, chickens and more
 Has not answered yet
@@ -640,7 +626,7 @@ It works now, but could not be saved (see the server log). It will be lost on a 
 Items are in /collect; keys are used with /crate.
 Items from a trade that was interrupted were given to you.
 Its bank, {1}, went to the leader.
-Its name or tag is used by another clan now. Rename that one first.
+Its name or tag is used by another team now. Rename that one first.
 join
 Join jobs and earn money and levels
 Join {1}
@@ -655,7 +641,7 @@ Kept when the module is switched off. Never deleted.
 key
 keys
 Kick an online player
-Kick from the clan
+Kick from the team
 Kill the dragon and stay alive
 Kill the dragon while the others hunt you
 Kills: §f{1} §8| §7Deaths: §f{2} §8| §7K/D: §f{3}
@@ -676,9 +662,9 @@ Leaderboard
 Leave
 leave
 Leave or disband
-Leave the clan
 Leave the list
 Leave the party
+Leave the team
 Leave your own island first.
 Leave{1}
 Left alone because they were changed since: {1}.
@@ -766,9 +752,9 @@ Move it here
 Moved home '{1}' here.{2}
 Moved warp '{1}' here.
 Mute a player in Minecraft chat (length like 30m, 12h, 7d or perm)
-Name a clan.
 Name a menu: /menu edit <name>
 Name a rule: /automation {1} <rule>
+Name a team.
 Name a world too. See /worlds list.
 Name a world. See /worlds list.
 New home where you stand
@@ -779,9 +765,8 @@ New rule
 Next page
 Nickname removed.
 Nickname set to {1}§a.
-No clan is called {1}.
 No differences.
-No disbanded clan called {1} is kept.
+No disbanded team called {1} is kept.
 No event is over yet.
 No events are planned.{1}
 No faction is called {1}.
@@ -817,6 +802,7 @@ No round is running. On the list: {1}
 No shop in this world trades that.
 no special rules
 No statistics recorded yet.
+No team is called {1}.
 No text has that in it. Texts from Minecraft and other plugins are not Cubora's.
 No transactions on page {1}.
 No waiting request from {1}.
@@ -914,7 +900,7 @@ on: you see private messages between other players.
 Once per player.
 One block in ten has a creature inside. It can be a chicken or a creeper.
 One health bar
-One moment, your clan is being saved.
+One moment, your team is being saved.
 One of these accounts was linked to a different account recently. Try again in {1}, or ask staff.
 One of you is already in a trade.
 One safe block
@@ -952,6 +938,7 @@ Only players can take part.
 Only players can teleport.
 Only players can trade.
 Only players can unlink a Discord account.
+Only players can use a workstation.
 Only players can use chest shops.
 Only players can use claims.
 Only players can use social spy.
@@ -964,12 +951,12 @@ Only players can use this.
 Only players can vanish.
 Only players can write banknotes.
 Only players chat in a channel.
-Only players have a backpack.
 Only players have a bank account. Try /bank top.
 Only players have a character. Staff can use /character clear <player> <name>.
 Only players have a delivery box.
 Only players have a mailbox.
 Only players have achievements.
+Only players have an ender chest.
 Only players have an island.
 Only players have data here. For staff: /datarequests
 Only players have friends here.
@@ -980,6 +967,7 @@ Only players have keys.
 Only players have plots.
 Only players have quests.
 Only players have season progress. Try /season top.
+Only players see the panel.
 Only the leader and officers can do that.
 Only the leader can do that.
 Only the leader{1} can take money out.
@@ -988,15 +976,19 @@ Only the party leader can do that.
 Only the party leader can invite.
 Only type /password. You are then asked for the rest, so that nobody sees it.
 open
+Open a cartography table
 Open a crafting table
+Open a grindstone
+Open a loom
 Open a menu of this server; staff make and edit them here
+Open a smithing table
+Open a stonecutter
 Open an anvil
 Open appeals:
 Open reports:
 Open the server shop
 Open the warp menu
-Open your backpack
-Open your ender chest, or another player's
+Open your double ender chest; operators add a name to see another player's
 or disband
 or none>
 Or run §e/link§7 in Discord and enter that code here with §e/link <code>§7.
@@ -1093,9 +1085,9 @@ Record of {1}:
 Refilling {1}.
 Reloaded config.yml, but {1} could not be read. What was loaded before stays in use; see the console.
 Reloaded config.yml, kits.yml and ranks.yml. Limits, cooldowns, messages, kits, ranks and feature switches apply now.
-Remove clan home
 Remove friend
 Remove from the party
+Remove team home
 Remove the link between your Minecraft account and Discord
 removed
 Removed {1} read message{2}.
@@ -1212,6 +1204,7 @@ Show a player's mutes, warnings, bans and kicks
 Show a player's profile
 Show a player's recent joins, quits, deaths and logged commands
 Show a player's statistics
+Show or hide the panel at the side of your screen
 Show playtime, or /playtime top
 Show the automatic announcements, or send the next one now
 Show the staff audit trail
@@ -1272,15 +1265,15 @@ Stand on your island first.
 Stand outside the mine, so refills don't bury anyone.
 Start
 start
-Start a clan
 Start a party
+Start a team
 Start the hunt
 Start the mine ladder again with a higher prestige
 Started {1}. /automation history {2} shows how it went.
-Starting a clan costs money, and the economy is off on this server.
-Starting a clan costs {1}. Type it again within 30 seconds to pay.
 Starting a faction costs money, and the economy is off on this server.
 Starting a faction costs {1}. Type it again within 30 seconds to pay.
+Starting a team costs money, and the economy is off on this server.
+Starting a team costs {1}. Type it again within 30 seconds to pay.
 Starting {1}.
 Statistics are turned off on this server.
 Status: {1}
@@ -1312,6 +1305,20 @@ Taken over from {1}: {2} balances, {3} homes and {4} warps.
 taking part
 Talk out of character to everyone
 Talk to staff only, or toggle staff chat mode
+Team
+Team bank
+Team bank: {1}
+Team bank: §a{1}§7. /team deposit <amount>{2}
+Team chat on or off
+Team home {1} removed.
+Team home {1} set.
+Team homes
+Team homes are off on this server.
+Team homes: {1}
+Team homes: {1} ({2} of {3})
+Team settings
+Teams by {1}
+Teams: members, homes, bank, levels and leaderboards
 Teleport cancelled: the destination's world is no longer loaded.
 Teleport cancelled: you used that again while waiting.
 Teleport cancelled: {1}
@@ -1336,7 +1343,6 @@ That arena is in {1}.
 That banknote is no longer valid, so it was removed.
 That bundle is empty.
 That chest is a shop already.
-That clan is ending.
 That code is invalid or has expired. Run §e/link§c in Discord again.
 That command is switched off.
 That destination's world is not loaded.
@@ -1387,12 +1393,14 @@ That plot changed meanwhile. Try again.
 That prank is switched off ({1}).
 That report has no place in a loaded world.
 That reward is already there. For more, remove it with clear and set a higher amount.
+That team is ending.
 That trade can't start right now.
 That was a real sheep. Wrong guesses left: {1}
 That was not the same.
 That was stopped, because commands and menus started each other in a loop.
 That was your last life.
 That world does not draw its twists. /twist set random {1} changes that.
+That world is closed.
 That world is not open right now.
 That world is not there any more.
 That world is removed. /worlds restore {1} opens it again.
@@ -1415,7 +1423,6 @@ The building has no safe place for players, so the lobby stays as it was.
 The check could not be done. The console says why.
 The chest is full.
 The chest of this shop is gone, so the shop is closed.
-The clan bank needs the economy, which is off on this server.
 The code for {1} is {2}. It works once, for an hour. Send it only to them: with it they choose a new password.
 The database from before is in plugins/Cubora/datamove. Delete it when you are happy with the result.
 The Discord bot is in no Discord server yet. Invite it first.
@@ -1467,6 +1474,8 @@ The name {1} is taken.
 The new map could not be made (see the server log).
 The new twist: {1}.
 The next daily clean-up deletes: {1}.
+The panel is hidden. /panel brings it back.
+The panel is shown again.
 The parkour is full right now. Try again in a moment.
 The parkour is only for players who can't fly right now.
 The parkour starts on this plate now. It uses the air from {1} to {2} blocks above, {3} blocks to each side.
@@ -1492,7 +1501,6 @@ The server already has the maximum of {1} warps.
 The server already matches
 The server already matches this profile.
 The server is in maintenance. Please come back later.
-The server's first world can't be removed.
 The settings could not be read. Try again.
 The shop doesn't buy what you're holding.
 The shop has nothing for sale yet.
@@ -1505,6 +1513,7 @@ The sounds you recorded: pigs, creepers, and each friend's own ouch.
 The spawn of this world is here now.
 The spawn of {1} is ready: {2}.
 The tag {1} is taken.
+The team bank needs the economy, which is off on this server.
 The teleport cost of {1} could not be charged.
 The teleport was blocked.
 The trade went through but delivery failed. Your items will be given to you when you next join.
@@ -1525,7 +1534,6 @@ There are already {1} open events.
 There are no arenas yet.{1}
 There are no backups yet. /backup create makes one of Cubora's data, /backup worlds also of the worlds.
 There are no bundles yet. Make one: /bundle create starter MONEY 100
-There are no clans yet.
 There are no crates.
 There are no custom commands yet. Make one: /customcommand create rules &eBe kind and have fun!
 There are no factions yet.
@@ -1539,6 +1547,7 @@ There are no open bounties.
 There are no quests on this server.
 There are no recorded sounds yet. Record them in the Cubora launcher, on its Sounds page.
 There are no rules yet. /automation template shows ready-made ones, /automation create <name> <when> starts your own.
+There are no teams yet.
 There are no templates.
 There are no warps yet.
 There are not that many left.
@@ -1594,7 +1603,7 @@ This deletes the profile {1} and its {2} versions. The server's settings stay. T
 This deletes your money, homes, ranks, statistics and everything else Cubora stores about you, and nobody can bring it back.
 This deletes {1} and takes it from {2} members. Type it again within 30 seconds to confirm.
 This deletes {1} for good. Type it again within 30 seconds to confirm.
-This ends the clan for all its members.
+This ends the team for all its members.
 This ends {1} and frees its {2} chunks. It cannot be undone. Type it again within 30 seconds to confirm.
 This ends {1} for its {2} members. Type it again within 30 seconds to confirm.
 This ends {1} for its {2} members.{3} Type it again within 30 seconds to confirm.
@@ -1618,8 +1627,8 @@ This puts back Cubora's data from {1} ago at the next start.
 This puts every block of the hub back as it was at first. What you built there is lost. Figures and records stay. Type it again within 30 seconds to confirm.
 This removes everything built on plot {1},{2}{3}{4}. It cannot be undone. Type it again within 30 seconds to confirm.
 This removes the arena {1} (its blocks stay). Type it again within 30 seconds to confirm.
-This removes the clan home {1}.
 This removes the island of {1} and everything on it. It cannot be undone. Type it again within 30 seconds to confirm.
+This removes the team home {1}.
 This removes the {1} {2}. Do it again within 30 seconds to confirm.
 This removes your island and everything on it for all {1} members. It cannot be undone. Type it again within 30 seconds to confirm.
 This replaces what stands at the spawn of {1}. Type it again within 30 seconds to confirm.
@@ -1723,15 +1732,6 @@ Usage: /chestshop create sell|buy <price> [amount]. The price is for that amount
 Usage: /chestshop find <item>
 Usage: /chestshop set sell|buy <price or off>, looking at your shop
 Usage: /claimflag <pvp|explosions|containers> <on|off>  (applies to all your claims)
-Usage: /clan admin leader <clan> <member>
-Usage: /clan delhome <{1}>
-Usage: /clan invite <online player>
-Usage: /clan join <clan>
-Usage: /clan kick <member>
-Usage: /clan sethome [name]
-Usage: /clan top [level|members|kills|bank]
-Usage: /clan {1} <amount>
-Usage: /clan {1} <member>
 Usage: /crate [keys | list | odds <crate> | open <crate> | give <player> <crate> <n>]
 Usage: /crate give <player> <{1}> <count>
 Usage: /crate odds <{1}>
@@ -1820,6 +1820,15 @@ Usage: /sky <day|noon|evening|night|sun|rain|thunder> [world]
 Usage: /sounds [reload]
 Usage: /speed <1-10> [walk|fly] [player]  (2 = normal walking, 1 = normal flying)
 Usage: /staffchat <message>
+Usage: /team admin leader <team> <member>
+Usage: /team delhome <{1}>
+Usage: /team invite <online player>
+Usage: /team join <team>
+Usage: /team kick <member>
+Usage: /team sethome [name]
+Usage: /team top [level|members|kills|bank]
+Usage: /team {1} <amount>
+Usage: /team {1} <member>
 Usage: /tempban <player> <length> [reason...]  (length: 30m, 12h, 7d, 1w)
 Usage: /tphere <player>
 Usage: /tpto <player>
@@ -1882,9 +1891,9 @@ What happened
 What happened in {1}, page {2}
 What is the new tag?
 What is there now is kept in a folder beside it. Type the command again within 30 seconds to go on.
-What is this clan home called?
-What is your clan called?
-What should others read about your clan?
+What is this team home called?
+What is your team called?
+What should others read about your team?
 When a player was last online
 When they called the party over
 When: §f{1}
@@ -1896,8 +1905,8 @@ Which number? It is in the list.
 Which other plugins Cubora works with, and whether they are connected
 Which {1}?
 Who do you want as a friend?
-Who do you want in your clan?
 Who do you want in your party?
+Who do you want in your team?
 Who may reach you
 Will be off
 Will be on
@@ -1940,11 +1949,11 @@ You and {1} are friends now.
 You and {1} are in different worlds, and every world has its own items.
 You are a sheep. Act like the others! Sneak to graze, press F (swap hands) to baa.
 You are already here.
-You are already in a clan.
-You are already in a clan. Leave it first with /clan leave.
 You are already in a faction.
 You are already in a party.
 You are already in a party. Leave it first with /party leave.
+You are already in a team.
+You are already in a team. Leave it first with /team leave.
 You are already in the line for {1}. /arena leave takes you out.
 You are already on the parkour.
 You are already there.
@@ -1965,10 +1974,10 @@ You are logged in. Have fun!
 You are muted.
 You are no longer in the group {1}.
 You are not at the hub.
-You are not in a clan. Start one with /clan create <name>.
 You are not in a faction. Start one with /faction create <name>.
 You are not in a group.
 You are not in a party. Start one with /party invite <player>.
+You are not in a team. Start one with /team create <name>.
 You are not in a {1}, so nobody got that message. You talk in public chat again.
 You are not in an arena or a line.
 You are not on the list.
@@ -2072,7 +2081,7 @@ You have no island. /island create starts one.
 You have no job. See /jobs.
 You have no open bounty on {1}.
 You have no open challenge from {1}.
-You have no open invitation from that clan.
+You have no open invitation from that team.
 You have no open invitation from {1}.
 You have no open listing #{1}.
 You have no open listings.
@@ -2080,6 +2089,7 @@ You have no open party invitation{1}
 You have no outgoing request.
 You have no pending teleport requests.
 You have no plot. /plot auto finds you one.
+You have no second ender chest page.
 You have no shops. /chestshop help shows how to make one.
 You have no such character, or play none right now. See /character list.
 You have no trade request to deny.
@@ -2099,11 +2109,11 @@ You have {1} unread mail. Read it with /mail read.
 You have {1} {2} for a minute!
 You ignore nobody. Use /ignore <player>.
 You ignore: {1}. /ignore <player> again to stop.
-You join this clan.
-You lead {1} [{2}]. Invite players with /clan invite <player>.
+You join this team.
+You lead {1} [{2}]. Invite players with /team invite <player>.
 You lead {1}. Claim the chunk you stand in with /faction claim and invite players with /faction invite.
-You leave the clan.
 You leave the party.
+You leave the team.
 You left the arena.
 You left the line, because you went to another world.
 You left the line.
@@ -2137,8 +2147,8 @@ You no longer receive private messages (staff can still reach you).
 You now ignore {1}: no private messages or chat from them. /ignore {2} again to stop.
 You now talk in global chat.
 You now talk in local chat ({1} blocks). Start a message with ! to talk to everyone.
-You now talk to your clan. /clan chat again to stop.
 You now talk to your party. /party chat again to stop.
+You now talk to your team. /team chat again to stop.
 You only have {1}.
 You opened a {1} crate: §e{2}§a!
 You own this island. /island delete removes it for everyone.
@@ -2162,8 +2172,6 @@ You've used all {1} of your homes. Remove one with /delhome <name> or move an ex
 Your achievements
 Your appeal for case {1} was sent to staff.
 Your appeal for case {1} was {2}{3}
-Your backpack could not be read. Staff can see why in the server log.
-Your backpack is still being saved. Try again in a moment.
 Your balance is full, so nothing was claimed.
 Your balance is full, so the bounty on {1} stays open.
 Your balance is full, so the bounty stays open.
@@ -2174,14 +2182,12 @@ Your best is {1}.
 Your chat goes to everyone again.
 Your chat now goes to staff only. /sc again to stop.
 Your chest shops while you were away: {1}. /chestshop log
-Your clan has no home. An officer sets one with /clan sethome.
-Your clan is full ({1}).
-Your clan is now {1} [{2}].
-Your clan may have {1} home{2}. Remove one with /clan delhome <name>.
 Your daily quests
 Your daily reward is ready: /daily{1}.
 Your delivery box is empty.
 Your Discord
+Your ender chest could not be read. Staff can see why in the server log.
+Your ender chest is still being saved. Try again in a moment.
 Your faction already owns this chunk.
 Your faction has no home. An officer sets it with /faction sethome.
 Your faction holds {1} chunks and has {2} power. More members or time give more power.
@@ -2235,6 +2241,10 @@ Your shop
 Your shop chest was full, so some items wait in /collect.
 Your skyblock island
 Your survival items could not be loaded. They are still stored; please tell staff and rejoin to try again.
+Your team has no home. An officer sets one with /team sethome.
+Your team is full ({1}).
+Your team is now {1} [{2}].
+Your team may have {1} home{2}. Remove one with /team delhome <name>.
 Your teleport request to {1} expired.
 Your time in the group {1} is over.
 Your trade request to {1} expired.
@@ -2278,9 +2288,9 @@ Your wallet cannot hold that much.
 {1} disconnected and keeps their place for {2} minutes.
 {1} does not let friends teleport to them.
 {1} does not matter in {2}.
-{1} does not take clan invitations from you.
 {1} does not take friend requests.
 {1} does not take party invitations from you.
+{1} does not take team invitations from you.
 {1} Every event also has title, start, minutes and repeat.
 {1} exists already.
 {1} finished the challenge {2}: {3}.
@@ -2311,21 +2321,21 @@ Your wallet cannot hold that much.
 {1} has played for §f{2}§7.
 {1} has the same or a higher staff level than you.
 {1} has to be left alone right now.
-{1} has to leave the clan.
 {1} has to leave the party.
+{1} has to leave the team.
 {1} has two teams. Use redspawn and bluespawn.
 {1} has {2} balances ({3}), {4} homes and {5} warps.
 {1} has {2} on their head ({3} bounties).
 {1} has {2}{3}{4}.
 {1} homes or warps are in worlds that are not loaded and will be left out.
 {1} invites you to a party.
-{1} invites you to the clan {2}.
 {1} invites you to the faction {2}. Type /faction join {3} within 2 minutes.
+{1} invites you to the team {2}.
 {1} invites you to their island. /island accept {2} (within 2 minutes)
 {1} is already frozen.
-{1} is already in a clan.
 {1} is already in a faction.
 {1} is already in a party.
+{1} is already in a team.
 {1} is back with {2} members. Its bank is empty.
 {1} is blocked or unsafe right now (no floor, lava, or something in the way).
 {1} is closed right now.
@@ -2369,18 +2379,19 @@ Your wallet cannot hold that much.
 {1} is removed. Its files stay on the disk.
 {1} is staff and cannot be ignored.
 {1} is switched off: /settings set {2} on
+{1} is the only open world. Make another one first.
 {1} is turned off on this server.
 {1} is waiting to play {2}. Join with /arena join {3}
 {1} is §aonline §7right now.
-{1} joined the clan.
 {1} joined the faction.
 {1} joined the island.
 {1} joined the line for {2} ({3}).
 {1} joined the party.
+{1} joined the team.
 {1} leads the party now.
-{1} left the clan.
 {1} left the faction.
 {1} left the island.
+{1} left the team.
 {1} lost {2}, but you are already full.
 {1} may now build and open containers on all your claims.
 {1} may now build on this plot.
@@ -2433,8 +2444,8 @@ Your wallet cannot hold that much.
 {1} was removed from the island.
 {1} was removed.
 {1} were already in Cubora and stayed as they are.
-{1} will lead the clan and you become an officer.
 {1} will lead the party.
+{1} will lead the team and you become an officer.
 {1} will lead {2} and you become an officer. Type it again within 30 seconds to confirm.
 {1} will no longer be your friend.
 {1} with /automation test {2}.
@@ -2478,7 +2489,7 @@ Your wallet cannot hold that much.
 {1}{2}{3}. §fPlot {4},{5} §7- trusted: {6}
 {1}{2}{3}. §f{4} §7- level §a{5}
 {1}{2}{3}. §f{4} §7- rank §a{5}{6}
-{1}{2}{3}{4} the clan bank. It holds {5}.
+{1}{2}{3}{4} the team bank. It holds {5}.
 {1}§7 died, and so did everyone else.
 {1}§7 gave up.
 {1}§7 joins the hunters.
@@ -2490,7 +2501,7 @@ Your wallet cannot hold that much.
 {1}§7: {2} won of {3}{4}
 {1}§7{2} ago §b{3}§7: §f{4}
 {1}§7{2}, given by {3}
-| /clan withdraw <amount>
+| /team withdraw <amount>
 | set <player> <amount> | season <name>
 | start [runner names, or random and how many] | stop
 §7(/security signals)

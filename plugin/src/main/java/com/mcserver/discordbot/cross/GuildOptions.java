@@ -151,10 +151,10 @@ public final class GuildOptions {
                     on(ModSync.MUTES_TO_DISCORD, "Minecraft mutes count on Discord", "28 days at most.", false),
                     on(ModSync.BANS_TO_MINECRAFT, "Discord bans count in Minecraft", "", false),
                     on(ModSync.MUTES_TO_MINECRAFT, "Discord mutes count in Minecraft", "", false)),
-            group("clansync", "Clans on Discord", "This is started with /clan setup on Discord.",
-                    on(ClanSync.CHAT, "Clan chat goes both ways", "", true),
-                    number(ClanSync.MIN_MEMBERS, "Members a clan needs", "", 2, 1, 500),
-                    on(ClanSync.DELETE, "Delete the channel of a clan that ends", "With all its messages.", false)));
+            group("clansync", "Teams on Discord", "This is started with /team setup on Discord.",
+                    on(ClanSync.CHAT, "Team chat goes both ways", "", true),
+                    number(ClanSync.MIN_MEMBERS, "Members a team needs", "", 2, 1, 500),
+                    on(ClanSync.DELETE, "Delete the channel of a team that ends", "With all its messages.", false)));
 
     private GuildOptions() { }
 
