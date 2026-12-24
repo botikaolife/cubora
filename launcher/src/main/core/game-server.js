@@ -105,6 +105,9 @@ function storeFlags(fromStore = process.windowsStore) {
  * (something to redraw), "line" (console), "progress" ({ step, done, total } or null) and "notice"
  * ({ kind: ok|warn|error, text }).
  */
+/** The largest file with a building, in bytes. */
+const MAX_BUILD = 100 * 1024 * 1024;
+
 class GameServer extends EventEmitter {
   /**
    * @param {object} store its record in the launcher's memory
@@ -446,6 +449,83 @@ class GameServer extends EventEmitter {
     const text = await this.askWorlds(`worlds ${task} ${one.id}${task === 'rename' ? ` ${worlds.cleanName(name)}` : ''}`, 60_000);
     await this.readWorlds();
     return text;
+  }
+
+  /** Everyone starts from the beginning in one world, on a new map or on the same one. The old map stays on the disk. */
+  async renewWorld(id, same) {
+    this.needInstalled();
+    const one = worlds.find(this.store.data.worlds, id);
+    if (!one?.renew) throw new UserError('Unknown world.');
+    return this.job('world', async () => {
+      const text = await this.askWorlds(`worlds renew ${one.id} ${same ? 'same' : 'new'}`, 180_000);
+      await this.readWorlds();
+      return text;
+    });
+  }
+
+  /** Switches off everything Cubora adds to one world. */
+  async plainWorld(id) {
+    this.needInstalled();
+    const one = worlds.find(this.store.data.worlds, id);
+    if (!one?.plain) throw new UserError('Unknown world.');
+    const text = await this.askWorlds(`worlds plain ${one.id}`, 60_000);
+    await this.readFeatures();
+    await this.readWorlds();
+    return text;
+  }
+
+  /** Puts a building from a file at the spawn of a world, or makes it the lobby. */
+  async placeBuild(id, file) {
+    this.needInstalled();
+    const known = this.store.data.worlds;
+    if (id === 'lobby' ? known?.lobby !== 'ready' : !worlds.find(known, id)?.build) throw new UserError('Unknown world.');
+    const name = worlds.buildName(file);
+    if (fs.statSync(file).size > MAX_BUILD) throw new UserError('This file is larger than 100 MB. Choose a smaller building.');
+    return this.job('world', async () => {
+      const folder = this.file('plugins', 'Cubora', 'builds');
+      await fs.promises.mkdir(folder, { recursive: true });
+      await fs.promises.copyFile(file, path.join(folder, name));
+      const text = await this.askWorlds(`worlds build ${id} ${name}`, 600_000);
+      await this.readWorlds();
+      return text;
+    });
+  }
+
+  /** The village as the lobby again. */
+  async villageLobby() {
+    this.needInstalled();
+    const text = await this.askWorlds('worlds build lobby village');
+    await this.readWorlds();
+    return text;
+  }
+
+  /** A server with one plain world begins again at the next start. The old world moves to "old-worlds". */
+  async startOver() {
+    this.needInstalled();
+    this.needOff();
+    if (this.store.data.worlds) throw new UserError('Start the server and choose the world that should start over.');
+    if (!this.hasWorld()) throw new UserError('There is no world yet. It is made at the next start.');
+    return this.job('world', async () => {
+      const main = properties.read(this.file('server.properties'))['level-name'] || 'world';
+      let folder = this.file('old-worlds', new Date().toISOString().slice(0, 10));
+      for (let n = 2; fs.existsSync(folder); n += 1) folder = this.file('old-worlds', `${new Date().toISOString().slice(0, 10)}-${n}`);
+      await fs.promises.mkdir(folder, { recursive: true });
+      const moved = [];
+      try {
+        for (const name of [main, `${main}_nether`, `${main}_the_end`]) {
+          if (!fs.existsSync(this.file(name))) continue;
+          await fs.promises.rename(this.file(name), path.join(folder, path.basename(name)));
+          moved.push(name);
+        }
+      } catch (error) {
+        // All of it or nothing: half an old world would be mixed with a new one.
+        for (const name of moved) await fs.promises.rename(path.join(folder, path.basename(name)), this.file(name));
+        throw error;
+      }
+      this.writeProperties({ 'level-seed': '' });
+      this.turns.touch();
+      return `A new world is made at the next start. The old one is in the folder old-worlds/${path.basename(folder)}.`;
+    });
   }
 
   /** Asks the running server how its game rule switches stand. */

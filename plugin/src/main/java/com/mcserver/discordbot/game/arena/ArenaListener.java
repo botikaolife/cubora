@@ -203,6 +203,12 @@ final class ArenaListener implements Listener {
         Msg.err(e.getPlayer(), "Not during a match. /arena leave takes you out.");
     }
 
+    /** Whoever goes to play somewhere else does not wait any more. */
+    @EventHandler
+    public void onWorld(org.bukkit.event.player.PlayerChangedWorldEvent e) {
+        if (of(e.getPlayer()) == null && !arenas.keeper().busy(e.getPlayer())) arenas.wentAway(e.getPlayer());
+    }
+
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         arenas.gone(e.getPlayer());

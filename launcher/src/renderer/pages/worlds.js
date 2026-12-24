@@ -15,9 +15,10 @@ function worldsPage() {
     worlds && h('div.row.tabs', { role: 'tablist', 'aria-label': 'Worlds' }, all.map((one) => h('button', {
       id: `world-${one.id}`, role: 'tab', 'aria-selected': String(one === world), onclick: () => { app.values.world = one.id; render(); },
     }, one.name))),
+    worlds?.lobby === 'ready' && server.state === 'running' && lobbyPanel(worlds),
     worlds?.lobby === 'building' && h('p.hint', 'The lobby is still being built. This takes about a minute.'),
     server.state !== 'running'
-      ? h('div.panel', h('p', server.state === 'stopped' ? 'Start the server to change its worlds.' : 'One moment…'), h('div.row', server.state === 'stopped' && powerButtons()))
+      ? h('div.panel', h('p', server.state === 'stopped' ? 'Start the server to change its worlds.' : 'One moment…'), h('div.row', server.state === 'stopped' && powerButtons()), server.state === 'stopped' && !worlds && startOverRow())
       : world ? worldPanels(world) : plainWorldPanels(),
     removedWorldsPanel());
 }
@@ -78,6 +79,13 @@ function worldPanels(world) {
       h('input', { id: 'world-search', type: 'search', placeholder: 'Search features', value: app.values.worldSearch || '', oninput: (e) => { app.values.worldSearch = e.target.value; render(); } }),
       features.map((one) => h('div.line', h('div', h('strong', one.name), h('p.help', one.locked ? 'Does not fit this kind of world.' : one.text)),
         toggle({ id: `in-world-${one.id}`, checked: one.on, disabled: one.locked, label: `${one.name} in ${world.name}`, onchange: (e) => set(one.id, e.target.checked) })))),
+    h('div.panel', h('h2', 'Start over or bring a spawn'),
+      h('div.row',
+        world.renew && h('button', { id: 'new-map', onclick: (event) => renewWorld(event, world, false) }, world.kind === 'skyblock' ? 'New islands for everyone' : 'New map'),
+        world.renew && world.kind !== 'skyblock' && h('button', { id: 'same-map', onclick: (event) => renewWorld(event, world, true) }, 'Same map from the start'),
+        world.build && h('button', { id: 'build-spawn', onclick: (event) => bringBuild(event, world.id, `Build it at the spawn of ${world.name}?`, 'Everything that stands in its place at the spawn is replaced. Use Backup on the Settings page first if you are not sure.') }, 'Upload a spawn'),
+        world.plain && h('button', { id: 'plain-world', onclick: (event) => plainWorld(event, world) }, 'Make it plain Minecraft')),
+      h('p.help', 'A spawn is a .schem file (from WorldEdit or a website with buildings) or a .nbt file from a structure block.')),
     !world.main && h('div.panel', h('h2', 'This world'), h('div.row',
       h('input', { id: 'world-name', maxLength: 32, value: app.values.worldName ?? world.name, 'aria-label': 'Name of the world', oninput: (e) => { app.values.worldName = e.target.value; } }),
       h('button', { id: 'rename-world', onclick: (event) => worldTask(event, 'rename', world.id, $('world-name').value) }, 'Rename'),
@@ -88,6 +96,44 @@ function worldPanels(world) {
           if (await confirmFirst({ title: `Take ${world.name} off the server?`, text: 'Nobody can go there any more. Its files stay, and you can bring it back here.', yes: 'Take off', danger: true })) worldTask(button, 'remove', world.id);
         },
       }, 'Take off the server')))];
+}
+
+async function afterWorld(event, ...request) {
+  const answer = await act(event, () => call(...request));
+  if (!answer) return;
+  notice('ok', answer);
+  render();
+}
+
+async function renewWorld({ currentTarget }, world, same) {
+  const text = `${world.kind === 'skyblock' ? 'Every island is given up' : same ? 'The map is made again as it was on the first day' : 'A new map is made'}, and everyone starts there without items. ${world.kind === 'skyblock' ? '' : 'The old map stays on your disk. '}The server pauses for a moment.`;
+  if (await confirmFirst({ title: `Start over in ${world.name}?`, text, yes: 'Start over', danger: true })) afterWorld({ currentTarget }, 'renewWorld', world.id, same);
+}
+
+async function plainWorld({ currentTarget }, world) {
+  if (await confirmFirst({ title: `Plain Minecraft in ${world.name}?`, text: 'Everything Cubora adds to the game is switched off in this world. You can switch single features on again below.', yes: 'Switch off' })) afterWorld({ currentTarget }, 'plainWorld', world.id);
+}
+
+async function bringBuild({ currentTarget }, id, title, text) {
+  const file = await act({ currentTarget }, () => call('chooseBuild'));
+  if (file && await confirmFirst({ title, text, yes: 'Build it' })) afterWorld({ currentTarget }, 'placeBuild', id, file);
+}
+
+function lobbyPanel(worlds) {
+  return h('div.panel', h('h2', 'Lobby'),
+    h('p.help', worlds.ownLobby ? 'Players arrive in the lobby you uploaded.' : 'Players arrive in the village. You can also use a lobby of your own, from a .schem or .nbt file.'),
+    h('div.row', h('button', { id: 'build-lobby', onclick: (event) => bringBuild(event, 'lobby', 'Use this as the lobby?', 'Players arrive in it from now on, with the figures in front of them. The village stays, and you can go back to it here.') }, 'Upload a lobby'),
+      worlds.ownLobby && h('button', { id: 'village-lobby', onclick: (event) => afterWorld(event, 'villageLobby') }, 'Back to the village')));
+}
+
+/** For a server with one plain world, while it is off. */
+function startOverRow() {
+  return h('div.row', h('button', {
+    id: 'start-over',
+    onclick: async ({ currentTarget }) => {
+      if (await confirmFirst({ title: 'Start over with a new world?', text: 'A new map is made at the next start, and everyone begins without items. The old world stays on your disk, in the folder old-worlds.', yes: 'Start over', danger: true })) afterWorld({ currentTarget }, 'startOver');
+    },
+  }, 'Start over with a new world'));
 }
 
 async function worldTask(event, task, id, name) {

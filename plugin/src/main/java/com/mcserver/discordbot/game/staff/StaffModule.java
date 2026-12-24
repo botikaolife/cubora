@@ -215,6 +215,14 @@ public final class StaffModule implements CommandExecutor, TabCompleter, Listene
         return kicked;
     }
 
+    /** Whoever is let in was put on the whitelist some other way, so their request is settled. */
+    @EventHandler
+    public void onLetIn(PlayerJoinEvent event) {
+        UUID id = event.getPlayer().getUniqueId();
+        long now = Instant.now().getEpochSecond();
+        db.async(() -> whitelist.decide(id, true, "whitelist", now));
+    }
+
     @EventHandler(priority = EventPriority.HIGH)
     public void onLogin(PlayerLoginEvent event) {
         Player p = event.getPlayer();

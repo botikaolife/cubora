@@ -19,7 +19,10 @@ import java.util.function.Function;
  */
 final class WorldBook {
 
+    /** How the folder of every world starts that this module makes. */
+    static final String PREFIX = "cubora_";
     static final String MAIN = "survival";
+    static final String ROUND = "round";
     /** What the hub counts as. It is in no list, and its features are fixed. */
     static final String LOBBY = "lobby";
 
@@ -27,7 +30,7 @@ final class WorldBook {
     static final List<String> FEATURES = List.of("homes", "warps", "tpa", "rtp", "economy", "trade", "kits", "claims", "protection", "blocklog", "rewards", "banknotes", "shop",
             "chestshops", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks", "hearts", "hardcore", "factions", "roleplay", "twists");
 
-    private static final Set<String> LOBBY_OFF = Set.of("rtp", "trade", "kits", "claims", "banknotes", "shop", "chestshops", "jobs", "crates", "backpacks", "hearts", "hardcore", "factions");
+    private static final Set<String> LOBBY_OFF = Set.of("rtp", "trade", "kits", "rewards", "quests", "claims", "banknotes", "shop", "chestshops", "jobs", "crates", "backpacks", "hearts", "hardcore", "factions");
 
     /** @param world the overworld's name on the server */
     record Entry(String id, String name, WorldKind kind, String world, boolean removed) {
@@ -37,6 +40,11 @@ final class WorldBook {
 
         List<String> worlds() {
             return main() || kind.dimensions ? List.of(world, world + "_nether", world + "_the_end") : List.of(world);
+        }
+
+        /** Made by this module, not the server's first world. The main one can be too, once its map was made anew. */
+        boolean made() {
+            return !main() || world.startsWith(PREFIX);
         }
 
         Entry named(String now) {
@@ -111,6 +119,22 @@ final class WorldBook {
     String idOf(String world) {
         Entry e = of(world);
         return e == null ? LOBBY : e.id();
+    }
+
+    /**
+     * Whose items players carry there. A world that was made anew gets a new name for them, so everyone starts with
+     * nothing, also who is not online; what they had stays stored under the old one.
+     */
+    String itemsOf(Entry e) {
+        if (e == null) return LOBBY;
+        int round = round(e.id());
+        return round < 2 ? e.id() : e.id() + "#" + round;
+    }
+
+    /** How often the world was started, 1 at first. */
+    int round(String id) {
+        String stored = rule(id, ROUND);
+        return stored == null || !stored.matches("\\d{1,6}") ? 1 : Integer.parseInt(stored);
     }
 
     // ---- features

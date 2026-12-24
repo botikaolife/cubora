@@ -64,6 +64,7 @@ public final class ModeModules {
         integer(r, "islands.max-size", 200, 32, 400, "Largest side an island can be upgraded to.");
         integer(r, "islands.upgrade-step", 20, 2, 100, "Blocks one upgrade adds.");
         integer(r, "islands.upgrade-cost", 1000, 0, 1_000_000_000L, "Money for the first upgrade; each next one costs this much more.");
+        bool(r, "islands.together", false, "New players join the first island instead of starting their own.");
         integer(r, "islands.max-members", 4, 1, 50, "Players on one island, with its owner.");
         integer(r, "islands.recreate-hours", 24, 0, 8760, "Hours after deleting an island before its owner can start another.");
         bool(r, "islands.void-rescue", true, "Falling into the void on an island world returns you home instead of killing you.");

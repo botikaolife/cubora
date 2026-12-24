@@ -26,14 +26,18 @@ public final class ExtraModules {
         module(r, "worlds", "Worlds", "Several worlds on one server, each with its own features, rules and items: /worlds.");
         bool(r, "worlds.lobby", true, "The first extra world also switches on the hub and builds it.");
         bool(r, "worlds.separate-items", true, "Every world has its own items, ender chest, XP and health. Creative worlds always do.");
+        bool(r, "worlds.show-mode", true, "The player list shows who is in which world, and a title says where you arrive.");
 
         module(r, "hub", "Hub", "A lobby world with figures for the game modes and an endless parkour: /hub.");
         bool(r, "hub.on-join", true, "Players arrive at the hub when they join. The hub remembers where they were.");
         bool(r, "hub.auto-npcs", true, "Game modes that are switched on get a figure in the ready-made hub by themselves.");
-        bool(r, "hub.protect", true, "Nobody can change the ready-made hub, except staff with /hub edit.");
+        bool(r, "hub.protect", true, "Nobody can change the ready-made hub, except staff in creative mode or with /hub edit.");
+        bool(r, "hub.compass", true, "Players in the hub have a compass that opens the list of game modes.");
+        bool(r, "hub.double-jump", true, "In the hub, pressing jump twice throws you forward.");
+        integer(r, "hub.speed", 2, 0, 5, "How fast players run in the hub (0 = as usual).");
         bool(r, "hub.parkour", true, "The endless parkour, where new blocks appear as you jump.");
         bool(r, "hub.parkour-announce", true, "Everyone at the hub hears about a new parkour record.");
-        r.define(SettingDefinition.string("hub.welcome", "hub", "&b&lWelcome!", 100, null, "The floating text at the fountain, with & colours."));
+        r.define(SettingDefinition.string("hub.welcome", "hub", "&b&lWelcome!", 100, null, "The floating text in front of arriving players, with & colours."));
         r.suggests("worlds", "hub");
 
         module(r, "twists", "Funny twists", "Something is different in a world: tiny players, random drops, a floor of lava and more: /twist.");

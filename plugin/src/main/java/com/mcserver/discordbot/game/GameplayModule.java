@@ -301,8 +301,9 @@ public final class GameplayModule {
         // Spawn protection: one listener that refuses break, place and interact near a world spawn. The listener is the
         // module: switching it off unregisters it. Nothing is stored in the database.
         ProtectService protectService = new ProtectService();
+        ProtectListener protectListener = new ProtectListener(protectService);
         protectRuntime = new ProtectRuntime(plugin, config, protectService);
-        modules.bind("protection", listenerModule("protection", new ProtectListener(protectService), protectRuntime::start, protectRuntime::stop));
+        modules.bind("protection", listenerModule("protection", protectListener, protectRuntime::start, protectRuntime::stop));
         bind("protection", "protection", new ProtectCommand(config, protectService));
 
         // ---- BETA-02 -----------------------------------------------------------------------------------------
@@ -475,8 +476,21 @@ public final class GameplayModule {
             keeper.check(p);
             hearts.changedWorld(p);
             hardcore.changedWorld(p);
+            if (running("kits")) kitService.arrived(p);
         });
         elimination.worldSpawn(worlds::spawnFor);
+        protectListener.radius(worlds::protectedBlocks);
+        worlds.usualProtection(() -> protectService.settings().radius());
+        // Gifts wait until someone is in a world where they belong, and never land in the lobby.
+        java.util.function.BiPredicate<Player, String> worksHere = (p, module) -> {
+            String world = p.getWorld().getName();
+            return running(module) && !world.equals(ModeWorlds.hub()) && !worlds.off(world, module) && !config.moduleOffInWorld(world, module) && !moneyOff.test(world, module);
+        };
+        kitService.places(p -> worksHere.test(p, "kits") && worlds.itemsReady(p), worlds::inMain);
+        daily.places(p -> worksHere.test(p, "rewards"));
+        worldKeeper.onFirst((p, world) -> {
+            if (running("kits")) kitService.begins(p, world);
+        });
         islands.moneyOff(p -> worlds.off(p.getWorld().getName(), "economy"));
         trades.apart(worlds::apart);
         warpCommands.worldSpawns(worlds::spawnFor, worlds::setSpawn);

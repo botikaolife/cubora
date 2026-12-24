@@ -9,10 +9,25 @@
 
 ### Changed
 - **Everything is called Cubora now:** the downloads, the installed app and its folder, `cubora.jar`, `plugins/Cubora`, the `/cubora` command, `cubora.…` permissions, `%cubora_…%` placeholders and the plugin API.
+- **A new arrival place in the lobby:** all figures stand in a half circle in front of you, with the endless parkour right there. The games are behind one figure instead of one each. An existing village is built again at the next start; the old one is copied to `plugins/Cubora/old-lobby`.
+- Operators in creative mode can build in the lobby without `/hub edit`.
+- The starter kit and the daily reward reminder no longer come in the lobby, but in the worlds they belong to. New Skyblock, hardcore, creative, plots and fun worlds start without them.
+- In a new Skyblock world everyone starts on the same island. The Worlds page changes that to an island for each.
 
 ### Added
+- **In the lobby:** a compass for the game modes, double jump and speed. Each has a switch.
+- **Start over:** the launcher's Worlds page makes a new map, or the same one untouched. The old map stays on the disk.
+- **Your own spawn or lobby** from a `.schem` or `.nbt` file, on the Worlds page or with `/worlds build`.
+- **Spawn protection per world:** off, or how many blocks.
+- **Plain Minecraft** for a survival world with one button.
+- The player list shows who is in which game mode (`worlds.show-mode`).
 - Prepared a version for the Microsoft Store, for computers where Windows' Smart App Control does not let the unsigned installer run. It is not in the Store yet.
 - [Privacy](docs/PRIVACY.md): what the app keeps, and who it talks to.
+
+### Fixed
+- Players no longer arrive in lava or water when a world's spawn is there.
+- Whoever goes to another world leaves the line for a game, so its message goes away.
+- A whitelist request is settled when the player gets in.
 
 ## [1.0.0-beta.2] - 2026-12-24
 

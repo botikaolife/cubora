@@ -398,6 +398,18 @@ public final class IslandsModule extends LandGuard implements CommandExecutor, T
             Msg.err(player, "You already have an island. /island home takes you there.");
             return;
         }
+        if (settings.getBoolean("islands.together")) {
+            Island first = byCell.values().stream().min(java.util.Comparator.comparingLong(i -> i.id)).orElse(null);
+            if (first != null) {
+                join(player, first);
+                return;
+            }
+            // Two who arrive at the same moment must not get two islands.
+            if (!busy.isEmpty()) {
+                Msg.info(player, "The island is being made. Try again in a moment.");
+                return;
+            }
+        }
         if (!busy.add(uuid)) return;
         int size = (int) settings.getInt("islands.size");
         int even = size - size % 2;
@@ -422,6 +434,32 @@ public final class IslandsModule extends LandGuard implements CommandExecutor, T
                 }));
             }
         });
+    }
+
+    /** Puts a player on the island everyone shares. */
+    private void join(Player player, Island i) {
+        UUID uuid = player.getUniqueId();
+        if (!busy.add(uuid)) return;
+        Tasks.db(plugin, db, () -> store.join(i.id, uuid, player.getName(), Integer.MAX_VALUE, now()), ok -> {
+            busy.remove(uuid);
+            if (!Boolean.TRUE.equals(ok) || byCell.get(i.cell) != i) {
+                if (Boolean.TRUE.equals(ok)) db.async(() -> store.leave(uuid)); // the island was deleted meanwhile
+                Msg.err(player, "You could not join: the island is full or gone.");
+                return;
+            }
+            i.members.put(uuid, player.getName());
+            byMember.put(uuid, i);
+            tell(i, player.getName() + " joined the island.");
+            if (player.isOnline()) teleports.teleport(player, home(i), "home", "your island", false, null);
+        });
+    }
+
+    /** Forgets every island, so everyone starts a new one. The old blocks stay where nobody comes any more. */
+    public void startOver() {
+        byCell.clear();
+        byMember.clear();
+        invites.clear();
+        db.async(store::deleteAll);
     }
 
     /** The starter island: grass on dirt, one bedrock block, a tree and a chest. */
