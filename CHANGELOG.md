@@ -9,31 +9,57 @@
 
 MineCord is called **Cubora** now. Still a **beta**: keep backups.
 
+This is what is new. [Everything Cubora can do](https://github.com/botikaolife/cubora#what-is-in-it) is on the front page.
+
 ### Updating from beta 1 or 2
 - **With the launcher:** close it and run the new installer over the old one. At the next start your server gets the new plugin and everything moves along. A Discord bot token saved on Linux has to be entered once more.
 - **At a hosting provider or on your own Paper server:** delete the plugin's old `.jar` file, then put `cubora.jar` in. [What moves and what to look at](https://github.com/botikaolife/cubora/blob/main/docs/UPGRADING.md#from-100-beta1-or-beta2).
 - **If friends take turns** running the server, everyone needs the new launcher.
 
-### New
-- **The Discord server looks new and is built with a preview,** from the launcher, the game or `/setup`. The bot asks before it builds, removes old channels only if you agree, and always shows the address to join with. Cozy Cottage, Royal Kingdom, Nether Fortress, Starlight End and Neon Arcade are gone.
-- **The launcher's home page is a dashboard,** with a grouped menu, three more themes, a clearer setup and help when a port is taken. The desktop widget stays above live wallpapers.
-- **Password login** for servers with online mode off. [How it works](https://github.com/botikaolife/cubora/blob/main/docs/LAUNCHER.md#online-mode-and-password-login).
-- **Worlds:** start one over, bring your own spawn or lobby (`.schem`, `.nbt`), protect the spawn, and see what each world holds. Lifesteal and Hardcore can be on one server.
-- **A new arrival place in the lobby,** with a compass, double jump and speed. An old village is built again; a copy is kept in `plugins/Cubora/old-lobby`.
-- **More fun:** several twists in one world, hide among the sheep (`/sheep`), your own sounds per world and per friend, and a fuller troll menu.
-- **Make your own addon:** [a short guide](https://github.com/botikaolife/cubora/blob/main/docs/ADDONS.md) and an example to copy.
+### 😂 Fun with friends
+- **Mix challenges:** put several twists in one world, such as tiny players and a floor of lava. Tick them in `/twist` or on the launcher's Worlds page.
+- **Two kinds of tiny:** small but quick, or with tiny legs that can't jump up a block.
+- **Hide among the sheep** (`/sheep`): look like a sheep in a flock while a seeker looks for you.
+- **Your own sounds, for each friend:** everyone can have their own ouch, death cry, munching and level cheer, in one world only if you like.
+- **More pranks:** choose the sound or song, or let someone's things vanish for five seconds.
 
-### Changed
+### 🌍 Worlds and lobby
+- **A new arrival place in the lobby:** all figures stand in a half circle in front of you, with the endless parkour right there. New: a compass for the game modes, double jump and speed. An old village is built again; a copy stays in `plugins/Cubora/old-lobby`.
+- **Start over:** a new map, or the same one untouched. The old map stays on the disk.
+- **Bring your own spawn or lobby** from a `.schem` or `.nbt` file.
+- **Spawn protection for each world,** and plain Minecraft for a survival world with one button.
+- **Lifesteal and Hardcore can be on one server,** each in a world of its own.
+- The player list shows who is in which game mode.
+- In a new Skyblock world everyone starts on the same island. The Worlds page changes that.
+- New Skyblock, hardcore, creative, plots and fun worlds start without the starter kit and the daily reward.
+
+### 💬 Discord
+- **Build your Discord server with a preview,** from the launcher, the game or `/setup`. The bot asks before it builds and deletes old channels only if you agree.
+- **A new look:** channels are called `⨠「💬」general`, and choosing another style shows how it looks. Cozy Cottage, Royal Kingdom, Nether Fortress, Starlight End and Neon Arcade are gone.
+- **More in every server:** memes, a tutorial, support, tickets with a button for each reason, a building voice room, and the ranks Moderator and VIP.
+- **The address to join with is always visible,** and everyone gets a message when it changes.
+- **Making a bot takes three steps,** and the launcher can change its name, pictures and settings, and write as the bot.
+- The log no longer has every command and join, but making someone operator and the like.
+
+### 🚀 Launcher
+- **The home page is a dashboard:** players, speed, memory, processor, addresses, and what each world holds.
+- **A clearer setup and a grouped menu:** Game, Friends and Server.
+- **Password login** for servers with online mode off: everyone chooses a password at their first join. [How it works](https://github.com/botikaolife/cubora/blob/main/docs/LAUNCHER.md#online-mode-and-password-login).
+- **When a port is taken,** Start offers to stop the other server or to use a free port.
+- **Share and move is now Share,** simpler, and works while the server is on.
+- **Three more themes:** ocean, nether, end.
+- **The desktop widget stays above live wallpapers** on Windows, and shows lag and memory. The widget wallpapers of beta 2 are gone.
+
+### 🛠️ Good for everyone
 - **Everything has the new name:** the downloads, `cubora.jar`, `plugins/Cubora`, `/cubora`, `cubora.…` permissions, `%cubora_…%` placeholders and the plugin API.
-- **New licence: AGPL, version 3 or later** (it was MIT). Whoever shares Cubora or a changed version gives the source code and keeps the credit. Beta 1 and 2 stay under MIT. See [NOTICE.md](https://github.com/botikaolife/cubora/blob/main/NOTICE.md).
-- **Share and move is now Share,** and a server can be shared while it is on.
-- The Discord log no longer has every command and join.
-- New Skyblock, hardcore, creative, plots and fun worlds start without the starter kit and daily reward. In a new Skyblock world everyone starts on the same island; the Worlds page changes that.
+- **New licence: AGPL, version 3 or later** (it was MIT). Whoever shares Cubora or a changed version of it, or lets others use a changed version over a network, gives the source code and keeps the credit. Beta 1 and 2 stay under MIT. See [NOTICE.md](https://github.com/botikaolife/cubora/blob/main/NOTICE.md).
+- **Make your own addon:** [a short guide](https://github.com/botikaolife/cubora/blob/main/docs/ADDONS.md) and an example to copy.
+- [Privacy](https://github.com/botikaolife/cubora/blob/main/docs/PRIVACY.md): what the app keeps, and who it talks to.
 
 ### Fixed
 - Players no longer arrive in lava or water when a world's spawn is there.
 - Player heads on Discord were often Steve.
-- Whoever goes to another world leaves the line for a game.
+- Whoever goes to another world leaves the line for a game, so its message goes away.
 - A whitelist request is settled when the player gets in.
 
 ### Good to know
