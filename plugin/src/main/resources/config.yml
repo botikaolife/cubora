@@ -214,7 +214,7 @@ gameplay:
     # An empty list protects nothing. Explosions, pistons, fluids, mobs and PvP are not covered.
     actions: [break, place]
 
-  # ---- BETA-02 and BETA-03 modules. Each module's other settings (and every switch) can also be changed in game with
+  # ---- More modules. Each module's other settings (and every switch) can also be changed in game with
   # /settings; a value set there wins over this file. Data is always kept when a module is turned off.
   adminutils:
     enabled: true              # /fly /gamemode /heal /feed /god /speed /repair /hat /workbench /anvil /enderchest /invsee /near /tpto /tphere

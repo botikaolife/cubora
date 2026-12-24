@@ -30,3 +30,7 @@ A **pull request** is a finished change that you offer to the project. An idea a
 - Does not destroy what players built or own without asking.
 - Works without a paid service.
 - Uses its own names, art and music, not those of another game or company.
+
+## What won't be added
+
+A full anticheat, a WorldEdit replacement, a proxy network, a paid version, a required account, and collecting data about players or servers.

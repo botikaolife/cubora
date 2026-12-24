@@ -12,7 +12,7 @@ Cubora must adapt to many server types without maintaining separate plugin versi
 - Meaningful subfeatures, event types, channels, commands, notifications, automations and integrations have child switches when operators may reasonably want independent control.
 - Disabling a module stops its commands, listeners, tasks, Discord handlers and outward behavior; it never deletes the module's stored data.
 - Presets are editable bundles of settings, permissions, world rules and Discord setup defaults.
-- Planned presets include Friends SMP, YouTuber/Creator SMP, Lifesteal, Survival, Hardcore, Creative/Building, Factions, Skyblock, Prison, Minigames, Events, Roleplay and Custom.
+- Presets include Friends SMP, YouTuber/Creator SMP, Lifesteal, Survival, Hardcore, Creative/Building, Factions, Skyblock, Prison, Minigames, Events, Roleplay and Custom.
 - Applying a preset previews its effects, validates dependencies and preserves player data. Owners may edit any resulting setting.
 
 ## Consequences

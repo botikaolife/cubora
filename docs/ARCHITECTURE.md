@@ -12,7 +12,7 @@
 
 The embedded bot starts and stops with the Minecraft server process. If Paper is offline, the embedded Discord bot is offline too. Do not imply it is a separate always-on hosted bot.
 
-## Target architecture
+## How the code is organised
 
 Cubora should stay modular internally while presenting one coherent product:
 
@@ -23,7 +23,7 @@ Cubora should stay modular internally while presenting one coherent product:
 5. **Persistence** — repositories/stores over SQLite, forward-only migrations, explicit transactions for money/items/inventories and durable state that must survive restart.
 6. **Presentation** — Minecraft command/GUI/message layer and Discord command/component/embed layer.
 
-This is the target organization, not a claim that every service already exists. Add architecture only when a feature needs it. Prefer reusing existing code over introducing a framework for its own sake.
+Not every feature uses all six. Add architecture only when a feature needs it. Prefer reusing existing code over introducing a framework for its own sake.
 
 ## Module lifecycle contract
 
@@ -91,4 +91,4 @@ Vault, PlaceholderAPI, LuckPerms, Geyser/Floodgate, WorldEdit/FAWE and region to
 
 Avoid automatic polling, scheduled builds and repeated test loops. Build once when a change is done. The same source gives the same jar, byte for byte (`project.build.outputTimestamp`).
 
-GitHub Actions are manual-only by default. The owner may dispatch `.github/workflows/ci.yml` when a remote checkpoint is wanted; Claude must not dispatch it without explicit instruction. The release workflow is also manual and confirmation-gated. A local owner-reported Maven success, a GitHub CI result and live-server verification are separate evidence levels.
+GitHub Actions are manual-only by default. The owner may dispatch `.github/workflows/ci.yml` when a remote checkpoint is wanted; nobody else should start it without asking. The release workflow is also manual and confirmation-gated. A local owner-reported Maven success, a GitHub CI result and live-server verification are separate evidence levels.
