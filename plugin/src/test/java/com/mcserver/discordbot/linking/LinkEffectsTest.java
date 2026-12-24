@@ -34,4 +34,15 @@ class LinkEffectsTest {
             assertEquals(List.of("discord-B"), store.allLinkedDiscordIds());
         }
     }
+
+    @org.junit.jupiter.api.Test
+    void aKnownSkinIsNamedByItsOwnIdAlsoWithoutAMicrosoftAccount() throws Exception {
+        UUID madeUp = UUID.nameUUIDFromBytes("OfflinePlayer:Someone".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        assertTrue(SkinRender.chatFace(madeUp, "Someone").contains("/avatar/Someone/"));
+        String id = "1a4af718455d4aab528e7a61f86fa25e6a369d1768dcb13f7df319a713eb810b";
+        assertTrue(SkinRender.remember(madeUp, new java.net.URL("http://textures.minecraft.net/texture/" + id)));
+        assertEquals("https://mc-heads.net/avatar/" + id + "/128", SkinRender.chatFace(madeUp, "Someone"));
+        assertEquals("https://mc-heads.net/body/" + id + "/right", SkinRender.body(madeUp));
+        assertTrue(!SkinRender.remember(UUID.randomUUID(), null));
+    }
 }

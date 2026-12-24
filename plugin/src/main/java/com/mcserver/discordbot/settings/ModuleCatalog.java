@@ -172,6 +172,8 @@ public final class ModuleCatalog {
         }
         r.suggests("profiles", "leveling");
         r.suggests("applications", "tickets");
+        r.define(SettingDefinition.string("statusboard.activity", "statusboard", "Cubora Launcher", 100, null,
+                "What the bot is \"playing\" on Discord. {players} and {max} are filled in."));
         r.suggests("cases", "logs");
         // MAJOR-III: one identity on both sides. See CrossModules for the switches of each.
         com.mcserver.discordbot.cross.CrossModules.register(r);

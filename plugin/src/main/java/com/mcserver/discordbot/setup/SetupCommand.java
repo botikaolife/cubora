@@ -12,6 +12,7 @@ import net.dv8tion.jda.api.components.textinput.TextInputStyle;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.MessageEmbed;
+import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.events.interaction.ModalInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
@@ -29,13 +30,15 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.Collectors;
 
 /**
  * {@code /setup}: asks who the Discord server is for, how many people, what they use and how it should look, shows the
  * result, and builds it. On a server that was set up before it opens on the preview, and every answer can be changed.
  *
  * Everyone in the channel sees the screen, but only the owner, Administrators and {@code server-admin.owner-user-ids}
- * can use it; that is checked on every press. Nothing is made before "Build it", and nothing is ever deleted.
+ * can use it; that is checked on every press. Nothing is made before "Build it", and only what was in the list of old
+ * things is deleted, after its own button.
  * Register this one object as a command AND as a JDA listener.
  */
 public class SetupCommand extends ListenerAdapter implements BotCommand, SlashCapable {
@@ -51,6 +54,10 @@ public class SetupCommand extends ListenerAdapter implements BotCommand, SlashCa
         this.runner = runner;
         this.screens = new SetupScreens(runner.library());
         this.ownerIds = ownerIds;
+    }
+
+    public SetupRunner runner() {
+        return runner;
     }
 
     @Override public String getName() { return "setup"; }
@@ -84,7 +91,7 @@ public class SetupCommand extends ListenerAdapter implements BotCommand, SlashCa
             return;
         }
         sessions.values().removeIf(SetupSession::expired);
-        String id = Long.toString(ThreadLocalRandom.current().nextLong(Long.MAX_VALUE), 36);
+        String id = newId();
         SetupSession session = new SetupSession(id, guild.getId(), runner.service().choices(guild.getId()));
         SetupScreens.Screen screen = screen(guild, session);
         sessions.put(id, session);
@@ -102,11 +109,41 @@ public class SetupCommand extends ListenerAdapter implements BotCommand, SlashCa
             open(event, event.getGuild(), event.getMember());
             return;
         }
+        if (id.equals(SetupScreens.YES) || id.equals(SetupScreens.NO)) {
+            answered(event, id.equals(SetupScreens.YES));
+            return;
+        }
         SetupSession session = session(event, id, event.getGuild(), event.getMember());
         if (session == null) return;
         synchronized (session) {
             press(event, session, action(id));
         }
+    }
+
+    /** The answer to the question the bot asks when it joins a Discord server. */
+    private void answered(ButtonInteractionEvent event, boolean yes) {
+        Guild guild = event.getGuild();
+        if (guild == null || event.getMember() == null || !allowed(event.getMember())) {
+            refuse(event, ReplyPolicy.Surface.BUTTON_REJECTION, "Only the server owner or an Administrator can decide that.");
+            return;
+        }
+        if (!yes) {
+            event.editMessageEmbeds(EmbedUtil.base().setTimestamp(null).setTitle("OK, I leave everything as it is")
+                    .setDescription("Type `/setup` whenever you want me to build it.").build()).setComponents(List.of()).queue();
+            return;
+        }
+        SetupSession session = new SetupSession(newId(), guild.getId(), runner.service().choices(guild.getId()));
+        session.step = SetupSession.Step.REVIEW;
+        sessions.put(session.id, session);
+        synchronized (session) {
+            // A new empty server is built at once. Where there is something already, the plan is shown first.
+            if (runner.draft(guild, session.order()).untouched()) build(event, session);
+            else show(event, guild, session);
+        }
+    }
+
+    private static String newId() {
+        return Long.toString(ThreadLocalRandom.current().nextLong(Long.MAX_VALUE), 36);
     }
 
     private void press(ButtonInteractionEvent event, SetupSession s, String action) {
@@ -159,7 +196,32 @@ public class SetupCommand extends ListenerAdapter implements BotCommand, SlashCa
                         .setComponents(List.of()).queue();
                 return;
             }
+            case "address" -> {
+                TextInput address = TextInput.create("address", TextInputStyle.SHORT).setRequired(false).setMaxLength(100)
+                        .setPlaceholder("play.example.com").setValue(blankToNull(runner.service().address(s.guildId))).build();
+                event.replyModal(Modal.create(SetupScreens.id(s, "address"), "How people join your Minecraft server")
+                        .addComponents(Label.of("Server address", address)).build()).queue();
+                return;
+            }
             case "build" -> {
+                List<OldThings.Old> old = old(event.getGuild(), s);
+                if (old.isEmpty()) {
+                    build(event, s);
+                    return;
+                }
+                s.step = SetupSession.Step.OLD;
+            }
+            case "old.roles" -> {
+                s.oldRoles = !s.oldRoles;
+                old(event.getGuild(), s);
+            }
+            case "old.keep" -> {
+                s.delete = Set.of();
+                build(event, s);
+                return;
+            }
+            case "old.delete" -> {
+                s.delete = s.listed.stream().map(OldThings.Old::id).collect(Collectors.toSet());
                 build(event, s);
                 return;
             }
@@ -208,6 +270,16 @@ public class SetupCommand extends ListenerAdapter implements BotCommand, SlashCa
         SetupSession s = session(event, id, event.getGuild(), event.getMember());
         if (s == null) return;
         synchronized (s) {
+            if (action(id).equals("address")) {
+                var typed = event.getValue("address");
+                String problem = runner.address(event.getGuild(), typed == null ? "" : typed.getAsString(), event.getUser().getId());
+                if (problem != null) {
+                    refuse(event, ReplyPolicy.Surface.ERROR, problem);
+                    return;
+                }
+                show(event, event.getGuild(), s);
+                return;
+            }
             var input = event.getValue("name");
             if (s.editor != null && s.selected != null) {
                 try {
@@ -219,6 +291,23 @@ public class SetupCommand extends ListenerAdapter implements BotCommand, SlashCa
             }
             show(event, event.getGuild(), s);
         }
+    }
+
+    /** Lists the old things for the screen. Roles count only when the admin asked for them. @return every old channel, or role too */
+    private List<OldThings.Old> old(Guild guild, SetupSession s) {
+        List<OldThings.Old> all;
+        try {
+            all = runner.draft(guild, s.order()).old().stream().filter(one -> s.oldRoles || !one.role()).toList();
+        } catch (IllegalArgumentException e) {
+            all = List.of(); // the build says what is wrong
+        }
+        s.listed = OldThings.fitting(all, 3500);
+        s.oldTotal = all.size();
+        return all;
+    }
+
+    private static String blankToNull(String text) {
+        return text.isBlank() ? null : text;
     }
 
     // --- building ----------------------------------------------------------------------------------
@@ -234,6 +323,7 @@ public class SetupCommand extends ListenerAdapter implements BotCommand, SlashCa
         }
         // The server may have changed since the preview was drawn.
         if (!draft.ready()) {
+            s.step = SetupSession.Step.REVIEW;
             show(event, guild, s);
             return;
         }
@@ -242,7 +332,7 @@ public class SetupCommand extends ListenerAdapter implements BotCommand, SlashCa
         event.deferEdit().queue();
         boolean started = runner.start(guild, s.order(), event.getUser().getId(),
                 embed -> event.getHook().editOriginalEmbeds(embed).queue(ok -> { }, err -> { }),
-                (summary, result) -> deliver(event, summary, mention, result));
+                (summary, result) -> deliver(event, summary, mention, result, s.delete));
         if (!started) {
             event.getHook().sendMessage("This server is being built right now. Wait for it to finish, then run `/setup` again.")
                     .setEphemeral(ReplyPolicy.isPrivate(ReplyPolicy.Surface.ERROR)).queue();
@@ -257,7 +347,15 @@ public class SetupCommand extends ListenerAdapter implements BotCommand, SlashCa
      * Shows the summary: in the setup message, else as a follow-up, else in a direct message. Only when all three fail
      * does a short notice with the counts go into the channel, so nobody waits for a build that already ended.
      */
-    private static void deliver(ButtonInteractionEvent event, MessageEmbed summary, String mention, ServerBuilder.Result result) {
+    private static void deliver(ButtonInteractionEvent event, MessageEmbed summary, String mention, ServerBuilder.Result result, Set<String> deleted) {
+        // The setup message went with its channel: the summary goes to the new staff channel, which only staff can read.
+        String staff = result == null || !deleted.contains(event.getChannel().getId()) ? null
+                : result.ids().getOrDefault("staff-chat", result.ids().get("logs"));
+        TextChannel place = staff == null ? null : event.getGuild().getTextChannelById(staff);
+        if (place != null && place.canTalk()) {
+            place.sendMessage(mention).addEmbeds(summary).queue(ok -> { }, err -> { });
+            return;
+        }
         event.getHook().editOriginalEmbeds(summary).setComponents(List.of()).queue(ok -> { }, editError ->
                 event.getHook().sendMessageEmbeds(summary).queue(ok -> { }, followUpError ->
                         event.getUser().openPrivateChannel().queue(

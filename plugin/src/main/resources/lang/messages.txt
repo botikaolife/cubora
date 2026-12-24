@@ -118,6 +118,7 @@
 /security [signals | handled|dismiss <number> [note] | actions | ok <number> [note] | access [player [ok]] | check]
 /security handled <number> [note], or /security dismiss <number> [note] when it was nothing.
 /security signals | actions | access | check
+/settings discord build §7- make the channels and roles there
 /settings discord §7- the settings of your Discord server
 /settings list [module] §7- show values
 /settings reset <key> §7- back to config.yml or the default

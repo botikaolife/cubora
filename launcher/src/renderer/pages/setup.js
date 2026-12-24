@@ -43,7 +43,7 @@ function startFromSetup(setup) {
 /** With a server that friends run in turns. */
 function startJoining(shared) {
   startSetup();
-  Object.assign(draft, { shared, name: shared.name, version: shared.minecraft });
+  Object.assign(draft, { shared, name: shared.name, version: shared.minecraft, me: app.state.google.name || '' });
   render(true);
 }
 

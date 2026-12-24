@@ -41,7 +41,7 @@ class BlueprintTest {
     @Test
     void everyShippedThemeBuildsWithEveryAnswer() {
         List<Look> looks = ThemeLoader.bundled();
-        assertTrue(looks.size() >= 7, "the themes of resources/themes are found");
+        assertTrue(looks.size() >= 5, "the themes of resources/themes are found");
         assertEquals(SetupChoices.DEFAULT_LOOK, looks.get(0).id());
         assertEquals(looks.size(), looks.stream().map(Look::id).distinct().count());
         assertEquals(looks.size(), looks.stream().map(Look::name).distinct().count());
@@ -70,8 +70,8 @@ class BlueprintTest {
     @Test
     void theAnswersDecideWhatIsThere() {
         Set<String> friends = keys(compose(Blueprint.Audience.FRIENDS, Blueprint.Size.SMALL, "bridge", "voice", "media"));
-        assertTrue(friends.containsAll(Set.of("chat", "media", "lounge", "coordinates", "logs")));
-        for (String key : List.of("moderator", "rules", "tickets", "market", "staff-chat", "fan-art")) assertFalse(friends.contains(key), key);
+        assertTrue(friends.containsAll(Set.of("welcome", "tutorial", "chat", "off-topic", "memes", "help", "media", "lounge", "coordinates", "logs", "moderator")));
+        for (String key : List.of("rules", "tickets", "market", "staff-chat", "fan-art")) assertFalse(friends.contains(key), key);
         Set<String> big = keys(compose(Blueprint.Audience.COMMUNITY, Blueprint.Size.LARGE, "tickets", "market"));
         assertTrue(big.containsAll(Set.of("moderator", "helper", "rules", "tickets", "market", "staff-chat", "mod-logs")));
         for (String key : List.of("lounge", "coordinates", "fan-art", "suggestions")) assertFalse(big.contains(key), key);
@@ -92,6 +92,21 @@ class BlueprintTest {
         assertTrue(theme.categories().stream().flatMap(c -> c.channels().stream()).noneMatch(c -> c.name().contains("minecraft-chat")));
         assertEquals("💬」general", theme.categories().stream().flatMap(c -> c.channels().stream())
                 .filter(c -> c.key().equals("chat")).findFirst().orElseThrow().name());
+    }
+
+    @Test
+    void theDefaultIsTheOwnersOwnStyleAndEveryThemeIsShownByItsGeneralChannel() {
+        List<Look> looks = ThemeLoader.bundled();
+        assertEquals("⨠「💬」general", Blueprint.sample(looks.get(0)));
+        assertEquals(looks.size(), looks.stream().map(Blueprint::sample).distinct().count());
+        for (Look look : looks) assertTrue(Blueprint.sample(look).endsWith("general"), look.id());
+    }
+
+    @Test
+    void aServerBuiltWithAThemeThatIsGoneGetsTheDefault() {
+        ThemeLoader.Library library = new ThemeLoader.Library(ThemeLoader.bundled(), List.of());
+        assertEquals("classic", library.look("cozy").id());
+        assertEquals(null, library.look("never-was"));
     }
 
     private static String refused(String extra) {

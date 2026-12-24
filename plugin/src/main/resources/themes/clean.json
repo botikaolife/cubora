@@ -1,8 +1,8 @@
 {
   "id": "clean",
-  "name": "Clean",
+  "name": "Plain",
   "emoji": "⬜",
-  "description": "Plain names without emojis or decoration.",
+  "description": "Only the names, no emojis.",
   "color": "#99aab5",
   "text": "{name}",
   "voice": "{name}",
