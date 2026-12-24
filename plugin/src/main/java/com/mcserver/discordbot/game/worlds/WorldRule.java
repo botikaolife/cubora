@@ -1,5 +1,7 @@
 package com.mcserver.discordbot.game.worlds;
 
+import com.mcserver.discordbot.game.twist.Twists;
+
 import java.util.List;
 import java.util.Locale;
 
@@ -12,7 +14,9 @@ enum WorldRule {
     CLEAR_WEATHER("Always good weather", "It never rains."),
     MONSTERS("Monsters", "Monsters appear on their own."),
     MOB_DAMAGE("Mobs change blocks", "Creepers and other mobs can break or take blocks."),
-    FALL_DAMAGE("Fall damage", "Falling hurts.");
+    FALL_DAMAGE("Fall damage", "Falling hurts."),
+    /** The module {@code twists} acts on this one. */
+    TWIST("Funny twist", "What is different here, such as everyone being ten times smaller. Random draws a new one from time to time.", Twists.choices());
 
     final String label;
     final String about;

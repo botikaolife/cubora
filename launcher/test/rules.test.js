@@ -6,7 +6,7 @@ const features = require('../src/main/core/features');
 const paper = require('../src/main/core/paper');
 const releases = require('../src/main/core/releases');
 const { majorVersion } = require('../src/main/core/java');
-const { inviteUrl } = require('../src/main/core/discord');
+const { inviteUrl, servers, channels, sendTest, picture, saveProfile } = require('../src/main/core/discord');
 const heads = require('../src/main/core/heads');
 const net = require('../src/main/core/net');
 const world = require('../src/main/core/world');
@@ -69,6 +69,35 @@ test('the invitation asks for Administrator and only takes a real id', () => {
   const permissions = BigInt(new URL(inviteUrl('123456789012345678')).searchParams.get('permissions'));
   assert.equal(permissions, 8n);
   assert.throws(() => inviteUrl('1&permissions=8'));
+});
+
+test('the bot helper talks to Discord as the bot and explains refusals', async (t) => {
+  const calls = [];
+  const answers = {
+    'GET /users/@me/guilds': [200, [{ id: '1', name: 'Mine', permissions: '8' }, { id: '2', name: 'Other', permissions: '2048' }]],
+    'GET /guilds/123456789012345678/channels': [200, [
+      { id: '10', name: 'rules', type: 0, position: 0 }, { id: '11', name: '💬」general', type: 0, position: 1 }, { id: '12', name: 'Voice', type: 2, position: 2 },
+    ]],
+    'POST /channels/123456789012345678/messages': [403, { message: 'Missing Permissions' }],
+    'PATCH /users/@me': [400, { message: 'Invalid Form Body', errors: { username: { _errors: [{ message: 'Name is taken' }] } } }],
+  };
+  net.useFetch(async (url, options) => {
+    calls.push({ url, ...options });
+    const [status, body] = answers[`${options.method} ${new URL(url).pathname.replace('/api/v10', '')}`];
+    return new Response(JSON.stringify(body), { status });
+  });
+  t.after(() => net.useFetch((...args) => fetch(...args)));
+
+  assert.deepEqual((await servers('t')).map((one) => one.admin), [true, false]);
+  assert.equal(calls[0].headers.Authorization, 'Bot t');
+  assert.deepEqual((await channels('t', '123456789012345678')).map((one) => one.id), ['11', '10']);
+  await assert.rejects(sendTest('t', '123456789012345678'), /not allowed/);
+  await assert.rejects(sendTest('t', '../users/@me'), /Unknown/);
+  await assert.rejects(saveProfile('t', { name: 'Cubby' }), /Name is taken/);
+  await assert.rejects(saveProfile('t', {}), /first/);
+  await assert.rejects(saveProfile('t', { avatar: 'https://example.com/a.png' }), /PNG/);
+  assert.equal(picture(Buffer.from('89504e470d0a1a0a', 'hex')), 'data:image/png;base64,iVBORw0KGgo=');
+  assert.throws(() => picture(Buffer.from('<svg/>')), /PNG/);
 });
 
 test('game rules are read and named for every Minecraft version', () => {

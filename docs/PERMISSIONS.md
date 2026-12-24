@@ -68,6 +68,7 @@ to everyone, whatever they may do.
 | `minecord.lives.give` | Give one of your lives to someone |  |
 | `minecord.mail` | Read your mail | `/mail` |
 | `minecord.mail.send` | Send mail |  |
+| `minecord.manhunt` | Play Manhunt | `/manhunt` |
 | `minecord.menus` | Open custom menus | `/menu` |
 | `minecord.mines` | Use mines, /rankup and /prestige | `/mine` `/rankup` `/prestige` |
 | `minecord.mydata` | See, copy or ask to delete your own data | `/mydata` |
@@ -90,6 +91,7 @@ to everyone, whatever they may do.
 | `minecord.spawn` | Use /spawn | `/spawn` |
 | `minecord.tpa` | Send and answer teleport requests | `/tpa` `/tpahere` `/tpaccept` `/tpdeny` `/tpcancel` |
 | `minecord.trade` | Use /trade | `/trade` |
+| `minecord.twist` | See which funny twist a world has | `/twist` |
 | `minecord.unlink` | Use /unlink to remove your Discord link | `/unlink` |
 | `minecord.warp` | Use /warp and /warps | `/warp` `/warps` |
 | `minecord.worlds` | Go to the worlds of the server | `/worlds` |
@@ -173,6 +175,7 @@ to everyone, whatever they may do.
 | `minecord.kit.free` | Kits cost nothing |  |
 | `minecord.kitreset` | Use /kitreset to let a player claim a kit again | `/kitreset` |
 | `minecord.lives.admin` | Set lives |  |
+| `minecord.manhunt.manage` | Start and stop a Manhunt and choose who runs |  |
 | `minecord.menus.admin` | Make and change custom menus |  |
 | `minecord.messages` | Look up Cubora's messages and load your own wording again | `/messages` |
 | `minecord.mines.admin` | Make and change mines, and set mine ranks |  |
@@ -214,6 +217,7 @@ to everyone, whatever they may do.
 | `minecord.teleport.bypass-worlds` | Teleport into worlds listed under gameplay.teleport.blocked-worlds |  |
 | `minecord.teleport.unsafe` | Skip the safe-destination check |  |
 | `minecord.trade.bypass-distance` | Trade from any distance |  |
+| `minecord.twist.admin` | Choose and draw the funny twist of a world |  |
 | `minecord.unban` | Use /unban | `/unban` |
 | `minecord.unfreeze` | Use /unfreeze | `/unfreeze` |
 | `minecord.unmute` | Use /unmute | `/unmute` |

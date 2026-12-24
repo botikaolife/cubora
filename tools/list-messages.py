@@ -12,7 +12,9 @@ ROOT = "plugin/src/main/"
 CALLS = {r"\bMsg\.(?:ok|err|info|raw|tr)\(": 1, r"\bItems\.make\(": 1, r"\bLoreWrap\.wrap\(": 0, r"\bwrap\(": 0,
          r"\bMenu\(": 0, r"\bMenuManager\.paged\(": 0, r"\bMenuManager\.openPaged\(": 1,
          r"\bGroupMenus\.ask\(": 1, r"\bGroupMenus\.head\(": 1, r"\bGroupMenus\.confirm\(": 0,
-         r"\bAnswer\.(?:done|failed)\(": 0}
+         r"\bAnswer\.(?:done|failed)\(": 0,
+         # Twists: their name and sentence, and what they and Manhunt tell everyone.
+         r"\bInfo\.of\(": 1, r"\bstage\.tell\(": 0, r"\bstage\.hint\(": 1, r"(?<![\w.])(?:tell|callOff|over)\(": 0, r"(?<![\w.])(?:hint|title|text)\(p, ": 1}
 
 # Texts that are put together where the tool can't see it.
 MORE = ["{1} is turned off on this server.", "{1} could not start, so this command is unavailable. Please tell a staff member.",
@@ -26,7 +28,7 @@ MORE = ["{1} is turned off on this server.", "{1} could not start, so this comma
         "You are already on the parkour.", "The parkour is full right now. Try again in a moment.", "You can't start the parkour right now.",
         "The parkour is only for players who can't fly right now.", "Get off first.", "Your items are on their way. Try again in a moment.", "Not in this world. What waits for you stays safe.",
         "An ordinary Minecraft world with its own Nether and End", "Survival where every kill takes a heart", "Survival with only a few lives", "Flat land where everyone builds freely",
-        "Creative building on a plot of your own", "Every team grows its own island in the sky", "You are too fast for the parkour right now.", "Wait until your potion effects are over."]
+        "Creative building on a plot of your own", "Every team grows its own island in the sky", "Survival with a funny twist, such as being ten times smaller", "Kill the dragon while the others hunt you", "You are too fast for the parkour right now.", "Wait until your potion effects are over."]
 
 
 def split_top(s,sep):
@@ -111,11 +113,11 @@ def main():
     lines = set()
     for text in found:
         text = re.sub("^(\u00a7.)+", "", text.replace("\n", "\\n")).strip()
-        if len(re.findall("[A-Za-z]", re.sub(r"\{\d}|\u00a7.", "", text))) >= 3:
+        if len(re.findall("[A-Za-z]", re.sub(r"\{\d}|\u00a7.", "", text))) >= 3 and not re.fullmatch("[A-Z_]+", text):  # not the name of an icon
             lines.add(text)
     with open(ROOT + "resources/lang/messages.txt", "w", encoding="utf-8") as out:
         out.write("# Made by tools/list-messages.py. {1}, {2} ... are the parts that change.\n")
-        out.write("\n".join(sorted(lines, key=str.lower)) + "\n")
+        out.write("\n".join(sorted(lines, key=lambda t: (t.lower(), t))) + "\n")
     print(len(lines), "texts")
 
 

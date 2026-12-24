@@ -80,6 +80,7 @@ section { max-width: 860px; margin: 0 auto; display: flex; flex-direction: colum
 .help, .small { color: var(--muted); font-size: 13.5px; }
 .lead { font-size: 17px; color: var(--muted); }
 .good { color: var(--grass); }
+.help.bad { color: var(--amber); }
 .hint { border: 1px solid var(--edge); border-radius: 8px; padding: 10px 16px; }
 .hint.warn { border-color: var(--amber); }
 .plain, .people { list-style: none; padding: 0; }
@@ -99,6 +100,10 @@ span.head-icon { display: grid; place-items: center; background: var(--raised); 
 .steps { padding-left: 22px; }
 .steps li { padding: 5px 0 5px 4px; }
 .steps li::marker { color: var(--muted); }
+.steps li.done::marker { content: '✓  '; color: var(--grass); }
+.steps li > .row { margin-top: 8px; }
+.preview { width: 64px; height: 64px; object-fit: cover; border-radius: 50%; }
+.preview.banner { width: 160px; height: 64px; border-radius: 6px; }
 .steps li > .help, .steps li > input { display: block; margin-top: 6px; }
 
 /* home */
