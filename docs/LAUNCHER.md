@@ -49,6 +49,10 @@ On a school or work computer, ask whoever looks after it.
 
 Extra worlds are made at the first start, which then takes some minutes.
 
+The menu has **Home** on top, then three parts that fold open and closed: **Game** (Worlds, Features, Plugins), **Friends** (Players, How friends join, Share, Discord bot) and **Server** (Console, Backups, Server settings with the updates). The starter kit opens from the Features page.
+
+While the server is on, **What each world costs** on the home page shows for every world the players, loaded chunks, creatures and items, and who has the most around them. The percentages are an estimate, as Minecraft does not measure worlds or players.
+
 After the setup, the **Players** page decides who may join and who is an operator. **Features** and **Server settings** count for the whole server. The **Worlds** page has what belongs to one world: time, weather, rules and which features work there. You also add worlds there.
 
 On the same computer you join with the address `localhost`.

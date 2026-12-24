@@ -1202,6 +1202,14 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
     }
 
     /** For the launcher. Every line is one complete JSON object after its heading. */
+    /** What players call the world of this folder, or the folder's name when it is none of ours. */
+    public String displayName(String world) {
+        for (WorldBook.Entry e : book.all()) {
+            if (e.world().equals(world)) return e.name();
+        }
+        return world.equals("cubora_hub") ? "Lobby" : world;
+    }
+
     private void json(CommandSender to) {
         DataObject head = DataObject.empty();
         head.put("version", 1);
