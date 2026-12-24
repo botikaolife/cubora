@@ -91,6 +91,7 @@ class Widget {
     const window = new BrowserWindow({
       ...SIZE, ...this.place(),
       frame: false, resizable: false, maximizable: false, minimizable: false, fullscreenable: false, skipTaskbar: true,
+      focusable: process.platform !== 'win32', // clicked on the desktop, it must not come in front of the other windows
       backgroundColor: '#14181a', title: 'Cubora widget',
       webPreferences: { preload: path.join(__dirname, '..', 'widget', 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
     });

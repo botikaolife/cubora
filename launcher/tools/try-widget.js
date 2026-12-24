@@ -71,14 +71,12 @@ async function click({ x, y }) {
   await sleep(800);
 }
 
-async function round(name, focusable) {
-  console.log(`-- ${name}`);
+async function round(name) {
   powershell('(New-Object -ComObject Shell.Application).MinimizeAll()');
   let opened = 0;
   const launcher = { store: { data: { widget: { on: true } }, save() {} }, opened: null, installed: () => [] };
   const widget = new Widget({ launcher, showLauncher: () => { opened++; }, changed() {} });
   widget.apply();
-  if (focusable !== undefined) widget.window.setFocusable(focusable);
   await sleep(3000);
   const own = () => handle(widget.window);
   const { x, y, width, height } = widget.window.getBounds();
@@ -95,6 +93,14 @@ async function round(name, focusable) {
   await sleep(2000);
   await click(button);
   check('its button works', opened === 1);
+  api.cursor(middle.x, middle.y);
+  api.mouse(2, 0, 0, 0, 0);
+  for (let i = 1; i <= 10; i++) { api.cursor(middle.x - i * 4, middle.y + i * 4); await sleep(30); }
+  api.mouse(4, 0, 0, 0, 0);
+  await sleep(500);
+  console.log(`     moved to ${widget.window.getPosition()} from ${x},${y}`);
+  check('it can be dragged, and the place is kept', widget.window.getPosition()[0] < x && launcher.store.data.widget.x === widget.window.getPosition()[0]);
+  widget.window.setPosition(x, y);
   const other = new BrowserWindow({ x: x - 200, y, width: 300, height: 150 });
   other.loadURL(page('<body style="background:#fff">another window'));
   await sleep(1500);
@@ -104,9 +110,15 @@ async function round(name, focusable) {
   await shot(`${name}-3`);
   other.destroy();
   const before = widget.window;
-  powershell('Stop-Process -Name explorer -Force; Start-Sleep 5; if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer }');
+  powershell('Stop-Process -Name explorer -Force; Start-Sleep 5; if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer }; exit 0');
   check('the widget is back after Explorer restarted', await until(25, () => widget.window && widget.window !== before && api.root(api.at(middle), 2) === own()));
   console.log(`     same window as before: ${widget.window === before}, on: ${launcher.store.data.widget.on}, on top: ${kindOf(topAt(middle))}`);
+  // The live wallpaper program starts after the widget: the icons can move to another window.
+  console.log(`     icons now in ${layers().icons}`);
+  await sleep(6000);
+  powershell('(New-Object -ComObject Shell.Application).ToggleDesktop()');
+  await sleep(2000);
+  over('it stays after "Show desktop" when the wallpaper program started later');
   await shot(`${name}-4`);
   widget.close();
   await sleep(500);
@@ -122,8 +134,8 @@ app.whenReady().then(async () => {
   api.setParent(handle(wallpaper), behind);
   await sleep(2000);
   await shot('0-wallpaper');
-  await round('widget', process.env.NOFOCUS ? false : undefined);
+  await round('widget');
   console.log(failed ? `${failed} failed` : 'All good');
   app.exit(failed ? 1 : 0);
-}).catch((error) => { fs.writeSync(1, `${error.stack}\n${error.stderr || ''}\n`); app.exit(1); });
+}).catch((error) => { console.log(error.stack); setTimeout(() => app.exit(1), 500); });
 setTimeout(() => app.exit(2), 170_000);
