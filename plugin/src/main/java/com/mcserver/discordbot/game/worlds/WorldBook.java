@@ -25,7 +25,7 @@ final class WorldBook {
 
     /** Features that can differ from world to world. All others are for the whole server. */
     static final List<String> FEATURES = List.of("homes", "warps", "tpa", "rtp", "economy", "trade", "kits", "claims", "protection", "blocklog", "rewards", "banknotes", "shop",
-            "chestshops", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks", "hearts", "hardcore", "factions", "roleplay");
+            "chestshops", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks", "hearts", "hardcore", "factions", "roleplay", "twists");
 
     private static final Set<String> LOBBY_OFF = Set.of("rtp", "trade", "kits", "claims", "banknotes", "shop", "chestshops", "jobs", "crates", "backpacks", "hearts", "hardcore", "factions");
 

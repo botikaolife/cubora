@@ -2,11 +2,11 @@ package com.mcserver.discordbot.settings;
 
 import java.util.List;
 
-/** Permission groups, chest shops and the hub: modules on top of the finished roadmap phases. All ship switched off. */
+/** Permission groups, chest shops, worlds, the hub, twists and Manhunt: modules on top of the finished roadmap phases. All ship switched off. */
 public final class ExtraModules {
 
     /** Ids in registration order. */
-    public static final List<String> IDS = List.of("groups", "chestshops", "worlds", "hub");
+    public static final List<String> IDS = List.of("groups", "chestshops", "worlds", "hub", "twists", "manhunt");
 
     private ExtraModules() { }
 
@@ -35,6 +35,21 @@ public final class ExtraModules {
         bool(r, "hub.parkour-announce", true, "Everyone at the hub hears about a new parkour record.");
         r.define(SettingDefinition.string("hub.welcome", "hub", "&b&lWelcome!", 100, null, "The floating text at the fountain, with & colours."));
         r.suggests("worlds", "hub");
+
+        module(r, "twists", "Funny twists", "Something is different in a world: tiny players, random drops, a floor of lava and more: /twist.");
+        integer(r, "twists.random-minutes", 20, 0, 1440, "With random twists, minutes until the next one is drawn (0 = only with /twist roll).");
+        integer(r, "twists.tiny-times", 10, 2, 16, "How many times smaller tiny players are.");
+        integer(r, "twists.giant-times", 10, 2, 16, "How many times bigger giant players are.");
+        integer(r, "twists.swap-minutes", 5, 1, 60, "Minutes until players swap places in the twist with that name.");
+        r.requires("twists", "worlds");
+
+        module(r, "manhunt", "Manhunt", "Runners try to kill the dragon while hunters chase them with a compass: /manhunt.");
+        integer(r, "manhunt.head-start", 30, 0, 600, "Seconds the hunters have to stand still at the start.");
+        integer(r, "manhunt.rejoin-minutes", 5, 0, 60, "Minutes a runner who lost the connection has to come back.");
+        bool(r, "manhunt.compass", true, "Hunters get a compass that points at the nearest runner.");
+        bool(r, "manhunt.announce", true, "Everyone hears when somebody wants to play.");
+        bool(r, "manhunt.keep-maps", false, "Keeps the map of a round on the disk when the next one gets a new map. Otherwise it is deleted.");
+        r.requires("manhunt", "worlds");
     }
 
     private static void module(ModuleRegistry r, String id, String name, String description) {
