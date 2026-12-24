@@ -67,6 +67,21 @@ Press **Get an address** on the Home page. Your browser opens [playit.gg](https:
 - **How friends join** has the switch to close the server to the internet again, and the ways without playit.gg: on the same Wi-Fi, or through your router.
 - playit.gg belongs to someone else and has its own terms. As a guest there you can lose the address, so make it an account.
 
+## Phones and consoles (Bedrock)
+
+Minecraft on phones, tablets, Windows ("Bedrock edition") and consoles is another program than Java edition. Under **How friends join**, switch **Phones and consoles** on while the server is off. The launcher installs [Geyser and Floodgate](https://geysermc.org), which let those players in without a Java account.
+
+- **Same Wi-Fi:** they add a server with this computer's address and port `19132`.
+- **From elsewhere:** first get an address as above. Then, once: on playit.gg open the address of type **Minecraft Bedrock (NetherNet)**, press **Configuration help**, choose **Geyser**, **Copy**, and paste it into the launcher. They then use that address with port `19132`.
+- **Who may join:** with "only people I allow" on, add them on the Players page with a dot before their Xbox name, like `.Steve`, and start the server.
+- **Password login:** they are not asked for a password, their Xbox account vouches for them.
+
+**What does not work**
+
+- **Xbox, PlayStation, Switch:** Minecraft there has no Add Server button. Ways around it exist (a second Microsoft account that invites them as a friend, or changing the console's network settings), but the launcher sets up neither.
+- Recorded game sounds are a Java resource pack; Bedrock players hear the usual ones.
+- playit.gg calls its NetherNet addresses experimental.
+
 ## Online mode and password login
 
 Under **Server settings**, **Accounts and passwords**, you can switch online mode off. Minecraft then no longer checks who somebody is, so anyone can join under anyone's name. The launcher says so and offers **password login**:

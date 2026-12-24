@@ -38,12 +38,51 @@ function friendsPanel() {
     friends.guest && h('p.hint.warn', 'You are a guest at playit.gg, so the address can get lost. ', link('playitSave', 'Make it a free account')));
 }
 
+/** Phones, consoles and Windows play Bedrock Edition. */
+function bedrockPanel() {
+  const { bedrock, friends, addresses, server, settings } = app.state;
+  const running = server.state !== 'stopped';
+  const off = running && h('p.help', 'Stop the server to change this.');
+  const lan = addresses.lan[0];
+  const top = h('div.line', h('div', h('h2', 'Phones and consoles'), h('p.help', 'Minecraft on phones, tablets, Windows and consoles is the Bedrock edition. This lets them join your server too.')),
+    toggle({ id: 'bedrock-on', checked: bedrock.on, disabled: running, label: 'Let Bedrock players join', onchange: (event) => act(null, () => call('setBedrock', event.target.checked)).then(render) }));
+  if (!bedrock.on) return h('div.panel.bedrock', top, off);
+  const port = String(bedrock.port);
+  const where = friends.bedrock.address;
+  const internet = () => {
+    if (bedrock.online && where) {
+      return [h('p', 'Phones and Windows choose Play, Servers, Add Server, and enter:'),
+        h('div.row', 'Address ', copyable(where), ' Port ', copyable(port)),
+        h('p.help', { role: 'status' }, server.state !== 'running' ? 'They can join when the server is on.'
+          : bedrock.ready ? 'Geyser is connected to playit.gg.' : 'Waiting for Geyser. If this stays, the Console page says why.')];
+    }
+    if (friends.phase === 'off') return h('p.help', 'For players outside your home, first get an address above.');
+    return [
+      h('p', 'For players outside your home, one more step, only once:'),
+      h('ol', h('li', 'Open ', link('playitTunnels', 'your addresses on playit.gg'), ' and the one of type Minecraft Bedrock (NetherNet).'),
+        h('li', 'Press Configuration help, choose Geyser, then Copy.'),
+        h('li', 'Paste it here.')),
+      friends.bedrock.problem && h('p.problem', { role: 'alert' }, friends.bedrock.problem),
+      h('textarea', { id: 'bedrock-paste', rows: 4, spellcheck: false, 'aria-label': 'Settings copied from playit.gg', disabled: running, value: app.values.bedrockPaste || '', oninput: (e) => { app.values.bedrockPaste = e.target.value; } }),
+      h('div.row', h('button', { disabled: running, onclick: async (event) => {
+        await act(event, async () => { await call('connectBedrock', app.values.bedrockPaste || ''); app.values.bedrockPaste = ''; notice('ok', 'Saved. Start the server.'); });
+      } }, 'Use these settings')),
+    ];
+  };
+  return h('div.panel.bedrock', top, off,
+    internet(),
+    lan && !bedrock.online && h('p.help', 'On the same Wi-Fi: address ', h('code', lan), ', port ', h('code', port), '.'),
+    settings['white-list'] === 'true' && h('p.hint', 'Only people you allow can join. On the Players page, add Bedrock players with a dot before their Xbox name, like .Steve.'),
+    h('p.help', h('strong', 'Consoles: '), 'Xbox, PlayStation and Switch have no Add Server button, so they can not type this address. The launcher does not set up a way around that yet.'));
+}
+
 function joinPage() {
   const { addresses, friends } = app.state;
   const port = addresses.port === 25565 ? '' : `:${addresses.port}`;
   const open = Boolean(app.values.otherWays);
   return h('section', head('How friends join'),
     friendsPanel(),
+    bedrockPanel(),
     friends.phase !== 'off' && h('div.panel.line',
       h('div', h('h2', 'Close it to the internet'), h('p.help', 'Friends can no longer join from elsewhere. You keep the address for the next time.')),
       h('button', { onclick: (event) => act(event, () => call('dropAddress')) }, 'Close')),

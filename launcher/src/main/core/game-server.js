@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const archive = require('./archive');
 const backups = require('./backups');
+const bedrock = require('./bedrock');
 const categories = require('./categories');
 const discord = require('./discord');
 const discordSettings = require('./discord-settings');
@@ -39,6 +40,7 @@ const MAX_CRASHES = 3;
 // What Cubora answers to "password code <name>".
 const LOGIN_ANSWER = /^Cubora login (?:code for \S+: ([A-Z0-9]+)|failed: (.*))$/;
 // What the plugin writes once its bot is on a Discord server. Anchored, so chat can not fake it.
+const BEDROCK_READY = /\[Geyser-Spigot\] Registered with the external signaling service/;
 const BOT_ONLINE = /^\[[^\]]*INFO\]: \[Cubora\] (Bot is in [1-9]\d* server|Registered \d+ slash commands in )/;
 const VANILLA = 'vanilla'; // the profile of Cubora that switches every extra off
 
@@ -147,6 +149,7 @@ class GameServer extends EventEmitter {
       if (state === 'stopped' || state === 'starting') {
         this.botOnline = false;
         this.toldAddress = null;
+        this.bedrockReady = false;
       }
       if (state === 'running') this.tellAddress();
       if (state === 'starting') this.soundsGiven = sounds.stamp(this.store.serverDir);
@@ -158,6 +161,10 @@ class GameServer extends EventEmitter {
       if (!this.botOnline && BOT_ONLINE.test(line)) {
         this.botOnline = true;
         this.tellAddress();
+        this.changed();
+      }
+      if (!this.bedrockReady && BEDROCK_READY.test(line)) {
+        this.bedrockReady = true;
         this.changed();
       }
       this.emit('line', line);
@@ -213,6 +220,7 @@ class GameServer extends EventEmitter {
       updates: this.updates,
       paper: { version: data.paper.version, build: data.paper.build },
       plugin: data.plugin,
+      bedrock: { ...this.bedrock(), ready: Boolean(this.bedrockReady) },
       settings: Object.fromEntries(Object.entries(SERVER_SETTINGS).map(([key, rule]) => [key, values[key] ?? rule.default]).filter(([, value]) => value !== undefined)),
       autoUpdate: data.autoUpdate,
       resourcePack: values['resource-pack'] ? { url: values['resource-pack'], required: values['require-resource-pack'] === 'true' } : null,
@@ -939,6 +947,56 @@ class GameServer extends EventEmitter {
     this.server.command(line);
   }
 
+  // ---- phones and consoles -------------------------------------------------------------------------
+
+  bedrock() {
+    if (!this.store.data.installed) return { on: false, online: false, port: bedrock.PORT, mediaPort: bedrock.MEDIA_PORT };
+    return bedrock.state(this.store.serverDir, this.store.data.paper.version);
+  }
+
+  /** One switch: the two programs, their settings and Cubora's part. Switching off keeps every file and setting. */
+  async setBedrock(on) {
+    this.needInstalled();
+    this.needOff();
+    const version = this.store.data.paper.version;
+    if (!on) {
+      for (const one of plugins.list(this.pluginDir(), version)) {
+        if (one.on && bedrock.NAMES.includes(one.name)) await plugins.setOn(this.pluginDir(), version, one.file, false);
+      }
+      this.turns.touch();
+      this.changed();
+      return;
+    }
+    await this.job('plugin', async (options) => {
+      const folder = path.join(this.dataDir, 'download', `bedrock-${this.id}`);
+      try {
+        const files = await bedrock.fetchAll(version, folder, options('addon'));
+        // All or nothing was downloaded by now. Plugins that are on already, like an own ViaVersion, are replaced.
+        for (const file of files) await plugins.add(this.pluginDir(), file, { minecraft: version, running: false });
+      } finally {
+        await fs.promises.rm(folder, { recursive: true, force: true });
+      }
+      if (!bedrock.state(this.store.serverDir, version).online) bedrock.configure(this.store.serverDir);
+      // Without this, players from Bedrock can not chat.
+      this.writeProperties({ 'enforce-secure-profile': 'false' });
+      const key = 'bedrock.enabled';
+      if (!this.store.data.features) this.store.set({ pendingSettings: { ...this.store.data.pendingSettings, [key]: 'on' } });
+      else if (features.find(this.store.data.features, key)) await this.setFeature(key, true);
+      this.turns.touch();
+    });
+    this.changed();
+  }
+
+  /** The text copied from playit.gg, which opens the server to Bedrock players from everywhere. */
+  connectBedrock(text) {
+    this.needInstalled();
+    this.needOff();
+    if (!this.bedrock().on) throw new UserError('Let phones and consoles join first.');
+    bedrock.configure(this.store.serverDir, bedrock.parsePasted(text));
+    this.turns.touch();
+    this.changed();
+  }
+
   // ---- players -------------------------------------------------------------------------------------
 
   player(action, name) {
@@ -949,6 +1007,8 @@ class GameServer extends EventEmitter {
     };
     if (!Object.hasOwn(commands, action)) throw new UserError('Unknown action.');
     if (!PLAYER.test(name)) throw new UserError('That is not a Minecraft name.');
+    // A Bedrock player who was never here is unknown to Minecraft; Floodgate looks the name up.
+    if (name.startsWith('.') && ['allow', 'disallow'].includes(action)) commands[action] = `fwhitelist ${action === 'allow' ? 'add' : 'remove'} ${name.slice(1)}`;
     if (this.server.state === 'running') {
       this.server.command(commands[action]);
       setTimeout(() => this.changed(), 1500).unref(); // the server writes its lists a moment later

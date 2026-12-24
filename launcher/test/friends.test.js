@@ -160,3 +160,23 @@ test('cancelling, and a computer that was removed at playit', async () => {
   assert.deepEqual([now.phase, now.address], ['off', null]);
   assert.match(now.problem.text, /no longer connected/);
 });
+
+test('with Bedrock players let in, there is a second address, and a no to it does not hold up the first', async () => {
+  const { friends, servers: [a] } = await launcherWith(['A']);
+  a.bedrock = () => ({ on: true, online: false, port: 19132, mediaPort: 19133 });
+  site.approved = true;
+  await friends.turnOn(a);
+  await until('both addresses', () => friends.snapshot(a).address && friends.snapshot(a).bedrock.address);
+  assert.deepEqual(site.tunnels.map((tunnel) => [tunnel.tunnel_type, portOf(tunnel)]), [['minecraft-java', '25565'], ['nethernet', '19133']]);
+  assert.equal(friends.snapshot(a).bedrock.address, 't1.joinmc.link');
+  await until('the program to stop', () => !friends.daemon);
+
+  const { friends: other, servers: [b] } = await launcherWith(['B']);
+  Object.assign(site, { tunnels: [], refuse: null });
+  b.bedrock = a.bedrock;
+  const create = other.addBedrock.bind(other);
+  other.addBedrock = async (...args) => { site.refuse = '/v1/tunnels/create'; try { await create(...args); } finally { site.refuse = null; } };
+  await other.turnOn(b);
+  await until('the Java address', () => phase(other, b) === 'waiting');
+  assert.match(other.snapshot(b).bedrock.problem, /make it yourself/);
+});

@@ -19,6 +19,7 @@
 - Locked channels at the top show the address, the version, and how many are playing or **Offline**. Discord allows few renames, so the number changes at most every 10 minutes.
 - The bot answers when someone asks for the IP or the version. It can be switched off per Discord server.
 - First messages in the support and staff channels.
+- Launcher: **phones and Windows (Bedrock edition) can join.** One switch under How friends join installs Geyser and Floodgate. On the same Wi-Fi that is all; from elsewhere you copy your settings from playit.gg once. Consoles can not type a server address and are not covered yet.
 - Launcher: **let a friend run your server with just their email address.** They sign in with Google, choose the server, and press Start; the newest world travels by itself. It appears once the project is registered at Google.
 
 ### Changed
