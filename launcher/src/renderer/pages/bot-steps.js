@@ -12,6 +12,8 @@ function botSteps(value, oninput) {
       h('span.help', 'Sign in with your own Discord account. At the top right press ', onTheirPage('New Application'), ', type any name, tick the box and press ', onTheirPage('Create'), '.')),
     h('li', h('strong', 'Copy its token.'),
       h('span.help', 'On the left choose ', onTheirPage('Bot', 'menu'), '. Press ', onTheirPage('Reset Token'), ', then ', onTheirPage('Yes, do it!'), ' and ', onTheirPage('Copy'), '. Discord may ask for your password or a code.')),
+    h('li', h('strong', 'Privileged intents: nothing to do, usually.'),
+      h('span.help', 'The bot has to see who is on your Discord server and what is written there. The launcher switches that on by itself. If it says one is still off, open ', onTheirPage('Bot', 'menu'), ' on Discord’s page and switch on ', onTheirPage('Server Members Intent'), ' and ', onTheirPage('Message Content Intent'), ' under Privileged Gateway Intents.')),
     h('li', h('strong', 'Paste it here.'),
       h('div.row',
         h('input', { id: 'token', type: 'password', autocomplete: 'off', placeholder: 'Bot token', value, oninput: (e) => oninput(e.target.value) }),

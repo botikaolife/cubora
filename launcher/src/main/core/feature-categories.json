@@ -1,15 +1,21 @@
 [
-  {"id":"basics","name":"Basics","text":"What most groups of friends want: homes, a spawn, teleporting, private messages and parties.", "features": [
+  {"id":"basics","name":"Basics","text":"What most groups of friends want: homes, a spawn, teleporting, private messages, parties and statistics.", "features": [
     {"id":"homes","name":"Homes","text":"Save a place as your home and go back to it: /home."},
     {"id":"spawn","name":"Spawn","text":"One meeting point for everyone: /spawn."},
     {"id":"tpa","name":"Teleport to friends","text":"Ask a friend to let you come to them: /tpa."},
     {"id":"social","name":"Private messages","text":"Message, reply, ignore and nicknames: /msg."},
-    {"id":"parties","name":"Parties","text":"Play together in a small group with its own chat: /party."}
+    {"id":"parties","name":"Parties","text":"Play together in a small group with its own chat: /party."},
+    {"id":"stats","name":"Statistics","text":"Play time, kills and more: /stats."}
   ]},
-  {"id":"travel","name":"Travel and items","text":"Warps, random teleport, starter kits, a bigger ender chest and workstations.", "features": [
+  {"id":"gifts","name":"Free rewards","text":"Kits, a daily reward, quests and crates: what players get for free. Do you want to give things away?","highlight":true, "features": [
+    {"id":"kits","name":"Starter kits","text":"A set of items for new players, or to claim now and then: /kit."},
+    {"id":"rewards","name":"Daily reward","text":"Money for coming back every day: /daily.","needs":["economy"]},
+    {"id":"quests","name":"Daily quests","text":"A few new tasks every day: /quests.","needs":["economy"]},
+    {"id":"crates","name":"Crates","text":"Open them with keys. The odds are always shown: /crate.","needs":["economy"]}
+  ]},
+  {"id":"travel","name":"Travel and items","text":"Warps, random teleport, a bigger ender chest and workstations.", "features": [
     {"id":"warps","name":"Warps","text":"Places you choose that everyone can go to: /warp."},
     {"id":"rtp","name":"Random teleport","text":"Start somewhere new, far from the others: /rtp."},
-    {"id":"kits","name":"Starter kits","text":"A set of items for new players, or to claim now and then: /kit."},
     {"id":"backpacks","name":"Double ender chest","text":"An ender chest with twice the room: /enderchest."},
     {"id":"workstations","name":"Workstation commands","text":"Craft, smith and repair anywhere: /craft, /anvil, /smithing."}
   ]},
@@ -21,7 +27,7 @@
     {"id":"panel","name":"On-screen panel","text":"A panel at the side of the screen with the name, rank, money and world: /panel."},
     {"id":"visuals","name":"Player list and server list","text":"Your own text in the player list and the server list."},
     {"id":"announcements","name":"Announcements","text":"Messages of yours that appear in chat from time to time."},
-    {"id":"roleplay","name":"Roleplay","text":"Characters, chat that only people nearby hear, and dice: /character."}
+    {"id":"roleplay","name":"Roleplay","text":"For servers that act out a story: everyone plays a character with its own name, talk is only heard nearby, and /roll throws dice.","later":true}
   ]},
   {"id":"money","name":"Money and trading","text":"Earn money, trade with each other and open shops.", "features": [
     {"id":"economy","name":"Money","text":"Everyone has a balance and can pay others: /balance."},
@@ -34,13 +40,9 @@
     {"id":"banknotes","name":"Banknotes","text":"Turn money into paper you can hand over.","needs":["economy"]},
     {"id":"bounties","name":"Bounties","text":"Put a price on someone’s head.","needs":["economy"]}
   ]},
-  {"id":"goals","name":"Goals and rewards","text":"Something to do every day, and to show off with.", "features": [
-    {"id":"stats","name":"Statistics","text":"Play time, kills and more: /stats."},
-    {"id":"rewards","name":"Daily reward","text":"Money for coming back every day: /daily.","needs":["economy"]},
-    {"id":"quests","name":"Daily quests","text":"A few new tasks every day: /quests.","needs":["economy"]},
+  {"id":"goals","name":"Long-term goals","text":"Achievements and seasons to work towards.", "features": [
     {"id":"achievements","name":"Achievements","text":"Goals to reach once: /achievements.","needs":["economy"]},
-    {"id":"seasons","name":"Seasons","text":"A reward track that starts again each season: /season.","needs":["economy"]},
-    {"id":"crates","name":"Crates","text":"Open them with keys. The odds are always shown: /crate.","needs":["economy"]}
+    {"id":"seasons","name":"Seasons","text":"A reward track that starts again each season: /season.","needs":["economy"]}
   ]},
   {"id":"protect","name":"Protection","text":"Keep builds and items safe.", "features": [
     {"id":"combatlog","name":"Combat log protection","text":"Leaving in the middle of a fight counts as dying."},
@@ -52,7 +54,7 @@
     {"id":"joinguard","name":"Join protection","text":"Notices when many strangers join at once."},
     {"id":"login","name":"Password login","text":"Everyone types their own password when they join. For servers with online mode off: /password."}
   ]},
-  {"id":"modes","name":"Game modes","text":"Rules that change survival. Some do not go together in one world.", "features": [
+  {"id":"modes","name":"Harder survival","text":"Lifesteal, hardcore lives or factions in your survival world.", "features": [
     {"id":"hearts","name":"Lifesteal","text":"Every kill takes a heart. Lose the last one and you are out.","clashes":["hardcore"]},
     {"id":"hardcore","name":"Hardcore lives","text":"Three lives, then you can only watch.","clashes":["hearts"]},
     {"id":"factions","name":"Factions","text":"Groups fight over land and power: /faction.","clashes":["claims"]},
@@ -63,11 +65,13 @@
     {"id":"mines","name":"Prison mines","text":"Mines that refill, and ranks to climb: /mine.","later":true},
     {"id":"hub","name":"Lobby","text":"A village where players choose where to go: /hub.","later":true}
   ]},
-  {"id":"games","name":"Games and pranks","text":"Minigames, events, harmless pranks and your own sounds.", "features": [
+  {"id":"games","name":"Games and events","text":"Minigames, events and harmless pranks.", "features": [
     {"id":"arenas","name":"Minigames","text":"Duels, spleef, TNT run and more in arenas: /arena."},
     {"id":"gameevents","name":"Events","text":"Tournaments, treasure hunts and bosses: /gameevent."},
+    {"id":"troll","name":"Troll commands","text":"Harmless pranks for operators: scary sounds, fake lag, chicken rain: /troll."}
+  ]},
+  {"id":"chaos","name":"Chaos Modes","text":"The wild modes from videos: hide among the sheep, and sounds you recorded yourself.", "features": [
     {"id":"sheep","name":"Hide among the sheep","text":"Look like a sheep and don't get found: /sheep."},
-    {"id":"troll","name":"Troll commands","text":"Harmless pranks for operators: scary sounds, fake lag, chicken rain: /troll."},
     {"id":"sounds","name":"Own sounds","text":"Players hear sounds you recorded, such as your own oink. Record them from the Worlds page."}
   ]},
   {"id":"staff","name":"Running the server","text":"Tools for you and your helpers. Useful once strangers play too.", "features": [

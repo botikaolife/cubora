@@ -88,7 +88,7 @@ public final class ModeModules {
         bool(r, "factions.friendly-fire", false, "Members and allies can hurt each other.");
         bool(r, "factions.block-explosions", true, "Explosions do not break faction land.");
         bool(r, "factions.raids", false, "Enemies can take land from a faction that holds more land than its power.");
-        r.conflicts("claims", "factions");
+        r.apartByWorlds("claims", "factions");
 
         module(r, "roleplay", "Roleplay", "Characters, in-character local chat, emotes and dice: /character.");
         integer(r, "roleplay.max-characters", 3, 1, 20, "Characters one player may have.");

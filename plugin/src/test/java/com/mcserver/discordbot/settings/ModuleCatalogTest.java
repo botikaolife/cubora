@@ -96,10 +96,11 @@ class ModuleCatalogTest {
     }
 
     @Test
-    void lifestealAndHardcoreOnlyClashWithoutSeveralWorlds() {
+    void pairsThatSeveralWorldsKeepApartOnlyClashWithoutThem() {
         ModuleRegistry registry = ModuleCatalog.defaults();
         assertTrue(registry.clash("hearts", "hardcore", false));
         assertFalse(registry.clash("hardcore", "hearts", true));
-        assertTrue(registry.clash("claims", "factions", true));
+        assertTrue(registry.clash("claims", "factions", false));
+        assertFalse(registry.clash("factions", "claims", true));
     }
 }

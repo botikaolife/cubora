@@ -7,6 +7,10 @@
 - **Combat log protection:** leaving in the middle of a fight counts as dying, and nobody can teleport out of one.
 - **Workstations by command:** `/craft`, `/anvil`, `/smithing`, `/stonecutter`, `/loom`, `/cartography`, `/grindstone`.
 - Plot worlds made from now on have wider, paved paths with lamps.
+- Launcher setup: pick any game modes, also without Survival; Factions is a world of its own; moderation is asked about; a walk through all settings is offered at the end.
+- Launcher setup: it guesses how many players your computer can manage. Any higher number is allowed, with a warning.
+- Launcher setup: Minecraft versions Paper has not finished show crossed out, free rewards have a group of their own, and the Discord step says what the bot is for and how to invite it.
+- "Challenges" are now called **Chaos Modes**.
 - Launcher: **let a friend run your server with just their email address.** They sign in with Google, choose the server, and press Start; the newest world travels by itself. It appears once the project is registered at Google.
 
 ### Changed

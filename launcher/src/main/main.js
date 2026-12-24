@@ -273,6 +273,7 @@ const actions = {
     if (problem) throw new UserError(problem);
   },
   copy: (text) => clipboard.writeText(String(text).slice(0, 500)),
+  inviteSetupBot: () => shell.openExternal(launcher.setupInvite()),
   openLink(name) {
     const bot = launcher.opened?.store.data.bot?.id;
     const url = name === 'invite' ? launcher.current.invite()

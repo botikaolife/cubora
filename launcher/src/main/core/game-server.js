@@ -48,10 +48,14 @@ const LIST_CHANGES = {
   op: ['operators', true], deop: ['operators', false], ban: ['banned', true], pardon: ['banned', false],
 };
 
+// What "Yes" to moderation switches on in the game, and what "No" switches off on the bot's side.
+const MODERATION = ['moderation', 'chatfilter', 'reports'];
+const BOT_MODERATION = ['automod', 'cases', 'antiraid'];
+
 /** The settings of server.properties the launcher shows. Everything else in that file is left alone. */
 const SERVER_SETTINGS = {
   motd: { type: 'text', max: 120 },
-  'max-players': { type: 'number', min: 1, max: 500 },
+  'max-players': { type: 'number', min: 1, max: 1_000_000 },
   difficulty: { type: 'choice', options: ['peaceful', 'easy', 'normal', 'hard'] },
   gamemode: { type: 'choice', options: ['survival', 'creative', 'adventure'] },
   'white-list': { type: 'switch' },
@@ -77,7 +81,8 @@ function memoryLimits() {
   const max = Math.max(2 * GB, Math.floor((total - 2 * GB) / 512) * 512);
   // Infinity does not survive the way to the window.
   const table = memoryTable.TABLE.map(({ players, mb }) => ({ players: Number.isFinite(players) ? players : null, mb: Math.min(max, mb) }));
-  return { total, min: GB, max, suggested: Math.min(max, memoryTable.recommended(10)), table };
+  const capacity = memoryTable.capacity(total, os.availableParallelism());
+  return { total, min: GB, max, suggested: Math.min(max, memoryTable.recommended(10)), table, capacity };
 }
 
 /** The text of a server list line as a plain name: without colour codes. */
@@ -637,7 +642,7 @@ class GameServer extends EventEmitter {
   // ---- setup ---------------------------------------------------------------------------------------
 
   /** Checks what the setup asked for, before anything is written. */
-  plan({ root, version, name, worlds: wanted, features: chosen, games, memoryMb, maxPlayers, difficulty, whitelist, owner, eula, from, setup }) {
+  plan({ root, version, name, worlds: wanted, features: chosen, games, memoryMb, maxPlayers, difficulty, whitelist, owner, eula, from, setup, moderation, closeMain }) {
     if (eula !== true) throw new UserError('Minecraft servers can only run once you agree to the Minecraft EULA.');
     if (typeof root !== 'string' || !path.isAbsolute(root)) throw new UserError('Choose a folder for the server.');
     const player = String(owner || '').trim();
@@ -648,8 +653,13 @@ class GameServer extends EventEmitter {
     const settings = from ? {} : this.checkSettings({ ...theirs?.server, motd: label, 'max-players': maxPlayers, difficulty, 'white-list': whitelist });
     if (!from) Object.assign(settings, { 'enforce-whitelist': settings['white-list'], 'server-port': '25565' });
     const pendingWorlds = worlds.checkAll(wanted || []);
-    const pendingSettings = Object.fromEntries(categories.withNeeds([...(chosen || []), ...(games ? ['arenas'] : [])]).map((id) => [`${id}.enabled`, 'on']));
+    const extras = [...(chosen || []), ...(games ? ['arenas'] : []), ...(moderation === true ? MODERATION : [])];
+    const pendingSettings = Object.fromEntries(categories.withNeeds(extras).map((id) => [`${id}.enabled`, 'on']));
+    // What the bot does is on from the start, so "no moderation" has to switch its part off.
+    if (moderation === false) for (const id of BOT_MODERATION) pendingSettings[`${id}.enabled`] = 'off';
     const pending = theirs ? setups.toPending(theirs) : { pendingWorlds, pendingSettings, pendingInWorlds: [], pendingGames: Boolean(games) };
+    // Without Survival the first world is closed, once there is another world to arrive in.
+    pending.pendingCloseMain = !theirs && !from && closeMain === true && pendingWorlds.length > 0;
     if (from && version && !/^\d+(\.\d+)+$/.test(version)) throw new UserError('Choose a Minecraft version.');
     return {
       root, version, from: from || null, name: label, settings, memoryMb: this.checkMemory(memoryMb), ...pending,
@@ -690,7 +700,7 @@ class GameServer extends EventEmitter {
         installed: true, paper: installed, plugin, javaPath, memoryMb: plan.memoryMb,
         // Cubora's own choices stay when the server already had it.
         pendingProfile: found?.hasCubora ? null : VANILLA,
-        pendingSettings: plan.pendingSettings, pendingWorlds: plan.pendingWorlds, pendingInWorlds: plan.pendingInWorlds, pendingCommands: plan.pendingCommands, pendingGames: plan.pendingGames,
+        pendingSettings: plan.pendingSettings, pendingWorlds: plan.pendingWorlds, pendingInWorlds: plan.pendingInWorlds, pendingCommands: plan.pendingCommands, pendingGames: plan.pendingGames, pendingCloseMain: plan.pendingCloseMain,
       });
     });
   }
@@ -819,7 +829,8 @@ class GameServer extends EventEmitter {
 
   /** One after the other. What fails is told and not tried again; what a stop interrupted is. */
   async makeWaitingWorlds() {
-    if (!this.store.data.pendingWorlds.length && !this.store.data.pendingGames) return;
+    const { pendingWorlds, pendingGames, pendingCloseMain } = this.store.data;
+    if (!pendingWorlds.length && !pendingGames && !pendingCloseMain) return;
     await this.job('world', async () => {
       await this.switchWorldsOn();
       while (this.store.data.pendingWorlds.length) {
@@ -834,6 +845,7 @@ class GameServer extends EventEmitter {
         this.dropWaitingWorld(wanted.id);
       }
       if (this.store.data.pendingGames && !(await this.addGames())) return;
+      if (this.store.data.pendingCloseMain && !(await this.closeMainWorld())) return;
       this.notice('ok', 'Your worlds are ready. Players arrive in the lobby and choose where to go.');
     });
   }
@@ -862,6 +874,14 @@ class GameServer extends EventEmitter {
     await this.readWorlds();
     this.store.set({ pendingInWorlds: [] });
     if (refused) this.notice('warn', `${refused} settings of single worlds could not be taken over. Look at the Worlds page.`);
+  }
+
+  /** Takes the first world out of the lobby, for a server set up without Survival. False when the server stopped meanwhile. */
+  async closeMainWorld() {
+    await this.askWorlds(`worlds remove ${worlds.RESERVED[0]}`).catch((error) => this.notice('warn', `Survival is still open. ${error.message}`));
+    if (this.server.state !== 'running') return false;
+    this.store.set({ pendingCloseMain: false });
+    return true;
   }
 
   /** Minigame arenas belong to the lobby, so that has to stand first. False when the server stopped meanwhile. */

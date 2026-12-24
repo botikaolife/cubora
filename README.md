@@ -87,7 +87,7 @@ The page **How friends join** in the launcher shows how others reach your server
 
 Everything below is in the download, free, and has its own switch. [The full list](docs/FEATURE_CATALOG.md) says what each feature does and which command it has.
 
-### 🎬 Challenges like in the viral shorts
+### 🎬 Chaos Modes, like in the viral shorts
 
 | | |
 |---|---|

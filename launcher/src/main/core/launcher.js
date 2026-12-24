@@ -314,6 +314,12 @@ class Launcher extends EventEmitter {
     return { bot: this.setupBot.bot, missing: this.setupBot.missing };
   }
 
+  /** Where the bot of the setup is invited to a Discord server. */
+  setupInvite() {
+    if (!this.setupBot) throw new UserError('Check the token first.');
+    return discord.inviteUrl(this.setupBot.bot.id);
+  }
+
   dropSetupBot() {
     this.setupBot = null;
   }

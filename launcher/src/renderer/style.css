@@ -174,6 +174,7 @@ meter, progress { width: 100%; max-width: 360px; accent-color: var(--grass); }
 .modules { background: var(--panel); border-radius: 8px; }
 .module { padding: 11px 20px; }
 .module + .module { border-top: 1px solid var(--ground); }
+.module.highlight { background: var(--selected); box-shadow: inset 3px 0 0 var(--amber); }
 .expand { background: none !important; border: 0; padding: 0; flex: 1; text-align: left; }
 .expand .help { display: block; }
 .expand strong::after { content: ""; display: inline-block; margin-left: 8px; border: 4px solid transparent; border-left-color: var(--muted); transform-origin: 25% 50%; }
@@ -260,3 +261,6 @@ dialog p { margin: 10px 0 22px; color: var(--muted); }
 .ticks label { display: block; padding: 4px 0; cursor: pointer; }
 .panel p.lines { white-space: pre-wrap; margin-top: 6px; }
 dialog p { max-height: 45vh; overflow-y: auto; overflow-wrap: anywhere; }
+
+/* The walk through the settings after setting up */
+.tour { border-left: 3px solid var(--grass); margin-bottom: 20px; }
