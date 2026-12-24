@@ -21,8 +21,9 @@ const KINDS = [
   { id: 'creative', name: 'Creative', text: 'Unlimited blocks on flat land, for building together.', many: true },
   { id: 'plots', name: 'Creative plots', text: 'Unlimited blocks, and everyone has a plot of their own.', many: false },
   { id: 'hardcore', name: 'Hardcore', text: 'Three lives. After that you can only watch.', many: true },
-  { id: 'fun', name: 'Challenges', text: 'Survival with a twist, like in challenge videos: ten times smaller, random drops, a floor of lava...', many: true },
+  { id: 'fun', name: 'Chaos Modes', text: 'Survival with a twist, like in videos: ten times smaller, random drops, a floor of lava...', many: true },
   { id: 'manhunt', name: 'Manhunt', text: 'One runs and tries to kill the dragon, the others hunt. Every round has a new map.', many: false },
+  { id: 'factions', name: 'Factions', text: 'Groups claim land and fight over it, in a world of their own.', many: false },
   { id: 'survival', name: 'Another survival world', text: 'One more normal world with its own items, for another group.', many: true },
 ];
 

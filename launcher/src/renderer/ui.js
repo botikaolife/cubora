@@ -78,8 +78,8 @@ function field(label, control, help) {
 
 function select({ id, value, options, onchange }) {
   return h('select', { id, onchange }, options.map((one) => {
-    const [key, text] = Array.isArray(one) ? one : [one, one[0].toUpperCase() + one.slice(1)];
-    return h('option', { value: key, selected: key === value }, text);
+    const [key, text, off] = Array.isArray(one) ? one : [one, one[0].toUpperCase() + one.slice(1)];
+    return h('option', { value: key, selected: key === value, disabled: off }, text);
   }));
 }
 

@@ -61,7 +61,7 @@ function go(page) {
 /** Opens one server, or the list of them with null. */
 async function openServer(id, event = null) {
   if (!(await act(event, async () => { await call('open', id); app.state = await call('state'); return true; }))) return;
-  Object.assign(app, { values: {}, heads: {}, history: [], historyAt: 0 });
+  Object.assign(app, { values: {}, heads: {}, history: [], historyAt: 0, tour: null });
   go(startPage());
 }
 
@@ -122,7 +122,7 @@ function render(fresh = false) {
   const top = page.scrollTop;
   const log = $('log');
   const logTop = log && log.scrollTop + log.clientHeight < log.scrollHeight - 40 ? log.scrollTop : null;
-  page.replaceChildren(PAGES[app.page].draw());
+  page.replaceChildren(...[tourBar(), PAGES[app.page].draw()].filter(Boolean));
   page.scrollTop = fresh === true ? 0 : top;
   if ($('log')) $('log').scrollTop = logTop ?? $('log').scrollHeight;
   if (focused && focused !== 'page' && fresh !== true) {

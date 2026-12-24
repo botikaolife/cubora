@@ -24,6 +24,7 @@ const DEFAULTS = {
   pendingSettings: {}, // Cubora settings changed while the server was off
   pendingWorlds: [], // { type, name } to make at the next start
   pendingGames: false, // the lobby still gets its minigame arenas
+  pendingCloseMain: false, // set up without Survival: the first world is closed once the others are made
   pendingProfile: null,
   online: false, // friends can reach it over the internet, through playit
   tunnel: null, // { id, address } at playit; the address stays the same
