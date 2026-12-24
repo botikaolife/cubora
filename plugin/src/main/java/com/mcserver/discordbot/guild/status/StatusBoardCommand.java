@@ -39,7 +39,7 @@ public class StatusBoardCommand implements BotCommand, SlashCapable {
     public static final String MODULE = "statusboard";
     static final String CHANNEL = "statusboard.channel-id";
     static final String MESSAGE = "statusboard.message-id";
-    static final String MINUTES = "statusboard.minutes";
+    public static final String MINUTES = "statusboard.minutes";
     static final String COUNTERS = "statusboard.counters";
 
     /** The Minecraft numbers, or null when the server can't be asked. Called on the timer thread. */

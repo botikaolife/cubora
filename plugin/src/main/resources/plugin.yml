@@ -168,7 +168,7 @@ commands:
     permission: minecord.admin
   settings:
     description: "Turn Cubora features on or off and change their numbers"
-    usage: "/settings [list [module]|set <key> <value>|reset <key>]"
+    usage: "/settings [list [module]|set <key> <value>|reset <key>|discord]"
     permission: minecord.settings
   setup:
     description: "Guided setup: choose which Minecraft features this server uses"
@@ -983,7 +983,7 @@ permissions:
     description: "/minecord <reload|check|report>"
     default: op
   minecord.settings:
-    description: "Use /settings: switch modules on or off and change their numbers"
+    description: "Use /settings: switch features, change their settings and those of your Discord server"
     default: op
   minecord.setup:
     description: "Use /setup: run the Minecraft setup wizard and apply presets"
