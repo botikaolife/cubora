@@ -1,0 +1,33 @@
+# Privacy
+
+Cubora is an app for running your own Minecraft server. There is no Cubora account and no Cubora server: the project receives nothing about you, your server or your players. The app has no adverts and no statistics.
+
+## What stays on your computer
+
+Your worlds, backups, settings, sounds you recorded and the data of the players on your server. The Discord bot token is stored encrypted by Windows, macOS or the key ring of your Linux desktop, or, if there is no key ring, in a file only your user can read. The microphone is used only while you record a sound.
+
+## Who the app talks to
+
+Only when a feature needs it. Like any website, they see your internet address.
+
+| Service | What for |
+|---|---|
+| papermc.io, adoptium.net | Downloading the Minecraft server and Java |
+| github.com | Updates, and the playit program |
+| modrinth.com | Searching and downloading plugins |
+| Mojang | Player names, skins and signing in to your server |
+| discord.com | Your own bot, if you connect one. It passes chat and events between your server and your Discord |
+| playit.gg | The address for friends, only if you ask for one. The game traffic goes through it |
+| Google | Only if you sign in to share a server through Google Drive. The app sees only the files it made there |
+
+A resource pack is downloaded from the address you typed. Plugins you add yourself can contact others.
+
+## Players on your server
+
+You run the server, so you decide what is kept about its players. With the feature **Personal data** they can see and delete what the Cubora plugin stores about them.
+
+## Deleting everything
+
+Delete your servers' folders (normally in `Cubora` in your user folder) and uninstall the app. The version from the Microsoft Store removes its own settings with it; for the others also delete the launcher's folder in your app data. Take away access at Discord, playit.gg and Google in your account there.
+
+Questions: [open an issue](https://github.com/botikaolife/minecord/issues). Issues are public, so leave out personal data.
