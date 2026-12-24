@@ -219,7 +219,9 @@ public class SetupRunner {
                     // Only what is still no part of the plan; something may have changed since the admin agreed.
                     List<OldThings.Old> going = draft.old().stream().filter(one -> order.delete().contains(one.id())).toList();
                     ServerBuilder.Cleaned cleaned = ServerBuilder.Cleaned.NOTHING;
-                    if (!going.isEmpty() && result.clean()) {
+                    // A new name or a role's rights may fail; what matters is that everything new has its place.
+                    boolean whole = complete(plan, result);
+                    if (!going.isEmpty() && whole) {
                         progress.put(guildId, "Deleting " + going.size() + " old ones");
                         cleaned = ServerBuilder.clean(guild, plan, result, going, control);
                     }
@@ -235,7 +237,7 @@ public class SetupRunner {
                     } catch (RuntimeException e) {
                         warn.accept("Could not show the address in " + guild.getName() + ": " + e.getMessage());
                     }
-                    summary = summary(plan.theme().name(), result, configured, cleaned, !going.isEmpty() && !result.clean());
+                    summary = summary(plan.theme().name(), result, configured, cleaned, !going.isEmpty() && !whole);
                 } catch (RuntimeException e) {
                     warn.accept("Discord setup stopped in " + guild.getName() + ": " + e);
                     summary = EmbedUtil.base().setTitle("❌ Setup stopped").setDescription(SummaryView.stopped(e.getMessage())).build();
@@ -252,6 +254,11 @@ public class SetupRunner {
             throw e;
         }
         return true;
+    }
+
+    /** Whether every role and channel of the plan is there now, so that old ones can go without leaving a gap. */
+    static boolean complete(SetupPlanner.Plan plan, ServerBuilder.Result result) {
+        return plan.items().stream().allMatch(item -> result.ids().containsKey(item.key()));
     }
 
     static MessageEmbed building(String theme, String line) {
