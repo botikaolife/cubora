@@ -6,6 +6,7 @@ const app = { state: null, page: 'add', lines: [], progress: null, values: {}, h
 
 /* Pages with a name belong to the open server and are in the menu, in this order. */
 const PAGES = {
+  language: { draw: languagePage },
   servers: { draw: serversPage },
   add: { draw: addPage },
   bring: { draw: bringPage },
@@ -87,7 +88,7 @@ function drawNav() {
   nav.replaceChildren(...[
     h('div.brand', h('img', { src: 'logo.svg', alt: '' }), h('span', 'Cubora')),
     h('button.switcher', { id: 'nav-servers', title: 'Choose or add a server', onclick: () => openServer(null) },
-      h('span', h('strong', name), h('span.help', others ? `All servers · ${others} more on` : 'All servers'))),
+      h('span', h('strong', raw(name)), h('span.help', others ? `All servers · ${others} more on` : 'All servers'))),
     item(['home', PAGES.home]),
     Object.entries(MENU_PARTS).map(part),
     item(['launcher', PAGES.launcher]),
@@ -112,6 +113,9 @@ function drawWork() {
 function render(fresh = false) {
   if (!app.state) return;
   document.documentElement.dataset.theme = app.state.app.theme;
+  // Until a language is chosen, that is the only page.
+  if (!app.state.app.language) app.page = 'language';
+  document.documentElement.lang = (app.state.app.language || 'en').replace('_', '-');
   const current = PAGES[app.page];
   if (current.name && !current.anywhere && !app.state.open) app.page = startPage();
   drawNav();
@@ -143,12 +147,19 @@ function addLines(fresh) {
   if (atEnd) log.scrollTop = log.scrollHeight;
 }
 
+/** Takes on the chosen language. */
+async function speak() {
+  app.language = app.state.app.language;
+  useWords(await call('words'));
+}
+
 window.cubora.on('state', (state) => {
   const typing = document.activeElement?.closest?.('.settings, .setup') && ['text', 'number', 'password'].includes(document.activeElement.type);
   const started = app.state?.server?.state !== 'running' && state.server?.state === 'running';
   const installing = app.state?.installing !== state.installing;
   const botCame = !app.state?.botOnline && state.botOnline;
   app.state = state;
+  if (state.app.language !== app.language) speak().then(() => render(true));
   if (started && app.page === 'worlds') readWorlds();
   if (started && app.page === 'kit') readKit();
   if (botCame && app.page === 'discord') readBotTab();
@@ -178,11 +189,12 @@ window.cubora.on('notice', ({ kind, text }) => notice(kind, text));
 setInterval(() => { if (app.page === 'home' && app.state?.server?.state === 'running') readStats(); }, 5000);
 
 setInterval(() => {
-  if ($('uptime')) $('uptime').textContent = duration(Date.now() - app.state.server.startedAt);
+  if ($('uptime')) $('uptime').textContent = t(duration(Date.now() - app.state.server.startedAt));
 }, 30_000);
 
 (async () => {
   app.lines = await call('lines');
   app.state = await call('state');
+  await speak();
   go(startPage());
 })();

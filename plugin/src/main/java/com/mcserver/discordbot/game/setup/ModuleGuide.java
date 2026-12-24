@@ -559,7 +559,7 @@ public final class ModuleGuide {
                     List.of("cubora.messages"),
                     List.of(),
                     List.of(),
-                    "Copy a line from plugins/Cubora/lang/en.yml, change it and use /messages reload. Texts on Discord stay English.")),
+                    "Copy a line from plugins/Cubora/lang/en.yml, change it and use /messages reload. /settings set language.discord sets the language of the bot.")),
             Map.entry("datamove", new Guide("datamove",
                     List.of(),
                     List.of("cubora.datamove"),

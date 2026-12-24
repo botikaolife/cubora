@@ -38,7 +38,7 @@ Active product: `plugin/`. Package root: `plugin/src/main/java/com/mcserver/disc
 | `game/friend/FriendMenus.java`, `PartyMenus`, `ClanMenus` | Click menus. Buttons run the ordinary commands as the player, so checks live in one place. `group/GroupMenus.java` holds what they share |
 | `api/` | The public API: `CuboraApi`, `CuboraEconomy`, `LandGuard` and the events. The only package other plugins may use; within one `VERSION` only add to it |
 | `game/api/`, `game/hook/` | Declared in `settings/ConnectModules.java`. `ApiModule` answers the API and sends its events. Each connection to another plugin is a `Hook`, which waits for that plugin and survives a version that does not fit. Modules never ask a hook: they ask `Outside`, which answers harmlessly when nothing is connected. `PlayerFacts` holds the placeholder values. PlaceholderAPI's two classes are in `plugin/src/compile-only` and stay out of the jar |
-| `game/lang/` | Every text goes through `Msg` or the menus in English; `Phrases` recognises it and gives the translation. After changing texts run `tools/list-messages.py` |
+| `game/lang/` | Every text goes through `Msg` or the menus in English; `Phrases` recognises it and gives the translation, `DiscordWords` does it for what the bot sends. Languages are folders in `translations/`. After changing texts run `tools/list-messages.py` (and `npm run texts` for the launcher) |
 | `game/move/`, `game/doctor/` | `/datamove`: `EssentialsFiles` and `OtherMoney` read, `MoveStore` writes in one transaction, `ExportWriter` exports. `/cubora check`: `Doctor` collects, `Checkup` judges and is pure |
 | `db/` | SQLite database, migrations and row mapping |
 | `resources/plugin.yml` | Bukkit/Paper commands and permissions |

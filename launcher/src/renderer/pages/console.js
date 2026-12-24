@@ -35,5 +35,5 @@ function consolePage() {
 
 function logLine(line) {
   const kind = /^\[[\d:]+ (WARN|ERROR|FATAL)/.exec(line)?.[1] || (/^\s+at |^Caused by|^\S+(Exception|Error)\b/.test(line) ? 'ERROR' : '');
-  return h('div', { className: `${line.includes('[Discord]') ? 'discord ' : ''}${kind === 'WARN' ? 'warn' : kind ? 'error' : ''}` }, line);
+  return h('div', { className: `${line.includes('[Discord]') ? 'discord ' : ''}${kind === 'WARN' ? 'warn' : kind ? 'error' : ''}` }, raw(line));
 }

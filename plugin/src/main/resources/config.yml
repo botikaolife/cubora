@@ -490,7 +490,7 @@ gameplay:
   api:
     enabled: true              # For developers of other plugins; does nothing until one asks
   language:
-    enabled: false             # /messages: German, Spanish and French, and your own wording
+    enabled: false             # /messages: translations from translations/, and your own wording
   datamove:
     enabled: false             # /datamove: take over data from EssentialsX, and export yours
 

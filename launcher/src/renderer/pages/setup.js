@@ -102,7 +102,7 @@ function refreshNext() {
   const button = $('next');
   if (!button) return;
   button.disabled = step.ready ? !step.ready() : false;
-  button.textContent = step.next?.() || 'Next';
+  button.textContent = t(step.next?.() || 'Next');
 }
 
 const change = (values) => { Object.assign(draft, values); refreshNext(); };

@@ -3,6 +3,10 @@
 ## Unreleased
 
 ### Added
+- **Translate everything:** the launcher, the game and the Discord bot can each be translated. Every language is a folder in `translations/`, see docs/TRANSLATING.md.
+- The launcher asks for your language at the first start and has a language list on the Launcher page.
+- New setting `language.discord` for the language of the bot.
+- The partial German, Spanish and French texts were removed. Cubora ships in English until complete translations arrive.
 - **On-screen panel:** a small panel at the side of the screen under the name Cubora. You choose what is on it: name, rank, money, world, players online, ping. `/panel` hides it for one player.
 - **Combat log protection:** leaving in the middle of a fight counts as dying, and nobody can teleport out of one.
 - **Workstations by command:** `/craft`, `/anvil`, `/smithing`, `/stonecutter`, `/loom`, `/cartography`, `/grindstone`.

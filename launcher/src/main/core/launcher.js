@@ -12,6 +12,7 @@ const hosts = require('./hosts');
 const importing = require('./importing');
 const paper = require('./paper');
 const themes = require('./themes');
+const languages = require('./languages');
 const places = require('./places');
 const setups = require('./setups');
 const turns = require('./turns');
@@ -112,6 +113,7 @@ class Launcher extends EventEmitter {
       canUpdate: this.canUpdate,
       app: this.preferences(),
       themes: themes.THEMES,
+      languages: this.languages,
       platform: process.platform,
       memory: memoryLimits(),
       hosts,
@@ -129,10 +131,22 @@ class Launcher extends EventEmitter {
     };
   }
 
+  /** Looked up once: the folders only change with a new launcher. */
+  get languages() {
+    this.languageList ||= languages.list();
+    return this.languageList;
+  }
+
+  /** What the chosen language says, by English text. */
+  words() {
+    return languages.words(this.preferences().language || 'en');
+  }
+
   /** What counts for the launcher itself, whichever server is open. */
   preferences() {
     const saved = this.store.data.app || {};
-    return { theme: themes.theme(saved.theme).id };
+    const language = this.languages.some((one) => one.id === saved.language) ? saved.language : null; // null: not chosen yet
+    return { theme: themes.theme(saved.theme).id, language };
   }
 
   setPreferences(changes) {
@@ -140,6 +154,10 @@ class Launcher extends EventEmitter {
     if (changes?.theme !== undefined) {
       if (!themes.THEMES.some((one) => one.id === changes.theme)) throw new UserError('Unknown theme.');
       next.theme = changes.theme;
+    }
+    if (changes?.language !== undefined) {
+      if (!this.languages.some((one) => one.id === changes.language)) throw new UserError('Unknown language.');
+      next.language = changes.language;
     }
     this.store.data.app = next;
     this.store.save();

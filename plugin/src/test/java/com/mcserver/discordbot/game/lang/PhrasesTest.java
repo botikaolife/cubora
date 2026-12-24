@@ -56,19 +56,24 @@ class PhrasesTest {
     }
 
     @Test
-    void theBundledLanguagesAreUsableAndUpToDate() {
+    void everyTranslationIsUsableAndTheEnglishListIsThere() {
         Set<String> known = new HashSet<>(LanguageFiles.known());
-        assertTrue(known.size() > 1500);
-        Set<String> german = LanguageFiles.bundled("de").keySet();
-        for (String code : LanguageFiles.BUNDLED) {
-            Map<String, String> entries = LanguageFiles.bundled(code);
-            assertEquals(german, entries.keySet(), code + " has the same texts");
-            entries.forEach((from, to) -> {
-                assertNull(Phrases.problem(from, to), code + ": " + from);
-                // Entries that are only a word inside a text are in no message of their own.
-                if (from.length() > 6) assertTrue(known.contains(from), code + ": no longer in the plugin (run tools/list-messages.py): " + from);
-            });
+        assertTrue(known.size() > 3000);
+        // A line for a text that has changed since is allowed: it is just not used, and must not block a translator.
+        for (String code : LanguageFiles.bundledCodes()) {
+            LanguageFiles.bundled(code).forEach((from, to) -> assertNull(Phrases.problem(from, to), code + ": " + from));
         }
+    }
+
+    @Test
+    void discordRequestsAreTranslatedButNamesAndPlayerChatAreNot() {
+        Phrases p = Phrases.plain(Map.of("Ping", "Pong & co", "Shows the ping", "Zeigt den Ping", "Hello {1}!", "Hallo {1}!"));
+        String commands = DiscordWords.rewrite("[{\"name\":\"Ping\",\"description\":\"Shows the ping\"}]", true, p::translate);
+        assertTrue(commands.contains("\"name\":\"Ping\"") && commands.contains("Zeigt den Ping"), commands);
+        String reply = DiscordWords.rewrite("{\"type\":4,\"data\":{\"content\":\"Hello Sam!\\nPing\",\"components\":[{\"components\":[{\"custom_id\":\"Ping\",\"label\":\"Ping\"}]}]}}", false, p::translate);
+        assertTrue(reply.contains("Hallo Sam!\\nPong & co") && reply.contains("\"custom_id\":\"Ping\"") && reply.contains("\"label\":\"Pong & co\""), reply);
+        String chat = "{\"username\":\"Sam\",\"content\":\"Ping\"}";
+        assertEquals(chat, DiscordWords.rewrite(chat, false, p::translate));
     }
 
     @Test

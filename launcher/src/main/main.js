@@ -9,6 +9,7 @@ const discord = require('./core/discord');
 const hosts = require('./core/hosts');
 const oldName = require('./core/old-name');
 const { theme } = require('./core/themes');
+const { translator } = require('../renderer/words');
 const setups = require('./core/setups');
 const sounds = require('./core/sounds');
 const selfUpdate = require('./core/self-update');
@@ -26,6 +27,8 @@ const PAGE_URL = pathToFileURL(PAGE).href;
 const LINKS = {
   eula: 'https://aka.ms/MinecraftEULA',
   project: 'https://github.com/botikaolife/cubora',
+  translating: 'https://github.com/botikaolife/cubora/blob/main/docs/TRANSLATING.md',
+  community: 'https://discord.gg/YEbB3juR5r',
   source: 'https://github.com/botikaolife/cubora',
   licence: 'https://github.com/botikaolife/cubora/blob/main/NOTICE.md',
   problems: 'https://github.com/botikaolife/cubora/issues',
@@ -67,7 +70,7 @@ function reveal(stored) {
 const fileName = (name) => name.replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 40) || 'server';
 
 async function askWhere(title, name, kind) {
-  const { canceled, filePath } = await dialog.showSaveDialog(window, { title, defaultPath: path.join(app.getPath('downloads'), name), filters: [{ name: kind, extensions: [name.split('.').pop()] }] });
+  const { canceled, filePath } = await dialog.showSaveDialog(window, { title: t(title), defaultPath: path.join(app.getPath('downloads'), name), filters: [{ name: t(kind), extensions: [name.split('.').pop()] }] });
   return canceled ? null : filePath;
 }
 
@@ -175,9 +178,11 @@ const actions = {
   forget: (id) => launcher.forget(String(id)),
   portClash: () => launcher.portClash(),
   stopServer: (id) => launcher.stopServer(String(id)),
+  words: () => launcher.words(),
   setPreferences: (changes) => {
     const saved = launcher.setPreferences(changes);
     applyTheme(saved.theme);
+    useLanguage();
     return saved;
   },
   versions: () => launcher.versions(),
@@ -215,16 +220,16 @@ const actions = {
 
   /** Lets the user point at the server they already have, and tells what is in it. */
   async chooseServer() {
-    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'Folder of your old server', properties: ['openDirectory'] });
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: t('Folder of your old server'), properties: ['openDirectory'] });
     return canceled ? null : { ...await launcher.inspect(filePaths[0]), from: filePaths[0] };
   },
   async chooseServerFile() {
-    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'Your server as a file', properties: ['openFile'], filters: [{ name: 'Server', extensions: ['zip', 'gz', 'tgz'] }] });
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: t('Your server as a file'), properties: ['openFile'], filters: [{ name: 'Server', extensions: ['zip', 'gz', 'tgz'] }] });
     return canceled ? null : { ...await launcher.unpackServer(filePaths[0]), file: path.basename(filePaths[0]) };
   },
   readSetup: (text) => launcher.readSetup(String(text)),
   async chooseSetup() {
-    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'Setup from a friend', properties: ['openFile'], filters: [{ name: 'Cubora setup', extensions: ['cubora', 'json'] }] });
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: t('Setup from a friend'), properties: ['openFile'], filters: [{ name: 'Cubora setup', extensions: ['cubora', 'json'] }] });
     if (canceled) return null;
     if (fs.statSync(filePaths[0]).size > setups.MAX) throw new UserError('This is not a Cubora setup.');
     return launcher.readSetup(fs.readFileSync(filePaths[0], 'utf8'));
@@ -245,7 +250,7 @@ const actions = {
     return file;
   },
   async chooseSharedFolder() {
-    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'The folder you share with your friends', properties: ['openDirectory', 'createDirectory'] });
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: t('The folder you share with your friends'), properties: ['openDirectory', 'createDirectory'] });
     return canceled ? null : filePaths[0];
   },
   syncedFolders: () => places.synced({ home: app.getPath('home'), env: process.env, platform: process.platform }),
@@ -266,22 +271,22 @@ const actions = {
   sharedPeople: () => launcher.people(),
   uninvite: (id) => launcher.uninvite(String(id)),
   async chooseBuild() {
-    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'A building', properties: ['openFile'], filters: [{ name: 'Building', extensions: ['schem', 'nbt'] }] });
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: t('A building'), properties: ['openFile'], filters: [{ name: 'Building', extensions: ['schem', 'nbt'] }] });
     return canceled ? null : filePaths[0];
   },
   async choosePlugins() {
-    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'Plugin files', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Plugin', extensions: ['jar'] }] });
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: t('Plugin files'), properties: ['openFile', 'multiSelections'], filters: [{ name: 'Plugin', extensions: ['jar'] }] });
     return canceled ? [] : filePaths;
   },
   async chooseFolder() {
-    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'Folder for your server', properties: ['openDirectory', 'createDirectory'] });
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: t('Folder for your server'), properties: ['openDirectory', 'createDirectory'] });
     if (canceled) return null;
     launcher.checkRoot(filePaths[0]);
     return filePaths[0];
   },
   async savePlugin() {
     const { canceled, filePath } = await dialog.showSaveDialog(window, {
-      title: 'Save the Cubora plugin', defaultPath: path.join(app.getPath('downloads'), 'cubora.jar'), filters: [{ name: 'Plugin', extensions: ['jar'] }],
+      title: t('Save the Cubora plugin'), defaultPath: path.join(app.getPath('downloads'), 'cubora.jar'), filters: [{ name: 'Plugin', extensions: ['jar'] }],
     });
     if (canceled) return null;
     await launcher.savePlugin(filePath);
@@ -290,7 +295,7 @@ const actions = {
   },
   async choosePicture() {
     const { canceled, filePaths } = await dialog.showOpenDialog(window, {
-      title: 'Picture for the bot', properties: ['openFile'], filters: [{ name: 'Pictures', extensions: ['png', 'jpg', 'jpeg', 'gif'] }],
+      title: t('Picture for the bot'), properties: ['openFile'], filters: [{ name: 'Pictures', extensions: ['png', 'jpg', 'jpeg', 'gif'] }],
     });
     if (canceled) return null;
     if (fs.statSync(filePaths[0]).size > 8 * 1024 * 1024) throw new UserError('This picture is larger than 8 MB. Choose a smaller one.');
@@ -330,6 +335,12 @@ ipcMain.handle('cubora', async (event, action, ...args) => {
     return { ok: false, error: error instanceof UserError ? error.message : `Something went wrong: ${error.message}` };
   }
 });
+
+/* For the few texts the main process shows itself. */
+let t = (text) => text;
+function useLanguage() {
+  t = translator(launcher.words());
+}
 
 /** The window frame, its own dialogs and the background follow the launcher's theme. */
 function applyTheme(id) {
@@ -410,11 +421,11 @@ async function askToQuit() {
   const { response } = await dialog.showMessageBox(window, {
     type: 'question',
     title: 'Cubora',
-    message: running > 1 ? `Stop all ${running} servers and close?` : running ? 'Stop the server and close?' : 'A task is still running. Close anyway?',
-    detail: running
+    message: t(running > 1 ? `Stop all ${running} servers and close?` : running ? 'Stop the server and close?' : 'A task is still running. Close anyway?'),
+    detail: t(running
       ? 'A server only runs while the launcher is open. Everyone who is playing will be disconnected. The worlds are saved first. To keep playing, minimise the window instead.'
-      : 'You can start the task again later.',
-    buttons: [running ? 'Stop and close' : 'Close', 'Keep open'],
+      : 'You can start the task again later.'),
+    buttons: [running ? 'Stop and close' : 'Close', 'Keep open'].map((text) => t(text)),
     defaultId: 1,
     cancelId: 1,
   });
@@ -454,6 +465,7 @@ if (!app.requestSingleInstanceLock()) {
     connect();
     createWindow();
     applyTheme(launcher.preferences().theme);
+    useLanguage();
     desktopWidget = new Widget({ launcher, showLauncher: showWindow, changed: (info) => send('widget', info) });
     desktopWidget.apply();
   });

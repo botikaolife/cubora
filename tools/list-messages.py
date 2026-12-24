@@ -1,13 +1,20 @@
 #!/usr/bin/env python3
-"""Writes plugin/src/main/resources/lang/messages.txt: every English text that players and staff can see in Minecraft.
+"""Writes translations/en/minecraft.yml and discord.yml: every English text that players and staff can see.
 
 Run it from the repository root after changing texts. It reads the Java source, so a text built in an unusual way can be
 missing from the list; it can still be reworded.
 """
 import glob
+import json
+import os
 import re
 
 ROOT = "plugin/src/main/"
+# What the Discord bot shows: the arguments of these calls, and every sentence in the files that talk to Discord.
+DISCORD_CALLS = r"(?:\.(?:reply|sendMessage|editOriginal|setContent|setTitle|setDescription|addField|setFooter|setPlaceholder|addChoice|addOption)|\bButton\.(?:primary|secondary|success|danger|link)|\bCommands\.slash|\bnew (?:OptionData|SubcommandData|SubcommandGroupData)|\b(?:Modal|TextInput)\.create|\b(?:Label|SelectOption)\.of)\("
+# Calls that name and describe the settings and modules, which Minecraft and the launcher show.
+SETTING_CALLS = r"(?:(?<![\w.])(?:bool|integer|number|text|choice|module|gameplay)|\bnew ModuleDefinition)\("
+NOT_SHOWN = re.compile(r"^(?:SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|PRAGMA)\b|^[a-z0-9_.:/-]+$|://\S*$")
 # Calls whose arguments are shown to someone, and the first argument that is a text.
 CALLS = {r"\bMsg\.(?:ok|err|info|raw|tr)\(": 1, r"\bItems\.make\(": 1, r"\bLoreWrap\.wrap\(": 0, r"\bwrap\(": 0,
          r"\bMenu\(": 0, r"\bMenuManager\.paged\(": 0, r"\bMenuManager\.openPaged\(": 1,
@@ -93,32 +100,79 @@ def templates(e):
     return res
 
 
-def main():
+def texts_of(source, call, first):
+    for m in re.finditer(call, source):
+        for argument in split_top(args(source, m.end() - 1), ",")[first:]:
+            for one in split_top(argument[8:-1], ",") if argument.startswith("List.of(") else [argument]:
+                yield from templates(one)
+
+
+def minecraft():
     found = dict.fromkeys(MORE)
     for path in sorted(glob.glob(ROOT + "java/**/*.java", recursive=True)):
         source = open(path, encoding="utf-8").read()
         for call, first in CALLS.items():
-            for m in re.finditer(call, source):
-                for argument in split_top(args(source, m.end() - 1), ",")[first:]:
-                    if argument.startswith("List.of("):
-                        argument_list = split_top(argument[8:-1], ",")
-                    else:
-                        argument_list = [argument]
-                    for one in argument_list:
-                        for text in templates(one):
-                            found.setdefault(text, None)
+            found.update(dict.fromkeys(texts_of(source, call, first)))
+        if "/settings/" in path.replace("\\", "/"):
+            found.update(dict.fromkeys(t for t in texts_of(source, SETTING_CALLS, 1) if not NOT_SHOWN.search(t)))
     plugin = open(ROOT + "resources/plugin.yml", encoding="utf-8").read().split("\npermissions:")[0]
     for m in re.finditer(r'^    description: "(.*)"$', plugin, re.M):
         found.setdefault(m.group(1), None)
+    # The features in plain words, which the game and Discord show too.
+    def names(node):
+        if isinstance(node, list):
+            for one in node:
+                names(one)
+        elif isinstance(node, dict):
+            for key, value in node.items():
+                if not isinstance(value, str):
+                    names(value)
+                elif key in ("name", "text"):
+                    found[value] = None
+    with open("launcher/src/main/core/feature-categories.json", encoding="utf-8") as categories:
+        names(json.load(categories))
+    return found
+
+
+def discord():
+    found = {}
+    literals = re.compile(r'''//[^\n]*|/\*.*?\*/|'(?:\\.|[^'\\])'|("(?:[^"\\\n]|\\.)*"(?:\s*\+\s*"(?:[^"\\\n]|\\.)*")*)''', re.S)
+    for path in sorted(glob.glob(ROOT + "java/**/*.java", recursive=True)):
+        source = open(path, encoding="utf-8").read()
+        if "net.dv8tion" not in source:
+            continue
+        found.update(dict.fromkeys(texts_of(source, DISCORD_CALLS, 0)))
+        # Texts handed to a helper first. Log lines are for the console, which stays English.
+        source = re.sub(r"(?:getLogger\(\)|\blog(?:ger)?)\.[a-z]+\([^;]*;", ";", source)
+        for m in literals.finditer(source):
+            if m.group(1):
+                for t in templates(m.group(1)):
+                    if " " in t.strip() and not NOT_SHOWN.search(t):
+                        found[t] = None
+    return found
+
+
+def write(name, found):
     lines = set()
     for text in found:
+        text = text.encode("utf-16", "surrogatepass").decode("utf-16", "replace")  # \ud83d\udd12 is one emoji
         text = re.sub("^(\u00a7.)+", "", text.replace("\n", "\\n")).strip()
+        if re.fullmatch(r"[a-z0-9_]+", text):  # a name the code uses, not a sentence
+            continue
         if len(re.findall("[A-Za-z]", re.sub(r"\{\d}|\u00a7.", "", text))) >= 3 and not re.fullmatch("[A-Z_]+", text):  # not the name of an icon
             lines.add(text)
-    with open(ROOT + "resources/lang/messages.txt", "w", encoding="utf-8") as out:
-        out.write("# Made by tools/list-messages.py. {1}, {2} ... are the parts that change.\n")
-        out.write("\n".join(sorted(lines, key=lambda t: (t.lower(), t))) + "\n")
-    print(len(lines), "texts")
+    os.makedirs("translations/en", exist_ok=True)
+    with open("translations/en/" + name + ".yml", "w", encoding="utf-8") as out:
+        out.write("# Made by tools/list-messages.py. Left: the English text. Right: your translation; \"\" stays English.\n")
+        out.write("# {1}, {2} ... are the parts that change. See docs/TRANSLATING.md.\n")
+        for t in sorted(lines, key=lambda t: (t.lower(), t)):
+            out.write(json.dumps(t, ensure_ascii=False) + ': ""\n')
+    print(len(lines), name, "texts")
+
+
+def main():
+    write("minecraft", minecraft())
+    write("discord", discord())
 
 
 if __name__ == "__main__":

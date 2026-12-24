@@ -34,6 +34,7 @@ public final class LanguageModule implements CommandExecutor, TabCompleter, Msg.
     private final Plugin plugin;
     private final SettingsService settings;
     private volatile Map<String, Phrases> languages = Map.of();
+    private volatile Map<String, Phrases> discord = Map.of();
     private List<String> problems = List.of();
 
     public LanguageModule(Plugin plugin, SettingsService settings) {
@@ -44,16 +45,21 @@ public final class LanguageModule implements CommandExecutor, TabCompleter, Msg.
     public void start() throws IOException {
         load();
         Msg.wording(this);
+        DiscordWords.use(this::sayOnDiscord);
     }
 
     public void stop() {
         Msg.wording(null);
+        DiscordWords.use(null);
         languages = Map.of();
+        discord = Map.of();
     }
 
     private void load() throws IOException {
         List<String> bad = new ArrayList<>();
-        languages = LanguageFiles.load(folder(), bad::add);
+        LanguageFiles.Loaded loaded = LanguageFiles.load(folder(), bad::add);
+        languages = loaded.minecraft();
+        discord = loaded.discord();
         problems = List.copyOf(bad);
         for (String line : bad) plugin.getLogger().warning(line);
     }
@@ -79,6 +85,14 @@ public final class LanguageModule implements CommandExecutor, TabCompleter, Msg.
     public String say(CommandSender to, String text) {
         Map<String, Phrases> all = languages;
         Phrases p = all.get(codeFor(to, all));
+        return p == null ? text : p.translate(text);
+    }
+
+    /** The bot writes one language for everyone: {@code language.discord}, or the server's usual one. */
+    private String sayOnDiscord(String text) {
+        String code = settings.get("language.discord").trim();
+        if (code.isEmpty()) code = settings.get("language.default");
+        Phrases p = discord.get(code.toLowerCase(Locale.ROOT));
         return p == null ? text : p.translate(text);
     }
 

@@ -12,9 +12,11 @@
     "start": "electron .",
     "test": "node --test test/*.test.js",
     "plugin": "node tools/copy-plugin.js",
+    "texts": "node tools/list-texts.js",
     "dist": "node tools/copy-plugin.js && electron-builder --publish never"
   },
   "devDependencies": {
+    "acorn": "^8.19.2",
     "electron": "45.8.2",
     "electron-builder": "26.18.0"
   },
@@ -33,6 +35,10 @@
       {
         "from": "../LICENSE",
         "to": "LICENSE"
+      },
+      {
+        "from": "../translations",
+        "to": "translations"
       },
       {
         "from": "../NOTICE.md",

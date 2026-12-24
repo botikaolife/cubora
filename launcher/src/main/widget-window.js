@@ -27,6 +27,7 @@ class Widget {
     ipcMain.handle('widget:status', own(() => widget.status(this.launcher)));
     ipcMain.handle('widget:copy', own(async () => clipboard.writeText((await widget.status(this.launcher)).address || '')));
     ipcMain.handle('widget:show', own(showLauncher));
+    ipcMain.handle('widget:words', own(() => this.launcher.words()));
     ipcMain.handle('widget:hide', own(() => this.change({ on: false })));
   }
 

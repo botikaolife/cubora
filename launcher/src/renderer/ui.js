@@ -11,14 +11,19 @@ function h(tag, props, ...children) {
   const [name, ...classes] = tag.split('.');
   const element = document.createElement(name || 'div');
   if (classes.length) element.className = classes.join(' ');
-  for (const [key, value] of Object.entries(props)) {
+  for (let [key, value] of Object.entries(props)) {
     if (value === undefined || value === null) continue;
+    if (key === 'title' || key === 'placeholder' || key === 'aria-label') value = t(value);
     if (key in element && key !== 'list') element[key] = value;
     else if (value !== false) element.setAttribute(key, value === true ? '' : value);
   }
-  element.append(...children.flat(3).filter((child) => child !== null && child !== undefined && child !== false));
+  // Every text the launcher shows passes here, which is where it gets its language. raw() keeps one as it is.
+  element.append(...children.flat(3).filter((child) => child !== null && child !== undefined && child !== false).map((child) => (child instanceof Node ? child : t(String(child)))));
   return element;
 }
+
+/** A text that is somebody's own, such as a name or a line of the console: never translated. */
+const raw = (text) => document.createTextNode(String(text));
 
 const call = (action, ...args) => window.cubora.call(action, ...args);
 
@@ -116,7 +121,13 @@ function duration(ms) {
   return hours < 48 ? `${hours} h ${minutes % 60} min` : `${Math.floor(hours / 24)} days`;
 }
 
-const when = (time) => new Date(time).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+const when = (time) => new Date(time).toLocaleString(dateLocale(), { dateStyle: 'medium', timeStyle: 'short' });
+
+/* Dates read as in the chosen language; British order for English. */
+function dateLocale() {
+  const language = app.state?.app.language || 'en';
+  return language === 'en' ? 'en-GB' : language.replace('_', '-');
+}
 
 /* ---- shared by several pages ---- */
 
@@ -206,6 +217,6 @@ function memoryField(value, change, players) {
   const output = h('output', gigabytes(value));
   return field('Memory for the server', h('div.row',
     h('input', { id: 'memory', type: 'range', min: memory.min, max: memory.max, step: 512, value,
-      oninput: (e) => { change(Number(e.target.value)); output.textContent = gigabytes(Number(e.target.value)); } }), output),
+      oninput: (e) => { change(Number(e.target.value)); output.textContent = t(gigabytes(Number(e.target.value))); } }), output),
   memoryAdvice(players));
 }

@@ -6,6 +6,7 @@ function launcherPage() {
   const { app: preferences, themes, version, canUpdate } = app.state;
   const set = (changes) => act(null, () => call('setPreferences', changes));
   return h('section', head('Launcher', !app.state.open && h('button', { id: 'back', onclick: () => go(startPage()) }, 'Back')),
+    h('div.panel', h('h2', 'Language'), languageChoices(), translateNote()),
     h('div.panel', h('h2', 'Theme'),
       h('div.choices', { role: 'radiogroup', 'aria-label': 'Theme' }, themes.map((one) => h('button.choice', {
         id: `theme-${one.id}`, type: 'button', role: 'radio', 'aria-checked': String(one.id === preferences.theme), onclick: () => set({ theme: one.id }),

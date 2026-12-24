@@ -105,6 +105,11 @@
                     <include>NOTICE.md</include>
                 </includes>
             </resource>
+            <!-- One folder per language, shared with the launcher. -->
+            <resource>
+                <directory>../translations</directory>
+                <targetPath>translations</targetPath>
+            </resource>
             <resource>
                 <directory>src/main/resources</directory>
                 <excludes>

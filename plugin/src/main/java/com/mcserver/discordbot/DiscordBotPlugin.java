@@ -359,6 +359,9 @@ public class DiscordBotPlugin extends JavaPlugin {
                             GatewayIntent.GUILD_VOICE_STATES,
                             GatewayIntent.GUILD_MODERATION)
                     .enableCache(net.dv8tion.jda.api.utils.cache.CacheFlag.VOICE_STATE)
+                    // Everything the bot writes passes here once, where it gets the server's language.
+                    .setHttpClientBuilder(net.dv8tion.jda.internal.utils.IOUtil.newHttpClientBuilder()
+                            .addInterceptor(new com.mcserver.discordbot.game.lang.DiscordWords()))
                     .setMemberCachePolicy(MemberCachePolicy.ALL)
                     // Discord only sends the bot itself when it connects. Without this, everyone who has not written
                     // since the last start is unknown, and giveaways, tickets and applications skip them.

@@ -42,8 +42,17 @@ public final class Phrases {
         this.shapes = shapes;
     }
 
-    /** An entry that can't work is left out and reported. */
+    /** An entry that can't work is left out and reported. {@code &a} in a translation becomes a Minecraft colour. */
     public static Phrases of(Map<String, String> entries, Consumer<String> warn) {
+        return of(entries, warn, true);
+    }
+
+    /** For places without Minecraft colours, such as Discord: {@code &} stays itself, and nothing is reported. */
+    public static Phrases plain(Map<String, String> entries) {
+        return of(entries, m -> { }, false);
+    }
+
+    private static Phrases of(Map<String, String> entries, Consumer<String> warn, boolean colours) {
         Map<String, String> exact = new HashMap<>();
         List<Shape> shapes = new ArrayList<>();
         for (Map.Entry<String, String> e : entries.entrySet()) {
@@ -52,7 +61,7 @@ public final class Phrases {
                 warn.accept("\"" + e.getKey() + "\": " + problem);
                 continue;
             }
-            String to = COLOUR.matcher(e.getValue()).replaceAll("\u00a7$1");
+            String to = colours ? COLOUR.matcher(e.getValue()).replaceAll("\u00a7$1") : e.getValue();
             Shape shape = shape(e.getKey(), to);
             if (shape.slots.isEmpty()) exact.put(e.getKey(), to);
             else shapes.add(shape);

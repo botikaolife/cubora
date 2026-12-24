@@ -102,7 +102,7 @@ async function record() {
     if (!wanted || Date.now() - started > RECORD_SECONDS * 1000) { recorder.stop(); return; }
     analyser.getFloatTimeDomainData(wave);
     if ($('sound-level')) $('sound-level').value = Math.max(...wave.map(Math.abs));
-    if ($('sound-time')) $('sound-time').textContent = `${Math.floor((Date.now() - started) / 1000)} of ${RECORD_SECONDS} seconds`;
+    if ($('sound-time')) $('sound-time').textContent = t(`${Math.floor((Date.now() - started) / 1000)} of ${RECORD_SECONDS} seconds`);
   }, 80);
   recorder.ondataavailable = (event) => parts.push(event.data);
   recorder.onstop = async () => {
