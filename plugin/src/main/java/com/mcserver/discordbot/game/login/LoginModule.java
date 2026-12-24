@@ -40,8 +40,9 @@ import org.bukkit.scheduler.BukkitTask;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -296,8 +297,11 @@ public final class LoginModule implements Listener, CommandExecutor, TabComplete
         int count = manager.getPermissions().size();
         if (held != null && count == heldCount) return held;
         if (held != null) manager.removePermission(held);
-        Map<String, Boolean> children = new HashMap<>();
-        for (Permission one : manager.getPermissions()) if (one.getDefault() != PermissionDefault.TRUE) children.put(one.getName(), false);
+        // Taking away a permission that contains others takes those too. The last word counts, so what everyone has comes last.
+        Map<String, Boolean> children = new LinkedHashMap<>();
+        List<Permission> all = new ArrayList<>(manager.getPermissions());
+        all.sort(Comparator.comparingInt(one -> one.getDefault() == PermissionDefault.TRUE ? 2 : one.getChildren().isEmpty() ? 1 : 0));
+        for (Permission one : all) children.put(one.getName(), one.getDefault() == PermissionDefault.TRUE);
         held = new Permission(HELD, "Given until someone has logged in", PermissionDefault.FALSE, children);
         manager.addPermission(held);
         heldCount = manager.getPermissions().size();

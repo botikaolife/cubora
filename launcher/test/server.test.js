@@ -17,6 +17,8 @@ say('Alma[/127.0.0.1:5000] logged in with entity id 1 at (0, 0, 0)');
 say('<Alma> Korte[/127.0.0.1:1] logged in with entity id 2');
 require('readline').createInterface({ input: process.stdin }).on('line', (line) => {
   if (line === 'ask') { say('answer 1'); say('something else'); say('System chat: answer 2'); }
+  if (line === 'password code Alma') say('Cubora login code for Alma: AB23CD');
+  if (line === 'password code Korte') say('Cubora login failed: That is not a Minecraft name.');
   if (line === 'leave') say('Alma lost connection: Disconnected');
   if (line === 'crash') process.exit(3);
   if (line === 'stop') { say('Stopping the server'); process.exit(0); }
@@ -134,4 +136,25 @@ test('every server gets a folder of its own', () => {
   assert.equal(path.basename(launcher.suggestRoot('Árvíz: ../tükör')), 'Arviz tukor');
   assert.equal(path.basename(launcher.suggestRoot('CON')), 'CON server');
   assert.equal(path.basename(launcher.suggestRoot('🙂')), 'server');
+});
+
+test('password login waits for the first start, and a code is asked for and kept out of the console', async () => {
+  const launcher = launcherIn(temporary());
+  const root = temporary();
+  const server = launcher.adopt(launcher.store.add({ installed: true, root, paper: PAPER }));
+  fs.mkdirSync(path.join(root, 'server'), { recursive: true });
+  assert.equal(server.snapshot().settings['online-mode'], 'true');
+  server.saveSettings({ 'online-mode': false });
+  assert.match(fs.readFileSync(path.join(root, 'server', 'server.properties'), 'utf8'), /^online-mode=false$/m);
+  await server.setPasswordLogin(true);
+  assert.deepEqual(server.snapshot().waitingSettings, { 'login.enabled': 'on' });
+  server.store.set({ features: [{ id: 'homes', status: 'on', settings: [] }] });
+  await assert.rejects(server.setPasswordLogin(true), /too old/);
+  await assert.rejects(server.passwordCode('Alma'), /Start the server first/);
+  server.server = await started();
+  await assert.rejects(server.passwordCode('Alma\nstop'), /not a Minecraft name/);
+  assert.equal(await server.passwordCode('Alma'), 'AB23CD');
+  assert.ok(!server.server.lines.some((line) => line.includes('AB23CD')));
+  await assert.rejects(server.passwordCode('Korte'), /not a Minecraft name/);
+  await server.server.stop();
 });

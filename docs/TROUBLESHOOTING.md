@@ -11,6 +11,7 @@ Start with `/cubora check`. It works in the console too, and on Discord as `/ops
 | The bot can't give a role or change a name | Its own role must be above that role, and it needs the Discord permission |
 | "... is turned off on this server" | Switch the module on: `/settings`, or `/settings set <module>.enabled on` |
 | "You don't have permission" | [PERMISSIONS.md](PERMISSIONS.md) lists what each command needs |
+| A player forgot their password, or "This name needs a code" | Launcher, Players, **Password code**, or `/password code <player>` in the console. See [LAUNCHER.md](LAUNCHER.md#online-mode-and-password-login) |
 | Two plugins answer the same command | Switch the module off in one of them. `/cubora:home` always means Cubora's |
 | Another plugin shows wrong money | `/integrations` says whose money is used. See `vault.prefer` |
 | `%cubora_...%` stays as it is | Switch `placeholders` on; check the name in [INTEGRATIONS.md](INTEGRATIONS.md) |

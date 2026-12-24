@@ -94,6 +94,8 @@ const forServer = {
   player: (server, action, name) => server.player(action, String(name)),
   saveSettings: (server, changes) => server.saveSettings(changes),
   setFeature: (server, key, value) => server.setFeature(String(key), value),
+  passwordCode: (server, name) => server.passwordCode(String(name)),
+  setPasswordLogin: (server, on) => server.setPasswordLogin(on === true),
   head: (server, name) => server.head(String(name)),
   world: (server, action, id) => server.worldAction(String(action), id),
   readWorld: (server) => server.readWorld(),
