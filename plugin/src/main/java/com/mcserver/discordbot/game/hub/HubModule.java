@@ -318,7 +318,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
 
     // ---- what the listeners ask
 
-    boolean protects(World world) {
+    public boolean protects(World world) {
         return world.getName().equals(ModeWorlds.hub()) && settings.getBoolean("hub.protect");
     }
 

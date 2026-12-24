@@ -14,7 +14,7 @@
 - **Clans are called Teams:** `/team` (`/clan` still works). Nothing is lost. Minecraft's own `/team add`, `modify` and so on keep working for operators.
 - Closing a world moves its players out and keeps everyone away. The server's first world can be closed too, once another one is open.
 - Going to the lobby from a creative, plot or Skyblock world no longer makes you wait.
-- In the lobby, saying the same thing twice is not treated as spam.
+- In the lobby, spawn protection no longer adds its own message on top of the lobby's protection.
 - New hardcore, creative and plot worlds start without daily quests and crates, as they already did without kits and daily rewards.
 
 ## [1.0.0-beta.3] - 2026-12-24

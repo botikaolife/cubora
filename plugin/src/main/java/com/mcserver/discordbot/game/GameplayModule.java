@@ -621,6 +621,7 @@ public final class GameplayModule {
         };
         com.mcserver.discordbot.game.hub.HubModule hub = new com.mcserver.discordbot.game.hub.HubModule(plugin, db, settings, new com.mcserver.discordbot.game.hub.HubStore(db),
                 teleports, arenas, audit, this::running, matchKeeper::busy, stays, warpCommands::spawnLocation);
+        protectListener.leaveAlone(world -> running("hub") && hub.protects(world));
         hub.worlds(worlds);
         worlds.hub(hub);
         worlds.players(stays, matchKeeper::busy);

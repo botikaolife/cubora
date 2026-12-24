@@ -1,7 +1,6 @@
 package com.mcserver.discordbot.game.chat;
 
 import com.mcserver.discordbot.game.GameConfig;
-import com.mcserver.discordbot.game.mode.ModeWorlds;
 import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.settings.SettingsService;
 import io.papermc.paper.event.player.AsyncChatEvent;
@@ -48,8 +47,7 @@ public final class ChatFilterListener implements Listener {
                 settings.getBoolean("chatfilter.words"), config.strings("chatfilter.blocked-words"),
                 settings.getBoolean("chatfilter.caps"), (int) settings.getInt("chatfilter.caps-percent"),
                 settings.getBoolean("chatfilter.links"),
-                // In the lobby people wait and say the same thing twice, which is no harm.
-                settings.getBoolean("chatfilter.spam") && !player.getWorld().getName().equals(ModeWorlds.hub()), settings.getInt("chatfilter.repeat-seconds"));
+                settings.getBoolean("chatfilter.spam"), settings.getInt("chatfilter.repeat-seconds"));
         long now = System.currentTimeMillis();
         ChatFilterRules.Verdict verdict = ChatFilterRules.check(text, checks, last.get(player.getUniqueId()), now);
         if (verdict.blocked()) {
