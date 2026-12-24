@@ -27,6 +27,8 @@ const DEFAULTS = {
   pendingProfile: null,
   features: null, // what Cubora last said about its modules
   worlds: null, // what Cubora last said about its worlds
+  pendingInWorlds: [], // { id, set } switches and rules of single worlds, for once those are made
+  shared: null, // { place, me, turn, nonce, changed } when friends run it in turns, see turns.js
 };
 
 const newId = () => crypto.randomBytes(6).toString('hex');

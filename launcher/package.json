@@ -33,6 +33,10 @@
       {
         "from": "resources/minecord.jar",
         "to": "minecord.jar"
+      },
+      {
+        "from": "resources/google.json",
+        "to": "google.json"
       }
     ],
     "electronLanguages": [
@@ -98,5 +102,9 @@
     },
     "publish": null
   },
-  "desktopName": "minecord-launcher.desktop"
+  "desktopName": "minecord-launcher.desktop",
+  "dependencies": {
+    "yauzl": "3.4.0",
+    "yazl": "3.3.1"
+  }
 }
