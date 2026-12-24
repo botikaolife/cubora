@@ -160,8 +160,10 @@ class Turns {
     }
     this.state = state;
     this.problem = null;
+    this.watch(); // a large world takes longer than the others wait for a sign
     try {
       if (state.turn !== this.mine.turn && !keepMine) await this.fetch(place, state, options);
+      if (!this.mine.nonce) throw new UserError('Somebody else started this server meanwhile, so it stays off here.');
     } catch (error) {
       await this.release();
       throw error;
@@ -196,7 +198,16 @@ class Turns {
   /** Puts the world into the shared place. `live`: while the server runs, and the turn stays here. */
   async finish(options, { live = false } = {}) {
     if (!this.mine?.nonce) return false;
-    await this.rest();
+    this.watch();
+    try {
+      return await this.giveWorld(options, live);
+    } catch (error) {
+      if (!live) this.rest(); // the others may go on when this stays so
+      throw error;
+    }
+  }
+
+  async giveWorld(options, live) {
     const place = this.place();
     const ours = async () => {
       this.state = await this.readFrom(place);
@@ -205,6 +216,8 @@ class Turns {
     if (!(await ours())) return this.lost();
     const turn = this.state.turn + 1;
     const world = await this.send(place, turn, this.mine.me, options, live);
+    await this.rest();
+    if (!this.mine.nonce) return false; // lost, and told already
     if (!(await ours())) return this.lost();
     this.state = { ...this.state, turn, world, holder: live ? { ...this.state.holder, seen: Date.now() } : null };
     await place.write(this.state);
@@ -215,6 +228,7 @@ class Turns {
   }
 
   lost() {
+    clearInterval(this.timer);
     const name = this.state?.holder?.name || this.state?.world.by || 'Somebody else';
     this.set({ nonce: null });
     this.server.notice('error', `${name} went on with this server meanwhile, so what happened here since then was not shared. It is still on this computer: see Share and move.`);
