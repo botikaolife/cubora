@@ -41,7 +41,7 @@ Cubora is one download that sets up a Minecraft server on your own computer and 
 |---|---|---|
 | [**Download for Windows**](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Windows.exe) | Coming soon | [**Ubuntu, Debian, Mint**](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.deb) · [**Other**](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.AppImage) |
 
-Cubora was called MineCord before. The download files still carry that name, and the released beta is the version from before the rename.
+Cubora was called MineCord before. The download files still carry that name.
 
 **At a hosting provider, or on a Paper server you already have:** you only need the plugin, [**minecord.jar**](https://github.com/botikaolife/minecord/releases/latest/download/minecord.jar).
 
@@ -57,8 +57,6 @@ You need Windows 10 or newer (64-bit) or Linux, 8 GB of memory, about 2 GB of fr
 2. Choose one plain world, or several with game modes such as Skyblock or Lifesteal and a lobby. It starts as normal Minecraft, and you switch on what you like.
 3. Connect a Discord bot, or skip it.
 4. Press **Install**, then **Start**. Join with the address `localhost`.
-
-The released beta still asks for a server style in step 2; the new setup comes with the next release.
 
 The page **How friends join** in the launcher shows how others reach your server. The server and the bot are on while the launcher is open.
 

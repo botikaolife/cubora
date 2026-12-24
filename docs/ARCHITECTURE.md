@@ -4,7 +4,7 @@
 
 - Active product: `plugin/` Maven project.
 - Platform: Paper 1.20.1 and newer. The build uses the 1.20.1 API and Java 17 on purpose, so the compiler rejects calls the oldest version lacks. Calls that differ on newer versions go through `compat/ServerCompat`.
-- Discord: JDA 5 embedded in the plugin.
+- Discord: JDA 6 embedded in the plugin.
 - Storage: SQLite bundled with the plugin.
 - Main package: `com.mcserver.discordbot`.
 - Default artifact: `plugin/target/minecord.jar`.
@@ -23,7 +23,7 @@ Cubora should stay modular internally while presenting one coherent product:
 5. **Persistence** — repositories/stores over SQLite, forward-only migrations, explicit transactions for money/items/inventories and durable state that must survive restart.
 6. **Presentation** — Minecraft command/GUI/message layer and Discord command/component/embed layer.
 
-This is the target organization, not a claim that every service already exists. Add architecture only when an active roadmap job needs it. Prefer reusing existing code over introducing a framework for its own sake.
+This is the target organization, not a claim that every service already exists. Add architecture only when a feature needs it. Prefer reusing existing code over introducing a framework for its own sake.
 
 ## Module lifecycle contract
 

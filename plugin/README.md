@@ -1,13 +1,12 @@
 # Cubora plugin
 
-The active Paper plugin with the embedded Discord bot. It supports Paper 1.20.1 and newer from one Java 17 jar, uses JDA 5 for Discord and SQLite for local persistence.
+The active Paper plugin with the embedded Discord bot. It supports Paper 1.20.1 and newer from one Java 17 jar, uses JDA 6 for Discord and SQLite for local persistence.
 
 - Installation: [`../INSTALL.md`](../INSTALL.md)
-- Product direction: [`../docs/VISION.md`](../docs/VISION.md)
-- Features and status: [`../docs/FEATURE_CATALOG.md`](../docs/FEATURE_CATALOG.md) and [`../docs/ROADMAP.md`](../docs/ROADMAP.md)
+- Features: [`../docs/FEATURE_CATALOG.md`](../docs/FEATURE_CATALOG.md)
 - Contributing: [`../CONTRIBUTING.md`](../CONTRIBUTING.md)
 
-Use the in-game help/settings/setup surfaces to discover commands and enabled modules. The exact available command set depends on the modules enabled in the current build; do not rely on the future roadmap as a list of shipped commands.
+Which commands exist depends on the modules that are switched on; `/settings` and `/help` in the game show them.
 
 ## Build
 
