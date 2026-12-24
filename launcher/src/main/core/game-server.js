@@ -23,6 +23,8 @@ const DAY = 24 * 60 * 60 * 1000;
 const GB = 1024;
 const PLAYER = /^\.?[A-Za-z0-9_]{1,17}$/;
 const MAX_CRASHES = 3;
+// What the plugin writes once its bot is on a Discord server. Anchored, so chat can not fake it.
+const BOT_ONLINE = /^\[[^\]]*INFO\]: \[(?:Minecord|Cubora)\] Bot is in [1-9]\d* server/;
 const VANILLA = 'vanilla'; // the profile of Cubora that switches every extra off
 
 // What each command does to the lists. Used to show what waits for the next start.
@@ -92,10 +94,18 @@ class GameServer extends EventEmitter {
     this.heads = new Map();
     this.server.on('state', (state) => {
       if (state !== 'running') this.rules = {};
+      if (state === 'stopped' || state === 'starting') this.botOnline = false;
       this.changed();
     });
     this.server.on('players', () => this.changed());
-    this.server.on('line', (line) => this.emit('line', line));
+    this.botOnline = false; // the running plugin has said that its bot is in a Discord server
+    this.server.on('line', (line) => {
+      if (!this.botOnline && BOT_ONLINE.test(line)) {
+        this.botOnline = true;
+        this.changed();
+      }
+      this.emit('line', line);
+    });
     this.server.on('state', (state) => {
       if (state === 'running') this.afterStart().catch((error) => this.complain(error));
     });
@@ -152,6 +162,7 @@ class GameServer extends EventEmitter {
       restartAfterCrash: data.restartAfterCrash,
       dailyBackup: data.dailyBackup,
       bot: data.bot,
+      botOnline: this.botOnline,
       features: data.features,
       waiting: Object.keys(data.pendingSettings).length + data.pendingCommands.length + data.pendingWorlds.length + (data.pendingProfile ? 1 : 0),
       waitingSettings: data.pendingSettings,
@@ -734,6 +745,37 @@ class GameServer extends EventEmitter {
     if (!token) throw new UserError('Connect the bot first.');
     const { bot, missing } = await discord.check(token);
     return { bot, missing };
+  }
+
+  savedToken() {
+    const token = this.token();
+    if (!token) throw new UserError('Connect the bot first.');
+    return token;
+  }
+
+  botServers() {
+    return discord.servers(this.savedToken());
+  }
+
+  botChannels(server) {
+    return discord.channels(this.savedToken(), server);
+  }
+
+  sendBotTest(channel) {
+    return discord.sendTest(this.savedToken(), channel);
+  }
+
+  /** The user saw the test message on Discord. */
+  botTestArrived() {
+    if (!this.store.data.bot) return;
+    this.store.set({ bot: { ...this.store.data.bot, tested: true } });
+    this.changed();
+  }
+
+  async saveBotProfile(changes) {
+    const { name } = await discord.saveProfile(this.savedToken(), changes);
+    this.store.set({ bot: { ...this.store.data.bot, name } });
+    this.changed();
   }
 
   forgetBot() {
