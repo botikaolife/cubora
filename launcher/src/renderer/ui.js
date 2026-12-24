@@ -128,7 +128,7 @@ function head(title, ...actions) {
 
 function powerButtons() {
   const { state, stuck } = app.state.server;
-  if (state === 'stopped') return [h('button.primary.big', { id: 'start', disabled: Boolean(app.state.busy), onclick: (event) => act(event, () => call('start')) }, 'Start')];
+  if (state === 'stopped') return [h('button.primary.big', { id: 'start', disabled: Boolean(app.state.busy), onclick: (event) => startServer(event) }, 'Start')];
   if (state === 'running') {
     return [
       h('button.big', { id: 'restart', onclick: (event) => act(event, () => call('restart')) }, 'Restart'),
@@ -143,6 +143,49 @@ function powerButtons() {
     }, 'Force stop')];
   }
   return state === 'starting' ? [h('button.big', { onclick: (event) => act(event, () => call('stop')) }, 'Cancel')] : [];
+}
+
+/**
+ * Start, but first: when the port is taken, offer to stop the server that has it or to move this one.
+ * Without the offer, the second server would only fail with a message.
+ */
+async function startServer(event, takeOver = false) {
+  const button = { currentTarget: event.currentTarget };
+  const clash = await act(button, () => call('portClash'));
+  if (clash === undefined) return;
+  if (clash) {
+    const who = clash.other ? `${clash.other} is on and uses` : 'Another program on this computer uses';
+    const choice = await askWhich({
+      title: 'This port is taken',
+      text: `${who} port ${clash.port}. Two servers can't share one. You can ${clash.other ? `stop ${clash.other}, or ` : ''}give this server port ${clash.free}. Its address then ends in :${clash.free}.`,
+      choices: [clash.other && ['stop', `Stop ${clash.other}`], ['move', `Use port ${clash.free}`]].filter(Boolean),
+    });
+    if (!choice) return;
+    const done = await act(button, async () => {
+      if (choice === 'stop') await call('stopServer', clash.id);
+      else await call('saveSettings', { 'server-port': String(clash.free) });
+      return true;
+    });
+    if (!done) return;
+  }
+  await act(button, () => call('start', takeOver));
+}
+
+/** A question with more than one way to say yes; resolves null when cancelled. The last choice is the main one. */
+function askWhich({ title, text, choices }) {
+  const dialog = $('dialog');
+  return new Promise((resolve) => {
+    dialog.replaceChildren(
+      h('h2', title),
+      h('p', text),
+      h('div.row.end',
+        h('button', { onclick: () => dialog.close('') }, 'Cancel'),
+        choices.map(([value, label], i) => h(i === choices.length - 1 ? 'button.primary' : 'button', { id: `choice-${value}`, onclick: () => dialog.close(value) }, label))),
+    );
+    dialog.returnValue = '';
+    dialog.onclose = () => resolve(dialog.returnValue || null);
+    dialog.showModal();
+  });
 }
 
 /** What the measurements suggest for this many players at once. */
