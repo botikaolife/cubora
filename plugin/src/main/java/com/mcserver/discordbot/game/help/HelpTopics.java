@@ -62,6 +62,7 @@ public final class HelpTopics {
                     of("arenas", "arena", "duel"),
                     of("manhunt", "manhunt"),
                     of("twists", "twist"),
+                    of("troll", "troll"),
                     of("gameevents", "gameevent"),
                     of("menus", "menu"))),
             new Topic("land", "Land claims", "GRASS_BLOCK",
@@ -79,7 +80,7 @@ public final class HelpTopics {
                     of("appeals", "appeal", "appeals"))),
             new Topic("tools", "Admin tools", "DIAMOND_PICKAXE",
                     of("adminutils", "fly", "gamemode", "heal", "feed", "god", "speed", "repair", "hat", "workbench", "anvil",
-                            "enderchest", "invsee", "near", "tpto", "tphere")),
+                            "enderchest", "invsee", "near", "tpto", "tphere", "sky")),
             new Topic("staff", "Staff", "SHIELD", join(
                     of("staff", "vanish", "staffchat", "maintenance", "restartwarn", "wlrequests"),
                     of("blocklog", "blocklog"),

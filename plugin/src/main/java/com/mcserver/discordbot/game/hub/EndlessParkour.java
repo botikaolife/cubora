@@ -79,6 +79,11 @@ final class EndlessParkour implements Listener {
     private final Supplier<Location> start;
     private final Random random = new Random();
     private final Map<UUID, Run> runs = new HashMap<>();
+
+    /** True while they are jumping: nothing should move them then. */
+    boolean running(UUID player) {
+        return runs.containsKey(player);
+    }
     private List<HubStore.Best> top = List.of();
     private boolean moving;
 

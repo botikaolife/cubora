@@ -100,6 +100,9 @@ server-admin:
 # switching a whole feature on or off needs a server restart.
 # ---------------------------------------------------------------------------------------------
 gameplay:
+  # Leaves rarely used staff commands (/settings, /setup, /backup ...) out of the suggestions you get while typing.
+  # They work as before. false suggests every command.
+  short-command-list: true
   teleport:
     warmup-seconds: 3          # wait before a teleport happens (0 = instant). minecord.teleport.bypass-warmup skips it
     cancel-on-move: true       # moving to another block cancels a waiting teleport
@@ -417,6 +420,8 @@ gameplay:
     enabled: false             # /twist: something is different in a world, such as tiny players. Needs worlds; /worlds create fun switches it on
   manhunt:
     enabled: false             # /manhunt: runners against hunters. Needs worlds; /worlds create manhunt switches it on
+  troll:
+    enabled: false             # /troll: harmless pranks for staff; each prank has its own switch in /settings
   arenas:
     enabled: false             # /arena and /duel: minigames with queues, spectators and results
     # What the winner of a match gets: "<game or any> <reward>". Rewards: MONEY <amount>, ITEM <MATERIAL> <count>,

@@ -16,6 +16,7 @@ const PAGES = {
   players: { draw: playersPage, name: 'Players' },
   worlds: { draw: worldsPage, name: 'Worlds', open: readWorlds },
   features: { draw: featuresPage, name: 'Features' },
+  kit: { draw: kitPage, name: 'Starter kit', open: readKit },
   plugins: { draw: pluginsPage, name: 'Plugins', open: readPlugins },
   console: { draw: consolePage, name: 'Console' },
   discord: { draw: discordPage, name: 'Discord bot', open: readDiscord },
@@ -116,6 +117,7 @@ window.minecord.on('state', (state) => {
   const installing = app.state?.installing !== state.installing;
   app.state = state;
   if (started && app.page === 'worlds') readWorlds();
+  if (started && app.page === 'kit') readKit();
   if (started && app.page === 'home') readStats();
   if (typing && !installing) { drawNav(); drawWork(); } // a half-typed value must not be thrown away
   else render();
