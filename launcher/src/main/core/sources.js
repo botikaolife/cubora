@@ -16,5 +16,5 @@ module.exports = {
   drive: 'https://www.googleapis.com/drive/v3',
   driveUpload: 'https://www.googleapis.com/upload/drive/v3',
   modrinth: 'https://api.modrinth.com/v2',
-  releases: 'https://api.github.com/repos/botikaolife/minecord/releases/latest',
+  releases: 'https://api.github.com/repos/botikaolife/cubora/releases/latest',
 };

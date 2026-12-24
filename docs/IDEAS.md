@@ -2,11 +2,11 @@
 
 Have an idea for Cubora? Anyone can send one, and you don't have to know how to program.
 
-## [Write your idea here](https://github.com/botikaolife/minecord/issues/new?template=idea.yml)
+## [Write your idea here](https://github.com/botikaolife/cubora/issues/new?template=idea.yml)
 
 It needs a free GitHub account. Two or three sentences are enough, in simple English or your own language.
 
-Look at the [ideas already there](https://github.com/botikaolife/minecord/issues?q=is%3Aissue+label%3Aenhancement) first, and put a 👍 on the ones you want.
+Look at the [ideas already there](https://github.com/botikaolife/cubora/issues?q=is%3Aissue+label%3Aenhancement) first, and put a 👍 on the ones you want.
 
 ## From idea to pull request
 

@@ -31,4 +31,4 @@ You run the server, so you decide what is kept about its players. With the featu
 
 Delete your servers' folders (normally in `Cubora` in your user folder) and uninstall the app. Also delete the launcher's folder in your app data. Take away access at Discord, playit.gg and Google in your account there.
 
-Questions: [open an issue](https://github.com/botikaolife/minecord/issues). Issues are public, so leave out personal data.
+Questions: [open an issue](https://github.com/botikaolife/cubora/issues). Issues are public, so leave out personal data.

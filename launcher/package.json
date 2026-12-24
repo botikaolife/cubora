@@ -1,12 +1,12 @@
 {
   "name": "cubora-launcher",
   "productName": "Cubora Launcher",
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "private": true,
   "description": "Run your own Minecraft server with friends in a few clicks.",
   "license": "AGPL-3.0-or-later",
   "author": "Cubora contributors",
-  "homepage": "https://github.com/botikaolife/minecord",
+  "homepage": "https://github.com/botikaolife/cubora",
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",

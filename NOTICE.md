@@ -1,7 +1,7 @@
 # Cubora: licence and credit
 
 Cubora, Copyright (C) 2026 botikaolife and Cubora contributors
-<https://github.com/botikaolife/minecord>
+<https://github.com/botikaolife/cubora>
 
 Cubora is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It comes without any warranty. The full text is in [LICENSE](LICENSE).
 
@@ -21,7 +21,7 @@ Versions up to and including 1.0.0-beta.2 were released under the MIT licence, a
 
 **Credit (7b).** Whoever conveys Cubora or a work based on it keeps this line in this file and in the legal notices the program shows (the launcher's Licence box and `/cubora about` in the game):
 
-> Cubora by botikaolife and contributors, https://github.com/botikaolife/minecord
+> Cubora by botikaolife and contributors, https://github.com/botikaolife/cubora
 
 **Changed versions (7c, 7e).** A changed version says that it was changed and is based on Cubora. It is not presented as the official Cubora, and this licence gives no right to use the Cubora name to suggest that.
 

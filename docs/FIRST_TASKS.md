@@ -2,7 +2,7 @@
 
 Small tasks for new contributors. **One task is one pull request**, and most are one file. [FIRST_CONTRIBUTION.md](FIRST_CONTRIBUTION.md) explains how to send one. An idea that is not here? See [IDEAS.md](IDEAS.md).
 
-**Take a task:** look at the [open issues](https://github.com/botikaolife/minecord/issues) for its code (such as `L1`). If nobody has it, open an issue called like that and write that you are doing it.
+**Take a task:** look at the [open issues](https://github.com/botikaolife/cubora/issues) for its code (such as `L1`). If nobody has it, open an issue called like that and write that you are doing it.
 
 | You know | Look at |
 |---|---|

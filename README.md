@@ -8,7 +8,7 @@
 
 Start your own server on your own computer, send your friends one address, and turn it into anything from plain survival to a world where everyone is ten times smaller.
 
-<a href="https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Windows.exe"><img src="docs/images/download-windows.svg" width="420" alt="Download Cubora for Windows"></a>
+<a href="https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Windows.exe"><img src="docs/images/download-windows.svg" width="420" alt="Download Cubora for Windows"></a>
 
 One click downloads the `.exe`. Windows warns about it: press **More info**, then **Run anyway**.
 
@@ -18,11 +18,11 @@ There is no signed version yet.
 
 [Linux and other downloads](#download)
 
-[![Release](https://img.shields.io/github/v/release/botikaolife/minecord?include_prereleases&label=release&color=6cc24a)](https://github.com/botikaolife/minecord/releases/latest)
+[![Release](https://img.shields.io/github/v/release/botikaolife/cubora?include_prereleases&label=release&color=6cc24a)](https://github.com/botikaolife/cubora/releases/latest)
 [![Paper 1.20.1+](https://img.shields.io/badge/Paper-1.20.1%20and%20newer-6cc24a)](docs/COMPATIBILITY.md)
 [![Licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-6cc24a)](NOTICE.md)
 
-[Features](#what-is-in-it) · [Guide](docs/LAUNCHER.md) · [Report a problem](https://github.com/botikaolife/minecord/issues) · [Help build it](#help-build-it)
+[Features](#what-is-in-it) · [Guide](docs/LAUNCHER.md) · [Report a problem](https://github.com/botikaolife/cubora/issues) · [Help build it](#help-build-it)
 
 </div>
 
@@ -35,7 +35,7 @@ One download sets up everything and starts the server. It begins as normal Minec
 - **Your own sounds.** Record an oink, and every pig on the server sounds like you.
 - **A lobby with game modes.** Skyblock, Lifesteal, creative plots and team minigames on one server, each in its own world.
 - **Troll your friends.** Fake lag, a fake ban, chickens out of nowhere. Nothing gets broken.
-- **A Discord bot that lives inside the server.** One shared chat, and it builds your Discord server for you, in seven themes.
+- **A Discord bot that lives inside the server.** One shared chat, and it builds your Discord server for you, in six themes.
 - **Your server on your desktop.** A widget that sits above your wallpaper, also a live one.
 - **Take turns.** Friends can run the same world on their own computers, one after another.
 
@@ -52,11 +52,11 @@ And the everyday things work without a command line:
 
 | Windows | Mac | Linux |
 |---|---|---|
-| [**Download for Windows**](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Windows.exe) | Coming soon | [**Ubuntu, Debian, Mint**](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.deb) · [**Other**](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.AppImage) |
+| [**Download for Windows**](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Windows.exe) | Coming soon | [**Ubuntu, Debian, Mint**](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Linux.deb) · [**Other**](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Linux.AppImage) |
 
-**At a hosting provider, or on a Paper server you already have:** you only need the plugin, [**download it here**](https://github.com/botikaolife/minecord/releases/latest/download/minecord.jar).
+**At a hosting provider, or on a Paper server you already have:** you only need the plugin, [**download it here**](https://github.com/botikaolife/cubora/releases/latest/download/cubora.jar).
 
-> **This is a beta.** The Discord features have automatic tests but have not been tried with a real bot yet, and the Minecraft side was played with scripted test players. Try it on a new server first, keep backups, and [tell us](https://github.com/botikaolife/minecord/issues) what breaks.
+> **This is a beta.** The Discord features have automatic tests but have not been tried with a real bot yet, and the Minecraft side was played with scripted test players. Try it on a new server first, keep backups, and [tell us](https://github.com/botikaolife/cubora/issues) what breaks.
 
 You need Windows 10 or newer (64-bit) or Linux, 8 GB of memory, about 2 GB of free disk, and Minecraft: Java Edition for everyone who joins.
 
@@ -115,7 +115,7 @@ You don't have to know Java. Translating, testing a Minecraft version and improv
 To build the plugin yourself you need JDK 17 or newer and Maven:
 
 ```bash
-git clone https://github.com/botikaolife/minecord.git cubora
+git clone https://github.com/botikaolife/cubora.git
 cd cubora/plugin
 mvn -B -q verify     # makes target/cubora.jar
 ```

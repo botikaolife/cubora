@@ -75,7 +75,7 @@ For the listing: category **Utilities & tools**, not a game. Privacy policy: the
 
 ## Release
 
-1. Create the tag on `main`, for example `v1.0.0-beta.2`, and push it.
+1. Create the tag on `main` with a [new release](https://github.com/botikaolife/cubora/releases/new), for example `v1.0.0-beta.3`. Tick **Set as a pre-release**: the download links then lead to the last version until the files of this one are there. The workflow below takes the tick away.
 2. On GitHub: Actions, **Manual Release**, Run workflow. Enter the tag and choose `yes`.
 3. The workflow stops unless the tag is on `main`, matches the version in the pom and has a section in the changelog. It runs all tests, builds the launcher for each system and publishes everything with checksums.
 4. Check the download, then announce it.

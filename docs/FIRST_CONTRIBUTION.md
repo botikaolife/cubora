@@ -35,7 +35,7 @@ You need Git, JDK 17 or newer, and Maven. IntelliJ IDEA Community brings Maven w
 1. Click **Fork** on GitHub.
 2. Get your copy and start a branch:
    ```bash
-   git clone https://github.com/YOUR-NAME/minecord.git cubora
+   git clone https://github.com/YOUR-NAME/cubora.git
    cd cubora
    git checkout -b my-change
    ```

@@ -431,7 +431,7 @@ Crate keys, odds and opening
 Crates: {1}. /crate odds <crate>
 Create or move a warp
 Creative building on a plot of your own
-Cubora by botikaolife and contributors, https://github.com/botikaolife/minecord
+Cubora by botikaolife and contributors, https://github.com/botikaolife/cubora
 Cubora command help
 Cubora help
 Cubora settings
@@ -1736,7 +1736,7 @@ Usage: /crate [keys | list | odds <crate> | open <crate> | give <player> <crate>
 Usage: /crate give <player> <{1}> <count>
 Usage: /crate odds <{1}>
 Usage: /crate open <{1}>
-Usage: /cubora <reload|check|report|about>
+Usage: /cubora <reload|check|report|load|about>
 Usage: /customcommand alias <new name> <command>. For example: /customcommand alias hub warp hub
 Usage: /customcommand copy <name> <new name>
 Usage: /customcommand create <name> <answer>. For example: /customcommand create rules &eBe kind and have fun!
