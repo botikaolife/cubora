@@ -35,6 +35,12 @@ public final class ProtectService {
         return ProtectRules.blocks(current.settings(), action, world, spawnX, spawnZ, x, z, bypass);
     }
 
+    /** The same, with another radius for this world. */
+    public boolean refuses(int radius, ProtectAction action, String world, int spawnX, int spawnZ, int x, int z, boolean bypass) {
+        ProtectSettings s = current.settings();
+        return ProtectRules.blocks(new ProtectSettings(radius, s.worlds(), s.actions()), action, world, spawnX, spawnZ, x, z, bypass);
+    }
+
     /** True when the player may be told about a refusal now; records the time when it is. */
     public boolean shouldNotify(UUID player, long nowMillis) {
         boolean[] yes = {false};

@@ -27,9 +27,19 @@
 - **Feature groups have been sorted again,** and switching a group on switches on everything in it.
 - **Lifesteal and Hardcore can be on one server,** each in a world of its own. The "Fun" world is called "Challenges" in the launcher.
 - **Everything is called Cubora now:** the downloads, the installed app and its folder, `cubora.jar`, `plugins/Cubora`, the `/cubora` command, `cubora.…` permissions, `%cubora_…%` placeholders and the plugin API.
+- **A new arrival place in the lobby:** all figures stand in a half circle in front of you, with the endless parkour right there. The games are behind one figure instead of one each. An existing village is built again at the next start; the old one is copied to `plugins/Cubora/old-lobby`.
+- Operators in creative mode can build in the lobby without `/hub edit`.
+- The starter kit and the daily reward reminder no longer come in the lobby, but in the worlds they belong to. New Skyblock, hardcore, creative, plots and fun worlds start without them.
+- In a new Skyblock world everyone starts on the same island. The Worlds page changes that to an island for each.
 - Launcher: on Windows the desktop widget stays on your desktop **above live wallpapers** such as Wallpaper Engine and Lively, also after Win+D. The widget wallpapers of beta 2, which replaced your own wallpaper, are gone; the launcher removes them.
 
 ### Added
+- **In the lobby:** a compass for the game modes, double jump and speed. Each has a switch.
+- **Start over:** the launcher's Worlds page makes a new map, or the same one untouched. The old map stays on the disk.
+- **Your own spawn or lobby** from a `.schem` or `.nbt` file, on the Worlds page or with `/worlds build`.
+- **Spawn protection per world:** off, or how many blocks.
+- **Plain Minecraft** for a survival world with one button.
+- The player list shows who is in which game mode (`worlds.show-mode`).
 - **Several twists in one world:** tick as many as you like, in the game (`/twist`) or on the launcher's Worlds page, also while making a "Challenges" world.
 - **Two kinds of tiny:** only smaller (walks up a block as usual), or with tiny legs.
 - **Our own sounds is a twist now:** recorded sounds can be kept to one world, and each friend can have their own ouch, death cry, munching and level cheer. The launcher's Sounds page is opened from the Worlds page.
@@ -38,6 +48,11 @@
 - Launcher: **let a friend run your server with just their email address.** They sign in with Google, choose the server, and press Start; the newest world travels by itself. It appears once the project is registered at Google.
 - **Make your own addon:** a short guide ([docs/ADDONS.md](docs/ADDONS.md)) and a working example to copy (`examples/addon`).
 - [Privacy](docs/PRIVACY.md): what the app keeps, and who it talks to.
+
+### Fixed
+- Players no longer arrive in lava or water when a world's spawn is there.
+- Whoever goes to another world leaves the line for a game, so its message goes away.
+- A whitelist request is settled when the player gets in.
 
 ## [1.0.0-beta.2] - 2026-12-24
 

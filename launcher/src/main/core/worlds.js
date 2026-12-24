@@ -16,14 +16,14 @@ const ANSWER = /^Cubora worlds (done|failed): (.*)$/;
  * a running Cubora says itself which kinds it can make.
  */
 const KINDS = [
-  { id: 'skyblock', name: 'Skyblock', text: 'Every team starts on its own small island and makes it grow.', many: false },
+  { id: 'skyblock', name: 'Skyblock', text: 'A small island in the sky that you make grow. Everyone together at first; on the Worlds page you can give each their own.', many: false },
   { id: 'lifesteal', name: 'Lifesteal', text: 'Every kill takes a heart. Lose the last one and you are out.', many: true },
   { id: 'creative', name: 'Creative', text: 'Unlimited blocks on flat land, for building together.', many: true },
   { id: 'plots', name: 'Creative plots', text: 'Unlimited blocks, and everyone has a plot of their own.', many: false },
   { id: 'hardcore', name: 'Hardcore', text: 'Three lives. After that you can only watch.', many: true },
   { id: 'fun', name: 'Challenges', text: 'Survival with a twist, like in challenge videos: ten times smaller, random drops, a floor of lava...', many: true },
   { id: 'manhunt', name: 'Manhunt', text: 'One runs and tries to kill the dragon, the others hunt. Every round has a new map.', many: false },
-  { id: 'survival', name: 'Another survival world', text: 'A second normal world with its own items, for a fresh start or another group.', many: true },
+  { id: 'survival', name: 'Another survival world', text: 'One more normal world with its own items, for another group.', many: true },
 ];
 
 /** The funny twists a world can have, several at once. The same list is in the plugin (Twists.java). */
@@ -62,7 +62,7 @@ function parse(lines) {
     const all = lines.filter((line) => line.startsWith(LIST)).map((line) => JSON.parse(line.slice(LIST.length))).at(-1);
     const list = lines.filter((line) => line.startsWith(ONE)).map((line) => JSON.parse(line.slice(ONE.length)));
     if (!all || all.version !== 1 || list.length !== all.count) return null;
-    return { lobby: all.lobby, kinds: all.kinds, list };
+    return { lobby: all.lobby, ownLobby: all.ownLobby === true, kinds: all.kinds, list };
   } catch {
     return null;
   }
@@ -117,7 +117,14 @@ function change(known, id, key, value) {
   return { command: `worlds set ${one.id} ${key} ${wanted}`, text: 'Saved.' };
 }
 
+/** What a file with a building is called on the server. Only the endings Cubora reads, and nothing the console could misread. */
+function buildName(file) {
+  const [, name, end] = /([^/\\]*?)\.(schem|nbt|schematic)$/i.exec(String(file)) || [];
+  if (end === undefined) throw new UserError('Choose a .schem or .nbt file.');
+  return `${name.normalize('NFKD').replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'build'}.${end.toLowerCase()}`;
+}
+
 /** A Minecraft command for this world instead of the main one. */
 const inside = (one, command) => `execute in ${one.key} run ${command}`;
 
-module.exports = { KINDS, RESERVED, TWISTS, answer, change, check, checkAll, cleanName, find, inside, isAnswer, isListLine, parse };
+module.exports = { KINDS, RESERVED, TWISTS, answer, buildName, change, check, checkAll, cleanName, find, inside, isAnswer, isListLine, parse };

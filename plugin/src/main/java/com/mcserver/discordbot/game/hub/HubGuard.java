@@ -41,6 +41,6 @@ final class HubGuard extends LandGuard {
 
     @Override
     protected String refusal(Player player, Location at) {
-        return player.hasPermission(HubModule.ADMIN) ? "The hub is protected. /hub edit lets you build here." : "The hub is protected.";
+        return player.hasPermission(HubModule.ADMIN) ? "The hub is protected. Switch to creative mode or type /hub edit to build here." : "The hub is protected.";
     }
 }

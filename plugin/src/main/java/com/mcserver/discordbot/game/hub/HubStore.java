@@ -30,6 +30,10 @@ public final class HubStore {
         db.update("INSERT INTO mc_hub(key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", key, value);
     }
 
+    public void remove(String key) {
+        db.update("DELETE FROM mc_hub WHERE key = ?", key);
+    }
+
     // ---- figures
 
     /** A figure whose row can't be read any more is left out. */

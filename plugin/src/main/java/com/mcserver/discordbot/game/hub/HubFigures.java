@@ -91,7 +91,7 @@ final class HubFigures {
                 s.label = world.spawn(w.at().clone().add(0, up, 0), TextDisplay.class);
                 s.label.setPersistent(false);
                 s.label.setBillboard(Display.Billboard.CENTER);
-                s.label.setLineWidth(220);
+                s.label.setLineWidth(w.look() == null ? 220 : 130);
                 s.text = null;
             }
             if (!w.text().equals(s.text)) {

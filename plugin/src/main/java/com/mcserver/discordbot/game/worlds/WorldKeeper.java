@@ -74,6 +74,7 @@ public final class WorldKeeper implements Listener {
     private Function<Player, GameMode> mode = p -> Bukkit.getDefaultGameMode();
     private Predicate<Player> busy = p -> false;
     private Consumer<Player> arrived = p -> { };
+    private java.util.function.BiConsumer<Player, String> first = (p, world) -> { };
 
     public WorldKeeper(Plugin plugin, Database db, WorldStore store) {
         this.plugin = plugin;
@@ -97,6 +98,11 @@ public final class WorldKeeper implements Listener {
     public void others(Predicate<Player> busy, Consumer<Player> arrived) {
         this.busy = busy;
         this.arrived = arrived;
+    }
+
+    /** @param first called when a player begins in a world with nothing, with the name their items there go by */
+    public void onFirst(java.util.function.BiConsumer<Player, String> first) {
+        this.first = first;
     }
 
     String carries(Player p) {
@@ -187,6 +193,7 @@ public final class WorldKeeper implements Listener {
         p.saveData(); // things and mark reach the disk together
         failed.remove(p.getUniqueId());
         arrived.accept(p);
+        if (there == null) first.accept(p, to);
     }
 
     /** A list of items in the form that {@link KeptState} already knows how to write. */

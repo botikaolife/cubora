@@ -118,6 +118,11 @@ const forServer = {
   shareNow: (server) => server.shareNow(),
   leaveShared: (server) => server.turns.leave(),
   worldTask: (server, task, id, name) => server.worldTask(String(task), String(id), name),
+  renewWorld: (server, id, same) => server.renewWorld(String(id), same === true),
+  plainWorld: (server, id) => server.plainWorld(String(id)),
+  placeBuild: (server, id, file) => server.placeBuild(String(id), String(file)),
+  villageLobby: (server) => server.villageLobby(),
+  startOver: (server) => server.startOver(),
   connectBot: (server, token) => server.connectBot(token),
   checkBot: (server) => server.checkBot(),
   forgetBot: (server) => server.forgetBot(),
@@ -220,6 +225,10 @@ const actions = {
   shareWith: (email) => launcher.shareWith(email),
   sharedPeople: () => launcher.people(),
   uninvite: (id) => launcher.uninvite(String(id)),
+  async chooseBuild() {
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'A building', properties: ['openFile'], filters: [{ name: 'Building', extensions: ['schem', 'nbt'] }] });
+    return canceled ? null : filePaths[0];
+  },
   async choosePlugins() {
     const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'Plugin files', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Plugin', extensions: ['jar'] }] });
     return canceled ? [] : filePaths;

@@ -16,7 +16,11 @@ enum WorldRule {
     MOB_DAMAGE("Mobs change blocks", "Creepers and other mobs can break or take blocks."),
     FALL_DAMAGE("Fall damage", "Falling hurts."),
     /** The module {@code twists} acts on this one. */
-    TWIST("Funny twist", "What is different here. Tick as many as you like, or let Random draw a new one from time to time.", Twists.choices());
+    TWIST("Funny twist", "What is different here. Tick as many as you like, or let Random draw a new one from time to time.", Twists.choices()),
+    /** Kept in the setting {@code islands.together}, so it also holds without this module. */
+    ISLANDS("Islands", "Whether friends start on one island together or everyone gets their own. Who has an island already keeps it.", "together", "own"),
+    /** The module {@code protection} acts on this one, and is switched on and off with it. */
+    SPAWN_PROTECTION("Spawn protection", "How many blocks around the spawn only operators can build. Off: everyone can build everywhere.", "off", "8", "16", "32", "64", "128");
 
     final String label;
     final String about;
@@ -31,6 +35,15 @@ enum WorldRule {
 
     String id() {
         return name().toLowerCase(Locale.ROOT).replace('_', '-');
+    }
+
+    /** Does this rule mean anything in such a world? */
+    boolean fits(WorldKind kind) {
+        return switch (this) {
+            case ISLANDS -> kind == WorldKind.SKYBLOCK;
+            case SPAWN_PROTECTION -> kind != WorldKind.SKYBLOCK && kind != WorldKind.PLOTS && kind != WorldKind.MANHUNT;
+            default -> true;
+        };
     }
 
     static WorldRule find(String id) {

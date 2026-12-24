@@ -46,6 +46,7 @@ public final class KitService implements Listener {
 
     public KitService(Plugin plugin, Database db, GameConfig config, KitManager kits, KitStore store, EconomyService economy,
                       RankManager ranks) {
+        this.fresh = new org.bukkit.NamespacedKey(plugin, "kit_fresh");
         this.plugin = plugin;
         this.db = db;
         this.config = config;
@@ -129,12 +130,12 @@ public final class KitService implements Listener {
                 Msg.err(player, "The " + kit.id() + " kit is ready again in " + Durations.format(left) + ".");
                 return;
             }
-            deliver(player, kit, true);
+            deliver(player, kit, true, "");
         });
     }
 
     /** Space check, payment, hand-over, claim record. Runs on the main thread; clears the busy flag when done. */
-    private void deliver(Player player, KitManager.Kit kit, boolean charge) {
+    private void deliver(Player player, KitManager.Kit kit, boolean charge, String where) {
         UUID uuid = player.getUniqueId();
         if (!player.isOnline()) {
             busy.remove(uuid);
@@ -147,7 +148,7 @@ public final class KitService implements Listener {
         }
         long price = charge && mustPay(player, kit) ? KitSpec.cents(kit.price()) : 0;
         if (price <= 0) {
-            hand(player, kit);
+            hand(player, kit, where);
             return;
         }
         if (!config.economyEnabled()) {
@@ -172,12 +173,12 @@ public final class KitService implements Listener {
                 if (player.isOnline()) Msg.err(player, "Your inventory filled up - you were refunded.");
                 return;
             }
-            hand(player, kit);
+            hand(player, kit, where);
             Msg.info(player, "Charged " + Money.format(price, config.currencySymbol()) + ".");
         });
     }
 
-    private void hand(Player player, KitManager.Kit kit) {
+    private void hand(Player player, KitManager.Kit kit, String where) {
         UUID uuid = player.getUniqueId();
         try {
             for (ItemStack item : kit.items()) {
@@ -187,7 +188,7 @@ public final class KitService implements Listener {
             }
             // Recorded before the commands run: a command that fails must not leave a kit that can be claimed again.
             long now = Instant.now().getEpochSecond();
-            db.async(() -> store.recordClaim(uuid, kit.id(), now));
+            db.async(() -> store.recordClaim(uuid, kit.id() + where, now));
             for (String template : kit.commands()) {
                 String line = KitSpec.renderCommand(template, player.getName());
                 try {
@@ -248,27 +249,61 @@ public final class KitService implements Listener {
 
     // ---- first join
 
+    /** Marks someone new until they were in a world where kits work, for example because they are still in the lobby. */
+    private final org.bukkit.NamespacedKey fresh;
+    private java.util.function.Predicate<Player> worksHere = p -> true;
+    private java.util.function.Predicate<Player> mainWorld = p -> true;
+
+    /**
+     * @param worksHere kits are on where the player is, and they have the items of that world
+     * @param mainWorld the player is in the server's first game world
+     */
+    public void places(java.util.function.Predicate<Player> worksHere, java.util.function.Predicate<Player> mainWorld) {
+        this.worksHere = worksHere;
+        this.mainWorld = mainWorld;
+    }
+
+    /** Called when someone may have come to a world with kits. */
+    public void arrived(Player player) {
+        if (player.getPersistentDataContainer().has(fresh, org.bukkit.persistence.PersistentDataType.BYTE)) welcome(player, "");
+    }
+
+    /** Someone is in a world of its own items for the first time. @param world what their items there go by */
+    public void begins(Player player, String world) {
+        welcome(player, "@" + world);
+    }
+
+    @EventHandler
+    public void onWorld(org.bukkit.event.player.PlayerChangedWorldEvent event) {
+        Bukkit.getScheduler().runTaskLater(plugin, () -> arrived(event.getPlayer()), 10L);
+    }
+
+    /** Hands out the first-join kits. {@code where} keeps the kits of each world apart, so every one counts once. */
+    private void welcome(Player player, String where) {
+        UUID uuid = player.getUniqueId();
+        if (!player.isOnline() || !config.kitsEnabled() || !worksHere.test(player) || where.isEmpty() && !mainWorld.test(player)) return;
+        // Claim history first: a wiped player file must not hand a "once" starter kit out a second time.
+        // If the history cannot be read, a brand-new player still gets the starter kit.
+        Tasks.db(plugin, db, () -> store.claims(uuid), claims -> {
+            if (!player.isOnline() || !config.kitsEnabled() || !worksHere.test(player)) return;
+            if (where.isEmpty()) player.getPersistentDataContainer().remove(fresh);
+            long now = Instant.now().getEpochSecond();
+            for (KitManager.Kit kit : kits.all()) {
+                if (!kit.giveOnFirstJoin() || !rankAllows(player, kit)) continue;
+                Long last = claims == null ? null : claims.get((kit.id() + where).toLowerCase(Locale.ROOT));
+                if (!KitCooldown.ready(last, kit.cooldownSeconds(), now)) continue;
+                if (!busy.add(uuid)) continue;
+                deliver(player, kit, false, where);
+            }
+        });
+    }
+
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
         if (!config.kitsEnabled() || player.hasPlayedBefore()) return;
-        UUID uuid = player.getUniqueId();
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (!player.isOnline()) return;
-            // Claim history first: a wiped player file must not hand a "once" starter kit out a second time.
-            // If the history cannot be read, a brand-new player still gets the starter kit.
-            Tasks.db(plugin, db, () -> store.claims(uuid), claims -> {
-                if (!player.isOnline() || !config.kitsEnabled()) return;
-                long now = Instant.now().getEpochSecond();
-                for (KitManager.Kit kit : kits.all()) {
-                    if (!kit.giveOnFirstJoin() || !rankAllows(player, kit)) continue;
-                    Long last = claims == null ? null : claims.get(kit.id().toLowerCase(Locale.ROOT));
-                    if (!KitCooldown.ready(last, kit.cooldownSeconds(), now)) continue;
-                    if (!busy.add(uuid)) continue;
-                    deliver(player, kit, false);
-                }
-            });
-        }, 40L);
+        player.getPersistentDataContainer().set(fresh, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> arrived(player), 40L);
     }
 
     @EventHandler

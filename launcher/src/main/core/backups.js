@@ -9,7 +9,7 @@ const { run, TAR } = require('./run');
 const ID = /^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}(-\d+)?$/;
 const KEEP_AUTOMATIC = 5;
 /** Paper downloads or writes these again by itself. */
-const SKIP = new Set(['libraries', 'versions', 'cache', 'logs', 'crash-reports', 'debug']);
+const SKIP = new Set(['libraries', 'versions', 'cache', 'logs', 'crash-reports', 'debug', 'old-worlds']);
 const DATABASE = path.join('plugins', 'Cubora', 'cubora.db');
 /** What the database is called in a backup that was made while the server was on. */
 const LIVE_COPY = 'cubora-live-copy.db';
