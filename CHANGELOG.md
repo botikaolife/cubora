@@ -15,6 +15,7 @@
 - Launcher: a new server starts as **plain Minecraft** instead of a server style. In the setup you add groups of features, or single ones. The same groups are on the Features page.
 
 ### Added
+- Launcher: the Discord page now walks you through the bot step by step, sends a test message and asks whether it arrived, and changes the bot's name, profile picture and banner.
 - A linked player's Discord rank shows in Minecraft: its name and colour above the head, in the TAB list and in chat (`ranksync.name-tags`).
 - Linked OPs get a real Administrator role on Discord and lose it with their OP (`ranksync.op-admin`, only while `online-mode` is on).
 - A drawn welcome picture with the member's avatar and name, in several styles or on your own background (`/welcome action:picture`).
@@ -38,6 +39,9 @@
 - Launcher: a **Worlds** page with buttons for time, weather and rules such as "always day", for each world, and which features work there. Worlds can be added, renamed and taken off.
 - The profile `vanilla` (`/profiles`) switches every extra off.
 - Launcher: the **Players** page shows faces, and a "may join" switch for everyone the server knows.
+
+- **Fun worlds**, with the new module `twists`: `/worlds create fun` makes a survival world with a funny twist, chosen by you or drawn by chance. There are 13, such as players ten times smaller or bigger, random drops, full stacks, a floor of lava, one shared health bar and exploding mobs. `/twist` changes it, and any world can have one, also on the launcher's Worlds page. See [docs/TWISTS.md](docs/TWISTS.md).
+- **Manhunt**, with the new module `manhunt`: `/worlds create manhunt`, then `/manhunt`. Runners are chosen or drawn, hunters get a compass that points at them, and every round has a new map.
 
 ### Fixed
 - **The Discord bot was online but did nothing after a restart.** This happened in 1.0.0-beta.1 when the Discord server had a voice channel the bot may not see.

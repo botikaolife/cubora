@@ -35,9 +35,9 @@ class MinecraftSetupTest {
     }
 
     /** Minecraft modules in the catalog, and how many of them ship switched on. */
-    private static final int MC_MODULES = 71;
+    private static final int MC_MODULES = 73;
     /** Which worlds there are is no question of a preset, so none switches the worlds module on. */
-    private static final int WORLDS = 1;
+    private static final int WORLDS = 3;
     private static final int ON_BY_DEFAULT = 20;
     /** The MAJOR-IV modes; no setup preset turns them on, a profile does. */
     private static final int MODES = 8;
@@ -317,7 +317,7 @@ class MinecraftSetupTest {
                 "adminutils", "social", "mail", "chat", "chatfilter", "visuals", "staff", "reports", "appeals", "claims", "blocklog",
                 "rewards", "banknotes", "shop", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks",
                 "worldrules", "hearts", "hardcore", "plots", "islands", "mines", "factions", "roleplay", "friends", "parties", "clans", "arenas", "gameevents", "bundles", "menus", "automation", "customcommands", "health", "backups", "security", "joinguard", "privacy",
-                "vault", "placeholders", "luckperms", "bedrock", "worldedit", "regions", "api", "language", "datamove", "groups", "chestshops", "worlds", "hub"), setup.moduleIdList());
+                "vault", "placeholders", "luckperms", "bedrock", "worldedit", "regions", "api", "language", "datamove", "groups", "chestshops", "worlds", "hub", "twists", "manhunt"), setup.moduleIdList());
     }
 
     @Test

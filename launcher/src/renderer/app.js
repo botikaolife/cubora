@@ -16,7 +16,7 @@ const PAGES = {
   features: { draw: featuresPage, name: 'Features' },
   plugins: { draw: pluginsPage, name: 'Plugins', open: readPlugins },
   console: { draw: consolePage, name: 'Console' },
-  discord: { draw: discordPage, name: 'Discord bot' },
+  discord: { draw: discordPage, name: 'Discord bot', open: readDiscord },
   join: { draw: joinPage, name: 'How friends join' },
   backups: { draw: backupsPage, name: 'Backups' },
   settings: { draw: settingsPage, name: 'Server settings' },

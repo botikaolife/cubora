@@ -72,7 +72,7 @@ public final class BuiltInProfiles {
             Map<String, String> values = new LinkedHashMap<>();
             for (ModuleDefinition m : registry.modules()) {
                 if (ConnectModules.IDS.contains(m.id()) && on.containsAll(registry.requirements(m.id()))) continue;
-                if (m.id().equals("worlds")) continue; // which worlds there are is no question of style
+                if (List.of("worlds", "twists", "manhunt").contains(m.id())) continue; // which worlds there are is no question of style
                 if (m.side() == ModuleSide.MINECRAFT) values.put(m.enabledKey(), Boolean.toString(on.contains(m.id())));
             }
             for (String key : new TreeSet<>(p.values().keySet())) {

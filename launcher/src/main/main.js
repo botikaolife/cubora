@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const network = require('./core/net');
+const discord = require('./core/discord');
 const hosts = require('./core/hosts');
 const { theme } = require('./core/themes');
 const { Launcher } = require('./core/launcher');
@@ -76,6 +77,11 @@ const forServer = {
   connectBot: (server, token) => server.connectBot(token),
   checkBot: (server) => server.checkBot(),
   forgetBot: (server) => server.forgetBot(),
+  botServers: (server) => server.botServers(),
+  botChannels: (server, id) => server.botChannels(String(id)),
+  sendBotTest: (server, channel) => server.sendBotTest(String(channel)),
+  botTestArrived: (server) => server.botTestArrived(),
+  saveBotProfile: (server, changes) => server.saveBotProfile(changes),
   backup: (server) => server.backup(),
   restoreBackup: (server, id) => server.restoreBackup(String(id)),
   deleteBackup: (server, id) => server.deleteBackup(String(id)),
@@ -135,6 +141,14 @@ const actions = {
     await launcher.savePlugin(filePath);
     shell.showItemInFolder(filePath);
     return filePath;
+  },
+  async choosePicture() {
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, {
+      title: 'Picture for the bot', properties: ['openFile'], filters: [{ name: 'Pictures', extensions: ['png', 'jpg', 'jpeg', 'gif'] }],
+    });
+    if (canceled) return null;
+    if (fs.statSync(filePaths[0]).size > 8 * 1024 * 1024) throw new UserError('This picture is larger than 8 MB. Choose a smaller one.');
+    return discord.picture(fs.readFileSync(filePaths[0]));
   },
   async openFolder(which) {
     const { store } = launcher.current;

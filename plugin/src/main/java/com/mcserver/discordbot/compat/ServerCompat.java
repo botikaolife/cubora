@@ -52,23 +52,39 @@ public final class ServerCompat {
         player.setBedSpawnLocation(at == null ? null : at.toLocation(), true);
     }
 
-    /** The maximum health attribute, which 1.21.2 renamed from {@code generic.max_health}. */
+    /** The maximum health attribute. */
     public static Attribute maxHealth() {
-        Attribute renamed = Registry.ATTRIBUTE.get(NamespacedKey.minecraft("max_health"));
-        return renamed != null ? renamed : Registry.ATTRIBUTE.get(NamespacedKey.minecraft("generic.max_health"));
+        return attribute("max_health");
+    }
+
+    /**
+     * An attribute by its newest name, such as {@code scale}. Before 1.21.2 the names began with {@code generic.} or
+     * {@code player.}. Null when this version of Minecraft does not have it.
+     */
+    public static Attribute attribute(String name) {
+        for (String prefix : new String[] {"", "generic.", "player."}) {
+            Attribute found = Registry.ATTRIBUTE.get(NamespacedKey.minecraft(prefix + name));
+            if (found != null) return found;
+        }
+        return null;
     }
 
     /** A modifier that adds a flat amount, found again by {@link #removeModifier}. */
-    @SuppressWarnings({"deprecation", "removal"}) // the UUID constructor is the only one before 1.21
     public static AttributeModifier addition(NamespacedKey key, UUID id, double amount) {
+        return modifier(key, id, amount, AttributeModifier.Operation.ADD_NUMBER);
+    }
+
+    /** Like {@link #addition}, with another way of counting. */
+    @SuppressWarnings({"deprecation", "removal"}) // the UUID constructor is the only one before 1.21
+    public static AttributeModifier modifier(NamespacedKey key, UUID id, double amount, AttributeModifier.Operation how) {
         if (KEYED_MODIFIER != null) {
             try {
-                return KEYED_MODIFIER.newInstance(key, amount, AttributeModifier.Operation.ADD_NUMBER);
+                return KEYED_MODIFIER.newInstance(key, amount, how);
             } catch (ReflectiveOperationException e) {
                 throw new IllegalStateException("Could not create an attribute modifier", e);
             }
         }
-        return new AttributeModifier(id, key.getKey(), amount, AttributeModifier.Operation.ADD_NUMBER);
+        return new AttributeModifier(id, key.getKey(), amount, how);
     }
 
     /**

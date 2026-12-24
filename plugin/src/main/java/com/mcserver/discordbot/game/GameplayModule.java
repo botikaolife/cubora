@@ -145,6 +145,7 @@ public final class GameplayModule {
     private IslandsModule islands;
     private MinesModule mines;
     private WorldsModule worlds;
+    private java.util.function.Predicate<Player> hunts = p -> false;
     private com.mcserver.discordbot.game.custom.CustomWiring custom;
     private com.mcserver.discordbot.game.ops.OpsWiring ops;
     /** What other plugins add. Without them it answers with nothing. */
@@ -419,7 +420,7 @@ public final class GameplayModule {
         modules.bind("worldrules", listenerModule("worldrules", worldRules, () -> { }, () -> { }));
         bind("worldrules", "worldrules", worldRules);
         java.util.function.BiPredicate<String, String> moneyOff = (world, moduleId) -> running("worldrules") && worldRules.moneyOff(world, moduleId);
-        commandGate.worldRules((world, moduleId) -> config.moduleOffInWorld(world, moduleId) || moneyOff.test(world, moduleId) || worlds.off(world, moduleId));
+        commandGate.worldRules((world, moduleId) -> config.moduleOffInWorld(world, moduleId) || moneyOff.test(world, moduleId) || !moduleId.equals("twists") && worlds.off(world, moduleId)); // /twist says itself which worlds have one
         jobs.unpaidWorlds(world -> moneyOff.test(world, "jobs"));
 
         // Always on, so nobody stays a spectator, or in creative with items kept aside, when a module is switched off.
@@ -473,6 +474,22 @@ public final class GameplayModule {
         islands.moneyOff(p -> worlds.off(p.getWorld().getName(), "economy"));
         trades.apart(worlds::apart);
         warpCommands.worldSpawns(worlds::spawnFor, worlds::setSpawn);
+
+        com.mcserver.discordbot.game.twist.TwistsModule twists = new com.mcserver.discordbot.game.twist.TwistsModule(plugin, settings, worlds,
+                (listener, deaf) -> WorldGate.register(plugin, listener, "twists", (world, module) -> deaf.test(world)));
+        // Its own listener looks after everyone, wherever they go; only the twists themselves are kept to their world.
+        modules.bind("twists", new ModuleLifecycle() {
+            @Override public void enable() {
+                plugin.getServer().getPluginManager().registerEvents(twists, plugin);
+                twists.start();
+            }
+
+            @Override public void disable() {
+                HandlerList.unregisterAll(twists);
+                twists.stop();
+            }
+        });
+        bind("twist", "twists", twists);
 
         mines = new MinesModule(plugin, db, config, settings, new MineStore(db, economyStore), teleports, directory, audit, outside);
         modules.bind("mines", listenerModule("mines", mines, mines::start, mines::stop));
@@ -532,6 +549,7 @@ public final class GameplayModule {
                 new com.mcserver.discordbot.game.arena.ArenaStore(db), matchKeeper, playRewards, progression, audit, p -> {
             if (keeper.busy(p)) return "Leave the creative world first.";
             if (worldKeeper.pending(p)) return "Your items are on their way. Try again in a moment.";
+            if (hunts.test(p)) return "Not during a Manhunt. /manhunt leave takes you out.";
             if (elimination.isOut(p)) return "You are out of the game at the moment.";
             if (running("hearts") && hearts.fighting(p)) return "Finish your fight first.";
             if (running("moderation") && modService.isFrozen(p.getUniqueId())) return "You are frozen by staff.";
@@ -539,12 +557,25 @@ public final class GameplayModule {
             if (running("staff") && staff.isVanished(p.getUniqueId())) return "You are vanished. Use /vanish first.";
             return null;
         }, outside);
+        com.mcserver.discordbot.game.hunt.ManhuntModule manhunt = new com.mcserver.discordbot.game.hunt.ManhuntModule(plugin, settings, worlds, audit, p -> {
+            if (keeper.busy(p)) return "Leave the creative world first.";
+            if (matchKeeper.busy(p)) return "Not during a match. /arena leave takes you out.";
+            if (worldKeeper.pending(p)) return "Your items are on their way. Try again in a moment.";
+            if (running("hearts") && hearts.fighting(p)) return "Finish your fight first.";
+            if (running("moderation") && modService.isFrozen(p.getUniqueId())) return "You are frozen by staff.";
+            if (running("trade") && trades.isTrading(p.getUniqueId())) return "Finish your trade first.";
+            return null;
+        });
+        modules.bind("manhunt", listenerModule("manhunt", manhunt, manhunt::start, manhunt::stop));
+        bind("manhunt", "manhunt", manhunt);
+        hunts = manhunt::hunting;
         hearts.exempt(matchKeeper::busy);
         arenas.parties(u -> running("parties") ? parties.of(u) : null);
         modules.bind("arenas", listenerModule("arenas", arenas.listeners(), arenas::start, arenas::stop));
         for (String name : List.of("arena", "duel")) bind(name, "arenas", arenas);
         java.util.function.Function<Player, String> stays = p -> {
             if (keeper.busy(p)) return "Leave the creative world first.";
+            if (hunts.test(p)) return "Not during a Manhunt. /manhunt leave takes you out.";
             if (elimination.isOut(p) && !worlds.several()) return "You are out of the game at the moment.";
             if (running("hearts") && hearts.fighting(p)) return "Finish your fight first.";
             if (running("moderation") && modService.isFrozen(p.getUniqueId())) return "You are frozen by staff.";
