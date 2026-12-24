@@ -207,7 +207,7 @@ class GameServer extends EventEmitter {
       waitingWorlds: data.pendingWorlds,
       worlds: data.worlds,
       kit: this.kit || null,
-      sounds: { list: sounds.list, takes: sounds.takes(this.store.serverDir), waiting: this.soundsWait() },
+      sounds: { list: sounds.list, voiced: sounds.VOICED, takes: sounds.takes(this.store.serverDir), waiting: this.soundsWait() },
       discordSettings: this.discordSettings || null,
       ...this.people(),
       rules: this.rules,
@@ -392,9 +392,9 @@ class GameServer extends EventEmitter {
   }
 
   /** Makes a world now, or at the next start when the server is off. The first one brings the lobby. */
-  async createWorld(kind, name) {
+  async createWorld(kind, name, twists) {
     this.needInstalled();
-    const wanted = worlds.check({ kind, name });
+    const wanted = worlds.check({ kind, name, twists });
     const taken = [...worlds.RESERVED, ...this.store.data.pendingWorlds.map((one) => one.id), ...(this.store.data.worlds?.list || []).map((one) => one.id)];
     if (taken.includes(wanted.id)) throw new UserError('There is already a world with this name. Choose another one.');
     if (this.server.state === 'stopped') {
@@ -416,9 +416,13 @@ class GameServer extends EventEmitter {
     await this.server.ask(['settings set worlds.enabled on'], () => false, { firstMs: 1500 });
   }
 
-  makeWorld({ kind, id, name }) {
+  async makeWorld({ kind, id, name, twists }) {
     // A new world can take a minute on a slow computer.
-    return this.askWorlds(`worlds create ${kind} ${id} ${name}`, 180_000);
+    const text = await this.askWorlds(`worlds create ${kind} ${id} ${name}`, 180_000);
+    // Checked again, because it may have waited in a file since it was chosen.
+    const picked = worlds.check({ kind, name, twists: String(twists || '').split(',') }).twists;
+    if (picked) await this.askWorlds(`worlds set ${id} twist ${picked}`);
+    return text;
   }
 
   dropWaitingWorld(id) {
@@ -1226,11 +1230,11 @@ class GameServer extends EventEmitter {
   }
 
   /** Keeps a recording. The first one also switches the feature on. */
-  async keepSound(id, samples) {
+  async keepSound(id, samples, voice) {
     this.needInstalled();
     const { name } = sounds.find(id);
     if (this.store.data.features && !this.soundsModule()) throw new UserError('The Cubora of this server is too old for own sounds. Update it on the Updates page and start the server once.');
-    await sounds.add(this.store.serverDir, id, samples);
+    await sounds.add(this.store.serverDir, id, samples, voice);
     this.turns.touch();
     if (!this.store.data.features) this.store.set({ pendingSettings: { ...this.store.data.pendingSettings, 'sounds.enabled': 'on' } });
     else if (this.soundsModule().status === 'off') {

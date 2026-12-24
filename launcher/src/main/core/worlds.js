@@ -26,6 +26,25 @@ const KINDS = [
   { id: 'survival', name: 'Second survival', text: 'Another normal world, for a fresh start or another group.', many: true },
 ];
 
+/** The funny twists a world can have, several at once. The same list is in the plugin (Twists.java). */
+const TWISTS = [
+  { id: 'tiny', name: 'Tiny players', text: 'Ten times smaller, but you move and jump as usual.' },
+  { id: 'tiny-real', name: 'Tiny with tiny legs', text: 'Ten times smaller and slow: a single block is a wall.' },
+  { id: 'giant', name: 'Giant players', text: 'Ten times bigger.' },
+  { id: 'random-drops', name: 'Random drops', text: 'Every block drops something else.' },
+  { id: 'stack-drops', name: 'Full stacks', text: 'Every block drops a whole stack.' },
+  { id: 'lava-floor', name: 'The floor is lava', text: 'Do not stand still on the ground.' },
+  { id: 'one-block', name: 'One safe block', text: 'Only one kind of block is safe to stand on.' },
+  { id: 'random-effect', name: 'Effect of the minute', text: 'Another potion effect every minute.' },
+  { id: 'shared-health', name: 'One health bar', text: 'Everyone shares the same hearts.' },
+  { id: 'gravity', name: 'Rising gravity', text: 'You get heavier every minute.' },
+  { id: 'exploding-mobs', name: 'Exploding mobs', text: 'What you kill explodes.' },
+  { id: 'surprise-mobs', name: 'Surprise in the block', text: 'Some blocks have a creature inside.' },
+  { id: 'swap', name: 'Swapped places', text: 'Players swap places every few minutes.' },
+  { id: 'mixed-mobs', name: 'Big and small mobs', text: 'Tiny cows and giant chickens.' },
+  { id: 'our-sounds', name: 'Our own sounds', text: 'The sounds you recorded, and each friend’s own ouch.' },
+];
+
 /** The first world of a server has the id "survival", and the lobby its own. */
 const RESERVED = ['survival', 'lobby'];
 
@@ -59,10 +78,14 @@ const cleanName = (name) => {
 
 const toId = (name) => name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24);
 
-function check({ kind, name }) {
+/** "tiny,lava-floor" from the ticked boxes, or '' for none ticked: the fun world then draws them by chance. */
+const twistList = (wanted) => [...new Set(Array.isArray(wanted) ? wanted : [])].filter((id) => TWISTS.some((one) => one.id === id)).join(',');
+
+function check({ kind, name, twists }) {
   if (!/^[a-z][a-z0-9_-]{0,23}$/.test(kind)) throw new UserError('Unknown kind of world.');
   const text = cleanName(name);
-  return { kind, name: text, id: toId(text) || kind };
+  const picked = twistList(twists);
+  return { kind, name: text, id: toId(text) || kind, ...(picked && { twists: picked }) };
 }
 
 /** The worlds of the setup: known kinds, each name once, nothing that can not be together. */
@@ -89,11 +112,13 @@ function change(known, id, key, value) {
   if (feature?.locked) throw new UserError('This does not fit this kind of world.');
   const wanted = typeof value === 'boolean' ? (value ? 'on' : 'off') : String(value);
   const allowed = rule?.type === 'choice' ? rule.options : ['on', 'off'];
-  if (!allowed.includes(wanted)) throw new UserError(`Choose one of: ${allowed.join(', ')}.`);
+  // Several twists at once come as a list with commas.
+  const several = key === 'twist' && wanted.split(',').every((each) => allowed.includes(each) && each !== 'off' && each !== 'random');
+  if (!several && !allowed.includes(wanted)) throw new UserError(`Choose one of: ${allowed.join(', ')}.`);
   return { command: `worlds set ${one.id} ${key} ${wanted}`, text: 'Saved.' };
 }
 
 /** A Minecraft command for this world instead of the main one. */
 const inside = (one, command) => `execute in ${one.key} run ${command}`;
 
-module.exports = { KINDS, RESERVED, answer, change, check, checkAll, cleanName, find, inside, isAnswer, isListLine, parse };
+module.exports = { KINDS, RESERVED, TWISTS, answer, change, check, checkAll, cleanName, find, inside, isAnswer, isListLine, parse };

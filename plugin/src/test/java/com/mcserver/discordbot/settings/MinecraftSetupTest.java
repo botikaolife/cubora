@@ -35,11 +35,11 @@ class MinecraftSetupTest {
     }
 
     /** Minecraft modules in the catalog, and how many of them ship switched on. */
-    private static final int MC_MODULES = 75;
+    private static final int MC_MODULES = 76;
     /** Which worlds there are is no question of a preset, so none switches the worlds module on. */
     private static final int WORLDS = 3;
-    /** Pranks and own sounds are for those who ask for them: no preset switches them on. */
-    private static final int PRANKS = 2;
+    /** Pranks, hide among the sheep and own sounds are for those who ask for them: no preset switches them on. */
+    private static final int PRANKS = 3;
     private static final int ON_BY_DEFAULT = 20;
     /** The MAJOR-IV modes; no setup preset turns them on, a profile does. */
     private static final int MODES = 8;
@@ -319,7 +319,7 @@ class MinecraftSetupTest {
                 "adminutils", "social", "mail", "chat", "chatfilter", "visuals", "staff", "reports", "appeals", "claims", "blocklog",
                 "rewards", "banknotes", "shop", "bounties", "bank", "auction", "jobs", "quests", "achievements", "seasons", "crates", "backpacks",
                 "worldrules", "hearts", "hardcore", "plots", "islands", "mines", "factions", "roleplay", "friends", "parties", "clans", "arenas", "gameevents", "bundles", "menus", "automation", "customcommands", "health", "backups", "security", "joinguard", "privacy",
-                "vault", "placeholders", "luckperms", "bedrock", "worldedit", "regions", "api", "language", "datamove", "groups", "chestshops", "worlds", "hub", "twists", "manhunt", "troll", "sounds"), setup.moduleIdList());
+                "vault", "placeholders", "luckperms", "bedrock", "worldedit", "regions", "api", "language", "datamove", "groups", "chestshops", "worlds", "hub", "twists", "manhunt", "sheep", "troll", "sounds"), setup.moduleIdList());
     }
 
     @Test

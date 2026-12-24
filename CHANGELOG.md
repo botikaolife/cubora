@@ -11,6 +11,11 @@
 - **Everything is called Cubora now:** the downloads, the installed app and its folder, `cubora.jar`, `plugins/Cubora`, the `/cubora` command, `cubora.…` permissions, `%cubora_…%` placeholders and the plugin API.
 
 ### Added
+- **Several twists in one world:** tick as many as you like, in the game (`/twist`) or on the launcher's Worlds page, also while making a fun world.
+- **Two kinds of tiny:** only smaller (walks up a block as usual), or with tiny legs.
+- **Our own sounds is a twist now:** recorded sounds can be kept to one world, and each friend can have their own ouch, death cry, munching and level cheer. The launcher's Sounds page is opened from the Worlds page.
+- **Hide among the sheep** (`/sheep`): look like a sheep in a flock while a seeker looks for you.
+- **A fuller troll menu:** choose sounds and songs, more sounds, and the player's things vanish for 5 seconds and come back.
 - Prepared a version for the Microsoft Store, for computers where Windows' Smart App Control does not let the unsigned installer run. It is not in the Store yet.
 - [Privacy](docs/PRIVACY.md): what the app keeps, and who it talks to.
 
