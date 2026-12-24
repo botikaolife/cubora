@@ -11,6 +11,8 @@ const oldName = require('./core/old-name');
 const { theme } = require('./core/themes');
 const setups = require('./core/setups');
 const sounds = require('./core/sounds');
+const selfUpdate = require('./core/self-update');
+const places = require('./core/places');
 const { Launcher } = require('./core/launcher');
 const { Widget } = require('./widget-window');
 const { UserError } = network;
@@ -41,6 +43,7 @@ const LINKS = {
 };
 
 let window = null;
+let updating = false;
 let launcher = null;
 let blocker = null;
 let desktopWidget = null;
@@ -111,7 +114,7 @@ const forServer = {
   botProfile: (server) => server.botProfile(),
   readKit: (server) => server.readKit(),
   changeKit: (server, change, value, amount) => server.changeKit(String(change), value, amount),
-  createWorld: (server, kind, name, twists) => server.createWorld(String(kind), String(name), Array.isArray(twists) ? twists.map(String) : []),
+  createWorld: (server, kind, name, twists, features) => server.createWorld(String(kind), String(name), Array.isArray(twists) ? twists.map(String) : [], Array.isArray(features) ? features.map(String) : []),
   dropWaitingWorld: (server, id) => server.dropWaitingWorld(String(id)),
   setInWorld: (server, id, key, value) => server.setInWorld(String(id), String(key), value),
   copySetup: (server) => clipboard.writeText(setups.toCode(server.setup())),
@@ -185,6 +188,27 @@ const actions = {
   cancelPlayit: () => launcher.friends.cancelClaim(),
   leavePlayit: () => launcher.friends.leave(),
   install: (options) => launcher.install(options),
+
+  /** Fetches the newer launcher, then closes this one so that the new one can take its place and open again. */
+  async updateLauncher() {
+    if (!launcher.canUpdate) throw new UserError('This copy can not update itself. Download the newest one from the releases page.');
+    if (updating) return;
+    const stopFirst = () => {
+      if (launcher.running().length || launcher.busy()) throw new UserError('Stop your servers first. The launcher closes to update.');
+    };
+    stopFirst();
+    updating = true;
+    try {
+      const { autoUpdater } = require('electron-updater');
+      await selfUpdate.install(autoUpdater, (done, total) => send('progress', { step: 'launcher', done, total }));
+      stopFirst(); // one may have been started during the download
+      quitting = true;
+      await launcher.close();
+      autoUpdater.quitAndInstall(true, true);
+    } finally {
+      updating = false;
+    }
+  },
   cancel: () => launcher.cancelInstall(),
   widget: () => desktopWidget.info(),
   setWidget: (changes) => desktopWidget.change(changes || {}),
@@ -223,6 +247,15 @@ const actions = {
   async chooseSharedFolder() {
     const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'The folder you share with your friends', properties: ['openDirectory', 'createDirectory'] });
     return canceled ? null : filePaths[0];
+  },
+  syncedFolders: () => places.synced({ home: app.getPath('home'), env: process.env, platform: process.platform }),
+  /** A folder of its own for this server inside Google Drive and the like, so that nobody has to make one. */
+  shareInSynced(name, me) {
+    const found = places.synced({ home: app.getPath('home'), env: process.env, platform: process.platform }).find((one) => one.app === name);
+    if (!found) throw new UserError(`${String(name)} was not found on this computer.`);
+    const folder = path.join(found.folder, `Cubora ${fileName(launcher.current.store.data.name || 'server')}`);
+    fs.mkdirSync(folder, { recursive: true });
+    return launcher.current.share({ kind: 'folder', folder }, String(me || ''));
   },
   inspectShared: (folder) => launcher.inspectShared({ kind: 'folder', folder: String(folder) }),
   joinOnGoogle: (code) => launcher.joinOnGoogle(code ? String(code) : null),
@@ -406,6 +439,7 @@ if (!app.requestSingleInstanceLock()) {
     launcher = new Launcher({
       dataDir: app.getPath('userData'), version: app.getVersion(), bundledPlugin: path.join(resources, 'cubora.jar'), protect, reveal,
       openPage: (url) => shell.openExternal(url), googleClient: googleClient(resources),
+      canUpdate: selfUpdate.possible({ packaged: app.isPackaged, platform: process.platform, env: process.env, windowsStore: process.windowsStore === true, resources }),
     });
     connect();
     createWindow();

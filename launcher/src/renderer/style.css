@@ -135,8 +135,16 @@ span.head-icon { display: grid; place-items: center; background: var(--raised); 
 nav button.group { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-top: 8px; }
 nav button.group span:first-child::after { content: ""; display: inline-block; margin-left: 8px; border: 4px solid transparent; border-left-color: var(--muted); transform-origin: 25% 50%; }
 nav button.group[aria-expanded=true] span:first-child::after { rotate: 90deg; }
-.plain.load li { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr auto; align-items: center; column-gap: 14px; }
-.plain.load li > .help { grid-column: 1 / -1; }
+table.load { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 13.5px; }
+table.load th { text-align: left; font-weight: 600; color: var(--muted); }
+table.load th, table.load td { padding: 4px 10px 4px 0; }
+table.load tbody tr { border-top: 1px solid var(--edge); }
+table.load .share { display: flex; align-items: center; gap: 8px; width: 160px; }
+table.load .share .bar { flex: 1; margin: 0; }
+.stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.home .columns { align-items: start; }
+.todo { border-left: 4px solid var(--amber); }
+.todo .line { gap: 14px; }
 /* An odd one out takes the whole row. */
 .home .columns > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 #addresses .line > span { color: var(--muted); }
@@ -164,10 +172,17 @@ meter, progress { width: 100%; max-width: 360px; accent-color: var(--grass); }
 /* lists of switches, tabs */
 .panel.lines > .line { padding: 9px 0; margin: 0; }
 .panel.lines > .line + .line { border-top: 1px solid var(--edge); }
-.tabs { gap: 6px; }
-.tabs button { padding: 5px 12px; background: none; }
-.tabs button[aria-selected=true] { background: var(--raised); border-color: var(--grass); font-weight: 600; }
+.tabs { gap: 4px; padding: 5px; background: var(--panel); border: 1px solid var(--edge-strong); border-radius: 10px; }
+.tabs button { padding: 8px 16px; background: none; border-color: transparent; font-weight: 600; }
+.tabs button[aria-selected=true] { background: var(--grass); border-color: var(--grass); color: var(--primary-text); }
+.tabs button[aria-selected=true]:hover:not(:disabled) { background: var(--primary-hover); }
 .tabs .count { margin-left: 7px; color: var(--muted); font-size: 12.5px; font-weight: 400; }
+.tabs [aria-selected=true] .count { color: inherit; }
+.tabs.parts { border-color: var(--edge); }
+.tabs.parts button { padding: 5px 12px; }
+.tabs.parts button[aria-selected=true] { background: var(--raised); border-color: var(--grass); color: var(--text); }
+.extras { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px 14px; margin-top: 8px; }
+.extra { display: flex; align-items: center; gap: 9px; cursor: pointer; }
 
 /* features */
 .tools input { flex: 1; }

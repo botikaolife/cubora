@@ -20,6 +20,9 @@
 - The bot answers when someone asks for the IP or the version. It can be switched off per Discord server.
 - First messages in the support and staff channels.
 - Launcher: **phones and Windows (Bedrock edition) can join.** One switch under How friends join installs Geyser and Floodgate. On the same Wi-Fi that is all; from elsewhere you copy your settings from playit.gg once. Consoles can not type a server address and are not covered yet.
+- Launcher: **updates without the full download.** On Windows and Linux the launcher can update itself and fetch only what changed. This works from the version after the one that brings it.
+- Launcher: the home page lists what is worth doing now, **Add a world** asks what should be in it (for example survival with Lifesteal hearts), and the Plugins page starts with adding your own.
+- Launcher: each world's settings are split into tabs, "Take off the server" is now **Close this world**, tabs stand out more, and the Developer page is always there.
 - Launcher: **let a friend run your server with just their email address.** They sign in with Google, choose the server, and press Start; the newest world travels by itself. It appears once the project is registered at Google.
 
 ### Changed

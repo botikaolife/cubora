@@ -12,7 +12,7 @@ const PAGES = {
   friend: { draw: friendPage },
   setup: { draw: setupPage },
   hosting: { draw: hostingPage },
-  home: { draw: homePage, name: 'Home', open: () => { readStats(); readShared(); readWidget(); } },
+  home: { draw: homePage, name: 'Home', open: () => { readStats(); readShared(); readWidget(); lookForUpdates(); } },
   worlds: { draw: worldsPage, name: 'Worlds', group: 'game', open: readWorlds },
   features: { draw: featuresPage, name: 'Features', group: 'game', open: readSettings },
   plugins: { draw: pluginsPage, name: 'Plugins', group: 'game', open: readPlugins },
@@ -21,12 +21,12 @@ const PAGES = {
   sounds: { draw: soundsPage, name: 'Sounds', under: 'worlds' },
   players: { draw: playersPage, name: 'Players', group: 'friends' },
   join: { draw: joinPage, name: 'How friends join', group: 'friends' },
-  share: { draw: sharePage, name: 'Share', group: 'friends', open: () => { readShared(); readPeople(); } },
+  share: { draw: sharePage, name: 'Share', group: 'friends', open: () => { readShared(); readPeople(); readSyncedFolders(); } },
   discord: { draw: discordPage, name: 'Discord bot', group: 'friends', open: openDiscordPage },
   console: { draw: consolePage, name: 'Console', group: 'server' },
   backups: { draw: backupsPage, name: 'Backups', group: 'server' },
   settings: { draw: settingsPage, name: 'Server settings', group: 'server', open: () => !app.state.updates && !app.state.busy && act(null, () => call('checkUpdates')) },
-  developer: { draw: developerPage, name: 'Developer', group: 'server', open: readDeveloper, shown: () => app.state.app.developer },
+  developer: { draw: developerPage, name: 'Developer', group: 'server', open: readDeveloper },
   // Also there without an open server.
   launcher: { draw: launcherPage, name: 'Launcher', anywhere: true },
 };
@@ -44,7 +44,7 @@ function foldMenu(group) {
   $(`nav-group-${group}`).focus();
 }
 
-const STEP_NAMES = { copy: 'Copying your server', java: 'Downloading Java', paper: 'Downloading Paper', addon: 'Downloading', plugin: 'Installing Cubora', backup: 'Making a backup', pack: 'Packing the server', unpack: 'Unpacking the server', send: 'Sharing the world', fetch: 'Fetching the newest world' };
+const STEP_NAMES = { copy: 'Copying your server', java: 'Downloading Java', paper: 'Downloading Paper', addon: 'Downloading', plugin: 'Installing Cubora', backup: 'Making a backup', pack: 'Packing the server', unpack: 'Unpacking the server', send: 'Sharing the world', fetch: 'Fetching the newest world', launcher: 'Downloading the new launcher' };
 const JOB_NAMES = { install: 'Installing', start: 'Starting', backup: 'Making a backup', restore: 'Restoring the backup', update: 'Updating', world: 'Making a world', plugin: 'Adding the plugin', resourcepack: 'Checking the resource pack', receive: 'Unpacking the server', pack: 'Packing the server', share: 'Sharing the world' };
 
 /** Where someone without an open server belongs. */
@@ -76,7 +76,7 @@ function drawNav() {
   const item = ([id, page]) => h('button', {
     id: `nav-${id}`, 'aria-current': id === here ? 'page' : undefined, onclick: () => go(id),
   }, page.name, id === 'players' && count());
-  const listed = Object.entries(PAGES).filter(([, page]) => page.name && !page.under && (page.shown?.() ?? true));
+  const listed = Object.entries(PAGES).filter(([, page]) => page.name && !page.under);
   const part = ([group, title]) => {
     // The part with the page that shows is always open.
     const open = unfolded.has(group) || PAGES[here].group === group;
@@ -96,7 +96,7 @@ function drawNav() {
 }
 
 function drawWork() {
-  const busy = app.state.installing ? 'install' : app.state.receiving ? 'receive' : app.state.busy;
+  const busy = app.updatingLauncher ? 'update' : app.state.installing ? 'install' : app.state.receiving ? 'receive' : app.state.busy;
   const box = $('work');
   box.hidden = !busy;
   if (!busy) return;
@@ -113,7 +113,7 @@ function render(fresh = false) {
   if (!app.state) return;
   document.documentElement.dataset.theme = app.state.app.theme;
   const current = PAGES[app.page];
-  if ((current.name && !current.anywhere && !app.state.open) || (current.shown && !current.shown())) app.page = startPage();
+  if (current.name && !current.anywhere && !app.state.open) app.page = startPage();
   drawNav();
   drawWork();
   const page = $('page');

@@ -46,6 +46,15 @@ const TWISTS = [
   { id: 'our-sounds', name: 'Our own sounds', text: 'The sounds you recorded, and each friend’s own ouch.' },
 ];
 
+/** What can be asked for right when a world is made, and the kinds where it does not fit or is there already. */
+const FREE_ITEMS = ['creative', 'plots', 'fun', 'manhunt'];
+const EXTRAS = [
+  { id: 'hearts', not: ['lifesteal', 'hardcore', ...FREE_ITEMS] },
+  { id: 'hardcore', not: ['lifesteal', 'hardcore', ...FREE_ITEMS] },
+  ...['homes', 'warps', 'tpa', 'rtp', 'claims', 'economy', 'trade', 'jobs', 'kits', 'rewards', 'quests', 'achievements'].map((id) => ({ id, not: [] })),
+  ...['shop', 'auction', 'crates'].map((id) => ({ id, not: FREE_ITEMS })),
+];
+
 /** The first world of a server has the id "survival", and the lobby its own. */
 const RESERVED = ['survival', 'lobby'];
 
@@ -82,11 +91,13 @@ const toId = (name) => name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/
 /** "tiny,lava-floor" from the ticked boxes, or '' for none ticked: the fun world then draws them by chance. */
 const twistList = (wanted) => [...new Set(Array.isArray(wanted) ? wanted : [])].filter((id) => TWISTS.some((one) => one.id === id)).join(',');
 
-function check({ kind, name, twists }) {
+function check({ kind, name, twists, features }) {
   if (!/^[a-z][a-z0-9_-]{0,23}$/.test(kind)) throw new UserError('Unknown kind of world.');
   const text = cleanName(name);
   const picked = twistList(twists);
-  return { kind, name: text, id: toId(text) || kind, ...(picked && { twists: picked }) };
+  let extras = EXTRAS.filter((one) => !one.not.includes(kind) && Array.isArray(features) && features.includes(one.id)).map((one) => one.id);
+  if (extras.includes('hearts')) extras = extras.filter((id) => id !== 'hardcore');
+  return { kind, name: text, id: toId(text) || kind, ...(picked && { twists: picked }), ...(extras.length && { features: extras }) };
 }
 
 /** The worlds of the setup: known kinds, each name once. */
@@ -128,4 +139,4 @@ function buildName(file) {
 /** A Minecraft command for this world instead of the main one. */
 const inside = (one, command) => `execute in ${one.key} run ${command}`;
 
-module.exports = { KINDS, RESERVED, TWISTS, answer, buildName, change, check, checkAll, cleanName, find, inside, isAnswer, isListLine, parse };
+module.exports = { EXTRAS, KINDS, RESERVED, TWISTS, answer, buildName, change, check, checkAll, cleanName, find, inside, isAnswer, isListLine, parse };
