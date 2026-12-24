@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="launcher/build/icon.png" width="96" alt="">
+<img src="docs/images/banner.jpg" width="100%" alt="Cubora: bring back peak Minecraft. Free and open source, all of it.">
 
 # Cubora - Launch your Minecraft server within minutes
 
@@ -103,6 +103,7 @@ The page **How friends join** in the launcher shows how others reach your server
 You don't have to know Java. Translating, testing a Minecraft version and improving a guide all help.
 
 - [Your first contribution](docs/FIRST_CONTRIBUTION.md), step by step
+- [Make your own addon](docs/ADDONS.md), a small plugin that builds on Cubora
 - [First tasks](docs/FIRST_TASKS.md) that are ready to pick
 - [Share an idea](docs/IDEAS.md)
 - [Rules for code](CONTRIBUTING.md)

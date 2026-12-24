@@ -47,6 +47,7 @@ import net.dv8tion.jda.api.interactions.commands.build.SubcommandData;
 import java.awt.Color;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -59,6 +60,7 @@ public class LogsCommand extends ListenerAdapter implements BotCommand, SlashCap
 
     public static final String MODULE = "logs";
     public static final String CHANNEL = "logs.channel-id";
+    public static final String CONSOLE = "logs.console";
     private static final Color RED = new Color(0xe7, 0x4c, 0x3c);
     private static final Color ORANGE = new Color(0xe6, 0x7e, 0x22);
     private static final Color GREEN = new Color(0x2e, 0xcc, 0x71);
@@ -66,9 +68,12 @@ public class LogsCommand extends ListenerAdapter implements BotCommand, SlashCap
     private final GuildConfig config;
     private final GuildModules modules;
     private final DiscordAudit audit;
+    private final Consumer<String> console;
     private final MessageCache cache = new MessageCache(5000);
 
-    public LogsCommand(GuildConfig config, GuildModules modules, DiscordAudit audit) {
+    /** @param console gets every entry as one line, for the console of the Minecraft server */
+    public LogsCommand(GuildConfig config, GuildModules modules, DiscordAudit audit, Consumer<String> console) {
+        this.console = console;
         this.config = config;
         this.modules = modules;
         this.audit = audit;
@@ -128,19 +133,26 @@ public class LogsCommand extends ListenerAdapter implements BotCommand, SlashCap
         String ch = config.id(g, CHANNEL);
         sb.append("Log channel: ").append(ch.isEmpty() ? "not set" : "<#" + ch + ">").append("\n\n");
         for (LogType t : LogType.values()) {
-            sb.append(config.flag(g, t.settingKey(), true) ? "🟢 " : "⚪ ").append(t.key()).append(": ").append(t.description()).append('\n');
+            sb.append(config.flag(g, t.settingKey(), t.on()) ? "🟢 " : "⚪ ").append(t.key()).append(": ").append(t.description()).append('\n');
         }
         Interactions.reply(event, sb.toString());
     }
 
-    private TextChannel target(Guild guild, LogType type) {
-        if (guild == null || !modules.isOn(guild.getId(), MODULE) || !config.flag(guild.getId(), type.settingKey(), true)) return null;
+    private boolean logged(Guild guild, LogType type) {
+        return guild != null && modules.isOn(guild.getId(), MODULE) && config.flag(guild.getId(), type.settingKey(), type.on());
+    }
+
+    private TextChannel target(Guild guild) {
         TextChannel channel = config.channel(guild, CHANNEL);
         return channel != null && channel.canTalk() ? channel : null;
     }
 
     private void post(Guild guild, LogType type, Color color, String title, String text) {
-        TextChannel channel = target(guild, type);
+        if (!logged(guild, type)) return;
+        // What happened in Minecraft is on the console already.
+        boolean fromGame = type == LogType.GAME || type == LogType.COMMANDS || type == LogType.OPERATORS;
+        if (!fromGame && config.flag(guild.getId(), CONSOLE, true)) console.accept(ConsoleLine.of(guild, title, text));
+        TextChannel channel = target(guild);
         if (channel == null) return;
         String body = text.length() > 4000 ? text.substring(0, 4000) : text;
         channel.sendMessageEmbeds(EmbedUtil.base().setColor(color).setTitle(title).setDescription(body).build())
@@ -157,6 +169,7 @@ public class LogsCommand extends ListenerAdapter implements BotCommand, SlashCap
         for (Guild guild : current.getGuilds()) {
             for (String page : GameLines.pages(batch.game())) post(guild, LogType.GAME, GREEN, "In the game", page);
             for (String page : GameLines.pages(batch.commands())) post(guild, LogType.COMMANDS, ORANGE, "Commands", page);
+            for (String page : GameLines.pages(batch.operators())) post(guild, LogType.OPERATORS, RED, "Operators", page);
         }
     }
 
@@ -220,7 +233,7 @@ public class LogsCommand extends ListenerAdapter implements BotCommand, SlashCap
 
     @Override
     public void onMessageReceived(MessageReceivedEvent event) {
-        if (!event.isFromGuild() || event.getAuthor().isBot() || target(event.getGuild(), LogType.MESSAGES) == null) return;
+        if (!event.isFromGuild() || event.getAuthor().isBot() || !logged(event.getGuild(), LogType.MESSAGES)) return;
         cache.put(event.getMessageId(), event.getGuild().getId(), event.getChannel().getId(), event.getAuthor().getId(),
                 event.getMessage().getContentRaw());
     }

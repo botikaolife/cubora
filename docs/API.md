@@ -1,5 +1,7 @@
 # Developer API
 
+New to this? [Make your own addon](ADDONS.md) has the steps and an example to copy.
+
 For plugins that want to ask Cubora something or hear what happens. The classes are in `com.mcserver.discordbot.api` inside `cubora.jar`; everything outside that package can change at any time.
 
 ## Getting started
@@ -10,7 +12,7 @@ Build Cubora once with `cd plugin && mvn -q install`, then add it as a dependenc
 <dependency>
     <groupId>com.mcserver</groupId>
     <artifactId>cubora</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.0-beta.2</version>
     <scope>provided</scope>
 </dependency>
 ```

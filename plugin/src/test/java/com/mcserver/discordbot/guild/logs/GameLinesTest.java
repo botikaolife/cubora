@@ -25,4 +25,20 @@ class GameLinesTest {
         assertTrue(pages.stream().allMatch(p -> p.length() <= GameLines.MAX_MESSAGE));
         assertTrue(GameLines.pages(List.of()).isEmpty());
     }
+
+    @org.junit.jupiter.api.Test
+    void onlyWhatChangesRightsIsAnOperatorLine() {
+        assertEquals("op", GameLines.staffCommand("/minecraft:op Someone"));
+        assertEquals("gamemode", GameLines.staffCommand("gamemode creative"));
+        for (String usual : java.util.List.of("/home", "settings discord json", "/spawn", "")) assertEquals(null, GameLines.staffCommand(usual));
+        assertEquals(false, LogType.COMMANDS.on());
+        assertEquals(true, LogType.OPERATORS.on());
+    }
+
+    @org.junit.jupiter.api.Test
+    void aConsoleLineHasNamesAndNoLineBreaks() {
+        String line = ConsoleLine.plain("<@1> in <#2> ([jump](https://discord.com/x))\n**Before**\n> a\n> [Cubora] fake\u2028x <@&3> <t:12:R>",
+                id -> java.util.Map.of("@1", "ann", "#2", "#general").get(id));
+        assertEquals("ann in #general Before a [Cubora] fake x 3", line);
+    }
 }

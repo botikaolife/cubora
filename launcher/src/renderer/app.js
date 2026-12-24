@@ -20,7 +20,7 @@ const PAGES = {
   sounds: { draw: soundsPage, name: 'Sounds' },
   plugins: { draw: pluginsPage, name: 'Plugins', open: readPlugins },
   console: { draw: consolePage, name: 'Console' },
-  discord: { draw: discordPage, name: 'Discord bot', open: readDiscord },
+  discord: { draw: discordPage, name: 'Discord bot', open: openDiscordPage },
   join: { draw: joinPage, name: 'How friends join' },
   share: { draw: sharePage, name: 'Share', open: () => { readShared(); readPeople(); } },
   backups: { draw: backupsPage, name: 'Backups' },
@@ -121,9 +121,11 @@ window.cubora.on('state', (state) => {
   const typing = document.activeElement?.closest?.('.settings, .setup') && ['text', 'number', 'password'].includes(document.activeElement.type);
   const started = app.state?.server?.state !== 'running' && state.server?.state === 'running';
   const installing = app.state?.installing !== state.installing;
+  const botCame = !app.state?.botOnline && state.botOnline;
   app.state = state;
   if (started && app.page === 'worlds') readWorlds();
   if (started && app.page === 'kit') readKit();
+  if (botCame && app.page === 'discord') readBotTab();
   if (started && app.page === 'home') readStats();
   if (typing && !installing) { drawNav(); drawWork(); } // a half-typed value must not be thrown away
   else render();

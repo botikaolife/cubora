@@ -137,6 +137,14 @@ public class TicketDesk implements Interactions.Handler {
         }, error -> reply.accept("Couldn't create the ticket channel: " + error.getMessage() + " (the bot needs Manage Channels)."));
     }
 
+    /** The buttons of a ticket panel, one for each topic. @param topics as stored under {@link #TOPICS} */
+    public static ActionRow buttons(String topics) {
+        List<String> names = TicketForm.topics(List.of(topics.split("\\|")));
+        List<Button> buttons = new ArrayList<>();
+        for (int i = 0; i < names.size(); i++) buttons.add(Button.primary(Interactions.id(KEY, "panel", i), names.get(i)));
+        return ActionRow.of(buttons);
+    }
+
     /** The modal a panel button opens: the server's questions. */
     Modal form(Guild guild, String topic) {
         List<String> questions = TicketForm.questions(config.list(guild.getId(), FORM));

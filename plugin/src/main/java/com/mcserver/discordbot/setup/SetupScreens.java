@@ -22,6 +22,9 @@ final class SetupScreens {
     static final String PREFIX = "mcsetup:";
     /** The button under the message of a server that was built by itself; it belongs to no session. */
     static final String OPEN = PREFIX + "open";
+    /** The answers to "Do you want me to build your Discord server?"; they belong to no session either. */
+    static final String YES = PREFIX + "yes";
+    static final String NO = PREFIX + "no";
     /** Discord allows this many options in one menu. */
     private static final int MENU_MAX = 25;
 
@@ -41,6 +44,7 @@ final class SetupScreens {
             case USES -> uses(s);
             case LOOK -> look(s);
             case REVIEW -> review(s, draft);
+            case OLD -> old(s);
             case CUSTOMIZE -> customize(s);
         };
     }
@@ -81,14 +85,15 @@ final class SetupScreens {
     }
 
     private Screen look(SetupSession s) {
-        StringBuilder text = new StringBuilder();
-        StringSelectMenu.Builder menu = StringSelectMenu.create(id(s, "look")).setPlaceholder("Pick a theme");
+        StringBuilder text = new StringBuilder("This is how the **general** channel looks in each one. Pick yours from the list.\n\n");
+        StringSelectMenu.Builder menu = StringSelectMenu.create(id(s, "look")).setPlaceholder("Pick one");
         int left = MENU_MAX;
         for (Look look : library.looks()) {
             if (left-- <= 0) break;
-            String line = look.emoji() + " **" + look.name() + "**\n" + look.description() + "\n" + Blueprint.sample(look) + "\n\n";
+            String sample = Blueprint.sample(look);
+            String line = (look.id().equals(s.choices.look()) ? "✅ " : "▫️ ") + "`" + sample + "`\n\n";
             if (text.length() + line.length() <= MessageEmbed.DESCRIPTION_MAX_LENGTH) text.append(line);
-            menu.addOptions(option(look.name(), look.id(), look.description(), s.choices.look()).withEmoji(Emoji.fromUnicode(look.emoji())));
+            menu.addOptions(option(sample, look.id(), look.name(), s.choices.look()));
         }
         for (Theme layout : library.layouts()) {
             if (left-- <= 0) break;
@@ -115,13 +120,16 @@ final class SetupScreens {
         EmbedBuilder embed = base(s).setTitle((look == null ? "📄 " : look.emoji() + " ") + "This is what I'll build")
                 .setDescription("**" + plan.theme().name() + "**" + (look == null ? "" : ", for " + lower(c.audience().label()) + ", " + lower(c.size().label()))
                         + "\n\n" + SetupPlanner.preview(plan, 3500));
-        if (marks) embed.setFooter("➕ new   ✏️ gets a new name   ♻️ stays as it is   •   Nothing is ever deleted");
+        if (marks) embed.setFooter("➕ new   ✏️ gets a new name   ♻️ stays as it is");
         SetupPlanner.Item chat = plan.item(Blueprint.CHAT);
         boolean askChat = look != null && c.uses().contains("bridge") && chat != null && !draft.untouched();
         if (askChat) {
             embed.addField("💬 One chat for Discord and Minecraft", chat.match() == null
                     ? "I'll make a new channel for it. Do you already have one? Pick it below."
                     : "I'll use <#" + chat.match().id() + ">. Is that not your main chat? Pick the right one below.", false);
+        }
+        if (!draft.old().isEmpty()) {
+            embed.addField("🧹 Old channels", "There are things here that are no part of this. I'll show you the list and ask before I delete any.", false);
         }
         if (!draft.ready()) embed.addField("❌ I can't build yet", PreflightView.bullets("•", draft.problems(), PreflightView.FIELD_MAX), false);
         if (!draft.check().warnings().isEmpty()) {
@@ -148,8 +156,26 @@ final class SetupScreens {
         }
         if (s.restyleFound) more.add(Button.secondary(id(s, "restyle"), "Keep my old names"));
         else if (plan.reused() > 0) more.add(Button.secondary(id(s, "restyle"), "Rename my old channels too"));
+        more.add(Button.secondary(id(s, "address"), "Server address"));
         if (!more.isEmpty()) rows.add(ActionRow.of(more));
         return new Screen(embed.build(), rows);
+    }
+
+    // --- the old channels ----------------------------------------------------------------------------
+
+    private Screen old(SetupSession s) {
+        StringBuilder text = new StringBuilder("These are no part of the new server. **Delete** removes them for good, with every message in them.\n\n");
+        for (OldThings.Old one : s.listed) text.append(OldThings.line(one));
+        if (s.oldTotal > s.listed.size()) {
+            text.append("\n").append(s.oldTotal - s.listed.size()).append(" more do not fit here and will stay. Run `/setup` again for the rest.");
+        }
+        EmbedBuilder embed = base(s).setTitle("🧹 What about the old ones?").setDescription(text.toString())
+                .setFooter("Deleting can't be undone. I build the new channels first.");
+        return new Screen(embed.build(), List.of(ActionRow.of(
+                Button.success(id(s, "old.keep"), "Keep them and build"),
+                Button.danger(id(s, "old.delete"), "Delete these " + s.listed.size() + " and build").withDisabled(s.listed.isEmpty()),
+                Button.secondary(id(s, "old.roles"), s.oldRoles ? "Leave out the roles" : "Old roles too"),
+                Button.secondary(id(s, "go.review"), "Back"))));
     }
 
     // --- customize ---------------------------------------------------------------------------------

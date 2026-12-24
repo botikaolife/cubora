@@ -101,6 +101,7 @@ Version 1.0.0-beta.2 had widget wallpapers instead, which took the place of your
 ## Good to know
 
 - The server and the bot are on while the launcher is open. Closing it saves and stops the server. The computer does not fall asleep while the server runs.
+- **Discord bot** builds the Discord server (you see everything first, and old channels go only if you tick them), writes as the bot, and changes its name, pictures and what it is playing.
 - **Features > Your Discord** has the channels, roles, welcome, log, AutoMod and more of each Discord server of the bot. The server has to be on, and the bot connected.
 - Changes on the Features page work at once while the server runs. While it is off they wait for the next start.
 - The bot token is stored encrypted by Windows, macOS or the key ring of your Linux desktop. Without a key ring it is in a file only your user can read. It never goes into the server folder or a backup.
@@ -120,7 +121,7 @@ Version 1.0.0-beta.2 had widget wallpapers instead, which took the place of your
 | Friends elsewhere can't join | They need the address from the Home page, and it has to say **Friends can join now** |
 | "The playit program closed by itself" | A virus scanner may block it. Allow `playitd`, then press **Try again** |
 | "You are not whitelisted" | Add the name on the Players page |
-| The bot stays offline | Discord bot page, **Check the bot** |
+| The bot stays offline | Discord bot page, **Check again** |
 | The microphone does not work | Windows: Settings > Privacy & security > Microphone, allow desktop apps. Or record with something else and press **Use a file** |
 | The AppImage does not open | Use the `.deb`, or start it with `--appimage-extract-and-run` |
 

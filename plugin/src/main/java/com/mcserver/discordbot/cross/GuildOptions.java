@@ -26,6 +26,7 @@ import com.mcserver.discordbot.guild.verify.VerifyRules;
 import com.mcserver.discordbot.guild.voice.VoiceCommand;
 import com.mcserver.discordbot.settings.FeatureList;
 import com.mcserver.discordbot.settings.ModuleRegistry;
+import com.mcserver.discordbot.setup.SetupService;
 import com.mcserver.discordbot.support.SupportSettings;
 import com.mcserver.discordbot.support.TicketRules;
 import com.mcserver.discordbot.support.UserCooldown;
@@ -73,6 +74,8 @@ public final class GuildOptions {
     private static final List<Group> SETTINGS = List.of(
             group("bridge", "Shared chat", "The Discord channel that is one conversation with Minecraft.",
                     channel(ChatBridge.SETTING_KEY, "Channel for Minecraft chat", "", Use.POST)),
+            group(null, "Joining Minecraft", "Shown in the how-to-join channel and at the top of the channel list. Everyone gets a message when it changes.",
+                    text(SetupService.ADDRESS_KEY, "Server address", "What people type into Minecraft.", "", 100)),
             group(null, "Welcome and goodbye", "What the bot says when someone comes or goes. {name}, {mention}, {server} and {count} are filled in; \\n starts a new line.",
                     on("welcome.enabled", "Welcome new members", "", false),
                     channel("welcome.channel-id", "Welcome channel", "", Use.POST),
@@ -287,8 +290,9 @@ public final class GuildOptions {
     }
 
     private static Option[] logs() {
-        List<Option> out = new ArrayList<>(List.of(channel(LogsCommand.CHANNEL, "Channel for the log", "", Use.POST)));
-        for (LogType t : LogType.values()) out.add(on(t.settingKey(), t.description(), "", true));
+        List<Option> out = new ArrayList<>(List.of(channel(LogsCommand.CHANNEL, "Channel for the log", "", Use.POST),
+                on(LogsCommand.CONSOLE, "Also show it on the server console", "", true)));
+        for (LogType t : LogType.values()) out.add(on(t.settingKey(), t.description(), "", t.on()));
         return out.toArray(Option[]::new);
     }
 

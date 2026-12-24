@@ -34,7 +34,8 @@ Cubora's Discord bot is a first-class product. It should be useful even to a com
 
 - Store all guild-specific settings under the correct guild ID.
 - Server builder operations must be idempotent: a rerun should update known Cubora-managed resources, not duplicate everything.
-- Preview changes before applying role/channel/category templates. The one exception is a brand new Discord server that nobody has changed yet: the bot builds that one when it joins (`setup.auto-build`).
+- Preview changes before applying role/channel/category templates. When the bot joins, it asks first (`setup.first-run-dm`).
+- Delete a channel or role only after an admin saw it in a list and agreed. A failed build deletes nothing.
 - Everyone may see the `/setup` screen, but every press checks that the member is the owner or an Administrator.
 - General chat and Minecraft chat are one channel. Joins and deaths are small grey lines in it.
 - Do not edit or delete resources that Cubora does not own without explicit confirmation.

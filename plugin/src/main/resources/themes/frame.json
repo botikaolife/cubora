@@ -1,0 +1,11 @@
+{
+  "id": "frame",
+  "name": "Frame",
+  "emoji": "🖼️",
+  "description": "The emoji in brackets, without the arrow.",
+  "color": "#7c5cff",
+  "text": "「{emoji}」{name}",
+  "voice": "「{emoji}」{name}",
+  "category": "「{emoji}」{name}",
+  "welcome": "👋 Welcome to **{server}**, {mention}! You are member number **{count}**."
+}
