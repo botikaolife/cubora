@@ -10,6 +10,7 @@ import com.mcserver.discordbot.guild.Interactions;
 import com.mcserver.discordbot.guild.Staff;
 import com.mcserver.discordbot.util.EmbedUtil;
 import net.dv8tion.jda.api.JDA;
+import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.Role;
@@ -24,6 +25,13 @@ import net.dv8tion.jda.api.events.guild.member.GuildMemberRoleAddEvent;
 import net.dv8tion.jda.api.events.guild.member.GuildMemberRoleRemoveEvent;
 import net.dv8tion.jda.api.events.guild.member.update.GuildMemberUpdateNicknameEvent;
 import net.dv8tion.jda.api.events.guild.voice.GuildVoiceUpdateEvent;
+import net.dv8tion.jda.api.events.channel.update.ChannelUpdateNameEvent;
+import net.dv8tion.jda.api.events.guild.member.update.GuildMemberUpdateTimeOutEvent;
+import net.dv8tion.jda.api.events.guild.update.GuildUpdateNameEvent;
+import net.dv8tion.jda.api.events.role.RoleCreateEvent;
+import net.dv8tion.jda.api.events.role.RoleDeleteEvent;
+import net.dv8tion.jda.api.events.role.update.RoleUpdateNameEvent;
+import net.dv8tion.jda.api.events.role.update.RoleUpdatePermissionsEvent;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageDeleteEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
@@ -136,7 +144,68 @@ public class LogsCommand extends ListenerAdapter implements BotCommand, SlashCap
         if (channel == null) return;
         String body = text.length() > 4000 ? text.substring(0, 4000) : text;
         channel.sendMessageEmbeds(EmbedUtil.base().setColor(color).setTitle(title).setDescription(body).build())
-                .setAllowedMentions(EnumSet.noneOf(Message.MentionType.class)).queue(ok -> { }, err -> { });
+                .setAllowedMentions(EnumSet.noneOf(Message.MentionType.class))
+                // A log never pings or buzzes anyone.
+                .setSuppressedNotifications(true).queue(ok -> { }, err -> { });
+    }
+
+    /** Sends what Minecraft collected since the last time, silently and together. */
+    public void flushGame(Supplier<JDA> jda, GameLog log) {
+        GameLog.Batch batch = log.take();
+        JDA current = jda.get();
+        if (current == null || current.getStatus() != JDA.Status.CONNECTED) return;
+        for (Guild guild : current.getGuilds()) {
+            for (String page : GameLines.pages(batch.game())) post(guild, LogType.GAME, GREEN, "In the game", page);
+            for (String page : GameLines.pages(batch.commands())) post(guild, LogType.COMMANDS, ORANGE, "Commands", page);
+        }
+    }
+
+    @Override
+    public void onRoleCreate(RoleCreateEvent event) {
+        post(event.getGuild(), LogType.SERVER, GREEN, "Role created", event.getRole().getAsMention() + " (" + event.getRole().getName() + ")");
+    }
+
+    @Override
+    public void onRoleDelete(RoleDeleteEvent event) {
+        post(event.getGuild(), LogType.SERVER, RED, "Role deleted", event.getRole().getName());
+    }
+
+    @Override
+    public void onRoleUpdateName(RoleUpdateNameEvent event) {
+        post(event.getGuild(), LogType.SERVER, ORANGE, "Role renamed", event.getOldName() + " → " + event.getNewName());
+    }
+
+    @Override
+    public void onRoleUpdatePermissions(RoleUpdatePermissionsEvent event) {
+        var added = EnumSet.noneOf(Permission.class);
+        added.addAll(event.getNewPermissions());
+        added.removeAll(event.getOldPermissions());
+        var removed = EnumSet.noneOf(Permission.class);
+        removed.addAll(event.getOldPermissions());
+        removed.removeAll(event.getNewPermissions());
+        post(event.getGuild(), LogType.SERVER, ORANGE, "Role permissions changed", event.getRole().getAsMention()
+                + (added.isEmpty() ? "" : "\nAdded: " + names(added)) + (removed.isEmpty() ? "" : "\nRemoved: " + names(removed)));
+    }
+
+    private static String names(EnumSet<Permission> permissions) {
+        return permissions.stream().map(Permission::getName).collect(Collectors.joining(", "));
+    }
+
+    @Override
+    public void onChannelUpdateName(ChannelUpdateNameEvent event) {
+        post(event.getGuild(), LogType.SERVER, ORANGE, "Channel renamed", event.getOldValue() + " → " + event.getNewValue());
+    }
+
+    @Override
+    public void onGuildUpdateName(GuildUpdateNameEvent event) {
+        post(event.getGuild(), LogType.SERVER, ORANGE, "Server renamed", event.getOldName() + " → " + event.getNewName());
+    }
+
+    @Override
+    public void onGuildMemberUpdateTimeOut(GuildMemberUpdateTimeOutEvent event) {
+        var until = event.getNewTimeOutEnd();
+        post(event.getGuild(), LogType.SERVER, until == null ? GREEN : RED, until == null ? "Timeout removed" : "Member timed out",
+                event.getMember().getAsMention() + (until == null ? "" : " until <t:" + until.toEpochSecond() + ":f>"));
     }
 
     /** Posts an audit entry (the "bot" log). Wired to {@link DiscordAudit#onRecord}. */

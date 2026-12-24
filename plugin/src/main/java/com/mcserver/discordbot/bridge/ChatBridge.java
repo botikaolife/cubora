@@ -1,5 +1,10 @@
 package com.mcserver.discordbot.bridge;
 
+import net.dv8tion.jda.api.entities.Guild;
+import com.mcserver.discordbot.util.SettingsStore;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Map;
+import java.util.ArrayList;
 import com.mcserver.discordbot.util.EmbedUtil;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.entities.Message;
@@ -20,7 +25,7 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Two-way bridge between Minecraft chat/events and a single Discord channel.
+ * Two-way bridge between Minecraft chat/events and one Discord channel in each connected Discord server.
  * One instance is shared by the Bukkit-side listener (MinecraftBridgeListener,
  * MC -> Discord) and the JDA-side listener (MessageListener, Discord -> MC), so
  * the "which channel" and "is the bridge even configured" logic lives in
@@ -47,9 +52,12 @@ public class ChatBridge {
 
     private final JavaPlugin plugin;
     private final BridgeSwitches switches;
-    private final PlayerWebhook players = new PlayerWebhook();
+    /** One webhook per channel. */
+    private final Map<String, PlayerWebhook> webhooks = new ConcurrentHashMap<>();
     private final boolean playerHeads;
-    private volatile String chatChannelId;
+    private volatile List<String> channelIds;
+    /** How long the last Minecraft chat line took to be accepted by Discord, or -1. */
+    private volatile long lastDelayMillis = -1;
     private volatile JDA jda;
     private volatile boolean warned;
 
@@ -57,7 +65,7 @@ public class ChatBridge {
         this.plugin = plugin;
         this.switches = switches;
         this.playerHeads = playerHeads;
-        this.chatChannelId = initialChannelId == null ? "" : initialChannelId;
+        this.channelIds = split(initialChannelId);
     }
 
     /**
@@ -67,6 +75,17 @@ public class ChatBridge {
     public static String resolveChannelId(String stored, String configured) {
         if (stored == null || stored.isBlank()) return configured == null ? "" : configured;
         return stored.equalsIgnoreCase(OFF) ? "" : stored;
+    }
+
+    /** The channels for what each Discord server stored; a comma separated list. {@code off} rows are left out. */
+    public static String resolveChannels(List<String> stored, String configured) {
+        if (stored == null || stored.isEmpty()) return configured == null ? "" : configured;
+        return String.join(",", stored.stream().filter(id -> !id.isBlank() && !id.equalsIgnoreCase(OFF)).distinct().toList());
+    }
+
+    private static List<String> split(String ids) {
+        if (ids == null) return List.of();
+        return java.util.Arrays.stream(ids.split(",")).map(String::strip).filter(id -> !id.isEmpty()).distinct().toList();
     }
 
     /** Module switch and per-event setting, read on every event so a change applies at once. */
@@ -88,61 +107,120 @@ public class ChatBridge {
         this.jda = jda;
     }
 
-    /** Changes the bridge channel immediately. Pass blank to switch the bridge off. */
-    public void setChannelId(String channelId) {
-        this.chatChannelId = channelId == null ? "" : channelId;
+    /** Replaces all bridge channels immediately. Pass blank to switch the bridge off. Several are comma separated. */
+    public void setChannelId(String ids) {
+        this.channelIds = split(ids);
         this.warned = false;
     }
 
+    /** Every bridge channel, comma separated; blank when there is none. */
     public String getChannelId() {
-        return chatChannelId;
+        return String.join(",", channelIds);
+    }
+
+    public List<String> channelIds() {
+        return channelIds;
     }
 
     public boolean isEnabled() {
-        String id = chatChannelId;
-        return id != null && !id.isBlank();
+        return !channelIds.isEmpty();
     }
 
     public boolean isBridgeChannel(String channelId) {
-        return isEnabled() && chatChannelId.equals(channelId);
+        return channelIds.contains(channelId);
     }
 
-    private TextChannel channel() {
-        String id = chatChannelId;
-        JDA current = jda;
-        if (current == null || id == null || id.isBlank()) return null;
-        TextChannel c = current.getTextChannelById(id);
-        // Before the gateway is connected the channel is simply not loaded yet.
-        if (c == null && current.getStatus() == JDA.Status.CONNECTED) {
-            warnOnce("the bridge channel " + id + " was not found. Pick another with /bridge.");
+    /** The bridge channel of this Discord server, or null. */
+    public String channelIn(Guild guild) {
+        for (String id : channelIds) if (guild.getTextChannelById(id) != null) return id;
+        return null;
+    }
+
+    /**
+     * Gives one Discord server its bridge channel, or takes it away when {@code channelId} is null, and stores that.
+     * Each Discord server has its own, so this never moves another server's channel.
+     */
+    public void choose(SettingsStore settings, Guild guild, String channelId) {
+        List<String> next = new ArrayList<>();
+        for (String id : channelIds) {
+            if (guild.getTextChannelById(id) != null) continue;
+            next.add(id);
+            // A channel that came from config.yml gets its own row, so it survives the next start.
+            TextChannel other = guild.getJDA().getTextChannelById(id);
+            if (other != null) settings.set(other.getGuild().getId(), SETTING_KEY, id);
         }
-        return c;
+        if (channelId != null) next.add(channelId);
+        settings.set(guild.getId(), SETTING_KEY, channelId == null ? OFF : channelId);
+        setChannelId(String.join(",", next));
+    }
+
+    /** The bridge channels that are there now. */
+    private List<TextChannel> channels() {
+        JDA current = jda;
+        List<TextChannel> out = new ArrayList<>();
+        if (current == null) return out;
+        for (String id : channelIds) {
+            TextChannel c = current.getTextChannelById(id);
+            if (c != null) out.add(c);
+            // Before the gateway is connected the channel is simply not loaded yet.
+            else if (current.getStatus() == JDA.Status.CONNECTED) warnOnce("the bridge channel " + id + " was not found. Pick another with /bridge.");
+        }
+        return out;
     }
 
     /** One line of Minecraft chat, under the player's own name and head when that is switched on and allowed. */
     public void sendChat(String playerName, UUID playerId, String message) {
-        TextChannel c = admit();
-        if (c == null) return;
-        Runnable plain = () -> post(c, BridgeFormat.chat(playerName, message));
-        if (playerHeads) {
-            players.send(c, playerName, SkinRender.chatFace(playerId, playerName), BridgeFormat.message(message), plain, this::warnOnce);
-        } else {
-            plain.run();
+        long started = System.nanoTime();
+        Runnable sent = () -> lastDelayMillis = (System.nanoTime() - started) / 1_000_000;
+        for (TextChannel c : admit()) {
+            Runnable plain = () -> post(c, BridgeFormat.chat(playerName, message), sent);
+            if (playerHeads) {
+                webhook(c).send(c, playerName, SkinRender.chatFace(playerId, playerName), BridgeFormat.message(message), sent, plain, this::warnOnce);
+            } else {
+                plain.run();
+            }
         }
+    }
+
+    /**
+     * A line said in one bridge channel, repeated in the others, so people in different Discord servers can talk to
+     * each other. Webhook and bot messages are never relayed again, so it cannot loop.
+     */
+    public void relayAcross(String from, String name, String avatarUrl, String serverName, String message) {
+        if (channelIds.size() < 2 || message.isBlank()) return;
+        String shown = name + " (" + serverName + ")";
+        for (TextChannel c : channels()) {
+            if (c.getId().equals(from)) continue;
+            // Already Discord text, so it is not escaped (that would break links); nothing in it can ping.
+            webhook(c).send(c, shown.length() > 80 ? shown.substring(0, 80) : shown, avatarUrl,
+                    message.length() > 2000 ? message.substring(0, 2000) : message,
+                    () -> { }, () -> post(c, BridgeFormat.chat(shown, message), () -> { }), this::warnOnce);
+        }
+    }
+
+    private PlayerWebhook webhook(TextChannel c) {
+        return webhooks.computeIfAbsent(c.getId(), id -> new PlayerWebhook());
+    }
+
+    /** Milliseconds the last Minecraft chat line took to reach Discord, or -1 when there was none yet. */
+    public long lastDelayMillis() {
+        return lastDelayMillis;
     }
 
     /** A small grey line for what happens in the game, so it does not get in the way of the talk. */
     public void sendEvent(String line) {
-        TextChannel c = admit();
-        if (c != null) post(c, "-# " + line);
+        for (TextChannel c : admit()) post(c, "-# " + line, () -> { });
     }
 
     /** Plain text message that can never ping anyone. */
-    private void post(TextChannel c, String plainMessage) {
+    private void post(TextChannel c, String plainMessage, Runnable sent) {
         try {
             c.sendMessage(plainMessage)
                     .setAllowedMentions(List.<Message.MentionType>of())
-                    .queue(s -> warned = false, e -> warnOnce("could not post to Discord: " + e.getMessage()));
+                    .queue(s -> {
+                        warned = false;
+                        sent.run();
+                    }, e -> warnOnce("could not post to Discord: " + e.getMessage()));
         } catch (RuntimeException e) {
             // Missing permissions are thrown here rather than passed to the failure callback.
             warnOnce("could not post to Discord: " + e.getMessage());
@@ -154,13 +232,13 @@ public class ChatBridge {
      * {@code good} picks green (started) or red (stopped).
      */
     public void sendNotice(String text, boolean good) {
-        TextChannel c = channel();
-        if (c == null) return;
-        try {
-            c.sendMessageEmbeds(noticeEmbed(text, good))
-                    .queue(s -> warned = false, e -> warnOnce("could not post to Discord: " + e.getMessage()));
-        } catch (RuntimeException e) {
-            warnOnce("could not post to Discord: " + e.getMessage());
+        for (TextChannel c : channels()) {
+            try {
+                c.sendMessageEmbeds(noticeEmbed(text, good))
+                        .queue(s -> warned = false, e -> warnOnce("could not post to Discord: " + e.getMessage()));
+            } catch (RuntimeException e) {
+                warnOnce("could not post to Discord: " + e.getMessage());
+            }
         }
     }
 
@@ -170,10 +248,12 @@ public class ChatBridge {
      * Never throws; a failure is one console line.
      */
     public boolean sendNoticeAndWait(String text, boolean good, long timeoutMillis) {
-        TextChannel c = channel();
-        if (c == null) return false;
+        List<TextChannel> channels = channels();
+        if (channels.isEmpty()) return false;
         try {
-            c.sendMessageEmbeds(noticeEmbed(text, good)).submit().get(timeoutMillis, TimeUnit.MILLISECONDS);
+            var sends = channels.stream().map(c -> c.sendMessageEmbeds(noticeEmbed(text, good)).submit()).toList();
+            java.util.concurrent.CompletableFuture.allOf(sends.toArray(java.util.concurrent.CompletableFuture[]::new))
+                    .get(timeoutMillis, TimeUnit.MILLISECONDS);
             return true;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -189,21 +269,16 @@ public class ChatBridge {
         return EmbedUtil.base().setColor(good ? NOTICE_GREEN : NOTICE_RED).setDescription(text).build();
     }
 
-    /** The channel to post in, or null when there is none or the message is over the rate. */
-    private TextChannel admit() {
-        TextChannel c = channel();
-        if (c == null || !outbound.allow("out", System.currentTimeMillis())) return null;
+    /** The channels to post in; empty when there is none or the message is over the rate. */
+    private List<TextChannel> admit() {
+        List<TextChannel> channels = channels();
+        if (channels.isEmpty() || !outbound.allow("out", System.currentTimeMillis())) return List.of();
         int skipped = outbound.takeDropped("out");
         if (skipped > 0) {
-            try {
-                c.sendMessage("*" + skipped + " bridge messages were skipped (too many at once).*").queue(s -> {}, e -> {});
-            } catch (RuntimeException e) {
-                warnOnce("could not post to Discord: " + e.getMessage());
-            }
+            for (TextChannel c : channels) post(c, "*" + skipped + " bridge messages were skipped (too many at once).*", () -> { });
         }
-        return c;
+        return channels;
     }
-
     /** One console line per problem, not one per chat message. Cleared by a send that works. */
     private void warnOnce(String problem) {
         if (warned) return;

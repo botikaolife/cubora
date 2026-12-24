@@ -16,11 +16,17 @@ import net.dv8tion.jda.api.events.guild.member.GuildMemberJoinEvent;
 import net.dv8tion.jda.api.events.guild.member.GuildMemberRemoveEvent;
 import net.dv8tion.jda.api.events.guild.member.update.GuildMemberUpdatePendingEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
+import net.dv8tion.jda.api.utils.FileUpload;
 
+import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
+import javax.imageio.ImageIO;
 
 /**
  * Welcome and goodbye messages, the autorole and the Linked role for people who (re)join.
@@ -38,12 +44,18 @@ public class MemberListener extends ListenerAdapter {
     private final LinkStore linkStore;
     private final LinkedRoleService linkedRole;
     private final Consumer<String> warn;
+    private volatile File background;
 
     public MemberListener(CommunitySettings settings, LinkStore linkStore, LinkedRoleService linkedRole, Consumer<String> warn) {
         this.settings = settings;
         this.linkStore = linkStore;
         this.linkedRole = linkedRole;
         this.warn = warn;
+    }
+
+    /** The owner's own picture for the style {@code own}. */
+    public void background(File file) {
+        this.background = file;
     }
 
     @Override
@@ -113,13 +125,57 @@ public class MemberListener extends ListenerAdapter {
         if (kind.equals(CommunitySettings.WELCOME) && cfg.linkHint()) text += LINK_HINT;
         text = CommunityRules.fit(text);
 
+        String message = text;
+        if (kind.equals(CommunitySettings.WELCOME) && settings.picture(guild.getId()).enabled()
+                && guild.getSelfMember().hasPermission(channel, Permission.MESSAGE_ATTACH_FILES, Permission.MESSAGE_EMBED_LINKS)) {
+            // A picture that cannot be drawn or fetched never costs the member their welcome.
+            picture(guild, user, member).whenComplete((png, problem) -> {
+                if (problem != null) warn.accept("The welcome picture could not be drawn: " + problem.getMessage());
+                post(guild, user, channel, kind, cfg, message, problem == null ? png : null);
+            });
+            return;
+        }
+        post(guild, user, channel, kind, cfg, message, null);
+    }
+
+    /** The picture a join of this person gives. */
+    CompletableFuture<byte[]> picture(Guild guild, User user, Member member) {
+        CommunitySettings.Picture style = settings.picture(guild.getId());
+        String display = member != null ? member.getEffectiveName() : user.getName();
+        // Emoji and other alphabets are not in the picture's font; the plain username always is.
+        String name = PixelFont.drawable(display).length() < 2 ? user.getName() : display;
+        String footer = guild.getName() + "  #" + guild.getMemberCount();
+        return user.getEffectiveAvatar().download(256)
+                .thenApply(in -> {
+                    try (in) {
+                        return ImageIO.read(in);
+                    } catch (IOException e) {
+                        return null;
+                    }
+                })
+                .exceptionally(e -> null)
+                .thenApplyAsync(avatar -> {
+                    try {
+                        return WelcomePicture.png(style.style(), style.title(), name, footer, avatar, background);
+                    } catch (IOException e) {
+                        throw new UncheckedIOException(e);
+                    }
+                });
+    }
+
+    private void post(Guild guild, User user, TextChannel channel, String kind, CommunitySettings.Message cfg, String text, byte[] png) {
         // Only the joining member can be pinged: a template can never ping @everyone or a role.
         EnumSet<Message.MentionType> allowed = EnumSet.of(Message.MentionType.USER);
-        if (cfg.embed()) {
+        if (cfg.embed() || png != null) {
             EmbedBuilder embed = EmbedUtil.base()
                     .setDescription(text.length() > 4000 ? text.substring(0, 4000) : text)
-                    .setThumbnail(user.getEffectiveAvatarUrl());
-            channel.sendMessageEmbeds(embed.build()).setAllowedMentions(allowed).queue(ok -> { }, err -> warn.accept(
+                    .setThumbnail(png == null ? user.getEffectiveAvatarUrl() : null);
+            if (png != null) embed.setImage("attachment://welcome.png");
+            var action = channel.sendMessageEmbeds(embed.build());
+            if (png != null) action = action.addFiles(FileUpload.fromData(png, "welcome.png"));
+            // Someone who just joined is only notified by a mention outside the embed.
+            if (cfg.template().contains("{mention}")) action = action.setContent(user.getAsMention());
+            action.setAllowedMentions(allowed).queue(ok -> { }, err -> warn.accept(
                     "The " + kind + " message in " + guild.getName() + " failed: " + err.getMessage()));
         } else {
             channel.sendMessage(text).setAllowedMentions(allowed).queue(ok -> { }, err -> warn.accept(
