@@ -135,10 +135,16 @@
         "minecord-launcher"
       ]
     },
-    "publish": null
+    "publish": {
+      "provider": "github",
+      "owner": "botikaolife",
+      "repo": "cubora"
+    },
+    "detectUpdateChannel": false
   },
   "desktopName": "cubora-launcher.desktop",
   "dependencies": {
+    "electron-updater": "6.8.11",
     "koffi": "^3.5.1",
     "wasm-media-encoders": "0.7.0",
     "yauzl": "3.4.0",

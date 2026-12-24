@@ -3,13 +3,9 @@
 /* The first page of a server: is it on, who plays, what next. */
 
 function homePage() {
-  const { server, settings, paper, bot, whitelist, waiting, features, worlds, waitingWorlds, backups, busy } = app.state;
+  const { server, paper, bot, features, worlds, waitingWorlds, waiting, backups, busy } = app.state;
   const on = server.state === 'running';
-  const todo = [
-    !bot && ['Connect your Discord bot', 'discord'],
-    settings['white-list'] === 'true' && whitelist.length < 2 && ['Allow your friends to join', 'players'],
-    settings['online-mode'] === 'false' && !passwordLoginOn() && ['Switch on password login: anyone can join under any name', 'settings'],
-  ].filter(Boolean);
+  const todo = homeTodo();
   return h('section.home',
     h('div.hero', { className: `hero ${server.state}` },
       h('div', h('h1', app.state.name),
@@ -22,22 +18,42 @@ function homePage() {
     sharedHint(),
     waitingWorlds.length > 0 && server.state === 'stopped' && h('p.hint', `${waitingWorlds.length === 1 ? 'One world is' : `${waitingWorlds.length} worlds are`} made at the next start, and a lobby where players choose between them. This can take some minutes.`),
     waiting > waitingWorlds.length && features && server.state === 'stopped' && h('p.hint', `${waiting - waitingWorlds.length} ${waiting - waitingWorlds.length === 1 ? 'change is' : 'changes are'} waiting for the next start.`),
+    todo.length > 0 && h('div.panel.lines.todo', { id: 'todo' }, h('h2', 'Worth doing now'), todo.map(([text, label, run]) => h('div.line', h('span', text), h('button.small', { onclick: run }, label)))),
     statsPanel(),
-    on && loadPanel(),
-    friendsPanel(),
-    addressPanel(),
     h('div.columns',
       h('div.panel', h('h2', 'Who is playing'),
         server.players.length ? h('ul.plain', server.players.map(onlinePlayer))
           : h('p.help', on ? 'Nobody is on right now.' : 'The server is off.')),
+      h('div.stack', friendsPanel(), addressPanel())),
+    on && loadPanel(),
+    h('div.columns',
       worlds && h('div.panel', h('h2', 'Worlds'), h('ul.plain', worlds.list.filter((one) => !one.removed).map((one) => h('li',
-        h('button.link', { onclick: () => { app.values.world = one.id; go('worlds'); } }, one.name), on && h('span.help', one.online === 1 ? '1 player' : `${one.online} players`))))),
+        h('button.link', { onclick: () => { app.values.world = one.id; go('worlds'); } }, one.name), on && h('span.help', one.online === 1 ? ' 1 player' : ` ${one.online} players`))))),
       backupPanel(backups, busy, server),
       h('div.panel', h('h2', 'Discord bot'),
         h('p.help', !bot ? 'Not connected.' : on ? `${bot.name} is set up and runs with the server.` : `${bot.name} is set up. It is online while the server is.`),
         h('button.link', { onclick: () => go('discord') }, bot ? 'Discord settings' : 'Connect a bot'))),
-    widgetPanel(),
-    todo.length > 0 && h('div.panel', h('h2', 'Next steps'), h('ul.plain', todo.map(([text, page]) => h('li', h('button.link', { onclick: () => go(page) }, text))))));
+    widgetPanel());
+}
+
+const BACKUP_DAYS = 3;
+
+/** What the launcher notices about this server, the most pressing first: [what, button, what the button does]. */
+function homeTodo() {
+  const { server, settings, bot, whitelist, backups, updates, canUpdate } = app.state;
+  const to = (page) => () => go(page);
+  const { tps } = (server.state === 'running' && app.values.stats) || {};
+  const age = backups.length ? (Date.now() - new Date(backups[0].created)) / 86_400_000 : null;
+  return [
+    typeof tps === 'number' && tps < 15 && ['The server is lagging. A shorter view distance helps most.', 'Server settings', to('settings')],
+    settings['online-mode'] === 'false' && !passwordLoginOn() && ['Anyone can join under any name. Switch on password login.', 'Fix', to('settings')],
+    settings['white-list'] === 'true' && whitelist.length < 2 && ['Only people you allow can join, and nobody else is allowed yet.', 'Allow friends', to('players')],
+    updates?.launcher && [`A newer launcher is out: ${updates.launcher.version}.`, canUpdate ? 'Update' : 'Download', to('settings')],
+    updates?.plugin && [`A newer Cubora is out: ${updates.plugin}.`, 'Updates', to('settings')],
+    updates?.build && ['A newer Paper for your Minecraft is out.', 'Updates', to('settings')],
+    age !== null && age > BACKUP_DAYS && [`The last backup is ${Math.floor(age)} days old.`, 'Backups', to('backups')],
+    !bot && ['Your Discord bot is not connected yet.', 'Connect', to('discord')],
+  ].filter(Boolean);
 }
 
 function backupPanel(backups, busy, server) {
@@ -96,15 +112,19 @@ async function readStats() {
 function loadPanel() {
   const worlds = app.values.load;
   if (!worlds) return null;
+  const busy = worlds.filter((one) => one.players || one.chunks || one.things);
+  const empty = worlds.filter((one) => !busy.includes(one));
   return h('div.panel', { id: 'load' }, h('h2', 'What each world costs'),
-    h('ul.plain.load', worlds.map((one) => {
-      const bar = h('div.bar', h('i'));
-      bar.firstChild.style.width = `${one.share}%`;
-      return h('li', h('strong', one.name), bar, h('span', `about ${one.share}%`),
-        h('span.help', `${one.players === 1 ? '1 player' : `${one.players} players`} · ${one.chunks} chunks loaded · ${one.things} creatures and items`
-          + (one.busiest ? ` · most around ${one.busiest} (${one.near})` : '')));
-    })),
-    h('p.help', 'The percentages are an estimate from the loaded chunks, creatures and items, as Minecraft does not measure each world or player.'));
+    busy.length > 0 && h('table.load',
+      h('thead', h('tr', ['World', 'Share', 'Players', 'Chunks', 'Creatures and items'].map((name) => h('th', name)))),
+      h('tbody', busy.map((one) => {
+        const bar = h('div.bar', h('i'));
+        bar.firstChild.style.width = `${one.share}%`;
+        return h('tr', { title: one.busiest ? `Most around ${one.busiest} (${one.near})` : '' },
+          h('td', one.name), h('td.share', bar, h('span', `${one.share}%`)), h('td', one.players), h('td', one.chunks), h('td', one.things));
+      }))),
+    empty.length > 0 && h('p.help', `Nothing loaded in ${empty.map((one) => one.name).join(', ')}.`),
+    h('p.help', 'The share is an estimate from loaded chunks, creatures and items; Minecraft does not measure worlds. Hold the mouse over a world to see who it is busiest around.'));
 }
 
 /** A number that matters, with how full it is. */

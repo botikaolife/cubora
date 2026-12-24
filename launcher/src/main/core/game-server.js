@@ -442,9 +442,9 @@ class GameServer extends EventEmitter {
   }
 
   /** Makes a world now, or at the next start when the server is off. The first one brings the lobby. */
-  async createWorld(kind, name, twists) {
+  async createWorld(kind, name, twists, features) {
     this.needInstalled();
-    const wanted = worlds.check({ kind, name, twists });
+    const wanted = worlds.check({ kind, name, twists, features });
     const taken = [...worlds.RESERVED, ...this.store.data.pendingWorlds.map((one) => one.id), ...(this.store.data.worlds?.list || []).map((one) => one.id)];
     if (taken.includes(wanted.id)) throw new UserError('There is already a world with this name. Choose another one.');
     if (this.server.state === 'stopped') {
@@ -466,12 +466,20 @@ class GameServer extends EventEmitter {
     await this.server.ask(['settings set worlds.enabled on'], () => false, { firstMs: 1500 });
   }
 
-  async makeWorld({ kind, id, name, twists }) {
+  async makeWorld({ kind, id, name, twists, features }) {
     // A new world can take a minute on a slow computer.
     const text = await this.askWorlds(`worlds create ${kind} ${id} ${name}`, 180_000);
     // Checked again, because it may have waited in a file since it was chosen.
     const picked = worlds.check({ kind, name, twists: String(twists || '').split(',') }).twists;
     if (picked) await this.askWorlds(`worlds set ${id} twist ${picked}`);
+    for (const feature of worlds.check({ kind, name, features }).features || []) {
+      try {
+        await this.askWorlds(`worlds set ${id} ${feature} on`);
+      } catch (error) {
+        if (this.server.state !== 'running') throw error;
+        this.notice('warn', `In ${name}, ${categories.name(feature)} could not be switched on. ${error.message}`);
+      }
+    }
     return text;
   }
 

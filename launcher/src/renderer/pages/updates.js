@@ -1,9 +1,34 @@
 'use strict';
 
-/* Newer versions of Cubora, Paper and Minecraft, shown on the server settings page. */
+/* Newer versions of the launcher, Cubora, Paper and Minecraft, shown on the server settings page. */
+
+/** Asked once, quietly; the home page says when something newer is there. */
+function lookForUpdates() {
+  const { updates, busy } = app.state;
+  if (!updates && !busy && app.values.lookedForUpdates !== app.state.open) {
+    app.values.lookedForUpdates = app.state.open;
+    call('checkUpdates').catch(() => {}); // without internet the page works as before
+  }
+}
+
+function updateLauncherButton(text) {
+  const running = app.state.servers.some((one) => one.state !== 'stopped') || Boolean(app.state.busy);
+  return h('button.primary', {
+    id: 'update-launcher', disabled: running || app.updatingLauncher, title: running ? 'Stop your servers first' : '',
+    onclick: async (event) => {
+      const button = { currentTarget: event.currentTarget };
+      app.updatingLauncher = true;
+      app.progress = { step: 'launcher' };
+      drawWork();
+      await act(button, () => call('updateLauncher'));
+      app.updatingLauncher = false;
+      drawWork();
+    },
+  }, text);
+}
 
 function updatesPanels() {
-  const { updates, paper, plugin, version, server, busy, autoUpdate } = app.state;
+  const { updates, paper, plugin, version, server, busy, autoUpdate, canUpdate } = app.state;
   const off = server.state === 'stopped' && !busy;
   const update = (text, question, action, ...args) => h('button.primary', {
     disabled: !off, title: off ? '' : 'Stop the server first',
@@ -27,6 +52,9 @@ function updatesPanels() {
       h('div.row', select({ id: 'upgrade', value: chosen, options: newer, onchange: (e) => { app.values.upgrade = e.target.value; render(); } }),
         update('Upgrade', { title: `Upgrade to Minecraft ${chosen}?`, text: 'A backup is made first. After the upgrade everyone needs the new version to join.', yes: 'Upgrade' }, 'updatePaper', chosen))),
     h('div.panel.line', h('div', h('h2', 'This launcher'), h('p.help', `Installed: ${version}`)),
-      updates?.launcher && h('button', { onclick: (event) => act(event, () => call('openLink', 'releases')) }, `Download ${updates.launcher.version}`)),
+      updates && (updates.launcher
+        ? (canUpdate ? updateLauncherButton(`Update to ${updates.launcher.version}`)
+          : h('button', { onclick: (event) => act(event, () => call('openLink', 'releases')) }, `Download ${updates.launcher.version}`))
+        : h('span.good', 'Up to date'))),
     updates && h('p.small', `Last checked ${when(updates.checkedAt)}.`)];
 }

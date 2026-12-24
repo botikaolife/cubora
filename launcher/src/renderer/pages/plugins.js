@@ -55,18 +55,19 @@ function pluginsPage() {
     const files = [...event.dataTransfer.files].map((file) => window.cubora.pathOf(file)).filter(Boolean);
     if (files.length && await trusted()) addPlugins(files);
   };
-  return h('section', head('Plugins', h('button', { id: 'plugins-folder', onclick: (event) => act(event, () => call('openFolder', 'plugins')) }, 'Open folder'),
-    h('button.primary', { id: 'plugin-add', disabled: Boolean(busy), onclick: async (event) => {
-      const files = await act(event, () => call('choosePlugins'));
-      if (files?.length && await trusted()) addPlugins(files);
-    } }, 'Add a file')),
+  const add = async (event) => {
+    const files = await act(event, () => call('choosePlugins'));
+    if (files?.length && await trusted()) addPlugins(files);
+  };
+  return h('section', head('Plugins', h('button', { id: 'plugins-folder', onclick: (event) => act(event, () => call('openFolder', 'plugins')) }, 'Open folder')),
   server.state !== 'stopped' && h('p.hint', 'New plugins are loaded after a restart. Stop the server to remove or switch off one.'),
-  voice && h('p.hint', 'Simple Voice Chat: everyone who wants to talk also needs its mod in their own Minecraft, and UDP port 24454 has to reach this computer.'),
-  h('div.drop', {
+  h('p', 'Your server can run any Paper, Spigot or Bukkit plugin next to Cubora. Add your own file, or find one below.'),
+  h('div.panel.drop', {
     ondragover: (e) => { e.preventDefault(); e.currentTarget.classList.add('over'); },
     ondragleave: (e) => e.currentTarget.classList.remove('over'),
     ondrop: dropped,
-  }, !list ? h('p.help', 'Reading the plugins folder…') : h('ul.people', list.map(row)), h('p.help', 'You can also drag plugin files (.jar) here.')),
+  }, h('h2', 'Add your own plugin'), h('p.help', 'Drag a .jar file into this box, or choose it.'),
+    h('div.row', h('button.primary.big', { id: 'plugin-add', disabled: Boolean(busy), onclick: add }, 'Choose a plugin file'))),
   h('div.panel', h('h2', 'Find more on Modrinth'),
     h('p.help', 'A free library. Only plugins that list your Minecraft version are shown. What you type is sent to modrinth.com. ', link('modrinth', 'Open the website')),
     h('form.row', { onsubmit: (e) => { e.preventDefault(); searchPlugins(null); } },
@@ -81,5 +82,8 @@ function pluginsPage() {
         if (added?.length) notice('ok', `Added ${added.join(', ')}.${app.state.server.state === 'running' ? ' Restart the server to load it.' : ''}`);
         readPlugins();
       } }, 'Add')))),
-    app.values.found && !app.values.found.length && h('p.help', 'Nothing found for your Minecraft version.')));
+    !app.values.found && h('div.row', h('button', { id: 'query-popular', onclick: (event) => { app.values.query = ''; searchPlugins(event); } }, 'Show popular plugins')),
+    app.values.found && !app.values.found.length && h('p.help', 'Nothing found for your Minecraft version.')),
+  voice && h('p.hint', 'Simple Voice Chat: everyone who wants to talk also needs its mod in their own Minecraft, and UDP port 24454 has to reach this computer.'),
+  h('div.panel', h('h2', 'On your server'), !list ? h('p.help', 'Reading the plugins folder…') : h('ul.people', list.map(row))));
 }

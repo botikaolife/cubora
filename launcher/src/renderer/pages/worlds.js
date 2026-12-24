@@ -9,17 +9,20 @@ function worldsPage() {
   const all = worlds?.list.filter((one) => !one.removed) || [];
   const world = all.find((one) => one.id === app.values.world) || all[0];
   const adding = app.values.addWorld;
+  const hasLobby = worlds?.lobby === 'ready' && server.state === 'running';
+  const inLobby = hasLobby && app.values.world === 'lobby';
   return h('section', head('Worlds', !adding && h('button', { id: 'add-world', disabled: ['starting', 'stopping'].includes(server.state), onclick: () => { app.values.addWorld = {}; render(); } }, 'Add a world')),
     adding && addWorldPanel(adding),
     waitingWorldsPanel(),
     worlds && h('div.row.tabs', { role: 'tablist', 'aria-label': 'Worlds' }, all.map((one) => h('button', {
-      id: `world-${one.id}`, role: 'tab', 'aria-selected': String(one === world), onclick: () => { app.values.world = one.id; render(); },
-    }, one.name))),
-    worlds?.lobby === 'ready' && server.state === 'running' && lobbyPanel(worlds),
+      id: `world-${one.id}`, role: 'tab', 'aria-selected': String(one === world && !inLobby), onclick: () => { app.values.world = one.id; render(); },
+    }, one.name)), hasLobby && h('button', {
+      id: 'world-lobby', role: 'tab', 'aria-selected': String(inLobby), onclick: () => { app.values.world = 'lobby'; render(); },
+    }, 'Lobby')),
     worlds?.lobby === 'building' && h('p.hint', 'The lobby is still being built. This takes about a minute.'),
     server.state !== 'running'
       ? h('div.panel', h('p', server.state === 'stopped' ? 'Start the server to change its worlds.' : 'One moment…'), h('div.row', server.state === 'stopped' && powerButtons()), server.state === 'stopped' && !worlds && startOverRow())
-      : world ? worldPanels(world) : [plainWorldPanels(), h('div.panel', h('h2', 'Own sounds'), h('p.help', 'Be the pig: record the sounds of the game yourselves.'), soundsButton())],
+      : inLobby ? lobbyPanel(worlds) : world ? worldPanels(world) : [plainWorldPanels(), h('div.panel', h('h2', 'Own sounds'), h('p.help', 'Be the pig: record the sounds of the game yourselves.'), soundsButton())],
     removedWorldsPanel());
 }
 
@@ -71,32 +74,45 @@ function worldPanels(world) {
   const features = world.features.map((one) => ({ ...one, ...describe(one.id, { name: one.name, text: one.about }) }))
     .filter((one) => !search || `${one.id} ${one.name} ${one.text}`.toLowerCase().includes(search))
     .sort((a, b) => b.on - a.on);
-  return [
-    skyPanel(world.id),
-    h('div.panel', h('h2', 'Start over or bring a spawn'),
-      h('div.row',
-        world.renew && h('button', { id: 'new-map', onclick: (event) => renewWorld(event, world, false) }, world.kind === 'skyblock' ? 'New islands for everyone' : 'New map'),
-        world.renew && world.kind !== 'skyblock' && h('button', { id: 'same-map', onclick: (event) => renewWorld(event, world, true) }, 'Same map from the start'),
-        world.build && h('button', { id: 'build-spawn', onclick: (event) => bringBuild(event, world.id, `Build it at the spawn of ${world.name}?`, 'Everything that stands in its place at the spawn is replaced. Make a backup on the Backups page first if you are not sure.') }, 'Upload a spawn'),
-        world.plain && h('button', { id: 'plain-world', onclick: (event) => plainWorld(event, world) }, 'Make it plain Minecraft')),
-      h('p.help', 'A spawn is a .schem file (from WorldEdit or a website with buildings) or a .nbt file from a structure block.')),
-    twistPanel(world, set),
-    h('div.panel.lines', h('h2', `Rules in ${world.name}`), world.rules.filter((rule) => rule.id !== 'twist').map((rule) => h('div.line', h('div', h('strong', rule.name), h('p.help', rule.about)), control(rule)))),
-    h('div.panel.lines', h('h2', `Features in ${world.name}`),
+  const othersOpen = app.state.worlds.list.some((one) => !one.removed && one.id !== world.id);
+  const twist = world.rules.some((one) => one.id === 'twist');
+  const parts = [['features', 'Features'], ['rules', 'Rules'], ...(twist ? [['twists', 'Funny twists']] : []), ['sky', 'Time and weather'], ['map', 'Map and name']];
+  const part = parts.some(([id]) => id === app.values.worldPart) ? app.values.worldPart : 'features';
+  const content = {
+    features: () => h('div.panel.lines', h('h2', `Features in ${world.name}`),
       h('p.help', 'These switches only change this world. How a feature works is set for the whole server on the Features page.'),
       h('input', { id: 'world-search', type: 'search', placeholder: 'Search features', value: app.values.worldSearch || '', oninput: (e) => { app.values.worldSearch = e.target.value; render(); } }),
       features.map((one) => h('div.line', h('div', h('strong', one.name), h('p.help', one.locked ? 'Does not fit this kind of world.' : one.text)),
         toggle({ id: `in-world-${one.id}`, checked: one.on, disabled: one.locked, label: `${one.name} in ${world.name}`, onchange: (e) => set(one.id, e.target.checked) })))),
-    !world.main && h('div.panel', h('h2', 'This world'), h('div.row',
-      h('input', { id: 'world-name', maxLength: 32, value: app.values.worldName ?? world.name, 'aria-label': 'Name of the world', oninput: (e) => { app.values.worldName = e.target.value; } }),
-      h('button', { id: 'rename-world', onclick: (event) => worldTask(event, 'rename', world.id, $('world-name').value) }, 'Rename'),
-      h('button', {
-        id: 'remove-world',
-        onclick: async (event) => {
-          const button = { currentTarget: event.currentTarget };
-          if (await confirmFirst({ title: `Take ${world.name} off the server?`, text: 'Nobody can go there any more. Its files stay, and you can bring it back here.', yes: 'Take off', danger: true })) worldTask(button, 'remove', world.id);
-        },
-      }, 'Take off the server')))];
+    rules: () => h('div.panel.lines', h('h2', `Rules in ${world.name}`), world.rules.filter((rule) => rule.id !== 'twist').map((rule) => h('div.line', h('div', h('strong', rule.name), h('p.help', rule.about)), control(rule)))),
+    twists: () => twistPanel(world, set),
+    sky: () => skyPanel(world.id),
+    map: () => [
+      h('div.panel', h('h2', 'Start over or bring a spawn'),
+        h('div.row',
+          world.renew && h('button', { id: 'new-map', onclick: (event) => renewWorld(event, world, false) }, world.kind === 'skyblock' ? 'New islands for everyone' : 'New map'),
+          world.renew && world.kind !== 'skyblock' && h('button', { id: 'same-map', onclick: (event) => renewWorld(event, world, true) }, 'Same map from the start'),
+          world.build && h('button', { id: 'build-spawn', onclick: (event) => bringBuild(event, world.id, `Build it at the spawn of ${world.name}?`, 'Everything that stands in its place at the spawn is replaced. Make a backup on the Backups page first if you are not sure.') }, 'Upload a spawn'),
+          world.plain && h('button', { id: 'plain-world', onclick: (event) => plainWorld(event, world) }, 'Make it plain Minecraft')),
+        h('p.help', 'A spawn is a .schem file (from WorldEdit or a website with buildings) or a .nbt file from a structure block.')),
+      (!world.main || othersOpen) && h('div.panel', h('h2', 'This world'), h('div.row',
+        !world.main && h('input', { id: 'world-name', maxLength: 32, value: app.values.worldName ?? world.name, 'aria-label': 'Name of the world', oninput: (e) => { app.values.worldName = e.target.value; } }),
+        !world.main && h('button', { id: 'rename-world', onclick: (event) => worldTask(event, 'rename', world.id, $('world-name').value) }, 'Rename'),
+        othersOpen && h('button', {
+          id: 'remove-world',
+          onclick: async (event) => {
+            const button = { currentTarget: event.currentTarget };
+            if (await confirmFirst({ title: `Close ${world.name}?`, text: 'Everyone in it is taken out, and nobody can go there until you open it again. Its files stay.', yes: 'Close it', danger: true })) worldTask(button, 'remove', world.id);
+          },
+        }, 'Close this world'))),
+    ],
+  };
+  return [
+    h('div.row.tabs.parts', { role: 'tablist', 'aria-label': `Settings of ${world.name}` }, parts.map(([id, name]) => h('button', {
+      id: `part-${id}`, role: 'tab', 'aria-selected': String(id === part), onclick: () => { app.values.worldPart = id; render(); },
+    }, name, id === 'features' && h('span.count', `${features.filter((one) => one.on).length} on`)))),
+    content[part](),
+  ];
 }
 
 async function afterWorld(event, ...request) {
@@ -176,10 +192,12 @@ function addWorldPanel(adding) {
   const kinds = (worlds ? worlds.kinds.map((kind) => ({ id: kind.id, name: kind.name, text: kind.about, ...worldKinds.find((one) => one.id === kind.id), exists: kind.exists })) : worldKinds)
     .filter((kind) => kind.many || (!kind.exists && !waitingWorlds.some((one) => one.kind === kind.id)));
   const kind = kinds.find((one) => one.id === adding.kind) || kinds[0];
+  const extras = app.state.worldExtras.filter((one) => !one.not.includes(kind.id));
   return h('form.panel.form', {
     onsubmit: async (event) => {
       event.preventDefault();
-      const answer = await act({ currentTarget: $('make-world') }, () => call('createWorld', kind.id, $('new-world-name').value, kind.id === 'fun' ? adding.twists || [] : []));
+      const answer = await act({ currentTarget: $('make-world') }, () => call('createWorld', kind.id, $('new-world-name').value,
+        kind.id === 'fun' ? adding.twists || [] : [], (adding.features || []).filter((id) => extras.some((one) => one.id === id))));
       if (!answer) return;
       app.values.addWorld = null;
       notice('ok', answer);
@@ -193,6 +211,17 @@ function addWorldPanel(adding) {
     app.state.twists.map((one) => tickLine(`new-twist-${one.id}`, one.name, one.text, Boolean(adding.twists?.includes(one.id)), (e) => {
       adding.twists = (adding.twists || []).filter((id) => id !== one.id);
       if (e.target.checked) adding.twists.push(one.id);
+    }))),
+  h('div.lines', h('h3', 'What else should be in it?'), h('p.help', 'For example survival with Lifesteal hearts. What is on for the whole server is there anyway, and you can change every switch later.'),
+    h('div.extras', extras.map((one) => {
+      const { name, text } = describe(one.id, { name: one.id, text: '' });
+      return h('label.extra', { title: text }, h('input', { id: `new-extra-${one.id}`, type: 'checkbox', checked: Boolean(adding.features?.includes(one.id)), onchange: (e) => {
+        // Hearts and hardcore lives both count deaths, so a world has one of the two.
+        const rival = { hearts: 'hardcore', hardcore: 'hearts' }[one.id];
+        adding.features = (adding.features || []).filter((id) => id !== one.id && !(e.target.checked && id === rival));
+        if (e.target.checked) adding.features.push(one.id);
+        render();
+      } }), h('span', name));
     }))),
   h('div.row', h('button.primary', { id: 'make-world', disabled: Boolean(busy) }, server.state === 'stopped' ? 'Make it at the next start' : 'Make the world'),
     h('button', { type: 'button', onclick: () => { app.values.addWorld = null; render(); } }, 'Cancel')));
@@ -210,6 +239,6 @@ function removedWorldsPanel() {
   const { worlds, server } = app.state;
   const removed = worlds?.list.filter((one) => one.removed) || [];
   if (!removed.length || server.state !== 'running') return null;
-  return h('div.panel.lines', h('h2', 'Taken off the server'),
-    removed.map((one) => h('div.line', h('span', one.name), h('button.small', { onclick: (event) => worldTask(event, 'restore', one.id) }, 'Bring back'))));
+  return h('div.panel.lines', h('h2', 'Closed worlds'),
+    removed.map((one) => h('div.line', h('span', one.name), h('button.small', { onclick: (event) => worldTask(event, 'restore', one.id) }, 'Open again'))));
 }

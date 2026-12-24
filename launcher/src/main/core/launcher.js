@@ -40,6 +40,7 @@ class Launcher extends EventEmitter {
     super();
     this.options = options;
     this.version = options.version;
+    this.canUpdate = options.canUpdate === true;
     this.store = new Store(path.join(options.dataDir, 'launcher.json'));
     this.google = new Google({ client: options.googleClient, store: this.store, protect: options.protect, reveal: options.reveal, openPage: options.openPage, changed: () => this.changed() });
     this.incoming = path.join(options.dataDir, 'incoming'); // where a server that came as a file is unpacked
@@ -107,6 +108,7 @@ class Launcher extends EventEmitter {
   snapshot() {
     return {
       version: this.version,
+      canUpdate: this.canUpdate,
       app: this.preferences(),
       themes: themes.THEMES,
       platform: process.platform,
@@ -114,6 +116,7 @@ class Launcher extends EventEmitter {
       hosts,
       categories: categories.list,
       worldKinds: worlds.KINDS,
+      worldExtras: worlds.EXTRAS,
       twists: worlds.TWISTS,
       servers: this.installed().map((server) => server.summary()),
       installing: Boolean(this.installing),
@@ -128,7 +131,7 @@ class Launcher extends EventEmitter {
   /** What counts for the launcher itself, whichever server is open. */
   preferences() {
     const saved = this.store.data.app || {};
-    return { theme: themes.theme(saved.theme).id, developer: saved.developer === true };
+    return { theme: themes.theme(saved.theme).id };
   }
 
   setPreferences(changes) {
@@ -137,7 +140,6 @@ class Launcher extends EventEmitter {
       if (!themes.THEMES.some((one) => one.id === changes.theme)) throw new UserError('Unknown theme.');
       next.theme = changes.theme;
     }
-    if (changes?.developer !== undefined) next.developer = changes.developer === true;
     this.store.data.app = next;
     this.store.save();
     this.changed();

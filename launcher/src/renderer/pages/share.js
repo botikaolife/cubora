@@ -4,6 +4,12 @@
 
 const readShared = () => app.state.shared && call('lookAtShared').catch(() => {});
 
+async function readSyncedFolders() {
+  if (app.state.shared || app.values.synced) return;
+  app.values.synced = await call('syncedFolders').catch(() => []);
+  if (app.page === 'share') render();
+}
+
 /** Who may use a server on Google Drive. Only the one who shared it can ask. */
 async function readPeople() {
   if (!app.state.shared?.owner) return;
@@ -86,18 +92,26 @@ function inviteField() {
 
 function folderShare() {
   const { server, busy } = app.state;
+  const off = Boolean(busy) || ['starting', 'stopping'].includes(server.state);
   return h('div.form',
     h('p', 'Use a folder that Google Drive, OneDrive, Dropbox or Syncthing keeps the same on both computers. Share it with your friend there, and let them edit it.'),
     field('Your name', h('input', { id: 'me', type: 'text', maxLength: 30, value: app.values.me || '', oninput: (e) => { app.values.me = e.target.value; } }), 'Your friends see it when you run the server.'),
-    h('div.row', h('button', {
-      id: 'share-folder', disabled: Boolean(busy) || ['starting', 'stopping'].includes(server.state),
+    h('div.row', (app.values.synced || []).map((one) => h('button.primary', {
+      id: `share-in-${one.app.replace(' ', '-').toLowerCase()}`, disabled: off, title: one.folder,
+      onclick: (event) => act(event, async () => {
+        await call('shareInSynced', one.app, app.values.me || '');
+        notice('ok', `The server is in your ${one.app}, in a folder whose name starts with Cubora. Share that folder with your friend and let them edit it.`);
+      }),
+    }, `Put it in my ${one.app}`)),
+    h('button', {
+      id: 'share-folder', disabled: off,
       onclick: (event) => act(event, async () => {
         const folder = await call('chooseSharedFolder');
         if (!folder) return;
         await call('share', folder, app.values.me || '');
         notice('ok', 'Shared. Your friend chooses the same folder under Something from a friend.');
       }),
-    }, 'Choose the shared folder')));
+    }, 'Choose another folder')));
 }
 
 function turnsPanel() {
