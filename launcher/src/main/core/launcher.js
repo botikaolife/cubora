@@ -20,6 +20,7 @@ const { Friends } = require('./friends');
 const { GameServer, memoryLimits } = require('./game-server');
 const { Google } = require('./google');
 const { UserError } = require('./net');
+const { portIsFree } = require('./server');
 const { Store } = require('./store');
 
 /** What an unfinished copy of a shared server is recognised by. */
@@ -77,6 +78,26 @@ class Launcher extends EventEmitter {
   /** The name of another server that is on and uses this port. */
   portUser(port, asking) {
     return this.installed().find((one) => one !== asking && one.server.state !== 'stopped' && one.port() === port)?.store.data.name || null;
+  }
+
+  /** Why the open server could not start on its port, with a free one to move to. Null when it is free. */
+  async portClash() {
+    const { current } = this;
+    const port = current.port();
+    const on = this.installed().find((one) => one !== current && one.server.state !== 'stopped' && one.port() === port);
+    if (!on && await portIsFree(port)) return null;
+    // Not a port of any server here, also of one that is off now, so that they do not meet again.
+    const taken = new Set(this.installed().map((one) => one.port()));
+    let free = 25565;
+    while (taken.has(free) || !(await portIsFree(free))) free++;
+    return { port, free, id: on?.id || null, other: on?.store.data.name || null };
+  }
+
+  /** Stops one server, also when another is open. */
+  async stopServer(id) {
+    const server = this.installed().find((one) => one.id === id);
+    if (!server) throw new UserError('Unknown server.');
+    await server.stop();
   }
 
   changed() {

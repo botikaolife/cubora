@@ -125,9 +125,26 @@ span.head-icon { display: grid; place-items: center; background: var(--raised); 
 .hero h1 { overflow-wrap: anywhere; }
 .hero .row, .panel.line > .row { flex: none; flex-wrap: nowrap; }
 
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.badge { background: var(--raised); border-radius: 6px; padding: 3px 10px; font-size: 13.5px; }
+.hero .badge:last-child { color: var(--text); }
+.hero .badge.state { margin: 0; }
+.running .badge.state { background: var(--grass-deep); }
+/* An odd one out takes the whole row. */
+.home .columns > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+#addresses .line > span { color: var(--muted); }
+
 /* how it runs, plugins */
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.panel.stats:not(.line):not(.form) > * + * { margin-top: 0; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.tile { background: var(--panel); border-radius: 8px; padding: 14px 16px; min-width: 0; }
+.tile.good .figure { color: var(--grass); }
+.tile.slow .figure { color: var(--amber); }
+.tile.bad .figure { color: var(--red); }
+.bar { height: 6px; margin: 6px 0; background: var(--raised); border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--grass); }
+.slow .bar i { background: var(--amber); }
+.bad .bar i { background: var(--red); }
+@media (max-width: 1060px) { .tiles { grid-template-columns: 1fr 1fr; } }
 .figure { font-size: 22px; font-weight: 650; }
 .block { display: block; }
 .drop { border: 2px dashed var(--edge); border-radius: 8px; padding: 18px 20px; }

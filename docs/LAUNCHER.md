@@ -82,11 +82,13 @@ With one server, the launcher opens it at once. With several it asks which one. 
 
 ## Looks and developer mode
 
-The **Launcher** page (also under **Themes** before a server is open) has three themes: dark, fully black and light. **Developer mode** on the same page adds a **Developer** page with technical details of the server, its warnings and errors, its folders and links to the developer documents.
+The **Launcher** page (also under **Themes** before a server is open) has six themes: dark, fully black, ocean, nether, end and light. **Developer mode** on the same page adds a **Developer** page with technical details of the server, its warnings and errors, its folders and links to the developer documents.
 
 The memory slider suggests an amount for your number of players, from [measurements with test players](PERFORMANCE.md).
 
-On the home page of a running server, **Quick buttons** set the time and clear the weather, and you can make someone who is playing an operator. A server with one plain world has its game rules on the **Worlds** page.
+The home page shows whether the server is on, its Minecraft version, how many play, how fast it runs (20 ticks a second is full speed), its memory out of what it may use, the share of the processor, and the addresses. You can make someone who is playing an operator there. Time, weather and the game rules of a server with one plain world are on the **Worlds** page.
+
+Every server on one computer has the same address; the port, the number after the colon, tells them apart. If you start a server while its port is taken, the launcher offers to stop the other server or to move this one to a free port.
 
 ## Desktop widget
 

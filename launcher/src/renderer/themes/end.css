@@ -1,0 +1,19 @@
+/* Dark purple, with a light violet accent. */
+:root[data-theme="end"] {
+  --ground: #14111d;
+  --panel: #1e1a2c;
+  --raised: #29243b;
+  --hover: #342e4a;
+  --edge: #3a3352;
+  --edge-strong: #6b628d;
+  --text: #f0ecfa;
+  --muted: #b0a8c8;
+  --faint: #968eb0;
+  --grass: #c59bff;
+  --grass-deep: #47307a;
+  --primary-text: #1c0d38;
+  --primary-hover: #d5b6ff;
+  --nav: #0f0d17;
+  --log: #0c0a13;
+  --selected: #281f42;
+}

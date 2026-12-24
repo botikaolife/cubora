@@ -153,6 +153,8 @@ const actions = {
   lines: () => launcher.opened?.server.lines || [],
   open: (id) => launcher.open(id === null ? null : String(id)),
   forget: (id) => launcher.forget(String(id)),
+  portClash: () => launcher.portClash(),
+  stopServer: (id) => launcher.stopServer(String(id)),
   setPreferences: (changes) => {
     const saved = launcher.setPreferences(changes);
     applyTheme(saved.theme);
