@@ -40,7 +40,7 @@ class Launcher extends EventEmitter {
     this.options = options;
     this.version = options.version;
     this.store = new Store(path.join(options.dataDir, 'launcher.json'));
-    this.google = new Google({ client: options.googleClient, store: this.store, protect: options.protect, reveal: options.reveal, openPage: options.openPage });
+    this.google = new Google({ client: options.googleClient, store: this.store, protect: options.protect, reveal: options.reveal, openPage: options.openPage, changed: () => this.changed() });
     this.incoming = path.join(options.dataDir, 'incoming'); // where a server that came as a file is unpacked
     this.servers = new Map();
     this.opened = null;
@@ -96,7 +96,7 @@ class Launcher extends EventEmitter {
       servers: this.installed().map((server) => server.summary()),
       installing: Boolean(this.installing),
       receiving: Boolean(this.receiving),
-      google: { offered: this.google.offered, account: this.google.account },
+      google: { offered: this.google.offered, account: this.google.account, name: this.google.name, waiting: Boolean(this.google.waiting) },
       open: this.opened?.id || null,
       ...this.opened?.snapshot(),
       friends: this.opened && this.friends.snapshot(this.opened),
@@ -142,7 +142,7 @@ class Launcher extends EventEmitter {
     const server = this.servers.get(id);
     if (!server) throw new UserError('Unknown server.');
     if (server.server.state !== 'stopped' || server.busy) throw new UserError('Stop the server first.');
-    if (server.store.data.shared?.nonce) throw new UserError('Give the server back first, so that your friends can go on. See Share and move.');
+    if (server.store.data.shared?.nonce) throw new UserError('Give the server back first, so that your friends can go on. See the Share page.');
     this.friends.drop(server);
     this.servers.delete(id);
     this.store.remove(id);
@@ -224,54 +224,66 @@ class Launcher extends EventEmitter {
     const state = turns.check(await places.open(place, this.google).read());
     if (!state) throw new UserError('There is no shared server in this folder. Choose the folder your friend shared, and wait until it has synced.');
     const { name, holder, world } = state;
-    return { name, minecraft: world.minecraft, size: world.size, by: world.by, at: world.at, holder: holder?.name || null, place, from: sharedFrom(place) };
+    return { name, minecraft: world.minecraft, size: world.size, by: world.by, at: world.at, holder: holder?.name || null, address: holder?.address || null, place, from: sharedFrom(place) };
   }
 
-  /** The code a friend sent, for a server on Google Drive. The browser asks for the account and the files. */
-  async acceptInvite(code) {
-    const files = turns.filesOf(code);
-    await this.google.signIn(files);
+  usesGoogle() {
+    return [...this.servers.values()].some(({ store: { data } }) => data.shared?.place.kind === 'google');
+  }
+
+  /** Joining a server on Google Drive: the browser asks for the account and shows the servers shared with it. The code
+   * a friend sent is only needed when Google does not show the server by itself. */
+  async joinOnGoogle(code = null) {
+    const pick = code ? { file_ids: turns.fileOf(code) } : { mimetypes: drive.TYPE };
+    const file = await this.google.signIn({ pick, stay: this.usesGoogle() });
     this.changed();
-    return this.inspectShared({ kind: 'google', files });
+    return this.inspectShared({ kind: 'google', file });
   }
 
   async signIn() {
-    await this.google.signIn();
+    await this.google.signIn({ stay: this.usesGoogle() });
     this.changed();
   }
 
   async signOut() {
-    if ([...this.servers.values()].some(({ store: { data } }) => data.shared?.place.kind === 'google')) {
-      throw new UserError('A shared server still needs this Google account. Stop sharing it here first.');
-    }
+    if (this.usesGoogle()) throw new UserError('A shared server still needs this Google account. Stop sharing it here first.');
     await this.google.signOut();
     this.changed();
   }
 
-  async shareOnDrive(me) {
+  /** All it takes to let a friend run the open server too: signs in and sends the server first, where that is needed. */
+  async shareWith(email) {
     const { current } = this;
-    current.needOff();
-    turns.cleanName(me); // before anything is made on Google Drive
-    await current.share(await drive.createPlace(this.google, current.store.data.name), me);
+    const friend = drive.cleanEmail(email);
+    if (!this.google.account) await this.signIn();
+    if (!current.store.data.shared) await this.shareOnDrive(current);
+    const place = this.sharedPlace(current);
+    await drive.invite(this.google, place, friend, { name: current.store.data.name, code: turns.inviteCode(place.file) });
   }
 
-  /** What only the one who shared the server can do: letting people in and out. */
-  get sharedFolder() {
-    const { driveFolder } = this.current.store.data.shared?.place || {};
-    if (!driveFolder) throw new UserError('Only the one who shared this server can do this.');
-    return driveFolder;
+  async shareOnDrive(server) {
+    const place = await drive.createPlace(this.google, server.store.data.name);
+    try {
+      await server.share(place, this.google.name);
+    } catch (error) {
+      if (!server.store.data.shared) await drive.dropPlace(this.google, place).catch(() => {});
+      throw error;
+    }
   }
 
-  invite(email) {
-    return drive.invite(this.google, this.sharedFolder, email, turns.inviteCode(this.current.store.data.shared.place.files));
+  /** For what only the one who shared the server can do: letting people in and out. */
+  sharedPlace(server = this.current) {
+    const { place } = server.store.data.shared || {};
+    if (!place?.owner) throw new UserError('Only the one who shared this server on Google Drive can do this.');
+    return place;
   }
 
   people() {
-    return drive.people(this.google, this.sharedFolder);
+    return drive.people(this.google, this.sharedPlace());
   }
 
   uninvite(id) {
-    return drive.uninvite(this.google, this.sharedFolder, id);
+    return drive.uninvite(this.google, this.sharedPlace(), id);
   }
 
   /** Checks a token for the server that is being set up. */

@@ -213,12 +213,11 @@ const actions = {
     return canceled ? null : filePaths[0];
   },
   inspectShared: (folder) => launcher.inspectShared({ kind: 'folder', folder: String(folder) }),
-  acceptInvite: (code) => launcher.acceptInvite(code),
+  joinOnGoogle: (code) => launcher.joinOnGoogle(code ? String(code) : null),
   signIn: () => launcher.signIn(),
   signOut: () => launcher.signOut(),
   cancelSignIn: () => launcher.google.cancel(),
-  shareOnDrive: (me) => launcher.shareOnDrive(me),
-  invite: (email) => launcher.invite(email),
+  shareWith: (email) => launcher.shareWith(email),
   sharedPeople: () => launcher.people(),
   uninvite: (id) => launcher.uninvite(String(id)),
   async choosePlugins() {
