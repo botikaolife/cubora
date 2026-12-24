@@ -205,7 +205,7 @@ public class ClanStore {
             List<String> roster = db.query("SELECT uuid, role, name FROM mc_clan_members WHERE clan_id = ? ORDER BY joined_at, rowid",
                     r -> r.getString(1) + ":" + r.getString(2) + ":" + r.getString(3), clan);
             String leader = db.queryOne("SELECT uuid FROM mc_clan_members WHERE clan_id = ? AND role = 'LEADER'", r -> r.getString(1), clan);
-            if (money > 0 && (leader == null || !economy.depositWithin(UUID.fromString(leader), money, "CLAN_DISBAND", actor, "Clan bank").ok())) {
+            if (money > 0 && (leader == null || !economy.depositWithin(UUID.fromString(leader), money, "CLAN_DISBAND", actor, "Team bank").ok())) {
                 out[0] = new Result(Status.FULL, money);
                 return;
             }

@@ -310,7 +310,9 @@ public final class GameplayModule {
         // ---- BETA-02 -----------------------------------------------------------------------------------------
         AdminUtilCommands adminUtils = new AdminUtilCommands(settings);
         modules.bind("adminutils", listenerModule("adminutils", adminUtils, adminUtils::start, adminUtils::shutdown));
-        for (String name : com.mcserver.discordbot.game.admin.AdminRules.COMMANDS) bind(name, "adminutils", adminUtils);
+        for (String name : com.mcserver.discordbot.game.admin.AdminRules.COMMANDS) {
+            if (!SHARED.contains(name)) bind(name, "adminutils", adminUtils); // the others are shared, see below
+        }
 
         SocialModule social = new SocialModule(plugin, db, settings, new SocialStore(db), directory);
         modules.bind("social", listenerModule("social", social, social::start, social::stop));
@@ -419,9 +421,20 @@ public final class GameplayModule {
         bind("crate", "crates", crates);
 
         com.mcserver.discordbot.game.backpack.BackpackModule backpacks = new com.mcserver.discordbot.game.backpack.BackpackModule(
-                plugin, db, new com.mcserver.discordbot.game.backpack.BackpackStore(db));
+                plugin, db, new com.mcserver.discordbot.game.backpack.BackpackStore(db), settings);
         modules.bind("backpacks", listenerModule("backpacks", backpacks, () -> { }, backpacks::stop));
-        bind("backpack", "backpacks", backpacks);
+        // /enderchest <player> stays the operators' look into somebody's ender chest.
+        share("enderchest", "backpacks", "cubora.backpack", backpacks, adminUtils, args -> args.length > 0 && !args[0].equals("2"));
+
+        com.mcserver.discordbot.game.workstation.WorkstationsModule workstations = new com.mcserver.discordbot.game.workstation.WorkstationsModule();
+        modules.bind("workstations", lifecycle(() -> { }, () -> { }));
+        for (String name : com.mcserver.discordbot.game.workstation.WorkstationsModule.COMMANDS) {
+            if (!SHARED.contains(name)) bind(name, "workstations", workstations);
+            else share(name, "workstations", "cubora.workstations", workstations, adminUtils, args -> false);
+        }
+
+        com.mcserver.discordbot.game.combat.CombatLogModule combatlog = new com.mcserver.discordbot.game.combat.CombatLogModule(settings);
+        modules.bind("combatlog", listenerModule("combatlog", combatlog, () -> { }, combatlog::stop));
 
         // ---- MAJOR-IV: server modes. All ship switched off; /profiles or /settings turns them on. --------------
         WorldRulesModule worldRules = new WorldRulesModule(settings);
@@ -562,7 +575,7 @@ public final class GameplayModule {
 
         ClansModule clans = new ClansModule(plugin, db, config, settings, new ClanStore(db, economyStore), privacy, social, teleports, audit, focus, roleplay::speaking);
         modules.bind("clans", listenerModule("clans", clans.listeners(), clans::start, clans::stop));
-        bind("clan", "clans", clans);
+        bind("team", "clans", clans);
         chat.clanTag(clans::chatTag);
 
         // ---- MAJOR-VI: arenas, minigames and server events. Both work alone and ship switched off. ---------------
@@ -574,7 +587,7 @@ public final class GameplayModule {
             if (worldKeeper.pending(p)) return "Your items are on their way. Try again in a moment.";
             if (hunts.test(p)) return "Not during a Manhunt. /manhunt leave takes you out.";
             if (elimination.isOut(p)) return "You are out of the game at the moment.";
-            if (running("hearts") && hearts.fighting(p)) return "Finish your fight first.";
+            if (running("hearts") && hearts.fighting(p) || running("combatlog") && combatlog.fighting(p)) return "Finish your fight first.";
             if (running("moderation") && modService.isFrozen(p.getUniqueId())) return "You are frozen by staff.";
             if (running("trade") && trades.isTrading(p.getUniqueId())) return "Finish your trade first.";
             if (running("staff") && staff.isVanished(p.getUniqueId())) return "You are vanished. Use /vanish first.";
@@ -584,7 +597,7 @@ public final class GameplayModule {
             if (keeper.busy(p)) return "Leave the creative world first.";
             if (matchKeeper.busy(p)) return "Not during a match. /arena leave takes you out.";
             if (worldKeeper.pending(p)) return "Your items are on their way. Try again in a moment.";
-            if (running("hearts") && hearts.fighting(p)) return "Finish your fight first.";
+            if (running("hearts") && hearts.fighting(p) || running("combatlog") && combatlog.fighting(p)) return "Finish your fight first.";
             if (running("moderation") && modService.isFrozen(p.getUniqueId())) return "You are frozen by staff.";
             if (running("trade") && trades.isTrading(p.getUniqueId())) return "Finish your trade first.";
             return null;
@@ -593,6 +606,7 @@ public final class GameplayModule {
         bind("manhunt", "manhunt", manhunt);
         hunts = manhunt::hunting;
         hearts.exempt(matchKeeper::busy);
+        combatlog.exempt(matchKeeper::busy);
         arenas.parties(u -> running("parties") ? parties.of(u) : null);
         modules.bind("arenas", listenerModule("arenas", arenas.listeners(), arenas::start, arenas::stop));
         for (String name : List.of("arena", "duel")) bind(name, "arenas", arenas);
@@ -600,7 +614,7 @@ public final class GameplayModule {
             if (keeper.busy(p)) return "Leave the creative world first.";
             if (hunts.test(p)) return "Not during a Manhunt. /manhunt leave takes you out.";
             if (elimination.isOut(p) && !worlds.several()) return "You are out of the game at the moment.";
-            if (running("hearts") && hearts.fighting(p)) return "Finish your fight first.";
+            if (running("hearts") && hearts.fighting(p) || running("combatlog") && combatlog.fighting(p)) return "Finish your fight first.";
             if (running("moderation") && modService.isFrozen(p.getUniqueId())) return "You are frozen by staff.";
             if (running("trade") && trades.isTrading(p.getUniqueId())) return "Finish your trade first.";
             return null;
@@ -615,7 +629,7 @@ public final class GameplayModule {
         com.mcserver.discordbot.game.sheep.SheepModule sheep = new com.mcserver.discordbot.game.sheep.SheepModule(plugin, settings, audit, p -> {
             if (matchKeeper.busy(p) || hunts.test(p)) return "Not during a match.";
             if (hub.onParkour(p.getUniqueId())) return "Not from the parkour.";
-            if (running("hearts") && hearts.fighting(p)) return "Finish your fight first.";
+            if (running("hearts") && hearts.fighting(p) || running("combatlog") && combatlog.fighting(p)) return "Finish your fight first.";
             if (running("staff") && staff.isVanished(p.getUniqueId())) return "You are vanished. Use /vanish first.";
             return null;
         });
@@ -624,7 +638,7 @@ public final class GameplayModule {
         com.mcserver.discordbot.game.troll.TrollModule troll = new com.mcserver.discordbot.game.troll.TrollModule(plugin, settings, audit, p -> {
             if (matchKeeper.busy(p) || hunts.test(p) || sheep.playing(p)) return "In a match.";
             if (hub.onParkour(p.getUniqueId())) return "On the parkour.";
-            if (running("hearts") && hearts.fighting(p)) return "In a fight.";
+            if (running("hearts") && hearts.fighting(p) || running("combatlog") && combatlog.fighting(p)) return "In a fight.";
             if (running("staff") && staff.isVanished(p.getUniqueId())) return "Vanished.";
             return null;
         });
@@ -667,6 +681,10 @@ public final class GameplayModule {
         com.mcserver.discordbot.game.hook.HooksWiring hooks = new com.mcserver.discordbot.game.hook.HooksWiring(plugin, settings, modules, config, economy, directory, outside, facts);
         bind("integrations", null, hooks);
         com.mcserver.discordbot.game.api.ApiModule api = new com.mcserver.discordbot.game.api.ApiModule(plugin, db, settings, modules, config, economy, ranks, clans::clanOf, claims::ownerAt, facts, outside);
+        com.mcserver.discordbot.game.panel.PanelModule panel = new com.mcserver.discordbot.game.panel.PanelModule(plugin, settings, facts,
+                worlds::placeName, (world, module) -> config.moduleOffInWorld(world, module) || worlds.off(world, module) || !running(module));
+        modules.bind("panel", listenerModule("panel", panel, panel::start, panel::stop));
+        bind("panel", "panel", panel);
         modules.bind("api", listenerModule("api", api, api::start, api::stop));
         claims.mayClaim(api::mayClaim);
         factions.mayClaim(api::mayClaim);
@@ -805,6 +823,19 @@ public final class GameplayModule {
      * Attaches a command. {@code moduleId} is the module that owns it (null = always available): while that module is
      * not running the command is refused with one consistent message and hidden from players' command lists.
      */
+    /** Commands of the operator tools that everyone gets too, with the module that gives them to everyone. */
+    private static final java.util.Set<String> SHARED = java.util.Set.of("enderchest", "workbench", "anvil");
+
+    private void share(String name, String moduleId, String permission, CommandExecutor executor, CommandExecutor operators,
+                       java.util.function.Predicate<String[]> wantsOperators) {
+        PluginCommand command = plugin.getCommand(name);
+        if (command == null) {
+            plugin.getLogger().warning("Command /" + name + " is missing from plugin.yml");
+            return;
+        }
+        commandGate.share(command, moduleId, permission, executor, "adminutils", "cubora.adminutils." + name, operators, wantsOperators);
+    }
+
     private void bind(String name, String moduleId, CommandExecutor executor) {
         PluginCommand command = plugin.getCommand(name);
         if (command == null) {

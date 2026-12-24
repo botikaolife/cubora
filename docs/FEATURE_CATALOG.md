@@ -20,14 +20,15 @@ What most groups of friends want: homes, a spawn, teleporting, private messages 
 
 ## Travel and items
 
-Warps, random teleport, starter kits and backpacks.
+Warps, random teleport, starter kits, a bigger ender chest and workstations.
 
 | Feature | What it does | Module |
 |---|---|---|
 | Warps | Places you choose that everyone can go to: /warp. | `warps` |
 | Random teleport | Start somewhere new, far from the others: /rtp. | `rtp` |
 | Starter kits | A set of items for new players, or to claim now and then: /kit. | `kits` |
-| Backpacks | Extra storage that everyone carries along: /backpack. | `backpacks` |
+| Double ender chest | An ender chest with twice the room: /enderchest. | `backpacks` |
+| Workstation commands | Craft, smith and repair anywhere: /craft, /anvil, /smithing. | `workstations` |
 
 ## Chat and friends
 

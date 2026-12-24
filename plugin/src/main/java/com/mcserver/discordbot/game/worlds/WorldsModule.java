@@ -292,6 +292,11 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
         usualProtection = usual;
     }
 
+    /** What the world a player is in is called, or null while the server has only one. */
+    public String placeName(Player p) {
+        return several() ? nameFor(p) : null;
+    }
+
     /** What stands behind a player's name in the player list. */
     private String nameFor(Player p) {
         if (inMatch.test(p)) return Msg.tr(null, "In a match");

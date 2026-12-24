@@ -72,7 +72,12 @@ public final class CommandOwners {
      */
     public synchronized String refusal(String label, ModuleManager.State state, boolean canManage) {
         String moduleId = owner(label);
-        if (moduleId == null || state == ModuleManager.State.RUNNING) return null;
+        return moduleId == null ? null : refusalFor(moduleId, state, canManage);
+    }
+
+    /** The same for a module by its id. */
+    public String refusalFor(String moduleId, ModuleManager.State state, boolean canManage) {
+        if (state == ModuleManager.State.RUNNING) return null;
         ModuleDefinition module = registry.module(moduleId);
         if (state == ModuleManager.State.FAILED) {
             return module.displayName() + " could not start, so this command is unavailable."

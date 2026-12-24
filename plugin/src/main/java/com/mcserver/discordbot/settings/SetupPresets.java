@@ -26,11 +26,11 @@ public final class SetupPresets {
     private static final List<Preset> ALL = List.of(
             KEEP,
             new Preset("full", "Full survival",
-                    "Everything: teleports, the full economy (daily rewards, shop, bank, auctions, banknotes, bounties, jobs, quests, achievements, seasons, crates, backpacks), trading, friends, parties, clans, chest shops, permission groups, a hub, arenas, events, automations, custom commands and menus, health, backups, security, join protection, personal data, kits, stats, moderation, logs, social, mail, chat, staff tools, reports, appeals, claims and block history.",
+                    "Everything: teleports, the full economy (daily rewards, shop, bank, auctions, banknotes, bounties, jobs, quests, achievements, seasons, crates, double ender chest, workstation commands, an on-screen panel, combat log protection), trading, friends, parties, teams, chest shops, permission groups, a hub, arenas, events, automations, custom commands and menus, health, backups, security, join protection, personal data, kits, stats, moderation, logs, social, mail, chat, staff tools, reports, appeals, claims and block history.",
                     Set.of("homes", "warps", "spawn", "tpa", "rtp", "economy", "trade", "kits", "stats", "moderation", "activity", "announcements", "protection",
                             "adminutils", "social", "mail", "chat", "chatfilter", "visuals", "staff", "reports", "appeals", "claims", "blocklog",
                             "rewards", "banknotes", "shop", "bounties", "bank", "auction", "jobs", "quests", "achievements",
-                            "seasons", "crates", "backpacks", "friends", "parties", "clans", "groups", "chestshops", "hub", "arenas", "gameevents",
+                            "seasons", "crates", "backpacks", "workstations", "panel", "combatlog", "friends", "parties", "clans", "groups", "chestshops", "hub", "arenas", "gameevents",
                             "bundles", "menus", "automation", "customcommands",
                             "health", "backups", "security", "joinguard", "privacy")),
             new Preset("essentials", "Essentials",

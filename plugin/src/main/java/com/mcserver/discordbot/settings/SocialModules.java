@@ -26,24 +26,24 @@ public final class SocialModules {
         bool(r, "parties.teleport", true, "/party tp, and /party summon to call everyone over.");
         bool(r, "parties.friendly-fire", false, "Party members can hurt each other.");
 
-        module(r, "clans", "Clans", "Lasting groups with roles, homes, a bank, levels and leaderboards: /clan.");
-        integer(r, "clans.create-cost", 0, 0, 1_000_000_000L, "Money it costs to start a clan (needs the economy module).");
-        integer(r, "clans.max-members", 20, 2, 500, "Players in a level 1 clan.");
-        integer(r, "clans.homes", 1, 0, 50, "Homes a level 1 clan may set (0 = no clan homes).");
-        bool(r, "clans.menu", true, "/clan opens a click menu (otherwise it writes the clan in chat).");
-        bool(r, "clans.chat", true, "/clan chat.");
-        bool(r, "clans.chat-tag", true, "Shows the clan tag where the chat format has {clan}.");
+        module(r, "clans", "Teams", "Lasting groups with roles, homes, a bank, levels and leaderboards: /team.");
+        integer(r, "clans.create-cost", 0, 0, 1_000_000_000L, "Money it costs to start a team (needs the economy module).");
+        integer(r, "clans.max-members", 20, 2, 500, "Players in a level 1 team.");
+        integer(r, "clans.homes", 1, 0, 50, "Homes a level 1 team may set (0 = no team homes).");
+        bool(r, "clans.menu", true, "/team opens a click menu (otherwise it writes the team in chat).");
+        bool(r, "clans.chat", true, "/team chat.");
+        bool(r, "clans.chat-tag", true, "Shows the team tag where the chat format has {team}.");
         bool(r, "clans.bank", true, "A shared bank (needs the economy module).");
         bool(r, "clans.friendly-fire", true, "Leaders may let their members hurt each other; otherwise they never can.");
-        bool(r, "clans.levels", true, "Kills give a clan XP and levels; levels give room for members and homes.");
-        integer(r, "clans.max-level", 20, 1, 1000, "Highest clan level.");
+        bool(r, "clans.levels", true, "Kills give a team XP and levels; levels give room for members and homes.");
+        integer(r, "clans.max-level", 20, 1, 1000, "Highest team level.");
         integer(r, "clans.members-per-level", 1, 0, 100, "Extra members each level allows.");
         integer(r, "clans.levels-per-home", 5, 0, 1000, "Levels for one more home (0 = never).");
-        integer(r, "clans.xp-player-kill", 20, 0, 100_000, "Clan XP for killing a player from outside the clan.");
-        integer(r, "clans.xp-monster-kill", 1, 0, 100_000, "Clan XP for killing a monster (not from a spawner).");
-        integer(r, "clans.repeat-minutes", 10, 0, 10080, "Minutes before killing the same player gives clan XP again.");
-        integer(r, "clans.keep-days", 30, 1, 3650, "Days a disbanded clan is kept so staff can bring it back.");
-        integer(r, "clans.log-days", 90, 1, 3650, "Days the clan log is kept.");
+        integer(r, "clans.xp-player-kill", 20, 0, 100_000, "Team XP for killing a player from outside the team.");
+        integer(r, "clans.xp-monster-kill", 1, 0, 100_000, "Team XP for killing a monster (not from a spawner).");
+        integer(r, "clans.repeat-minutes", 10, 0, 10080, "Minutes before killing the same player gives team XP again.");
+        integer(r, "clans.keep-days", 30, 1, 3650, "Days a disbanded team is kept so staff can bring it back.");
+        integer(r, "clans.log-days", 90, 1, 3650, "Days the team log is kept.");
 
         r.suggests("friends", "tpa");
         r.suggests("clans", "economy", "chat");

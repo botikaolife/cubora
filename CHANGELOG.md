@@ -3,7 +3,19 @@
 ## Unreleased
 
 ### Added
+- **On-screen panel:** a small panel at the side of the screen under the name Cubora. You choose what is on it: name, rank, money, world, players online, ping. `/panel` hides it for one player.
+- **Combat log protection:** leaving in the middle of a fight counts as dying, and nobody can teleport out of one.
+- **Workstations by command:** `/craft`, `/anvil`, `/smithing`, `/stonecutter`, `/loom`, `/cartography`, `/grindstone`.
+- Plot worlds made from now on have wider, paved paths with lamps.
 - Launcher: **let a friend run your server with just their email address.** They sign in with Google, choose the server, and press Start; the newest world travels by itself. It appears once the project is registered at Google.
+
+### Changed
+- **Backpacks are now a double ender chest:** `/enderchest`, or a click on an ender chest block, opens the ender chest with 27 more slots. What was in a backpack is in the lower half; what a big backpack held beyond that is on `/enderchest 2`. Operators still use `/enderchest <player>`.
+- **Clans are called Teams:** `/team` (`/clan` still works). Nothing is lost. Minecraft's own `/team add`, `modify` and so on keep working for operators.
+- Closing a world moves its players out and keeps everyone away. The server's first world can be closed too, once another one is open.
+- Going to the lobby from a creative, plot or Skyblock world no longer makes you wait.
+- In the lobby, saying the same thing twice is not treated as spam.
+- New hardcore, creative and plot worlds start without daily quests and crates, as they already did without kits and daily rewards.
 
 ## [1.0.0-beta.3] - 2026-12-24
 

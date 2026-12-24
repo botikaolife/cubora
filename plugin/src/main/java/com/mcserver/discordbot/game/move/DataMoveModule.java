@@ -117,7 +117,7 @@ public final class DataMoveModule implements CommandExecutor, TabCompleter {
         OtherMoney other = OtherMoney.find(plugin);
         Msg.info(to, "/datamove vault shows the money in another money plugin" + (other == null ? " (none found)." : " (" + other.name + ")."));
         Msg.info(to, "Add confirm to take it over. Add replace to also overwrite what Cubora already has.");
-        Msg.info(to, "/datamove export [csv|json] writes players, balances, homes, warps, claims and clans to files.");
+        Msg.info(to, "/datamove export [csv|json] writes players, balances, homes, warps, claims and teams to files.");
     }
 
     private boolean free(CommandSender to) {
