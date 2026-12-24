@@ -32,7 +32,7 @@ One download sets up everything and starts the server. It begins as normal Minec
 - **A lobby with game modes.** Skyblock, Lifesteal, creative plots and team minigames on one server, each in its own world.
 - **Troll your friends.** Fake lag, a fake ban, chickens out of nowhere. Nothing gets broken.
 - **A Discord bot that lives inside the server.** One shared chat, and it builds your Discord server for you, in seven themes.
-- **Your server on your desktop.** A widget, or a live wallpaper for Wallpaper Engine and Lively.
+- **Your server on your desktop.** A widget that sits above your wallpaper, also a live one.
 - **Take turns.** Friends can run the same world on their own computers, one after another.
 
 And the everyday things work without a command line:

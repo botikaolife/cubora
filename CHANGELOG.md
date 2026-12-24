@@ -9,6 +9,7 @@
 
 ### Changed
 - **Everything is called Cubora now:** the downloads, the installed app and its folder, `cubora.jar`, `plugins/Cubora`, the `/cubora` command, `cubora.…` permissions, `%cubora_…%` placeholders and the plugin API.
+- Launcher: on Windows the desktop widget stays on your desktop **above live wallpapers** such as Wallpaper Engine and Lively, also after Win+D. The widget wallpapers of beta 2, which replaced your own wallpaper, are gone; the launcher removes them.
 
 ### Added
 - Launcher: the home page is a dashboard with players, speed, memory out of the allowed amount, processor and the addresses. The quick buttons are gone from it; time and weather are on the **Worlds** page.

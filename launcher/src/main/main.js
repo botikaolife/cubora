@@ -170,8 +170,6 @@ const actions = {
   cancel: () => launcher.cancelInstall(),
   widget: () => desktopWidget.info(),
   setWidget: (changes) => desktopWidget.change(changes || {}),
-  addWallpaper: (id) => desktopWidget.addWallpaper(String(id)),
-  removeWallpaper: (id) => desktopWidget.removeWallpaper(String(id)),
 
   /** Lets the user point at the server they already have, and tells what is in it. */
   async chooseServer() {
