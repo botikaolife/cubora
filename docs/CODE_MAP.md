@@ -15,25 +15,25 @@ Active product: `plugin/`. Package root: `plugin/src/main/java/com/mcserver/disc
 | `game/util/` | Shared player/message/inventory/money/task helpers |
 | `commands/` | Discord commands, shared command context and slash-command specs |
 | `modcmd/`, `admin/`, `community/`, `support/`, `automod/`, `bridge/`, `linking/`, `setup/`, `pvp/` | Discord and cross-platform feature areas |
-| `guild/` | MAJOR-II Discord community modules. `CommunityWiring` builds and binds them; `GuildModules` (per-server switches), `GuildConfig` (typed per-server settings), `Interactions` (button/select/modal router, ids `mc:<key>:...`), `DiscordTasks` (timer thread), `Staff`, `RoleSafety`, `DiscordAudit`. One sub-package per module: `verify`, `roles`, `profile`, `cases`, `antiraid`, `logs`, `tickets`, `giveaway`, `suggest`, `starboard`, `events`, `apps`, `voice`, `status` |
-| `cross/` | MAJOR-III cross-platform modules. `CrossWiring` builds and binds them; `CrossModules` (ids, switches), `CrossContext` (who is this, staff tier, both audit trails, worker threads), `Cursors` (how far a feed or sync has read), `Confirmations` (single-use buttons). `SyncRule`/`RankSync`/`RankGrants` for ranks, teams, roles and permissions, `ModSync`/`MirrorStore` for bans and mutes, `Notifier` for private messages, plus one command class per module |
+| `guild/` | Discord community modules. `CommunityWiring` builds and binds them; `GuildModules` (per-server switches), `GuildConfig` (typed per-server settings), `Interactions` (button/select/modal router, ids `mc:<key>:...`), `DiscordTasks` (timer thread), `Staff`, `RoleSafety`, `DiscordAudit`. One sub-package per module: `verify`, `roles`, `profile`, `cases`, `antiraid`, `logs`, `tickets`, `giveaway`, `suggest`, `starboard`, `events`, `apps`, `voice`, `status` |
+| `cross/` | Cross-platform modules. `CrossWiring` builds and binds them; `CrossModules` (ids, switches), `CrossContext` (who is this, staff tier, both audit trails, worker threads), `Cursors` (how far a feed or sync has read), `Confirmations` (single-use buttons). `SyncRule`/`RankSync`/`RankGrants` for ranks, teams, roles and permissions, `ModSync`/`MirrorStore` for bans and mutes, `Notifier` for private messages, plus one command class per module |
 | `settings/FeatureList.java`, `game/settings/`, `cross/GuildOptions.java`, `cross/DiscordSettings.java`, `cross/SettingsOnDiscord.java` | One set of settings in three places, see [SETTINGS.md](SETTINGS.md). `FeatureList` reads the launcher's `feature-categories.json`, which is packed into the jar. **A new setting for one Discord server belongs in `GuildOptions`**; a new module that gives rights or runs commands belongs in `SettingsOnDiscord.GUARDED` |
-| `settings/Profile*`, `settings/BuiltInProfiles.java`, `game/profile/` | MAJOR-IV server profiles: presets, YAML format, versions, plan/apply/undo, and the `/profiles` command and menu. `settings/ModeModules.java` declares the mode modules and their settings |
+| `settings/Profile*`, `settings/BuiltInProfiles.java`, `game/profile/` | Server profiles: presets, YAML format, versions, plan/apply/undo, and the `/profiles` command and menu. `settings/ModeModules.java` declares the mode modules and their settings |
 | `game/mode/` | Hearts, hardcore lives, world rules, and what the world-based modes share: `LandGuard` (protection events; plots, islands and factions extend it), `ModeWorlds` (generated worlds), `CreativeKeeper` (survival items kept aside), `BlockJobs` (large block changes over several ticks), `Grid` |
 | `game/plot/`, `game/island/`, `game/mine/`, `game/faction/`, `game/roleplay/` | One package per game mode |
-| `game/friend/`, `game/party/`, `game/clan/`, `game/group/` | MAJOR-V social modules, declared in `settings/SocialModules.java`. Each has a `Book` (memory, main thread) and, except parties, a `Store` (SQLite). `group/` holds what they share: `AskLimits` (invitations), `Privacy`, `GroupChat` and `GroupPvp`. The Discord side is `cross/ClanSync`, `ClanSyncStore` and `ClanCommand` |
+| `game/friend/`, `game/party/`, `game/clan/`, `game/group/` | Social modules, declared in `settings/SocialModules.java`. Each has a `Book` (memory, main thread) and, except parties, a `Store` (SQLite). `group/` holds what they share: `AskLimits` (invitations), `Privacy`, `GroupChat` and `GroupPvp`. The Discord side is `cross/ClanSync`, `ClanSyncStore` and `ClanCommand` |
 | `game/troll/` | Harmless pranks, `/troll`. Declared in `settings/ExtraModules.java` |
 | `game/sound/` | Hands players the pack of recorded sounds, see [SOUNDS.md](SOUNDS.md). `PackDoor` answers web requests on the Minecraft port. Declared in `settings/ExtraModules.java` |
-| `game/arena/`, `game/gameevent/` | MAJOR-VI, declared in `settings/PlayModules.java`. `ArenasModule` (commands, queues) runs `Match`es; `PlayerKeeper` is always on and keeps items safe, using `mode/KeptState`; `Standing`, `QueueBook`, `Blueprint` and `Arena` are pure. `EventsModule` keeps the clock and commands, with one `Runner` per event type; `EventRules` is pure. `PlayRewards` pays both, once. The Discord side is `cross/GameEventCommand`, `GameEventText` and `EventPostStore` |
-| `game/custom/` | MAJOR-VII, declared in `settings/CustomModules.java`, wired in `CustomWiring`. `Trigger`, `Condition`, `Step` and `Schedule` parse the lines owners write; `CustomFile` keeps YAML as the only source and checks every edit; `Editing` guards and audits changes; `ScriptRunner` does the steps, with the loop guard; `AutomationModule` decides when a rule runs. A command step always gets a tick of its own, because Minecraft 1.20.3+ delays commands started inside another one. Discord: `cross/AutomationOnDiscord`. |
-| `game/ops/` | MAJOR-VIII, declared in `settings/OpsModules.java`, wired in `OpsWiring`. `OpsAlerts` is where every module tells staff something, and stores it as a signal. `HealthModule` measures; `Watch`, `Trend`, `WaveDetector` and `StaffPowers` are pure. `BackupFiles` makes and checks backups; `RestoreStep` puts one back at the start, before config and database are read. `PersonalData` says for every table what a copy and a deletion do with it: **a new table must be added there, or its test fails**. `Erasures` carries out approved deletions at the start, before any module loads. Discord: `cross/OpsCommand` and `cross/MyDataCommand`. |
+| `game/arena/`, `game/gameevent/` | Declared in `settings/PlayModules.java`. `ArenasModule` (commands, queues) runs `Match`es; `PlayerKeeper` is always on and keeps items safe, using `mode/KeptState`; `Standing`, `QueueBook`, `Blueprint` and `Arena` are pure. `EventsModule` keeps the clock and commands, with one `Runner` per event type; `EventRules` is pure. `PlayRewards` pays both, once. The Discord side is `cross/GameEventCommand`, `GameEventText` and `EventPostStore` |
+| `game/custom/` | Declared in `settings/CustomModules.java`, wired in `CustomWiring`. `Trigger`, `Condition`, `Step` and `Schedule` parse the lines owners write; `CustomFile` keeps YAML as the only source and checks every edit; `Editing` guards and audits changes; `ScriptRunner` does the steps, with the loop guard; `AutomationModule` decides when a rule runs. A command step always gets a tick of its own, because Minecraft 1.20.3+ delays commands started inside another one. Discord: `cross/AutomationOnDiscord`. |
+| `game/ops/` | Declared in `settings/OpsModules.java`, wired in `OpsWiring`. `OpsAlerts` is where every module tells staff something, and stores it as a signal. `HealthModule` measures; `Watch`, `Trend`, `WaveDetector` and `StaffPowers` are pure. `BackupFiles` makes and checks backups; `RestoreStep` puts one back at the start, before config and database are read. `PersonalData` says for every table what a copy and a deletion do with it: **a new table must be added there, or its test fails**. `Erasures` carries out approved deletions at the start, before any module loads. Discord: `cross/OpsCommand` and `cross/MyDataCommand`. |
 | `game/perm/`, `game/chestshop/` | Permission groups and chest shops, declared in `settings/ExtraModules.java`. `GroupBook` decides what a player may do and is pure; `GroupsModule` puts that on the player as one attachment, and stands aside while LuckPerms is there. `ShopBook` is the memory, `ShopStore` holds the items of a sale (`mc_shop_holds`) until both sides have theirs; what a crash left over is put right at every start, also with the module off |
 | `game/hub/` | The lobby, declared in `settings/ExtraModules.java`. `HubPlan` is the ready-made village and is pure (`HubCanvas` holds the blocks, `HubBuildings` and `HubNature` draw into it); use only block names that are the same in every version. `JumpCourse` decides the next parkour block and is pure; `EndlessParkour` runs it and writes down each block that stands (`mc_hub_blocks`), so a crash leaves none. `HubFigures` keeps mobs and texts that are never saved with the world. Arenas from `/hub games` stand in the same world at z 500 |
 | `game/worlds/`, `game/WorldGate.java` | Several game worlds with features, rules and items of their own, declared in `settings/ExtraModules.java`; see [WORLDS.md](WORLDS.md). **A new module that is play in a world belongs in `WorldBook.FEATURES`** |
 | `game/twist/`, `game/hunt/` | Funny twists and Manhunt, declared in `settings/ExtraModules.java`; see [TWISTS.md](TWISTS.md). One file per twist, listed in `Twists.ALL`. `TwistsModule` runs a new object per world and lets it hear only events of that world; which twist a world has is the rule `twist` in `WorldsModule`. `Hunt` holds the roles of a round and is pure; `ManhuntModule` does the rest |
 | `game/friend/FriendMenus.java`, `PartyMenus`, `ClanMenus` | Click menus. Buttons run the ordinary commands as the player, so checks live in one place. `group/GroupMenus.java` holds what they share |
 | `api/` | The public API: `MinecordApi`, `MinecordEconomy`, `LandGuard` and the events. The only package other plugins may use; within one `VERSION` only add to it |
-| `game/api/`, `game/hook/` | MAJOR-IX, declared in `settings/ConnectModules.java`. `ApiModule` answers the API and sends its events. Each connection to another plugin is a `Hook`, which waits for that plugin and survives a version that does not fit. Modules never ask a hook: they ask `Outside`, which answers harmlessly when nothing is connected. `PlayerFacts` holds the placeholder values. PlaceholderAPI's two classes are in `plugin/src/compile-only` and stay out of the jar |
+| `game/api/`, `game/hook/` | Declared in `settings/ConnectModules.java`. `ApiModule` answers the API and sends its events. Each connection to another plugin is a `Hook`, which waits for that plugin and survives a version that does not fit. Modules never ask a hook: they ask `Outside`, which answers harmlessly when nothing is connected. `PlayerFacts` holds the placeholder values. PlaceholderAPI's two classes are in `plugin/src/compile-only` and stay out of the jar |
 | `game/lang/` | Every text goes through `Msg` or the menus in English; `Phrases` recognises it and gives the translation. After changing texts run `tools/list-messages.py` |
 | `game/move/`, `game/doctor/` | `/datamove`: `EssentialsFiles` and `OtherMoney` read, `MoveStore` writes in one transaction, `ExportWriter` exports. `/minecord check`: `Doctor` collects, `Checkup` judges and is pure |
 | `db/` | SQLite database, migrations and row mapping |
@@ -78,10 +78,9 @@ An Electron app in plain JavaScript, without a build step. It only talks to the 
 
 ## Where to start on a change
 
-1. The matching `docs/ROADMAP.md` job.
-2. The relevant table row in this file.
-3. One existing sibling module that uses the closest pattern.
-4. Exact shared files needed for wiring.
+1. The relevant table row in this file.
+2. One existing sibling module that uses the closest pattern.
+3. Exact shared files needed for wiring.
 
 ## Minecraft module recipe
 
@@ -94,9 +93,9 @@ Prefer one cohesive feature package, for example `game/<feature>/`, containing o
 5. **Runtime lifecycle** — register and unregister commands, listeners and tasks through the module manager.
 6. **Settings catalog** — stable module ID, master toggle, meaningful child toggles, config definitions and dependencies.
 7. **Discoverability** — command help, tab completion and settings/setup description.
-8. **Focused tests** — pure rules and important store/state transitions. Write tests; do not execute them unless the owner explicitly asks.
+8. **Focused tests** — pure rules and important store/state transitions.
 
-Existing code has used `GameplayModule`, `ModuleCatalog`, `ModuleManager`, `GameConfig`, `HelpTopics` and `plugin.yml` for wiring. Inspect the exact current APIs before modifying them; do not blindly copy older signatures from archived notes.
+Existing code has used `GameplayModule`, `ModuleCatalog`, `ModuleManager`, `GameConfig`, `HelpTopics` and `plugin.yml` for wiring. Inspect the exact current APIs before modifying them.
 
 ### Toggle contract
 
@@ -131,7 +130,7 @@ Resolve linked identities through the existing linking service. Never accept an 
 
 ## Build and tests
 
-The owner alone decides when to run:
+Run once when a change is done:
 
 ```bash
 cd plugin && mvn -B -q verify

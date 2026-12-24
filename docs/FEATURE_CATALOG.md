@@ -1,162 +1,184 @@
-# Feature catalog
+# Features
 
-> This is a capability inventory, not a list of roadmap micro-tasks. The implementation sequence is the 12-job plan in `ROADMAP.md`. Keep the catalog concise and update it only when actual source behavior changes.
+Everything Cubora can do. Each feature is a module with its own switch: on the launcher's Features page, with `/settings` in the game, or on Discord. Switching one off keeps its data.
 
+Besides these there are [several worlds on one server](WORLDS.md) (module `worlds`) and ready-made server types (`/profiles`).
 
-This catalog describes Cubora's target module inventory and the current foundations visible in the supplied repository. It is not a guarantee that every listed system is implemented, compiled or live-tested.
+This page is made by `tools/list-features.py`; don't edit it by hand.
 
-**Evidence labels:**
-- `Present in source` — implementation appears in the current repository; build/live status may still be unknown.
-- `Partial` — a useful subset exists, with material work remaining.
-- `Planned` — roadmap target, not shipped behavior.
-- `Optional integration` — separate adapter, disabled by default.
+## Basics
 
-Every row below represents an independently toggleable user-facing module or a module family whose subfeatures must be independently configurable. Parent/category toggles may act as a master switch, but must not remove child-level control.
+Homes, warps and teleporting, so nobody has to walk forever.
 
-## Current foundations (verify status before changing)
-
-| Area | Module(s) / behavior | Evidence |
+| Feature | What it does | Module |
 |---|---|---|
-| Minecraft basics | Homes, warps, spawn, TPA, back, RTP | Present in source; verification unknown |
-| Economy | Balance, pay, baltop, ledger, admin economy tools | Present in source; verification unknown |
-| Trading | Two-player trade with escrow-oriented flow | Present in source; verification unknown |
-| Kits and ranks | Kits/cooldowns and rank-limit settings | Present in source; verification unknown |
-| Moderation | Existing Minecraft mute/warn/freeze foundation | Partial; see feature audit |
-| Profiles and logs | Player profile/stats/playtime/seen and activity log | Present in source; verification unknown |
-| Announcements/protection | Rotating announcements and spawn protection | Present in source; verification unknown |
-| Settings/setup | Module registry/settings, setup presets and GUIs | Present in source; verification unknown |
-| Command gate | Each Minecraft module command is owned by one module (`CommandOwners`). While that module is off or failed to start, its commands (and aliases, incl. `minecord:` forms) are refused with one message, offer no tab completion and are hidden from players' command lists; lists refresh when a module is toggled. Managers are told the exact `/settings set <id>.enabled on`. Unowned: `/settings`, `/setup`, `/help`, `/minecord`, `/back`, `/ranks` | BETA-01; Maven green 2026-12-21; not live-tested |
-| Module dependencies | `requires`/`suggests` in `ModuleCatalog`; switching on without a requirement or off under a running dependent is refused with the exact `/settings` command; blocked modules show "Not running: why". `/settings` lists needs, works-better-with, needed-by and commands. `/setup` warns and orders switches. Per-world command overrides via `gameplay.worlds.<world>.disabled-modules` | BETA-01; Maven green; not live-tested |
-| Admin utilities (`adminutils`) | fly, gamemode, heal, feed, god, speed, repair, hat, workbench, anvil, enderchest, invsee (read-only without `.modify`), near, tpto, tphere; each command has its own switch and `.others` permission | BETA-02; Maven green; not live-tested |
-| Social (`social`), mail (`mail`) | msg, reply, msgtoggle, ignore (also hides chat), nick (colours by permission), socialspy, each switchable; offline mail with unread notice, cap and expiry | BETA-02; Maven green; not live-tested |
-| Chat (`chat`, `chatfilter`, `visuals`) | Rank-aware chat format, colours, local channel; filter for words, capitals, links and spam; MOTD and tab header/footer. All off by default | BETA-02; Maven green; not live-tested |
-| Staff (`staff`) | Vanish, staff chat, maintenance (audited), restart countdown, whitelist request queue | BETA-03; Maven green; not live-tested |
-| Bans and cases | `/kick`, `/ban`, `/tempban`, `/unban`, `/modhistory` in `moderation`; staff-level hierarchy checked at execution; bans enforced at pre-login; `reports` and `appeals` (needs moderation) modules; everything audited (`/audit`) | BETA-03; Maven green; not live-tested |
-| Land and history (`claims`, `blocklog`) | Chunk claims with trust and pvp/explosions/containers flags; block break/place/container-open history with inspector, lookup and preview-then-confirm rollback that never overwrites later changes; retention. Both off by default | BETA-03; Maven green; not live-tested |
-| Discord bot | Moderation, utility, leveling, community, tickets, automod and setup commands | Present in source; verification unknown |
-| Discord community (MAJOR-II) | `verify`, `rolemenus`, `profiles`, `cases`, `antiraid`, `logs`, `tickets` (panels, forms, claims, assignment, transcripts, ratings, retention), `giveaways`, `suggestions`, `starboard`, `events`, `applications`, `voice`, `statusboard`. Each has a plugin-wide switch and a per-server switch (`/modules`); `/modules permissions` shows least-privilege guidance. Shared interaction router, timer thread, staff roles and audit trail. Migration v13 | MAJOR-II-01; Maven green 2026-12-21; not live-tested |
-| Account linking | Minecraft/Discord link and unlink flow | Present in source; verification unknown |
-| Chat bridge | Minecraft/Discord bridge with event switches | Present in source; verification unknown |
-| Storage | SQLite and forward-only migrations | Present in source; migration/live status unknown |
+| Homes | Save a place as your home and go back to it: /home. | `homes` |
+| Spawn | One meeting point for everyone: /spawn. | `spawn` |
+| Warps | Places you choose that everyone can go to: /warp. | `warps` |
+| Teleport to friends | Ask a friend to let you come to them: /tpa. | `tpa` |
+| Random teleport | Start somewhere new, far from the others: /rtp. | `rtp` |
+| Starter kits | A set of items for new players, or to claim now and then: /kit. | `kits` |
+| Backpacks | Extra storage that everyone carries along: /backpack. | `backpacks` |
 
-Statuses say what is in source and what was tested; nothing here is live-verified unless it says so.
+## Chat and friends
 
-## Target Minecraft modules
+Private messages, friends, groups and clans.
 
-| Module family | Independently toggleable capabilities |
-|---|---|
-| `adminutils` | Fly, gamemode, heal, feed, god, speed, repair, hat, workbench, anvil, ender chest, inventory inspection, nearby players, teleport staff tools |
-| `social` | Private messages, reply, ignore, nickname, social spy, privacy controls |
-| `mail` | Offline mail, inbox, unread state, expiry, notifications |
-| `staff` | Vanish, staff chat, staff alerts, maintenance mode, whitelist queue, restart announcements |
-| `groups` | Permission groups, inheritance, weights, prefixes/suffixes, world scopes, timed ranks, rank history (built: module `groups`) |
-| `chat` | Global/local/staff channels, format, colors, mentions, item display, per-world routing |
-| `chatfilter` | Word filter, links, caps, spam/repeat, flood thresholds, bypass roles |
-| `homes` | Multiple homes, limits, rename, delete, visit rules, per-world support |
-| `warps` | Public/private/rank warps, category, cost, cooldown and permissions |
-| `teleport` | TPA, back, RTP, spawn, requests, safety checks, cooldowns and world rules |
-| `economy` | Balance, pay, baltop, ledger, admin issuance and currency types |
-| `rewards` | `/daily` reward with streak bonus and streak leaderboard |
-| `banknotes` | `/withdraw` paper notes, each cashable once |
-| `shop` | Server shop menu, `/sell`, sell tax |
-| `bounties` | Escrowed bounties paid to the killer |
-| `bank` | Bank account with daily interest |
-| `auction` | Auction house: fixed price and bids, offline delivery |
-| `jobs` | Jobs with levels, anti-farming rules, leaderboards |
-| `quests` | Daily quests |
-| `achievements` | One-time goals with rewards |
-| `seasons` | Seasonal reward track |
-| `crates` | Crates with published odds |
-| `backpacks` | Personal storage |
-| `trade` | Player trade, escrow, confirmation, timeout, cancellation and history |
-| `shops` | Admin shops, player shops, sell, worth, taxes, restock and shop analytics |
-| `auction` | Listings, bids, buy-now, fees, expiry, search, history and notifications |
-| `hub` | Ready-made lobby world, clickable figures for game modes, endless parkour with records (built) |
-| `worlds` | Several worlds on one server (survival, Lifesteal, hardcore, creative, plots, Skyblock, fun, Manhunt), each with its own features, rules and items (built) |
-| `sounds` | Players hear sounds recorded in the launcher (built) |
-| `twists` | A funny twist for a world, chosen or random: tiny or giant players, random drops, lava floor and more (built) |
-| `manhunt` | Runners against hunters with a tracking compass, a new map each round (built) |
-| `chestshops` | Player shops in chests and barrels: sell, buy, find, sales log (built) |
-| `bank` | Accounts, deposits, withdrawals, optional interest and notes |
-| `jobs` | Professions, tasks, reward rates, progression and anti-farm controls |
-| `bounties` | Bounties, claim/cancel/expiry and leaderboards |
-| `ranks` | Rank limits, timed ranks, promotions, perks and rank ladders |
-| `claims` | Land claims, trust, flags, claim blocks, visual map and container protection |
-| `blocklog` | Block/container history, rollback, restore and retention |
-| `worlds` | World-specific settings, spawn, borders, rules and lifecycle helpers |
-| `moderation` | Warn, mute, kick, ban, tempban, notes, freeze, appeal and case history |
-| `reports` | Player reports, evidence references, staff assignment and resolution |
-| `kits` | Kits, cooldowns, first join, rank gates and kit previews |
-| `daily` | Daily/weekly rewards and streaks |
-| `quests` | Objectives, progress, repeatability, rewards and menus |
-| `achievements` | Milestones, unlocks, statistics and leaderboards |
-| `crates` | Keys, configurable pools, previews, rolls and audit history |
-| `graves` | Death storage, recovery, ownership, expiry and protection |
-| `teams` | Parties, teams, clans, roles, bank, home and chat |
-| `minigames` | Arenas, queues, spectators, player state snapshots and restore, team games (built: module `arenas`) |
-| `visuals` | Tab, sidebar, nametags, MOTD, titles, boss bars, hologram integrations |
-| `notifications` | In-game message/title/action bar and opt-in event notifications |
-| `profiles` | Friends, Creator, Lifesteal, Survival, Hardcore, Creative, Factions, Skyblock, Prison, Minigames, Roleplay, Vanilla and Custom presets |
-
-## Target Discord modules
-
-| Module family | Independently toggleable capabilities |
-|---|---|
-| `bridge` | Chat, join/quit, death, advancement, server status and moderation bridge events |
-| `builder` | Server setup, channel/role templates, themes, preview and safe re-apply |
-| `welcome` | Welcome, goodbye, onboarding, autorole and linked-role behavior |
-| `verify` | Button/modal verification, linked-account checks and safety gates |
-| `moderation` | Ban, kick, timeout, warnings, purge, lock, slowmode and case history |
-| `automod` | Spam, raid, mention flood, invite/link/word filters and escalations |
-| `tickets` | Panels, forms, categories, claims, assignment, transcript, rating and retention |
-| `logs` | Message, member, role, channel, voice, moderation and bot-action logs |
-| `roles` | Button/select roles, reaction-role compatibility and role menus |
-| `giveaways` | Entry rules, linked-player requirements, rerolls and winner audit |
-| `polls` | Poll types, duration, anonymous/public mode and results |
-| `suggestions` | Suggestions, voting, status and staff decisions |
-| `starboard` | Reaction thresholds, exclusions and archived message controls |
-| `leveling` | XP, anti-spam, roles, rewards and leaderboards |
-| `applications` | Staff applications, forms, review and interview workflow |
-| `events` | Scheduled events, reminders and participation tracking |
-| `statusboard` | Server/player status, statistics channels and configurable refresh |
-| `voice` | Temporary rooms, room owner controls and auto cleanup |
-| `remote` | Minecraft server info, whitelist, announcements and permitted admin actions |
-| `utility` | Reminders, embeds, forms, polls, role/channel tools and message templates |
-| `notifications` | Cross-platform notification routing, opt-outs and quiet hours |
-
-## Shared platform services
-
-Identity/linking, permissions, ranks, economy, profiles, teams, moderation cases, event bus, notification router, audit trail, profile/preset engine, scheduler and data retention are shared capabilities. Shared services are not a reason to enable unrelated modules; only enabled modules should register externally visible behavior.
-
-## Optional integrations
-
-Each is a module of its own, off by default (only `api` is on), and the core works without all of them. Details: [INTEGRATIONS.md](INTEGRATIONS.md).
-
-| Module | What it does | Evidence |
+| Feature | What it does | Module |
 |---|---|---|
-| `vault`, `placeholders`, `bedrock` | Money for other plugins; values both ways; Bedrock players | Present in source; tried with the real Vault and PlaceholderAPI, Floodgate only as a stand-in |
-| `luckperms`, `worldedit`, `regions` | Groups as ranks and prefixes; selections; land kept free | Present in source; tried with the real plugins on Paper 1.20.1 and 1.21.11 |
-| `api` | Service and events for other plugins, see [API.md](API.md) | Tried on Paper with a test plugin |
-| `language` | German, Spanish, French and your own wording, see [TRANSLATING.md](TRANSLATING.md) | Tried on Paper; translations not checked by native speakers |
-| `datamove` | EssentialsX and Vault import, CSV and JSON export | Tried on Paper |
+| Private messages | Message, reply, ignore and nicknames: /msg. | `social` |
+| Friends | A friend list that tells you who is on: /friend. | `friends` |
+| Parties | Play together in a small group with its own chat: /party. | `parties` |
+| Mail | Leave a message for someone who is not on: /mail. | `mail` |
+| Clans | Lasting groups with a home, a bank and levels: /clan. | `clans` |
+| Nicer chat | Ranks and colours in front of names. | `chat` |
+| Player list and server list | Your own text in the player list and the server list. | `visuals` |
+| Announcements | Messages of yours that appear in chat from time to time. | `announcements` |
+| Roleplay | Characters, chat that only people nearby hear, and dice: /character. | `roleplay` |
 
-`/minecord check` and `/minecord report` are always there. Not planned: optional metrics.
+## Money and trading
 
-## Roadmap mapping
+Earn money, trade with each other and open shops.
 
-| Roadmap job | Catalog areas covered |
-|---|---|
-| BETA-01 | Settings, module lifecycle, profiles, dependencies, configuration and setup |
-| BETA-02 | Minecraft admin utilities, social, chat, homes, warps, teleport, kits and presentation |
-| BETA-03 | Staff, moderation, reports, claims, protection, logs, rollback, whitelist and operations |
-| MAJOR-I-01 | Economy, trades, shops, auctions, bank, jobs, rewards, quests, achievements and crates |
-| MAJOR-II-01 | Discord builder, onboarding, verification, moderation, automod, tickets, roles and community |
-| MAJOR-III-01 | Account linking, shared profiles, rank/role sync, moderation, economy and notifications |
-| MAJOR-IV-01 | Editable presets and mode-specific feature packs |
-| MAJOR-V-01 | Friends, parties, teams, clans and guilds |
-| MAJOR-VI-01 | Events, arenas, minigames, tournaments and seasonal activities |
-| MAJOR-VII-01 | Automation, scheduler, custom commands, menus and owner templates |
-| MAJOR-VIII-01 | Monitoring, security, backups, audit, retention and analytics |
-| MAJOR-IX-01 | Optional integrations, API, localization, portability and release readiness |
+| Feature | What it does | Module |
+|---|---|---|
+| Money | Everyone has a balance and can pay others: /balance. | `economy` |
+| Trading | Swap items safely with another player: /trade. | `trade` |
+| Server shop | Buy and sell items at fixed prices: /shop. Needs Money. | `shop` |
+| Jobs | Earn money by mining, farming or fishing: /jobs. Needs Money. | `jobs` |
+| Chest shops | Players sell from their own chests with a sign. Needs Money. | `chestshops` |
+| Auction house | Sell to the highest bidder: /ah. Needs Money. | `auction` |
+| Bank | Savings with a little interest: /bank. Needs Money. | `bank` |
+| Banknotes | Turn money into paper you can hand over. Needs Money. | `banknotes` |
+| Bounties | Put a price on someone’s head. Needs Money. | `bounties` |
 
-All catalog items remain targets unless their evidence label says they are present or partial in source. Being listed here does not mean implemented, built or live-verified.
+## Goals and rewards
+
+Something to do every day, and to show off with.
+
+| Feature | What it does | Module |
+|---|---|---|
+| Statistics | Play time, kills and more: /stats. | `stats` |
+| Daily reward | Money for coming back every day: /daily. Needs Money. | `rewards` |
+| Daily quests | A few new tasks every day: /quests. Needs Money. | `quests` |
+| Achievements | Goals to reach once: /achievements. Needs Money. | `achievements` |
+| Seasons | A reward track that starts again each season: /season. Needs Money. | `seasons` |
+| Crates | Open them with keys. The odds are always shown: /crate. Needs Money. | `crates` |
+
+## Protection
+
+Keep builds and items safe.
+
+| Feature | What it does | Module |
+|---|---|---|
+| Land claims | Claim land so others can not build there: /claim. | `claims` |
+| Block history | See who broke what, and undo it. | `blocklog` |
+| Spawn protection | Only operators build around the spawn. | `protection` |
+| World rules | Fighting, hunger, explosions and lost items, set for each world. | `worldrules` |
+| Chat filter | Stops bad words, spam and links. | `chatfilter` |
+| Join protection | Notices when many strangers join at once. | `joinguard` |
+
+## Game modes
+
+A different way to play.
+
+| Feature | What it does | Module |
+|---|---|---|
+| Lifesteal | Every kill takes a heart. Lose the last one and you are out. | `hearts` |
+| Hardcore lives | Three lives, then you can only watch. | `hardcore` |
+| Factions | Groups fight over land and power: /faction. | `factions` |
+| Minigames | Duels, spleef, TNT run and more in arenas: /arena. | `arenas` |
+| Events | Tournaments, treasure hunts and bosses: /gameevent. | `gameevents` |
+| Creative plots | A world where everyone builds on their own plot: /plot. | `plots` |
+| Funny twists | Something is different in a world: tiny players, random drops and more: /twist. | `twists` |
+| Manhunt | One runs, the others hunt: /manhunt. | `manhunt` |
+| Troll commands | Harmless pranks for operators: scary sounds, fake lag, chicken rain: /troll. | `troll` |
+| Own sounds | Players hear sounds you recorded on the Sounds page, such as your own oink. | `sounds` |
+| Skyblock | A world where every team grows its own island: /island. | `islands` |
+| Prison mines | Mines that refill, and ranks to climb: /mine. | `mines` |
+| Lobby | A village where players choose where to go: /hub. | `hub` |
+
+## Running the server
+
+Tools for you and your helpers. Useful once strangers play too.
+
+| Feature | What it does | Module |
+|---|---|---|
+| Operator tools | Fly, heal, look into inventories and more. | `adminutils` |
+| Moderation | Mute, warn and freeze players. | `moderation` |
+| Helper tools | Become invisible, a chat for helpers, maintenance mode. | `staff` |
+| Reports | Players tell you about trouble: /report. | `reports` |
+| Appeals | Punished players can ask for another chance. Needs Moderation. | `appeals` |
+| Activity log | Who joined, left and died, and when. | `activity` |
+| Ranks | Groups such as VIP or Helper with their own rights: /group. | `groups` |
+| Server health | Warns you when the server lags. | `health` |
+| Backups inside the server | Also makes copies while the server is on. The launcher has its own backups. | `backups` |
+| Security check | Who has special rights, and what they did. | `security` |
+| Personal data | Players can see and delete what is stored about them. | `privacy` |
+
+## For advanced users
+
+Your own commands and menus, and other plugins.
+
+| Feature | What it does | Module |
+|---|---|---|
+| Own commands | Make your own commands without programming. | `customcommands` |
+| Own menus | Make your own click menus. | `menus` |
+| Automation | When this happens, do that. | `automation` |
+| Reward bundles | Sets of rewards for commands, menus and automations. | `bundles` |
+| Languages | Cubora speaks the language of each player’s game. | `language` |
+| Bedrock players | For players who join with Geyser from a phone or console. | `bedrock` |
+| Vault | Other plugins can use Cubora’s money. Needs Money. | `vault` |
+| PlaceholderAPI | Shares texts with other plugins. | `placeholders` |
+| LuckPerms | Uses the groups of LuckPerms. | `luckperms` |
+| WorldEdit | Uses its selections for mines and arenas. | `worldedit` |
+| WorldGuard | Respects its regions. | `regions` |
+| Moving data | Brings homes, warps and money over from other plugins. | `datamove` |
+| For programmers | Other plugins can talk to Cubora. | `api` |
+
+## Discord
+
+What the bot does on your Discord server.
+
+| Feature | What it does | Module |
+|---|---|---|
+| AutoMod | Stops spam, invites and bad words on Discord: /automod. | `automod` |
+| Verification | New members press a button before they get in: /verify. | `verify` |
+| Role menus | Members pick their own roles with buttons: /rolemenu. | `rolemenus` |
+| Tickets | Private channels where members ask for help: /tickets. | `tickets` |
+| Log | Writes down what happens on Discord and in the game: /logs. | `logs` |
+| Moderation cases | Every punishment on Discord with its reason and notes: /case. | `cases` |
+| Raid protection | Notices when many accounts join at once: /antiraid. | `antiraid` |
+| Levels | Members gain levels by writing: /rank and /leaderboard. | `leveling` |
+| Profiles | A page about each member: /profile. | `profiles` |
+| Giveaways | Prizes drawn among those who press a button: /giveaway. | `giveaways` |
+| Suggestions | Members propose, you accept or decline: /suggestion. | `suggestions` |
+| Starboard | Messages with many stars get a channel of their own: /starboard. | `starboard` |
+| Events | Dates with sign-up and a reminder: /event. | `events` |
+| Applications | Forms for people who want to help you: /application. | `applications` |
+| Voice rooms | Whoever joins the lobby gets a voice room of their own: /voice. | `voice` |
+| Server status | A message and channels that show who is on: /statusboard. | `statusboard` |
+
+## Discord and Minecraft
+
+What connects your Discord with the game.
+
+| Feature | What it does | Module |
+|---|---|---|
+| Shared chat | Minecraft chat and one Discord channel become one conversation: /bridge. | `bridge` |
+| Linked accounts | Members connect their Discord and Minecraft names: /link. | `accounts` |
+| Shared ranks | Discord roles and ranks in the game follow each other: /ranksync. | `ranksync` |
+| Player cards | Everything about a linked player in one place: /player. | `playercards` |
+| News from the game | Reports, auctions, achievements and more in channels you choose: /mcfeeds. | `mcfeeds` |
+| Private messages | Players choose what the bot tells them about the game: /notify. | `notifications` |
+| Discord events in the game | Players see and answer Discord events in Minecraft: /events. | `eventsync` |
+| Game events on Discord | Posts events of the game with sign-up buttons: /gameevent. | `eventcast` |
+| Clans on Discord | Every clan gets a role and a private channel: /clan. | `clansync` |
+| Shared punishments | One history for each person, and bans that count on both sides: /modsync. | `modsync` |
+| Appeals on Discord | Banned players can ask for another chance on Discord: /mcappeal. | `mcappeals` |
+| Money on Discord | See and send the money of the game: /money. | `discordmoney` |
+| Settings on Discord | Change features and worlds of the Minecraft server on Discord: /settings. | `discordsettings` |
+| Remote control | Kick, mute, announce and more from Discord: /remote. | `remote` |
+| Server health on Discord | Warnings, backups and speed for your staff: /ops. | `opscast` |
+| Automations on Discord | Posts and alerts of your automations: /automation. | `autocast` |
+| Personal data on Discord | Members see and delete what is stored about them: /mydata. | `mydata` |

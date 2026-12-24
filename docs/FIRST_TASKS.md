@@ -90,8 +90,6 @@ Follow [LAUNCHER.md](LAUNCHER.md) from the download to joining your own server. 
 | A7 | The **Plugins** page with three plugins you like |
 | A8 | The **Worlds** page: add, rename and take off a world, and use the buttons |
 
-A6 to A8 are newer than the released beta: build the launcher from the source ([`launcher/README.md`](../launcher/README.md)), or wait for the next release.
-
 ### With real people
 
 These were played by scripted test players only. Done when: you played at least 20 minutes with a friend and wrote what broke, felt wrong or was confusing.

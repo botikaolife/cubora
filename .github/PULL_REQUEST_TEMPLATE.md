@@ -2,12 +2,6 @@
 
 <!-- Describe the player/owner problem and the user-visible behavior. -->
 
-## Roadmap job
-
-- Job ID:
-- Scope completed:
-- Remaining scope (if any):
-
 ## Cubora module impact
 
 - Modules/subfeatures affected:

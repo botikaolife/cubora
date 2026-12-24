@@ -95,5 +95,3 @@ The first release. It is a **beta**: try it on a new server or a copy, and keep 
 - The Minecraft side was played with scripted test players on Paper 1.20.1 and 1.21.11, not yet with a full server of people.
 - The launcher is not signed with a paid certificate, so Windows and macOS show a warning. The [launcher guide](https://github.com/botikaolife/minecord/blob/main/docs/LAUNCHER.md) says what to do.
 - The German, Spanish and French texts were not checked by native speakers.
-
-How it was built, step by step: [development history](https://github.com/botikaolife/minecord/blob/main/docs/HISTORY.md).
