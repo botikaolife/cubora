@@ -1,17 +1,19 @@
 [
-  {"id":"basics","name":"Basics","text":"Homes, warps and teleporting, so nobody has to walk forever.", "features": [
-    {"id":"homes","name":"Homes","text":"Save a place as your home and go back to it: /home.","pick":true},
-    {"id":"spawn","name":"Spawn","text":"One meeting point for everyone: /spawn.","pick":true},
-    {"id":"warps","name":"Warps","text":"Places you choose that everyone can go to: /warp.","pick":true},
-    {"id":"tpa","name":"Teleport to friends","text":"Ask a friend to let you come to them: /tpa.","pick":true},
+  {"id":"basics","name":"Basics","text":"What most groups of friends want: homes, a spawn, teleporting, private messages and parties.", "features": [
+    {"id":"homes","name":"Homes","text":"Save a place as your home and go back to it: /home."},
+    {"id":"spawn","name":"Spawn","text":"One meeting point for everyone: /spawn."},
+    {"id":"tpa","name":"Teleport to friends","text":"Ask a friend to let you come to them: /tpa."},
+    {"id":"social","name":"Private messages","text":"Message, reply, ignore and nicknames: /msg."},
+    {"id":"parties","name":"Parties","text":"Play together in a small group with its own chat: /party."}
+  ]},
+  {"id":"travel","name":"Travel and items","text":"Warps, random teleport, starter kits and backpacks.", "features": [
+    {"id":"warps","name":"Warps","text":"Places you choose that everyone can go to: /warp."},
     {"id":"rtp","name":"Random teleport","text":"Start somewhere new, far from the others: /rtp."},
     {"id":"kits","name":"Starter kits","text":"A set of items for new players, or to claim now and then: /kit."},
     {"id":"backpacks","name":"Backpacks","text":"Extra storage that everyone carries along: /backpack."}
   ]},
-  {"id":"social","name":"Chat and friends","text":"Private messages, friends, groups and clans.", "features": [
-    {"id":"social","name":"Private messages","text":"Message, reply, ignore and nicknames: /msg.","pick":true},
-    {"id":"friends","name":"Friends","text":"A friend list that tells you who is on: /friend.","pick":true},
-    {"id":"parties","name":"Parties","text":"Play together in a small group with its own chat: /party.","pick":true},
+  {"id":"social","name":"Chat and friends","text":"Friend lists, mail, clans and a nicer chat.", "features": [
+    {"id":"friends","name":"Friends","text":"A friend list that tells you who is on: /friend."},
     {"id":"mail","name":"Mail","text":"Leave a message for someone who is not on: /mail."},
     {"id":"clans","name":"Clans","text":"Lasting groups with a home, a bank and levels: /clan."},
     {"id":"chat","name":"Nicer chat","text":"Ranks and colours in front of names."},
@@ -20,10 +22,10 @@
     {"id":"roleplay","name":"Roleplay","text":"Characters, chat that only people nearby hear, and dice: /character."}
   ]},
   {"id":"money","name":"Money and trading","text":"Earn money, trade with each other and open shops.", "features": [
-    {"id":"economy","name":"Money","text":"Everyone has a balance and can pay others: /balance.","pick":true},
-    {"id":"trade","name":"Trading","text":"Swap items safely with another player: /trade.","pick":true},
-    {"id":"shop","name":"Server shop","text":"Buy and sell items at fixed prices: /shop.","pick":true,"needs":["economy"]},
-    {"id":"jobs","name":"Jobs","text":"Earn money by mining, farming or fishing: /jobs.","pick":true,"needs":["economy"]},
+    {"id":"economy","name":"Money","text":"Everyone has a balance and can pay others: /balance."},
+    {"id":"trade","name":"Trading","text":"Swap items safely with another player: /trade."},
+    {"id":"shop","name":"Server shop","text":"Buy and sell items at fixed prices: /shop.","needs":["economy"]},
+    {"id":"jobs","name":"Jobs","text":"Earn money by mining, farming or fishing: /jobs.","needs":["economy"]},
     {"id":"chestshops","name":"Chest shops","text":"Players sell from their own chests with a sign.","needs":["economy"]},
     {"id":"auction","name":"Auction house","text":"Sell to the highest bidder: /ah.","needs":["economy"]},
     {"id":"bank","name":"Bank","text":"Savings with a little interest: /bank.","needs":["economy"]},
@@ -31,42 +33,44 @@
     {"id":"bounties","name":"Bounties","text":"Put a price on someone’s head.","needs":["economy"]}
   ]},
   {"id":"goals","name":"Goals and rewards","text":"Something to do every day, and to show off with.", "features": [
-    {"id":"stats","name":"Statistics","text":"Play time, kills and more: /stats.","pick":true},
-    {"id":"rewards","name":"Daily reward","text":"Money for coming back every day: /daily.","pick":true,"needs":["economy"]},
-    {"id":"quests","name":"Daily quests","text":"A few new tasks every day: /quests.","pick":true,"needs":["economy"]},
-    {"id":"achievements","name":"Achievements","text":"Goals to reach once: /achievements.","pick":true,"needs":["economy"]},
+    {"id":"stats","name":"Statistics","text":"Play time, kills and more: /stats."},
+    {"id":"rewards","name":"Daily reward","text":"Money for coming back every day: /daily.","needs":["economy"]},
+    {"id":"quests","name":"Daily quests","text":"A few new tasks every day: /quests.","needs":["economy"]},
+    {"id":"achievements","name":"Achievements","text":"Goals to reach once: /achievements.","needs":["economy"]},
     {"id":"seasons","name":"Seasons","text":"A reward track that starts again each season: /season.","needs":["economy"]},
     {"id":"crates","name":"Crates","text":"Open them with keys. The odds are always shown: /crate.","needs":["economy"]}
   ]},
   {"id":"protect","name":"Protection","text":"Keep builds and items safe.", "features": [
-    {"id":"claims","name":"Land claims","text":"Claim land so others can not build there: /claim.","pick":true,"clashes":["factions"]},
-    {"id":"blocklog","name":"Block history","text":"See who broke what, and undo it.","pick":true},
+    {"id":"claims","name":"Land claims","text":"Claim land so others can not build there: /claim.","clashes":["factions"]},
+    {"id":"blocklog","name":"Block history","text":"See who broke what, and undo it."},
     {"id":"protection","name":"Spawn protection","text":"Only operators build around the spawn."},
     {"id":"worldrules","name":"World rules","text":"Fighting, hunger, explosions and lost items, set for each world."},
     {"id":"chatfilter","name":"Chat filter","text":"Stops bad words, spam and links."},
     {"id":"joinguard","name":"Join protection","text":"Notices when many strangers join at once."}
   ]},
-  {"id":"modes","name":"Game modes","text":"A different way to play.", "features": [
+  {"id":"modes","name":"Game modes","text":"Rules that change survival. Some do not go together in one world.", "features": [
     {"id":"hearts","name":"Lifesteal","text":"Every kill takes a heart. Lose the last one and you are out.","clashes":["hardcore"]},
     {"id":"hardcore","name":"Hardcore lives","text":"Three lives, then you can only watch.","clashes":["hearts"]},
     {"id":"factions","name":"Factions","text":"Groups fight over land and power: /faction.","clashes":["claims"]},
-    {"id":"arenas","name":"Minigames","text":"Duels, spleef, TNT run and more in arenas: /arena."},
-    {"id":"gameevents","name":"Events","text":"Tournaments, treasure hunts and bosses: /gameevent."},
     {"id":"plots","name":"Creative plots","text":"A world where everyone builds on their own plot: /plot.","later":true},
     {"id":"twists","name":"Funny twists","text":"Something is different in a world: tiny players, random drops and more: /twist.","needs":["worlds"],"later":true},
     {"id":"manhunt","name":"Manhunt","text":"One runs, the others hunt: /manhunt.","needs":["worlds"],"later":true},
-    {"id":"sheep","name":"Hide among the sheep","text":"Look like a sheep and don't get found: /sheep.","later":true},
-    {"id":"troll","name":"Troll commands","text":"Harmless pranks for operators: scary sounds, fake lag, chicken rain: /troll."},
-    {"id":"sounds","name":"Own sounds","text":"Players hear sounds you recorded on the Sounds page, such as your own oink."},
     {"id":"islands","name":"Skyblock","text":"A world where every team grows its own island: /island.","later":true},
     {"id":"mines","name":"Prison mines","text":"Mines that refill, and ranks to climb: /mine.","later":true},
     {"id":"hub","name":"Lobby","text":"A village where players choose where to go: /hub.","later":true}
   ]},
+  {"id":"games","name":"Games and pranks","text":"Minigames, events, harmless pranks and your own sounds.", "features": [
+    {"id":"arenas","name":"Minigames","text":"Duels, spleef, TNT run and more in arenas: /arena."},
+    {"id":"gameevents","name":"Events","text":"Tournaments, treasure hunts and bosses: /gameevent."},
+    {"id":"sheep","name":"Hide among the sheep","text":"Look like a sheep and don't get found: /sheep."},
+    {"id":"troll","name":"Troll commands","text":"Harmless pranks for operators: scary sounds, fake lag, chicken rain: /troll."},
+    {"id":"sounds","name":"Own sounds","text":"Players hear sounds you recorded, such as your own oink. Record them from the Worlds page."}
+  ]},
   {"id":"staff","name":"Running the server","text":"Tools for you and your helpers. Useful once strangers play too.", "features": [
-    {"id":"adminutils","name":"Operator tools","text":"Fly, heal, look into inventories and more.","pick":true},
-    {"id":"moderation","name":"Moderation","text":"Mute, warn and freeze players.","pick":true},
-    {"id":"staff","name":"Helper tools","text":"Become invisible, a chat for helpers, maintenance mode.","pick":true},
-    {"id":"reports","name":"Reports","text":"Players tell you about trouble: /report.","pick":true},
+    {"id":"adminutils","name":"Operator tools","text":"Fly, heal, look into inventories and more."},
+    {"id":"moderation","name":"Moderation","text":"Mute, warn and freeze players."},
+    {"id":"staff","name":"Helper tools","text":"Become invisible, a chat for helpers, maintenance mode."},
+    {"id":"reports","name":"Reports","text":"Players tell you about trouble: /report."},
     {"id":"appeals","name":"Appeals","text":"Punished players can ask for another chance.","needs":["moderation"]},
     {"id":"activity","name":"Activity log","text":"Who joined, left and died, and when."},
     {"id":"groups","name":"Ranks","text":"Groups such as VIP or Helper with their own rights: /group."},

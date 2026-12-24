@@ -168,6 +168,14 @@ class Launcher extends EventEmitter {
     }
   }
 
+  /** Told when the folder is chosen, not only at Install. */
+  checkRoot(root) {
+    const serverDir = path.join(root, 'server');
+    if (!this.unfinished(root) && fs.existsSync(serverDir) && fs.readdirSync(serverDir).length) {
+      throw new UserError(`${serverDir} already has files in it. Choose another folder.`);
+    }
+  }
+
   unfinished(root) {
     return [...this.servers.values()].find((server) => server.store.data.root === root && !server.store.data.installed);
   }

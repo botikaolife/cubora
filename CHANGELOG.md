@@ -8,7 +8,11 @@
 - **If friends take turns** running the server, everyone needs the new launcher.
 
 ### Changed
-- **Everything is called Cubora now:** the downloads, the installed app and its folder, `cubora.jar`, `plugins/Cubora`, the `/cubora` command, `cubora.…` permissions, `%cubora_…%` placeholders and the plugin API.
+-- **The setup in the launcher is clearer:** the first step shows the choice between one survival world and a lobby with game modes, only Minecraft versions that Paper has finished are offered, and a wrong number of players or a folder that is already used is told right there.
+- **Feature groups have been sorted again,** and switching a group on switches on everything in it.
+- **Lifesteal and Hardcore can be on one server,** each in a world of its own. The "Fun" world is called "Challenges" in the launcher.
+ **Everything is called Cubora now:** the downloads, the installed app and its folder, `cubora.jar`, `plugins/Cubora`, the `/cubora` command, `cubora.…` permissions, `%cubora_…%` placeholders and the plugin API.
+- Launcher: on Windows the desktop widget stays on your desktop **above live wallpapers** such as Wallpaper Engine and Lively, also after Win+D. The widget wallpapers of beta 2, which replaced your own wallpaper, are gone; the launcher removes them.
 
 ### Added
 - **Several twists in one world:** tick as many as you like, in the game (`/twist`) or on the launcher's Worlds page, also while making a fun world.

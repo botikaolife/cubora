@@ -655,6 +655,12 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
      * other world.
      */
     private Answer switchOn(WorldBook.Entry e, String module, String actor) {
+        // Both count a player's deaths, so a world has one of the two.
+        String rival = module.equals("hearts") ? "hardcore" : module.equals("hardcore") ? "hearts" : null;
+        if (rival != null) {
+            if (rival.equals(e.kind().needs)) return Answer.failed(e.name() + " is made for " + settings.registry().module(rival).displayName() + ". The two can't be in one world.");
+            feature(e, rival, false);
+        }
         for (String one : book.withNeeds(module)) {
             ModuleDefinition def = settings.registry().module(one);
             if (WorldBook.FEATURES.contains(one) && e.kind().locked(one)) return Answer.failed(def.displayName() + " can't be on in " + e.name() + ": its items stay out of trade and other worlds.");
