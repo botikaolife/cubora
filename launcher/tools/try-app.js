@@ -63,6 +63,13 @@ async function openPage() {
   };
 }
 
+/** Whether the widget's window has an owner, which is the window with the desktop icons. */
+function widgetOnDesktop() {
+  const user32 = require('koffi').load('user32.dll');
+  const window = user32.func('intptr_t __stdcall FindWindowW(str16 kind, str16 title)')(null, 'Cubora widget');
+  return window && user32.func('intptr_t __stdcall GetWindow(intptr_t window, uint which)')(window, 4);
+}
+
 async function main() {
   const child = spawn(app, [`--remote-debugging-port=${PORT}`], { stdio: 'inherit' });
   child.on('error', (error) => { console.error(error); process.exit(1); });
@@ -73,6 +80,13 @@ async function main() {
     await page.shot('1-welcome');
     const { version } = await page.call('state');
     console.log(`Launcher ${version} opened on ${process.platform} ${process.arch}`);
+
+    if (process.platform === 'win32') {
+      await page.call('setWidget', { on: true });
+      await until('the widget to belong to the desktop', 20, widgetOnDesktop);
+      await page.call('setWidget', { on: false });
+      console.log('The widget is on the desktop');
+    }
 
     const root = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'minecord-')), 'My server'); // a space, as many users have
     await page.call('install', { root, version: MINECRAFT, name: 'Test', features: ['homes'], worlds: [{ kind: 'lifesteal' }], memoryMb: 2048, maxPlayers: 5, difficulty: 'easy', whitelist: true, owner: '', eula: true });

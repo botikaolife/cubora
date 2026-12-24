@@ -28,10 +28,6 @@ const api = {
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 const page = (html) => `data:text/html,${encodeURIComponent(html)}`;
 let failed = 0;
-let wallpaper;
-process.on('uncaughtException', (e) => console.log('UNCAUGHT', e.stack));
-process.on('exit', (c) => console.log('EXIT', c));
-if (process.env.ONLY) setInterval(() => console.log('alive'), 1000);
 
 function check(what, ok) {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
@@ -55,7 +51,7 @@ async function shot(name) {
   const { size } = screen.getPrimaryDisplay();
   const [source] = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: size });
   fs.mkdirSync(shots, { recursive: true });
-  fs.writeFileSync(path.join(shots, `widget-${name}.png`), source.thumbnail.toPNG());
+  fs.writeFileSync(path.join(shots, `${name}.png`), source.thumbnail.toPNG());
 }
 
 /** Where the desktop icons are and where a live wallpaper goes, for both ways Windows builds its desktop. */
@@ -68,6 +64,16 @@ function layers() {
   return { icons: 'Progman', behind: api.find(progman, 0, 'WorkerW', null) || progman };
 }
 
+async function showWallpaper() {
+  const { icons, behind } = layers();
+  console.log(`     icons in ${icons}, wallpaper in ${kindOf(behind)}`);
+  const wallpaper = new BrowserWindow({ ...screen.getPrimaryDisplay().bounds, frame: false, focusable: false });
+  wallpaper.loadURL(page('<body style="margin:0;background:linear-gradient(120deg,#e0218a,#ffb000);height:100vh">'));
+  api.setParent(handle(wallpaper), behind);
+  await sleep(2000);
+  return wallpaper;
+}
+
 async function click({ x, y }) {
   api.cursor(x, y);
   api.mouse(2, 0, 0, 0, 0);
@@ -75,7 +81,9 @@ async function click({ x, y }) {
   await sleep(800);
 }
 
-async function round(name) {
+async function main() {
+  let wallpaper = await showWallpaper();
+  await shot('widget-0-wallpaper');
   powershell('(New-Object -ComObject Shell.Application).MinimizeAll()');
   let opened = 0;
   const launcher = { store: { data: { widget: { on: true } }, save() {} }, opened: null, installed: () => [] };
@@ -88,11 +96,11 @@ async function round(name) {
   const button = { x: x + 50, y: y + height - 25 };
   const over = (what) => { const top = topAt(middle); console.log(`     on top: ${kindOf(top)}`); check(what, top === own()); };
   over('the widget is above the wallpaper');
-  await shot(`${name}-1`);
+  await shot('widget-1');
   powershell('(New-Object -ComObject Shell.Application).ToggleDesktop()');
   await sleep(2000);
   over('the widget stays after "Show desktop"');
-  await shot(`${name}-2`);
+  await shot('widget-2');
   powershell('(New-Object -ComObject Shell.Application).ToggleDesktop()');
   await sleep(2000);
   await click(button);
@@ -111,38 +119,25 @@ async function round(name) {
   console.log(`     other window covers: ${topAt({ x: x + 50, y: y + 60 }) === handle(other)}`);
   await click(button);
   check('another window stays above the widget when the widget is clicked', topAt({ x: x + 50, y: y + 60 }) === handle(other));
-  await shot(`${name}-3`);
+  await shot('widget-3');
   other.destroy();
-  if (process.env.ONLY === 'nowall') wallpaper.destroy();
-  if (process.env.ONLY === 'nowidget') widget.close();
-  await sleep(1000);
-  console.log('KILL');
-  const before = widget.window;
-  require('node:child_process').exec('powershell.exe -NoProfile -Command "Stop-Process -Name explorer -Force; Start-Sleep 5; if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer }; exit 0"', (e, out, err) => console.log('KILLED', e?.message, out, err));
-  check('the widget is back after Explorer restarted', await until(25, () => widget.window && widget.window !== before && api.root(api.at(middle), 2) === own()));
-  console.log(`     same window as before: ${widget.window === before}, on: ${launcher.store.data.widget.on}, on top: ${kindOf(topAt(middle))}`);
+  // Explorer takes the wallpaper with it, as it is inside Explorer's window. The widget must survive.
+  wallpaper.destroy();
+  powershell('Stop-Process -Name explorer -Force; Start-Sleep 5; if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer }; exit 0');
+  check('the widget is still there after Explorer restarted', await until(20, () => topAt(middle) === own()));
   // The live wallpaper program starts after the widget: the icons can move to another window.
-  console.log(`     icons now in ${layers().icons}`);
+  wallpaper = await showWallpaper();
   await sleep(6000);
   powershell('(New-Object -ComObject Shell.Application).ToggleDesktop()');
   await sleep(2000);
   over('it stays after "Show desktop" when the wallpaper program started later');
-  await shot(`${name}-4`);
+  await shot('widget-4');
   widget.close();
-  await sleep(500);
+  wallpaper.destroy();
 }
 
 app.on('window-all-closed', () => {});
-app.whenReady().then(async () => {
-  const { icons, behind } = layers();
-  console.log(`icons in ${icons}, wallpaper in ${kindOf(behind)}`);
-  const { bounds } = screen.getPrimaryDisplay();
-  wallpaper = new BrowserWindow({ ...bounds, frame: false, focusable: false });
-  wallpaper.loadURL(page('<body style="margin:0;background:linear-gradient(120deg,#e0218a,#ffb000);height:100vh">'));
-  api.setParent(handle(wallpaper), behind);
-  await sleep(2000);
-  await shot('0-wallpaper');
-  await round('widget');
+app.whenReady().then(main).then(() => {
   console.log(failed ? `${failed} failed` : 'All good');
   app.exit(failed ? 1 : 0);
 }).catch((error) => { console.log(error.stack); setTimeout(() => app.exit(1), 500); });

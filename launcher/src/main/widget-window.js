@@ -97,7 +97,7 @@ class Widget {
     });
     this.window = window;
     this.icons = desktop.attach(window);
-    // Live wallpaper programs move the desktop's icons to another window when they start or stop.
+    // Live wallpaper programs move the desktop's icons to another window when they start, and Explorer makes a new one when it restarts.
     this.timer = setInterval(() => { this.icons = desktop.attach(window, this.icons); }, EVERY);
     window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     window.webContents.on('will-navigate', (event) => event.preventDefault());
@@ -108,10 +108,6 @@ class Widget {
     window.on('closed', () => {
       this.window = null;
       clearInterval(this.timer);
-      if (!this.closing && desktop.gone(this.icons)) {
-        setTimeout(() => { if (!this.closing) this.apply(); }, EVERY); // Explorer restarts
-        return;
-      }
       // Closed by the user (Alt+F4, for example): it stays off. Closed because the launcher closes: it stays on.
       // Which of the two it is shows a moment later.
       setTimeout(() => { if (!this.closing && !this.window && this.settings.on) this.change({ on: false }); }, 500);

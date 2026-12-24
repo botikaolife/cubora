@@ -20,7 +20,6 @@ function system() {
       user32 = {
         find: library.func('intptr_t __stdcall FindWindowExW(intptr_t parent, intptr_t after, str16 kind, str16 title)'),
         setLong: library.func('intptr_t __stdcall SetWindowLongPtrW(intptr_t window, int index, intptr_t value)'),
-        exists: library.func('bool __stdcall IsWindow(intptr_t window)'),
       };
     } catch (error) {
       console.error(error); // the widget is an ordinary window then
@@ -50,9 +49,4 @@ function attach(window, current = 0) {
   return icons || current;
 }
 
-/** Whether the desktop's window is gone. Windows then also closes what belonged to it (Explorer restarted). */
-function gone(icons) {
-  return Boolean(icons) && !system().exists(icons);
-}
-
-module.exports = { attach, gone, handle };
+module.exports = { attach, handle };
