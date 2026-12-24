@@ -34,6 +34,7 @@ public final class CrossModules {
     public static final String AUTOCAST = "autocast";
     public static final String OPSCAST = "opscast";
     public static final String MYDATA = "mydata";
+    public static final String SETTINGS = "discordsettings";
 
     /** The modules with Discord commands; servers may switch each one off with {@code /modules}. */
     public static final List<CommunityModules.Def> ALL = List.of(
@@ -53,7 +54,8 @@ public final class CrossModules {
             def(EVENTCAST, "Game events on Discord", "Posts Minecraft events with sign-up buttons and their results.", "gameevent"),
             def(AUTOCAST, "Automation on Discord", "Posts and alerts from automations, controls for staff, and custom answers.", "automation"),
             def(OPSCAST, "Server operations on Discord", "Health, backups and warnings for staff: alerts in a staff channel and /ops.", "ops"),
-            def(MYDATA, "Personal data on Discord", "Members see, copy or ask to delete what is stored about them.", "mydata"));
+            def(MYDATA, "Personal data on Discord", "Members see, copy or ask to delete what is stored about them.", "mydata"),
+            def(SETTINGS, "Settings on Discord", "Admins switch features of the Minecraft server and its worlds on Discord.", "settings"));
 
     private CrossModules() { }
 

@@ -46,8 +46,8 @@ import java.util.function.Supplier;
  */
 public final class AutomationOnDiscord extends ListenerAdapter implements CrossCommand, SlashCapable, AutoCompletes, ScriptRunner.DiscordOut {
 
-    private static final String POSTS = "autocast.posts";
-    private static final String ALERTS = "autocast.alerts";
+    static final String POSTS = "autocast.posts";
+    static final String ALERTS = "autocast.alerts";
     private static final String OWNER_ONLY = "It runs commands, so only the owner can start it from Discord.";
     private static final String MINECRAFT_MODULE = "automation";
     /** After a server start the bot needs a moment; a post waits this long for it. */

@@ -12,10 +12,10 @@ const PAGES = {
   friend: { draw: friendPage },
   setup: { draw: setupPage },
   hosting: { draw: hostingPage },
-  home: { draw: homePage, name: 'Home', open: () => { readStats(); readShared(); } },
+  home: { draw: homePage, name: 'Home', open: () => { readStats(); readShared(); readWidget(); } },
   players: { draw: playersPage, name: 'Players' },
   worlds: { draw: worldsPage, name: 'Worlds', open: readWorlds },
-  features: { draw: featuresPage, name: 'Features' },
+  features: { draw: featuresPage, name: 'Features', open: readSettings },
   kit: { draw: kitPage, name: 'Starter kit', open: readKit },
   plugins: { draw: pluginsPage, name: 'Plugins', open: readPlugins },
   console: { draw: consolePage, name: 'Console' },
@@ -121,6 +121,10 @@ window.minecord.on('state', (state) => {
   if (started && app.page === 'home') readStats();
   if (typing && !installing) { drawNav(); drawWork(); } // a half-typed value must not be thrown away
   else render();
+});
+window.minecord.on('widget', (info) => {
+  app.values.widget = info;
+  if (app.page === 'home') render();
 });
 window.minecord.on('lines', addLines);
 window.minecord.on('reset', (lines) => {

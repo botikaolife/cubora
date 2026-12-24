@@ -9,6 +9,7 @@ const discord = require('./core/discord');
 const hosts = require('./core/hosts');
 const setups = require('./core/setups');
 const { Launcher } = require('./core/launcher');
+const { Widget } = require('./widget-window');
 const { UserError } = network;
 
 // The app was called MineCord Launcher. That name stays inside: it decides where the settings are kept and,
@@ -35,6 +36,7 @@ const LINKS = {
 let window = null;
 let launcher = null;
 let blocker = null;
+let desktopWidget = null;
 let lines = [];
 
 function send(event, value) {
@@ -83,6 +85,9 @@ const forServer = {
   readWorld: (server) => server.readWorld(),
   setRule: (server, id, on) => server.setRule(String(id), on === true),
   readWorlds: (server) => server.readWorlds(),
+  readSettings: (server) => server.readSettings(),
+  readDiscordSettings: (server, id) => server.readDiscordSettings(id === null ? null : String(id)),
+  setOnDiscord: (server, id, key, value) => server.setOnDiscord(String(id), String(key), value),
   readKit: (server) => server.readKit(),
   changeKit: (server, change, value, amount) => server.changeKit(String(change), value, amount),
   createWorld: (server, kind, name) => server.createWorld(String(kind), String(name)),
@@ -137,6 +142,10 @@ const actions = {
   leavePlayit: () => launcher.friends.leave(),
   install: (options) => launcher.install(options),
   cancel: () => launcher.cancelInstall(),
+  widget: () => desktopWidget.info(),
+  setWidget: (changes) => desktopWidget.change(changes || {}),
+  addWallpaper: (id) => desktopWidget.addWallpaper(String(id)),
+  removeWallpaper: (id) => desktopWidget.removeWallpaper(String(id)),
 
   /** Lets the user point at the server they already have, and tells what is in it. */
   async chooseServer() {
@@ -279,8 +288,17 @@ function createWindow() {
     event.preventDefault();
     askToQuit();
   });
-  window.on('closed', () => { window = null; });
+  window.on('closed', () => {
+    window = null;
+    desktopWidget.close(); // the widget goes with the launcher
+  });
   window.loadFile(PAGE);
+}
+
+function showWindow() {
+  if (!window) return;
+  if (window.isMinimized()) window.restore();
+  window.focus();
 }
 
 let asking = false;
@@ -310,11 +328,7 @@ async function askToQuit() {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on('second-instance', () => {
-    if (!window) return;
-    if (window.isMinimized()) window.restore();
-    window.focus();
-  });
+  app.on('second-instance', showWindow);
   app.on('window-all-closed', () => app.quit());
   app.on('before-quit', (event) => {
     if (launcher && !quitting && launcher.running().length) {
@@ -338,5 +352,7 @@ if (!app.requestSingleInstanceLock()) {
     });
     connect();
     createWindow();
+    desktopWidget = new Widget({ launcher, showLauncher: showWindow, changed: (info) => send('widget', info) });
+    desktopWidget.apply();
   });
 }

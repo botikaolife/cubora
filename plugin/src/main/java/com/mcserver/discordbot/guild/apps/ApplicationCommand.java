@@ -52,7 +52,7 @@ public class ApplicationCommand implements BotCommand, SlashCapable, Interaction
     public static final String MODULE = "applications";
     public static final String KEY = "apply";
     static final String FORMS = "applications.forms";
-    static final String REVIEW_CHANNEL = "applications.review-channel-id";
+    public static final String REVIEW_CHANNEL = "applications.review-channel-id";
 
     private final ApplicationStore store;
     private final GuildConfig config;

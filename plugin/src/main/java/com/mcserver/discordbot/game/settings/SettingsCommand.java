@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.game.settings;
 
+import com.mcserver.discordbot.cross.DiscordSettings;
 import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.settings.ModuleManager;
 import com.mcserver.discordbot.settings.SettingDefinition;
@@ -9,6 +10,7 @@ import com.mcserver.discordbot.settings.SettingsAdmin;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 
@@ -16,20 +18,32 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Supplier;
 
 /**
  * {@code /settings}: the menu for players; {@code list}, {@code set} and {@code reset} for exact values, the
- * console and text settings. The permission {@code minecord.settings} is enforced by plugin.yml; the command
+ * console and text settings; {@code discord} for the settings of a Discord server, which the launcher uses too. The permission {@code minecord.settings} is enforced by plugin.yml; the command
  * itself is not a module, so it can never be switched off from inside.
  */
 public final class SettingsCommand implements CommandExecutor, TabCompleter {
 
+    /** The launcher reads these; docs/SETTINGS.md describes them. */
+    private static final String JSON_ALL = "Cubora discord: ";
+    private static final String JSON_SERVER = "Cubora discord server: ";
+    private static final String DONE = "Cubora discord done: ";
+    private static final String FAILED = "Cubora discord failed: ";
+
     private final SettingsAdmin admin;
     private final SettingsMenus menus;
+    private final Supplier<DiscordSettings> discord;
+    private final SettingsMenus.Background background;
 
-    public SettingsCommand(SettingsAdmin admin, SettingsMenus menus) {
+    /** @param discord gives null while the bot is not set up */
+    public SettingsCommand(SettingsAdmin admin, SettingsMenus menus, Supplier<DiscordSettings> discord, SettingsMenus.Background background) {
         this.admin = admin;
         this.menus = menus;
+        this.discord = discord;
+        this.background = background;
     }
 
     @Override
@@ -54,6 +68,7 @@ public final class SettingsCommand implements CommandExecutor, TabCompleter {
                 if (args.length != 2) usage(sender);
                 else reply(sender, admin.reset(args[1].toLowerCase(Locale.ROOT), actor));
             }
+            case "discord" -> discord(sender, args, actor);
             default -> usage(sender);
         }
         return true;
@@ -62,7 +77,7 @@ public final class SettingsCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (!sender.hasPermission(SettingsMenus.PERMISSION)) return List.of();
-        if (args.length == 1) return matching(List.of("list", "set", "reset"), args[0]);
+        if (args.length == 1) return matching(List.of("list", "set", "reset", "discord"), args[0]);
         String sub = args[0].toLowerCase(Locale.ROOT);
         if (args.length == 2) {
             if (sub.equals("list")) return matching(admin.moduleIds(), args[1]);
@@ -84,6 +99,35 @@ public final class SettingsCommand implements CommandExecutor, TabCompleter {
         }
     }
 
+    // ---- /settings discord
+
+    private void discord(CommandSender sender, String[] args, String actor) {
+        if (args.length == 1 && sender instanceof Player player) {
+            menus.openDiscord(player);
+            return;
+        }
+        String sub = args.length < 2 ? "" : args[1].toLowerCase(Locale.ROOT);
+        DiscordSettings now = discord.get();
+        if (sub.equals("json") && args.length <= 3) {
+            if (args.length == 2) sender.sendMessage(JSON_ALL + (now == null ? "{\"version\":1,\"connected\":false,\"servers\":[]}" : now.json()));
+            else background.run(() -> now == null ? null : now.json(args[2]), found -> {
+                if (found == null) answer(sender, new ModuleManager.Result(false, "The bot is not connected to that Discord server."));
+                else sender.sendMessage(JSON_SERVER + found);
+            });
+        } else if (sub.equals("set") && args.length >= 4) {
+            String text = String.join(" ", Arrays.copyOfRange(args, 4, args.length));
+            java.util.UUID who = sender instanceof Player p ? p.getUniqueId() : null;
+            background.run(() -> now == null ? new ModuleManager.Result(false, "The Discord bot is not running.") : now.set(args[2], args[3], text, who, actor),
+                    result -> answer(sender, result != null ? result : new ModuleManager.Result(false, "That did not work. See the server log.")));
+        } else usage(sender);
+    }
+
+    /** One line the launcher understands on the console, an ordinary message in the game. */
+    private static void answer(CommandSender to, ModuleManager.Result result) {
+        if (to instanceof ConsoleCommandSender) to.sendMessage((result.ok() ? DONE : FAILED) + result.message());
+        else reply(to, result);
+    }
+
     private static void reply(CommandSender sender, ModuleManager.Result result) {
         Msg.raw(sender, (result.ok() ? "§a" : "§c") + result.message());
     }
@@ -93,6 +137,7 @@ public final class SettingsCommand implements CommandExecutor, TabCompleter {
         Msg.raw(sender, "§e/settings list [module] §7- show values");
         Msg.raw(sender, "§e/settings set <key> <value> §7- change one (on/off, a number, or text)");
         Msg.raw(sender, "§e/settings reset <key> §7- back to config.yml or the default");
+        Msg.raw(sender, "§e/settings discord §7- the settings of your Discord server");
     }
 
     private static List<String> matching(List<String> options, String typed) {

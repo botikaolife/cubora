@@ -36,7 +36,7 @@ public final class SlashText {
             // MAJOR-VII
             "automation",
             // MAJOR-VIII
-            "ops", "mydata");
+            "ops", "mydata", "settings");
 
     private SlashText() { }
 

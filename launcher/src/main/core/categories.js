@@ -3,7 +3,7 @@
 /**
  * Cubora's features in plain words, sorted for the setup and the Features page. The setup needs them before a server
  * exists to ask. "pick" marks what a category starts with, "needs" and "clashes" follow the plugin's ModuleCatalog
- * (LauncherCategoriesTest compares them). A feature that is missing here still shows on the Features page, under Other.
+ * (LauncherCategoriesTest compares them). A feature that is missing here still shows on the Features page, under Others.
  */
 const list = require('./feature-categories.json');
 
@@ -24,6 +24,8 @@ function withNeeds(ids) {
 
 const clash = (a, b) => Boolean(features.get(a)?.clashes?.includes(b) || features.get(b)?.clashes?.includes(a));
 
-const knows = (id) => features.has(id);
+/** Features that are off in a new server until someone picks them. What the bot does ("bot") is on from the start. */
+const picked = new Set(list.filter((category) => !category.bot).flatMap((category) => category.features).map((feature) => feature.id));
+const knows = (id) => picked.has(id);
 
 module.exports = { knows, list, withNeeds };

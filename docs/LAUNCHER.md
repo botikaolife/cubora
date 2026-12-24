@@ -80,9 +80,18 @@ This page of a server has three things:
 
 With one server, the launcher opens it at once. With several it asks which one. **All servers**, at the top of the menu, brings you back to the list. Servers can be on at the same time if each has its own port under Server settings. **Take off** on that page removes a server from the list and leaves its folder alone.
 
+## Desktop widget
+
+On the **Home** page, switch on **Desktop widget**. A small window shows the server's name, whether it is on, who plays, the memory it uses and the address for your local network. Drag it where you like; it stays there. It is off until you switch it on, and it closes with the launcher.
+
+With [Wallpaper Engine](https://www.wallpaperengine.io) or [Lively](https://github.com/rocksdanister/lively) on Windows, the Home page also offers **Add wallpaper**: a plain wallpaper with the same information in its corner. Then choose **Cubora widget** in that program; if it is not listed, close the program completely and open it again. It replaces your wallpaper while chosen (it can't be laid over another animated one). The launcher writes a small file into that wallpaper's folder every few seconds; it opens no network port. **Remove wallpaper** deletes that folder again.
+
+The wallpapers have not been tried inside either program yet. If yours stays on “The launcher is closed” while the launcher is open, please report it.
+
 ## Good to know
 
 - The server and the bot are on while the launcher is open. Closing it saves and stops the server. The computer does not fall asleep while the server runs.
+- **Features > Your Discord** has the channels, roles, welcome, log, AutoMod and more of each Discord server of the bot. The server has to be on, and the bot connected.
 - Changes on the Features page work at once while the server runs. While it is off they wait for the next start.
 - The bot token is stored encrypted by Windows, macOS or the key ring of your Linux desktop. Without a key ring it is in a file only your user can read. It never goes into the server folder or a backup.
 - The key for your playit.gg account is in the launcher's own folder, in a file only your user can read. The playit program runs only while a server with an address is on, or while an address is being made.

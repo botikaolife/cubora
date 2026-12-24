@@ -38,7 +38,7 @@ button.quiet { background: none; border: 0; padding: 0 4px; font-size: 18px; lin
 button.link { background: none !important; border: 0; padding: 0; color: var(--grass); text-decoration: underline; text-underline-offset: 3px; text-align: left; }
 button.copy { padding: 5px 11px; background: var(--ground); position: relative; }
 button.copy.copied::after { content: "Copied"; position: absolute; left: 50%; bottom: calc(100% + 5px); translate: -50%; background: var(--text); color: var(--ground); padding: 1px 8px; border-radius: 4px; font-size: 12px; }
-input:not([type]), input[type=text], input[type=number], input[type=password], input[type=search], select {
+input:not([type]), input[type=text], input[type=number], input[type=password], input[type=search], select, textarea {
   background: var(--ground); border: 1px solid var(--edge); border-radius: 6px; padding: 7px 10px; min-width: 0; width: 100%; max-width: 360px;
 }
 input::placeholder { color: #8b9893; }
@@ -46,6 +46,7 @@ input[type=number] { max-width: 150px; }
 input[type=range] { accent-color: var(--grass); width: 260px; }
 input[type=checkbox]:not(.switch) { accent-color: var(--grass); width: 18px; height: 18px; flex: none; }
 select { width: auto; }
+textarea { resize: vertical; }
 .switch { appearance: none; flex: none; width: 40px; height: 22px; margin: 0; border-radius: 4px; background: var(--ground); border: 1px solid #5d6b68; cursor: pointer; position: relative; transition: background .15s; }
 .switch::after { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 14px; border-radius: 2px; background: #a3afaa; transition: translate .15s; }
 .switch:checked { background: var(--grass-deep); border-color: var(--grass); }
@@ -147,7 +148,8 @@ span.head-icon { display: grid; place-items: center; background: var(--raised); 
 .settings { margin: 12px 0 8px; padding: 4px 0 4px 18px; border-left: 2px solid var(--edge); }
 .setting { padding: 6px 0; }
 .setting > span { flex: 1; }
-.setting input:not(.switch) { width: 240px; flex: none; }
+.setting input:not(.switch), .setting select, .setting textarea { width: 240px; flex: none; }
+.setting > .row { flex: 0 1 340px; flex-wrap: wrap; justify-content: flex-end; }
 
 /* console */
 section.console { max-width: none; height: calc(100vh - 88px); }
