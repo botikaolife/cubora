@@ -3,7 +3,7 @@ version: '${project.version}'
 main: com.mcserver.discordbot.DiscordBotPlugin
 api-version: '1.20'
 authors: [Cubora contributors]
-website: https://github.com/botikaolife/minecord
+website: https://github.com/botikaolife/cubora
 # Only so that they start first when they are there. None of them is needed.
 softdepend: [Vault, PlaceholderAPI, LuckPerms, floodgate, Geyser-Spigot, WorldEdit, FastAsyncWorldEdit, WorldGuard]
 description: Cubora - features and a Discord bot for your Minecraft server

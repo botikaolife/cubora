@@ -8,7 +8,7 @@
 
 Start your own server on your own computer, send your friends one address, and turn it into anything from plain survival to a world where everyone is ten times smaller.
 
-<a href="https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Windows.exe"><img src="docs/images/download-windows.svg" width="420" alt="Download Cubora for Windows"></a>
+<a href="https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Windows.exe"><img src="docs/images/download-windows.svg" width="420" alt="Download Cubora for Windows"></a>
 
 One click downloads the `.exe`. Windows warns about it: press **More info**, then **Run anyway**.
 
@@ -18,11 +18,13 @@ There is no signed version yet.
 
 [Linux and other downloads](#download)
 
-[![Release](https://img.shields.io/github/v/release/botikaolife/minecord?include_prereleases&label=release&color=6cc24a)](https://github.com/botikaolife/minecord/releases/latest)
+[![Release](https://img.shields.io/github/v/release/botikaolife/cubora?include_prereleases&label=release&color=6cc24a)](https://github.com/botikaolife/cubora/releases/latest)
 [![Paper 1.20.1+](https://img.shields.io/badge/Paper-1.20.1%20and%20newer-6cc24a)](docs/COMPATIBILITY.md)
 [![Licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-6cc24a)](NOTICE.md)
 
-[Features](#what-is-in-it) · [Guide](docs/LAUNCHER.md) · [Report a problem](https://github.com/botikaolife/minecord/issues) · [Help build it](#help-build-it)
+[Features](#what-is-in-it) · [Guide](docs/LAUNCHER.md) · [Report a problem](https://github.com/botikaolife/cubora/issues) · [Help build it](#help-build-it)
+
+Follow Cubora: [Discord](https://discord.gg/YEbB3juR5r) · [YouTube](https://www.youtube.com/@getcubora) · [TikTok](https://www.tiktok.com/@getcubora) · [Instagram](https://www.instagram.com/getcubora/)
 
 </div>
 
@@ -30,12 +32,12 @@ There is no signed version yet.
 
 One download sets up everything and starts the server. It begins as normal Minecraft, and then you switch on the fun:
 
-- **Fun worlds.** Tiny or giant players, random drops, a floor of lava: 13 twists to pick from, or let chance decide.
+- **Fun worlds.** Tiny or giant players, random drops, a floor of lava: 15 twists to pick from, or let chance decide.
 - **Manhunt.** Hunters against runners, with a compass that points the way.
 - **Your own sounds.** Record an oink, and every pig on the server sounds like you.
 - **A lobby with game modes.** Skyblock, Lifesteal, creative plots and team minigames on one server, each in its own world.
 - **Troll your friends.** Fake lag, a fake ban, chickens out of nowhere. Nothing gets broken.
-- **A Discord bot that lives inside the server.** One shared chat, and it builds your Discord server for you, in seven themes.
+- **A Discord bot that lives inside the server.** One shared chat, and it builds your Discord server for you, in six themes.
 - **Your server on your desktop.** A widget that sits above your wallpaper, also a live one.
 - **Take turns.** Friends can run the same world on their own computers, one after another.
 
@@ -52,11 +54,11 @@ And the everyday things work without a command line:
 
 | Windows | Mac | Linux |
 |---|---|---|
-| [**Download for Windows**](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Windows.exe) | Coming soon | [**Ubuntu, Debian, Mint**](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.deb) · [**Other**](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.AppImage) |
+| [**Download for Windows**](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Windows.exe) | Coming soon | [**Ubuntu, Debian, Mint**](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Linux.deb) · [**Other**](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Linux.AppImage) |
 
-**At a hosting provider, or on a Paper server you already have:** you only need the plugin, [**download it here**](https://github.com/botikaolife/minecord/releases/latest/download/minecord.jar).
+**At a hosting provider, or on a Paper server you already have:** you only need the plugin, [**download it here**](https://github.com/botikaolife/cubora/releases/latest/download/cubora.jar).
 
-> **This is a beta.** The Discord features have automatic tests but have not been tried with a real bot yet, and the Minecraft side was played with scripted test players. Try it on a new server first, keep backups, and [tell us](https://github.com/botikaolife/minecord/issues) what breaks.
+> **This is a beta.** The Discord features have automatic tests but have not been tried with a real bot yet, and the Minecraft side was played with scripted test players. Try it on a new server first, keep backups, and [tell us](https://github.com/botikaolife/cubora/issues) what breaks.
 
 You need Windows 10 or newer (64-bit) or Linux, 8 GB of memory, about 2 GB of free disk, and Minecraft: Java Edition for everyone who joins.
 
@@ -85,16 +87,67 @@ The page **How friends join** in the launcher shows how others reach your server
 
 ## What is in it
 
+Everything below is in the download, free, and has its own switch. [The full list](docs/FEATURE_CATALOG.md) says what each feature does and which command it has.
+
+### 🎬 Challenges like in the viral shorts
+
 | | |
 |---|---|
-| **Everyday play** | Homes, warps, teleport requests, kits, mail, private messages, land claims |
-| **Money and goals** | Shops, chest shops, auctions, trading, jobs, daily quests, crates, seasons |
-| **Playing together** | Friends, parties, clans, duels, capture the flag, spleef, treasure hunts, world bosses |
-| **Hub** | A ready-built village, figures that take players to the game modes, an endless parkour |
-| **Worlds** | Survival, Lifesteal, creative and Skyblock on one server, each with its own features and items ([guide](docs/WORLDS.md)) |
-| **Server types** | Friends SMP, Creator SMP, Lifesteal, Survival, Hardcore, Creative, Factions, Skyblock, Prison, Minigames, Events, Roleplay, or your own mix |
-| **Running a server** | Bans and reports, block history with rollback, permission groups, backups, health checks, automations without code |
-| **Discord** | Chat bridge, account linking, moderation, tickets, giveaways, role menus, logs, voice rooms |
+| **Your size** | 10 times smaller, tiny with tiny legs, 10 times bigger, creatures of all sizes |
+| **Your blocks** | Every block drops a random item, or a whole stack, or has a creature inside |
+| **The ground** | The floor is lava, or only one kind of block is safe to stand on |
+| **Your friends** | One health bar for everyone, or all swap places every five minutes |
+| **Surprises** | Growing gravity, a random potion effect every minute, creatures that explode |
+| **Manhunt** | One runs to beat the dragon, the others hunt with a compass |
+
+Mix several in one world, or let chance draw a new one every 20 minutes ([guide](docs/TWISTS.md)).
+
+### 😂 Fun with friends
+
+- **Pranks:** fake lag, a fake ban, chicken rain, explosions that aren't, scary sounds, songs only they hear, a spinning view, things that vanish and come back
+- **Your own sounds:** record your oink, ouch or munching, and the game plays it ([guide](docs/SOUNDS.md))
+- **Hide among the sheep:** look like one of the flock while a seeker looks for you
+- **Minigames:** duels, free-for-all, sumo, spleef, TNT run, parkour, hide-and-seek, team fights, team deathmatch, capture the flag
+- **Events:** tournaments, treasure hunts and world bosses
+
+### 🌍 Game modes and worlds
+
+- **Several worlds on one server,** each with its own rules, features and items ([guide](docs/WORLDS.md))
+- **Game modes:** Survival, Lifesteal, Hardcore, Skyblock, Creative, building plots, Prison mines, Factions, Roleplay
+- **A lobby:** a ready-built village with figures that take you to each game mode, and an endless parkour. Or bring your own build
+- **Ready-made server types** that switch on what fits together, or your own mix
+
+### 💬 Discord and Minecraft, connected
+
+- **One shared chat** between the game and a Discord channel
+- **Linked accounts, shared ranks and shared bans:** what you are on one side, you are on the other
+- **Your Discord server built for you,** with a preview, in six themes
+- **Tickets, giveaways, role menus, levels, suggestions, applications, own voice rooms, welcome pictures, moderation and logs**
+- **Run the server from Discord:** who is on, settings, kicks, warnings about lag and backups
+
+### ⛏️ Everyday play
+
+- **Getting around:** homes, warps, teleport to friends, random teleport, spawn
+- **Together:** friends, parties, clans, private messages, mail
+- **Ranks** such as VIP or Helper, with colours in chat and rights of their own
+- **Money:** shops, chest shops, auctions, trading, jobs, a bank, bounties
+- **Goals:** daily quests and rewards, achievements, seasons, crates, statistics
+- **Items:** starter kits and backpacks
+
+### 🚀 The launcher
+
+- **A server in a few clicks:** it gets Java, Paper and the plugin, or takes over a server you have
+- **One address for your friends** through playit.gg, without touching your router
+- **Everything with buttons:** players, worlds, features, time, weather, memory, updates, backups
+- **Several servers,** and friends who take turns running the same one
+- **A desktop widget** that shows who is on, and themes to choose from
+
+### 🛡️ Safe and in your hands
+
+- **Protection:** land claims, block history with undo, spawn protection, chat filter, whitelist, password login for servers with online mode off
+- **For your helpers:** reports, warnings, mutes, appeals, maintenance mode, an activity log
+- **Backups, health and security checks**
+- **Your own commands, menus and automations** without programming, and [addons](docs/ADDONS.md) with it
 
 ![The hub village from above, in a valley with forest, fields and a river](docs/images/hub-from-above.jpg)
 
@@ -115,7 +168,7 @@ You don't have to know Java. Translating, testing a Minecraft version and improv
 To build the plugin yourself you need JDK 17 or newer and Maven:
 
 ```bash
-git clone https://github.com/botikaolife/minecord.git cubora
+git clone https://github.com/botikaolife/cubora.git
 cd cubora/plugin
 mvn -B -q verify     # makes target/cubora.jar
 ```

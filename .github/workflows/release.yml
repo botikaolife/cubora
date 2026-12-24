@@ -151,4 +151,6 @@ jobs:
           body_path: notes.md
           # The download links in the README point to the latest release, so betas count too.
           make_latest: true
+          # The tag is made with a pre-release, so that the links lead to the last version until the files are here.
+          prerelease: false
           fail_on_unmatched_files: true

@@ -6,8 +6,8 @@ Cubora is a launcher that runs your own server, and a Paper plugin with a Discor
 
 | You want to | Download |
 |---|---|
-| Run the server and the bot on your own computer, without knowing how servers work | The **launcher** for [Windows](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Windows.exe), Mac (coming soon), [Ubuntu, Debian and Mint](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.deb) or [other Linux](https://github.com/botikaolife/minecord/releases/latest/download/MineCord-Launcher-Linux.AppImage). See [`docs/LAUNCHER.md`](docs/LAUNCHER.md) |
-| Use a hosting provider, or a Paper server you already have | Only the [**plugin**](https://github.com/botikaolife/minecord/releases/latest/download/minecord.jar). Go on reading here |
+| Run the server and the bot on your own computer, without knowing how servers work | The **launcher** for [Windows](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Windows.exe), Mac (coming soon), [Ubuntu, Debian and Mint](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Linux.deb) or [other Linux](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Linux.AppImage). See [`docs/LAUNCHER.md`](docs/LAUNCHER.md) |
+| Use a hosting provider, or a Paper server you already have | Only the [**plugin**](https://github.com/botikaolife/cubora/releases/latest/download/cubora.jar). Go on reading here |
 
 ## Requirements
 

@@ -850,7 +850,7 @@ public final class GameplayModule {
         public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
             // For everyone: the licence asks that players can find the credit and the source code. See NOTICE.md.
             if (args.length == 1 && args[0].equalsIgnoreCase("about")) {
-                Msg.info(sender, "Cubora by botikaolife and contributors, https://github.com/botikaolife/minecord");
+                Msg.info(sender, "Cubora by botikaolife and contributors, https://github.com/botikaolife/cubora");
                 Msg.info(sender, "Free software under the AGPL, version 3 or later, without any warranty. The source code is at that address.");
                 return true;
             }

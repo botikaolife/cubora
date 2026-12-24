@@ -37,7 +37,7 @@ const MENU_PARTS = { game: 'Game', friends: 'Friends', server: 'Server' };
 /** Which parts are unfolded, remembered on this computer. */
 const unfolded = new Set(JSON.parse(localStorage.getItem('unfolded') || '[]'));
 
-function fold(group) {
+function foldMenu(group) {
   if (!unfolded.delete(group)) unfolded.add(group);
   localStorage.setItem('unfolded', JSON.stringify([...unfolded]));
   drawNav();
@@ -80,7 +80,7 @@ function drawNav() {
   const part = ([group, title]) => {
     // The part with the page that shows is always open.
     const open = unfolded.has(group) || PAGES[here].group === group;
-    return [h('button.group', { id: `nav-group-${group}`, 'aria-expanded': String(open), onclick: () => fold(group) },
+    return [h('button.group', { id: `nav-group-${group}`, 'aria-expanded': String(open), onclick: () => foldMenu(group) },
       h('span', title), !open && group === 'friends' && count()),
     open && listed.filter(([, page]) => page.group === group).map(item)];
   };

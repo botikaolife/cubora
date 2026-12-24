@@ -5,6 +5,7 @@
 module.exports = {
   paper: 'https://fill.papermc.io/v3/projects/paper',
   java: 'https://api.adoptium.net/v3',
+  javaSpare: 'https://api.azul.com/metadata/v1/zulu/packages',
   discord: 'https://discord.com/api/v10',
   discordPictures: 'https://cdn.discordapp.com',
   mojangProfile: 'https://sessionserver.mojang.com/session/minecraft/profile',
@@ -16,5 +17,5 @@ module.exports = {
   drive: 'https://www.googleapis.com/drive/v3',
   driveUpload: 'https://www.googleapis.com/upload/drive/v3',
   modrinth: 'https://api.modrinth.com/v2',
-  releases: 'https://api.github.com/repos/botikaolife/minecord/releases/latest',
+  releases: 'https://api.github.com/repos/botikaolife/cubora/releases/latest',
 };
