@@ -1,10 +1,15 @@
 'use strict';
 
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
+/** What the launcher remembers about one server. */
 const DEFAULTS = {
+  id: null,
+  name: 'Minecraft server', // only used in the launcher
   root: null, // the folder the user chose; holds server/ and backups/
+  from: null, // the folder an existing server is being copied from
   installed: false,
   paper: null, // { version, build, jar, javaMinimum, flags }
   plugin: null, // { version, sha256 }
@@ -12,35 +17,75 @@ const DEFAULTS = {
   memoryMb: 0,
   restartAfterCrash: true,
   dailyBackup: true,
+  autoUpdate: false, // move to a newer Minecraft by itself at a start
   token: null, // encrypted by the operating system where it can
   bot: null, // { id, name }
   pendingCommands: [], // console lines for the next start
   pendingSettings: {}, // Cubora settings changed while the server was off
+  pendingWorlds: [], // { type, name } to make at the next start
+  pendingGames: false, // the lobby still gets its minigame arenas
   pendingProfile: null,
   features: null, // what Cubora last said about its modules
+  worlds: null, // what Cubora last said about its worlds
 };
+
+const newId = () => crypto.randomBytes(6).toString('hex');
 
 /** The launcher's own memory: one small JSON file, written in one step so a crash can't leave half of it. */
 class Store {
   constructor(file) {
     this.file = file;
-    this.data = structuredClone(DEFAULTS);
+    this.data = { servers: [] };
+    let read;
     try {
-      Object.assign(this.data, JSON.parse(fs.readFileSync(file, 'utf8')));
+      read = JSON.parse(fs.readFileSync(file, 'utf8'));
+      if (!read || typeof read !== 'object' || Array.isArray(read)) throw new Error('Not a settings file');
     } catch (error) {
       if (error.code !== 'ENOENT') {
-        // Unreadable: keep it for a look, start fresh. The server folder is not touched.
+        // Unreadable: keep it for a look, start fresh. The server folders are not touched.
         try { fs.renameSync(file, `${file}.broken`); } catch { /* nothing more to do */ }
       }
+      return;
     }
+    if (Array.isArray(read.servers)) this.data = read;
+    else if (read.root) this.data.servers.push({ ...read, id: newId() }); // from before there could be several servers
+    this.data.servers = this.data.servers.map((server) => ({ ...structuredClone(DEFAULTS), ...server }));
   }
 
-  set(values) {
-    Object.assign(this.data, values);
+  save() {
     fs.mkdirSync(path.dirname(this.file), { recursive: true });
     const temporary = `${this.file}.tmp`;
     fs.writeFileSync(temporary, JSON.stringify(this.data, null, 2), { mode: 0o600 });
     fs.renameSync(temporary, this.file);
+  }
+
+  records() {
+    return this.data.servers.map((server) => new ServerRecord(this, server));
+  }
+
+  add(values) {
+    const server = { ...structuredClone(DEFAULTS), ...values, id: newId() };
+    this.data.servers.push(server);
+    this.save();
+    return new ServerRecord(this, server);
+  }
+
+  remove(id) {
+    this.data.servers = this.data.servers.filter((server) => server.id !== id);
+    this.save();
+  }
+}
+
+/** The part of the store that belongs to one server. */
+class ServerRecord {
+  constructor(store, data) {
+    this.store = store;
+    this.data = data;
+  }
+
+  set(values) {
+    Object.assign(this.data, values);
+    this.store.save();
   }
 
   get serverDir() {

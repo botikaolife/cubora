@@ -9,7 +9,8 @@ import java.util.TreeSet;
 
 /**
  * The server profiles that ship with Cubora. Each names every Minecraft module (on or off) plus the few values that
- * make the style work; {@code custom} names nothing and is the empty start for an owner's own profile. They are plain
+ * make the style work; {@code vanilla} switches everything off;
+ * {@code custom} names nothing and is the empty start for an owner's own profile. They are plain
  * settings over the shared modules: after applying one, anything can be changed.
  */
 public final class BuiltInProfiles {
@@ -17,6 +18,9 @@ public final class BuiltInProfiles {
     /** Modules every ready-made server style starts with. */
     private static final Set<String> BASE = Set.of("spawn", "stats", "moderation", "activity", "announcements", "protection", "adminutils",
             "social", "mail", "staff", "reports", "appeals");
+
+    /** Every Minecraft module off; the launcher applies it at the first start of a server. */
+    static final String VANILLA = "vanilla";
 
     private record Preset(String id, String name, String description, List<String> extra, Map<String, String> values) { }
 
@@ -76,6 +80,11 @@ public final class BuiltInProfiles {
             }
             out.add(new ServerProfile(p.id(), p.name(), p.description(), "", values));
         }
+        Map<String, String> off = new LinkedHashMap<>();
+        for (ModuleDefinition m : registry.modules()) {
+            if (m.side() == ModuleSide.MINECRAFT && !m.id().equals("worlds")) off.put(m.enabledKey(), "false");
+        }
+        out.add(new ServerProfile(VANILLA, "Vanilla", "Plain Minecraft: every extra is off. The launcher starts new servers with it.", "", off));
         out.add(new ServerProfile("custom", "Custom", "An empty profile that changes nothing. Clone it and add only what you want.", "", Map.of()));
         return out;
     }

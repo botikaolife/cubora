@@ -2,43 +2,58 @@
 
 /* Holds what the window knows, and draws the current page again whenever something changes. */
 
-const app = { state: null, page: 'home', lines: [], progress: null, values: {}, history: [], historyAt: 0 };
+const app = { state: null, page: 'add', lines: [], progress: null, values: {}, history: [], historyAt: 0 };
 
+/* Pages with a name belong to the open server and are in the menu, in this order. */
 const PAGES = {
-  welcome: { draw: welcomePage },
+  servers: { draw: serversPage },
+  add: { draw: addPage },
   setup: { draw: setupPage },
-  home: { draw: homePage, name: 'Home' },
+  hosting: { draw: hostingPage },
+  home: { draw: homePage, name: 'Home', open: readStats },
   players: { draw: playersPage, name: 'Players' },
-  world: { draw: worldPage, name: 'World' },
+  worlds: { draw: worldsPage, name: 'Worlds', open: readWorlds },
   features: { draw: featuresPage, name: 'Features' },
+  plugins: { draw: pluginsPage, name: 'Plugins', open: readPlugins },
   console: { draw: consolePage, name: 'Console' },
   discord: { draw: discordPage, name: 'Discord bot' },
   join: { draw: joinPage, name: 'How friends join' },
   backups: { draw: backupsPage, name: 'Backups' },
   settings: { draw: settingsPage, name: 'Server settings' },
-  updates: { draw: updatesPage, name: 'Updates' },
-  hosting: { draw: hostingPage, name: 'Hosting provider' },
+  updates: { draw: updatesPage, name: 'Updates', open: () => !app.state.updates && !app.state.busy && act(null, () => call('checkUpdates')) },
 };
 
-const STEP_NAMES = { java: 'Downloading Java', paper: 'Downloading Paper', plugin: 'Installing Cubora', backup: 'Making a backup' };
-const JOB_NAMES = { install: 'Installing', start: 'Starting', backup: 'Making a backup', restore: 'Restoring the backup', update: 'Updating' };
+const STEP_NAMES = { copy: 'Copying your server', java: 'Downloading Java', paper: 'Downloading Paper', addon: 'Downloading', plugin: 'Installing Cubora', backup: 'Making a backup' };
+const JOB_NAMES = { install: 'Installing', start: 'Starting', backup: 'Making a backup', restore: 'Restoring the backup', update: 'Updating', world: 'Making a world', plugin: 'Adding the plugin', resourcepack: 'Checking the resource pack' };
+
+/** Where someone without an open server belongs. */
+const startPage = () => (app.state.open ? 'home' : app.state.servers.length ? 'servers' : 'add');
 
 function go(page) {
   clearProblems();
   app.page = page;
-  if (page === 'world') act(null, () => call('readWorld'));
-  if (page === 'updates' && !app.state.updates && !app.state.busy) act(null, () => call('checkUpdates'));
   render(true);
+  PAGES[app.page].open?.();
   $('page').focus({ preventScroll: true });
+}
+
+/** Opens one server, or the list of them with null. */
+async function openServer(id, event = null) {
+  if (!(await act(event, async () => { await call('open', id); app.state = await call('state'); return true; }))) return;
+  Object.assign(app, { values: {}, heads: {}, history: [], historyAt: 0 });
+  go(startPage());
 }
 
 function drawNav() {
   const nav = $('nav');
-  const { installed, server } = app.state;
-  nav.hidden = !installed;
-  if (!installed) return;
+  const { name, server, servers } = app.state;
+  nav.hidden = !PAGES[app.page].name;
+  if (nav.hidden) return;
+  const others = servers.filter((one) => one.id !== app.state.open && one.state !== 'stopped').length;
   nav.replaceChildren(
     h('div.brand', h('img', { src: 'logo.svg', alt: '' }), h('span', 'Cubora')),
+    h('button.switcher', { id: 'nav-servers', title: 'Choose or add a server', onclick: () => openServer(null) },
+      h('span', h('strong', name), h('span.help', others ? `All servers · ${others} more on` : 'All servers'))),
     ...Object.entries(PAGES).filter(([, page]) => page.name).map(([id, page]) => h('button', {
       id: `nav-${id}`, 'aria-current': id === app.page ? 'page' : undefined, onclick: () => go(id),
     }, page.name, id === 'players' && server.players.length > 0 && h('span.count', String(server.players.length)))),
@@ -47,13 +62,13 @@ function drawNav() {
 }
 
 function drawWork() {
-  const { busy } = app.state;
+  const busy = app.state.installing ? 'install' : app.state.busy;
   const box = $('work');
   box.hidden = !busy;
   if (!busy) return;
-  const { step, done = 0, total = 0 } = app.progress || {};
+  const { step, name, done = 0, total = 0 } = app.progress || {};
   box.replaceChildren(
-    h('span', STEP_NAMES[step] || JOB_NAMES[busy] || 'Working'),
+    h('span', name ? `Making the world ${name}` : STEP_NAMES[step] || JOB_NAMES[busy] || 'Working'),
     total ? h('progress', { value: done, max: total }) : h('progress'),
     h('span.help', total ? `${size(done)} of ${size(total)}` : ''),
   );
@@ -62,8 +77,7 @@ function drawWork() {
 /** Draws everything again. Focus, cursor and scroll position stay, unless it is a new page. */
 function render(fresh = false) {
   if (!app.state) return;
-  if (!app.state.installed && !['welcome', 'setup', 'hosting'].includes(app.page)) app.page = 'welcome';
-  if (app.state.installed && ['welcome', 'setup'].includes(app.page)) app.page = 'home';
+  if (PAGES[app.page].name && !app.state.open) app.page = startPage();
   drawNav();
   drawWork();
   const page = $('page');
@@ -94,21 +108,30 @@ function addLines(fresh) {
 }
 
 window.minecord.on('state', (state) => {
-  const typing = document.activeElement?.closest?.('.settings') && ['text', 'number'].includes(document.activeElement.type);
-  const started = app.state?.server.state !== 'running' && state.server.state === 'running';
+  const typing = document.activeElement?.closest?.('.settings, .setup') && ['text', 'number', 'password'].includes(document.activeElement.type);
+  const started = app.state?.server?.state !== 'running' && state.server?.state === 'running';
+  const installing = app.state?.installing !== state.installing;
   app.state = state;
-  if (started && app.page === 'world') act(null, () => call('readWorld'));
-  if (typing) { drawNav(); drawWork(); } // a half-typed value must not be thrown away
+  if (started && app.page === 'worlds') readWorlds();
+  if (started && app.page === 'home') readStats();
+  if (typing && !installing) { drawNav(); drawWork(); } // a half-typed value must not be thrown away
   else render();
 });
 window.minecord.on('lines', addLines);
+window.minecord.on('reset', (lines) => {
+  app.lines = lines;
+  if (app.page === 'console') render();
+});
 window.minecord.on('progress', (progress) => {
   const step = app.progress?.step;
   app.progress = progress;
+  if (!app.state) return;
   drawWork();
-  if (app.page === 'setup' && progress?.step !== step) render();
+  if (app.page === 'setup' && app.state.installing && progress?.step !== step) render();
 });
 window.minecord.on('notice', ({ kind, text }) => notice(kind, text));
+
+setInterval(() => { if (app.page === 'home' && app.state?.server?.state === 'running') readStats(); }, 5000);
 
 setInterval(() => {
   if ($('uptime')) $('uptime').textContent = duration(Date.now() - app.state.server.startedAt);
@@ -117,5 +140,5 @@ setInterval(() => {
 (async () => {
   app.lines = await call('lines');
   app.state = await call('state');
-  render(true);
+  go(startPage());
 })();

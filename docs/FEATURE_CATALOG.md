@@ -95,7 +95,7 @@ Statuses say what is in source and what was tested; nothing here is live-verifie
 | `minigames` | Arenas, queues, spectators, player state snapshots and restore, team games (built: module `arenas`) |
 | `visuals` | Tab, sidebar, nametags, MOTD, titles, boss bars, hologram integrations |
 | `notifications` | In-game message/title/action bar and opt-in event notifications |
-| `profiles` | Friends, Creator, Lifesteal, Survival, Hardcore, Creative, Factions, Skyblock, Prison, Minigames, Roleplay and Custom presets |
+| `profiles` | Friends, Creator, Lifesteal, Survival, Hardcore, Creative, Factions, Skyblock, Prison, Minigames, Roleplay, Vanilla and Custom presets |
 
 ## Target Discord modules
 

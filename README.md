@@ -50,10 +50,12 @@ Cubora was called MineCord before. The download files still carry that name, and
 
 ### With the launcher
 
-1. Install it and choose **On this computer**. Windows and macOS warn about it, because it is not signed with a paid certificate. [What to do then](docs/LAUNCHER.md#install-it).
-2. Pick a server style, such as Friends, Survival or Lifesteal.
+1. Install it and choose **Make a new server**, or bring in one you already have. Windows and macOS warn about it, because it is not signed with a paid certificate. [What to do then](docs/LAUNCHER.md#install-it).
+2. Choose one plain world, or several with game modes such as Skyblock or Lifesteal and a lobby. It starts as normal Minecraft, and you switch on what you like.
 3. Connect a Discord bot, or skip it.
 4. Press **Install**, then **Start**. Join with the address `localhost`.
+
+The released beta still asks for a server style in step 2; the new setup comes with the next release.
 
 The page **How friends join** in the launcher shows how others reach your server. The server and the bot are on while the launcher is open.
 

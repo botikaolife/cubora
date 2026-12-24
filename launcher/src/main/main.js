@@ -25,6 +25,7 @@ const LINKS = {
   discordApps: 'https://discord.com/developers/applications',
   playit: 'https://playit.gg',
   playitPlugin: 'https://hangar.papermc.io/playit/playit',
+  modrinth: 'https://modrinth.com/plugins',
   ...Object.fromEntries(hosts.map((host) => [`host-${host.id}`, host.url])),
 };
 
@@ -48,35 +49,69 @@ function reveal(stored) {
   return stored.startsWith('safe:') ? safeStorage.decryptString(bytes) : bytes.toString();
 }
 
-const actions = {
-  state: () => launcher.snapshot(),
-  lines: () => launcher.server.lines,
-  versions: () => launcher.versions(),
-  install: (options) => launcher.install(options),
-  cancel: () => launcher.cancel(),
-  start: () => launcher.start(),
-  stop: () => { launcher.stop(); },
-  restart: () => launcher.restart(),
-  kill: () => launcher.server.kill(),
-  command: (line) => launcher.command(line),
-  player: (action, name) => launcher.player(action, String(name)),
-  saveSettings: (changes) => launcher.saveSettings(changes),
-  setFeature: (key, value) => launcher.setFeature(String(key), value),
-  changeStyle: (id) => launcher.changeStyle(id),
-  head: (name) => launcher.head(String(name)),
-  world: (action) => launcher.worldAction(String(action)),
-  readWorld: () => launcher.readWorld(),
-  setRule: (id, on) => launcher.setRule(String(id), on === true),
-  connectBot: (token) => launcher.connectBot(token),
-  checkBot: () => launcher.checkBot(),
-  forgetBot: () => launcher.forgetBot(),
-  backup: () => launcher.backup(),
-  restoreBackup: (id) => launcher.restoreBackup(String(id)),
-  deleteBackup: (id) => launcher.deleteBackup(String(id)),
-  checkUpdates: () => launcher.checkUpdates(),
-  updatePaper: (version) => launcher.updatePaper(String(version)),
-  updatePlugin: () => launcher.updatePlugin(),
+/** What a page may ask for the open server: the name of the action, and what is done with its arguments. */
+const forServer = {
+  start: (server) => server.start(),
+  stop: (server) => { server.stop(); },
+  restart: (server) => server.restart(),
+  kill: (server) => server.server.kill(),
+  command: (server, line) => server.command(line),
+  player: (server, action, name) => server.player(action, String(name)),
+  saveSettings: (server, changes) => server.saveSettings(changes),
+  setFeature: (server, key, value) => server.setFeature(String(key), value),
+  head: (server, name) => server.head(String(name)),
+  world: (server, action, id) => server.worldAction(String(action), id),
+  readWorld: (server) => server.readWorld(),
+  setRule: (server, id, on) => server.setRule(String(id), on === true),
+  readWorlds: (server) => server.readWorlds(),
+  createWorld: (server, kind, name) => server.createWorld(String(kind), String(name)),
+  dropWaitingWorld: (server, id) => server.dropWaitingWorld(String(id)),
+  setInWorld: (server, id, key, value) => server.setInWorld(String(id), String(key), value),
+  worldTask: (server, task, id, name) => server.worldTask(String(task), String(id), name),
+  connectBot: (server, token) => server.connectBot(token),
+  checkBot: (server) => server.checkBot(),
+  forgetBot: (server) => server.forgetBot(),
+  backup: (server) => server.backup(),
+  restoreBackup: (server, id) => server.restoreBackup(String(id)),
+  deleteBackup: (server, id) => server.deleteBackup(String(id)),
+  checkUpdates: (server) => server.checkUpdates(),
+  updatePaper: (server, version) => server.updatePaper(String(version)),
+  updatePlugin: (server) => server.updatePlugin(),
+  stats: (server) => server.stats(),
+  plugins: (server) => server.plugins(),
+  addPlugins: (server, files) => server.addPlugins(Array.isArray(files) ? files.slice(0, 50) : []),
+  removePlugin: (server, file) => server.removePlugin(String(file)),
+  togglePlugin: (server, file, on) => server.togglePlugin(String(file), on),
+  searchPlugins: (server, text) => server.searchPlugins(String(text)),
+  installPlugin: (server, id) => server.installPlugin(String(id)),
+  setResourcePack: (server, url, required) => server.setResourcePack(String(url), required),
+  requireResourcePack: (server, required) => server.requireResourcePack(required),
+  removeResourcePack: (server) => server.removeResourcePack(),
+};
 
+const actions = {
+  ...Object.fromEntries(Object.entries(forServer).map(([name, run]) => [name, (...args) => run(launcher.current, ...args)])),
+
+  state: () => launcher.snapshot(),
+  lines: () => launcher.opened?.server.lines || [],
+  open: (id) => launcher.open(id === null ? null : String(id)),
+  forget: (id) => launcher.forget(String(id)),
+  versions: () => launcher.versions(),
+  suggestRoot: (name, from) => launcher.suggestRoot(String(name), from || null),
+  prepareBot: (token) => launcher.prepareBot(token),
+  dropSetupBot: () => launcher.dropSetupBot(),
+  install: (options) => launcher.install(options),
+  cancel: () => launcher.cancelInstall(),
+
+  /** Lets the user point at the server they already have, and tells what is in it. */
+  async chooseServer() {
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'Folder of your old server', properties: ['openDirectory'] });
+    return canceled ? null : { ...await launcher.inspect(filePaths[0]), from: filePaths[0] };
+  },
+  async choosePlugins() {
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'Plugin files', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Plugin', extensions: ['jar'] }] });
+    return canceled ? [] : filePaths;
+  },
   async chooseFolder() {
     const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'Folder for your server', properties: ['openDirectory', 'createDirectory'] });
     return canceled ? null : filePaths[0];
@@ -91,18 +126,17 @@ const actions = {
     return filePath;
   },
   async openFolder(which) {
-    const { data } = launcher.store;
-    if (!data.root) throw new UserError('Set up the server first.');
-    const folders = { server: launcher.store.serverDir, plugins: path.join(launcher.store.serverDir, 'plugins'), backups: launcher.store.backupDir };
+    const { store } = launcher.current;
+    const folders = { server: store.serverDir, plugins: path.join(store.serverDir, 'plugins'), backups: store.backupDir };
     if (!Object.hasOwn(folders, which)) throw new UserError('Unknown folder.');
     fs.mkdirSync(folders[which], { recursive: true });
     const problem = await shell.openPath(folders[which]);
     if (problem) throw new UserError(problem);
   },
   copy: (text) => clipboard.writeText(String(text).slice(0, 500)),
-  open(name) {
-    const bot = launcher.store.data.bot?.id;
-    const url = name === 'invite' ? launcher.invite()
+  openLink(name) {
+    const bot = launcher.opened?.store.data.bot?.id;
+    const url = name === 'invite' ? launcher.current.invite()
       : name === 'botPage' && /^\d+$/.test(bot || '') ? `https://discord.com/developers/applications/${bot}/bot`
         : Object.hasOwn(LINKS, name) ? LINKS[name] : null;
     if (!url) throw new UserError('Unknown page.');
@@ -123,7 +157,7 @@ ipcMain.handle('minecord', async (event, action, ...args) => {
 function connect() {
   launcher.on('state', (state) => {
     send('state', state);
-    const on = state.server.state !== 'stopped';
+    const on = launcher.running().length > 0;
     // Friends would be thrown out when the computer falls asleep. The screen may still turn off.
     if (on && blocker === null) blocker = powerSaveBlocker.start('prevent-app-suspension');
     if (!on && blocker !== null) {
@@ -132,8 +166,12 @@ function connect() {
     }
   });
   launcher.on('line', (line) => {
-    if (!lines.length) setTimeout(() => { send('lines', lines); lines = []; }, 80);
+    if (!lines.length) setTimeout(() => { if (lines.length) send('lines', lines); lines = []; }, 80);
     lines.push(line);
+  });
+  launcher.on('lines', (all) => {
+    lines = []; // what still waited is in there
+    send('reset', all);
   });
   launcher.on('progress', (progress) => send('progress', progress));
   launcher.on('notice', (notice) => send('notice', notice));
@@ -153,7 +191,7 @@ function createWindow() {
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   window.webContents.on('will-navigate', (event) => event.preventDefault());
   window.on('close', (event) => {
-    if (launcher.quitting || (launcher.server.state === 'stopped' && !launcher.busy)) return;
+    if (quitting || (!launcher.running().length && !launcher.busy())) return;
     event.preventDefault();
     askToQuit();
   });
@@ -162,16 +200,17 @@ function createWindow() {
 }
 
 let asking = false;
+let quitting = false;
 async function askToQuit() {
   if (asking) return;
   asking = true;
-  const running = launcher.server.state !== 'stopped';
+  const running = launcher.running().length;
   const { response } = await dialog.showMessageBox(window, {
     type: 'question',
     title: 'Cubora',
-    message: running ? 'Stop the server and close?' : 'A task is still running. Close anyway?',
+    message: running > 1 ? `Stop all ${running} servers and close?` : running ? 'Stop the server and close?' : 'A task is still running. Close anyway?',
     detail: running
-      ? 'The server only runs while the launcher is open. Everyone who is playing will be disconnected. The world is saved first. To keep playing, minimise the window instead.'
+      ? 'A server only runs while the launcher is open. Everyone who is playing will be disconnected. The worlds are saved first. To keep playing, minimise the window instead.'
       : 'You can start the task again later.',
     buttons: [running ? 'Stop and close' : 'Close', 'Keep open'],
     defaultId: 1,
@@ -179,9 +218,8 @@ async function askToQuit() {
   });
   asking = false;
   if (response !== 0) return;
-  launcher.quitting = true;
-  launcher.cancel();
-  await launcher.stop();
+  quitting = true;
+  await launcher.close();
   app.quit();
 }
 
@@ -195,7 +233,7 @@ if (!app.requestSingleInstanceLock()) {
   });
   app.on('window-all-closed', () => app.quit());
   app.on('before-quit', (event) => {
-    if (launcher && !launcher.quitting && launcher.server.state !== 'stopped') {
+    if (launcher && !quitting && launcher.running().length) {
       event.preventDefault();
       askToQuit();
     }

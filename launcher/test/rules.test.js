@@ -10,6 +10,7 @@ const { inviteUrl } = require('../src/main/core/discord');
 const heads = require('../src/main/core/heads');
 const net = require('../src/main/core/net');
 const world = require('../src/main/core/world');
+const worlds = require('../src/main/core/worlds');
 
 const LIST = [
   'Cubora settings',
@@ -97,4 +98,22 @@ test('a head is only looked up at Mojang, for a real account', async () => {
   address = 'https://example.com/texture/1';
   assert.equal(await heads.skin('069a79f4-44e9-4726-a5be-fca90e38aaf5'), null);
   assert.equal(asked.length, 3);
+});
+
+test('the list of worlds is only taken when it is whole, and only listed things can be changed', () => {
+  const one = (id, main) => `Cubora world: ${JSON.stringify({ id, name: id, kind: id, main, key: `minecraft:${main ? 'overworld' : `cubora_${id}`}`, worlds: [id],
+    features: [{ id: 'homes', name: 'Homes', about: '', on: true, server: true }, { id: 'shop', name: 'Shop', about: '', on: false, server: true, locked: true }],
+    rules: [{ id: 'difficulty', name: 'Difficulty', type: 'choice', options: ['easy', 'hard'], value: 'easy' }] })}`;
+  const lines = ['Cubora worlds: {"version":1,"lobby":"ready","count":2,"kinds":[]}', one('survival', true), one('skyblock', false)];
+  assert.ok(lines.every(worlds.isListLine) && !lines.some(worlds.isAnswer));
+  assert.equal(worlds.parse(lines.slice(0, 2)), null);
+  assert.equal(worlds.parse([]), null);
+  const known = worlds.parse(lines);
+  assert.equal(worlds.change(known, 'skyblock', 'homes', false).command, 'worlds set skyblock homes off');
+  assert.equal(worlds.change(known, 'skyblock', 'difficulty', 'hard').command, 'worlds set skyblock difficulty hard');
+  assert.throws(() => worlds.change(known, 'skyblock', 'difficulty', 'hard\nstop'), /Choose one of/);
+  assert.throws(() => worlds.change(known, 'skyblock', 'shop', true), /does not fit/);
+  assert.throws(() => worlds.change(known, 'skyblock', 'x', true), /Unknown setting/);
+  assert.equal(worlds.inside(worlds.find(known, 'skyblock'), 'time set day'), 'execute in minecraft:cubora_skyblock run time set day');
+  assert.deepEqual(worlds.answer('Cubora worlds failed: No.'), { ok: false, text: 'No.' });
 });

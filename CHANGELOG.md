@@ -12,6 +12,7 @@
 - Discord `/setup` is new. It asks who the server is for, how many people there are and what you use, shows what it will build, and never deletes anything. Run it again whenever you want to change something. Everyone can see the screen, only an Administrator can press the buttons.
 - General chat and Minecraft chat are now **one channel**. The bot finds yours, also when it is only called "chat", and you can pick another. Minecraft messages show the player's head and name; joins and deaths are small grey lines; a picture sent on Discord is a short `[picture]` in the game that opens on click.
 - The five old Discord layouts are gone, and so is a layout saved with the old Customize screen. Channels that were already built stay.
+- Launcher: a new server starts as **plain Minecraft** instead of a server style. In the setup you add groups of features, or single ones. The same groups are on the Features page.
 
 ### Added
 - A linked player's Discord rank shows in Minecraft: its name and colour above the head, in the TAB list and in chat (`ranksync.name-tags`).
@@ -26,13 +27,25 @@
 - `bridge.player-heads` in `config.yml` switches the player heads in Discord chat off.
 - **Several worlds on one server**, with the new module `worlds` (off by default): `/worlds create` makes survival, Lifesteal, hardcore, creative, plots and Skyblock worlds, and the lobby is built with the first one.
 - Features can be switched per world, so money can be off in Skyblock while profiles work everywhere. Each world has its own rules (PvP, difficulty, always day and more), items, ender chest, XP and bed. See [docs/WORLDS.md](docs/WORLDS.md).
-- Launcher: a **World** page with buttons for time, weather, difficulty and game rules such as "always day".
+- Launcher: a **Plugins page**. Drag a plugin file onto it or search Modrinth; it warns about a wrong version, a mod or a missing plugin, and switches plugins off or removes them.
+- Launcher: the home page shows speed (TPS), memory, processor, the last backup and the Discord bot.
+- Launcher: more server settings, in groups (hardcore, flying, spawn protection, idle kick and others).
+- Launcher: your own **resource pack** from a download link, optional or required.
+- Launcher: an optional switch that updates Minecraft by itself at a start, after a backup. Off unless you switch it on.
+- Launcher: **several servers**. With one it opens at once, with more you choose, and they can run at the same time.
+- Launcher: **bring in a server you already have**. It copies the worlds, plugins and settings, and recognises the Minecraft version.
+- Launcher: the setup asks for **one world or several**. Several worlds come with game modes and a lobby, and minigames if you want.
+- Launcher: a **Worlds** page with buttons for time, weather and rules such as "always day", for each world, and which features work there. Worlds can be added, renamed and taken off.
+- The profile `vanilla` (`/profiles`) switches every extra off.
 - Launcher: the **Players** page shows faces, and a "may join" switch for everyone the server knows.
 
 - **Fun worlds**, with the new module `twists`: `/worlds create fun` makes a survival world with a funny twist, chosen by you or drawn by chance. There are 13, such as players ten times smaller or bigger, random drops, full stacks, a floor of lava, one shared health bar and exploding mobs. `/twist` changes it, and any world can have one. See [docs/TWISTS.md](docs/TWISTS.md).
 - **Manhunt**, with the new module `manhunt`: `/worlds create manhunt`, then `/manhunt`. Runners are chosen or drawn, hunters get a compass that points at them, and every round has a new map.
 
 ### Fixed
+- **The Discord bot was online but did nothing after a restart.** This happened in 1.0.0-beta.1 when the Discord server had a voice channel the bot may not see.
+- After a restart the bot knows all members of the Discord server again. Before, a giveaway could end with "Nobody entered", an accepted application gave no role, and a closed ticket asked for no rating, until the person wrote something.
+- `/help` on Discord shows the list again when a category has more than 25 commands.
 - Launcher: a wrong Minecraft name is pointed out at the field, not only when you press Install.
 
 ## [1.0.0-beta.1] - 2026-12-23
