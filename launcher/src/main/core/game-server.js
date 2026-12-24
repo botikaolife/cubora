@@ -1259,4 +1259,4 @@ class GameServer extends EventEmitter {
   }
 }
 
-module.exports = { GameServer, SERVER_SETTINGS, memoryLimits };
+module.exports = { GameServer, SERVER_SETTINGS, lanAddresses, memoryLimits };

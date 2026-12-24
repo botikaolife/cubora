@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+  <title>Cubora widget</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <main id="card">
+    <header>
+      <h1 id="name">Cubora</h1>
+      <button id="hide" class="window-only" title="Hide the widget">×</button>
+    </header>
+    <p id="state"><i></i><span></span></p>
+    <p id="players"></p>
+    <p id="memory"></p>
+    <p id="address-line"><code id="address"></code><button id="copy" class="window-only">Copy</button></p>
+    <button id="show" class="window-only">Open Cubora</button>
+  </main>
+  <script src="widget.js"></script>
+</body>
+</html>

@@ -38,6 +38,7 @@ function homePage() {
         h('button.link', { onclick: () => go('discord') }, bot ? 'Discord settings' : 'Connect a bot'))),
     worlds && h('div.panel', h('h2', 'Worlds'), h('ul.plain', worlds.list.filter((one) => !one.removed).map((one) => h('li',
       h('button.link', { onclick: () => { app.values.world = one.id; go('worlds'); } }, one.name), on && h('span.help', one.online === 1 ? '1 player' : `${one.online} players`))))),
+    widgetPanel(),
     h('div.panel', h('h2', 'Next steps'), h('ul.plain', todo.map(([text, page]) => h('li', h('button.link', { onclick: () => go(page) }, text))))));
 }
 
@@ -64,4 +65,33 @@ function statsPanel() {
     stat('Speed', speed ? `${tps.toFixed(1)} TPS` : '…', speed ? `${speed}, 20 is full speed` : null),
     stat('Memory', memory ? size(memory) : '…', `the game may use ${gigabytes(app.state.memoryMb)}`),
     stat('Processor', processor === null || processor === undefined ? '…' : `${processor}%`, 'of this computer'));
+}
+
+/** Off until wanted. The wallpaper buttons only show when Wallpaper Engine or Lively is on this computer. */
+function widgetPanel() {
+  const info = app.values.widget;
+  if (!info) return null;
+  const change = (event, ...args) => act(event, async () => {
+    app.values.widget = await call(...args);
+    render();
+    return true;
+  });
+  return h('div.panel', { id: 'widget' },
+    h('label.line', h('span', h('strong', 'Desktop widget'), h('span.help.block', 'A small window with the server, players, memory and address. Drag it where you like.')),
+      toggle({ id: 'widget-on', checked: info.on, label: 'Desktop widget', onchange: (e) => change(null, 'setWidget', { on: e.target.checked }) })),
+    info.on && h('label.line', h('span', 'Keep it above other windows'),
+      toggle({ id: 'widget-top', checked: info.onTop, label: 'Keep the widget above other windows', onchange: (e) => change(null, 'setWidget', { onTop: e.target.checked }) })),
+    info.programs.map((program) => h('div.line', h('span', program.name, h('span.help.block', program.added
+      ? `Choose “Cubora widget” in ${program.name}. If it is not in the list, close ${program.name} completely and open it again.`
+      : `A wallpaper with the widget on it. It takes the place of your wallpaper while you choose it.`)),
+    h('button.small', { id: `wallpaper-${program.id}`, onclick: async (event) => {
+      if (await change(event, program.added ? 'removeWallpaper' : 'addWallpaper', program.id) && !program.added) notice('ok', `Added to ${program.name}.`);
+    } }, program.added ? 'Remove wallpaper' : 'Add wallpaper'))));
+}
+
+async function readWidget() {
+  try {
+    app.values.widget = await call('widget');
+    if (app.page === 'home') render();
+  } catch { /* the page works without it */ }
 }
