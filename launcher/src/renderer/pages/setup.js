@@ -16,7 +16,7 @@ const STEPS = {
   found: { title: 'This is what we found', body: foundStep, ready: () => Boolean(draft.name.trim() && draft.version) },
   received: { title: 'This is what you get', body: receivedStep, ready: () => Boolean(draft.name.trim() && draft.version) },
   turns: { title: 'Run this server in turns', body: turnsStep, ready: () => Boolean(draft.me.trim()) },
-  worlds: { title: 'Which game modes?', body: worldsStep, ready: () => (draft.survival ? chosenKinds().length > 0 || draft.games : chosenKinds().length > 0) },
+  worlds: { title: 'Which game modes?', body: worldsStep, ready: () => draft.survival || pickedKinds().length > 0 },
   features: { title: 'Add what you like', body: featuresStep, next: () => (draft.features.size ? 'Next' : 'Keep it plain') },
   players: { title: 'Who plays?', body: playersStep, ready: () => !nameIsBad(draft.owner) && !playersIsBad(draft.maxPlayers) && (Boolean(draft.setup) || draft.moderation !== null) },
   bot: { title: 'Do you want a Discord bot?', body: botStep, next: () => (draft.bot ? 'Next' : draft.token ? 'Check the token' : 'Skip for now') },
@@ -187,16 +187,18 @@ function turnsStep() {
 /* These are one survival world with one switch more, so alone they need neither a lobby nor a world of their own. */
 const SURVIVAL_MODES = { lifesteal: 'hearts', hardcore: 'hardcore', factions: 'factions' };
 
+const pickedKinds = () => (draft.several ? app.state.worldKinds.filter((kind) => draft.kinds[kind.id]) : []);
+
 /** The feature to switch on when such a mode is the only thing chosen; null when there is more than that. */
 function onlyMode() {
-  const kinds = draft.several ? app.state.worldKinds.filter((kind) => draft.kinds[kind.id]) : [];
+  const kinds = pickedKinds();
   return !draft.survival && !draft.games && kinds.length === 1 ? SURVIVAL_MODES[kinds[0].id] || null : null;
 }
 
 function worldsStep() {
   const choice = (id, name, text, checked, onchange) => h('div.line', h('div', h('strong', name), h('p.help', text)),
     toggle({ id, checked, label: name, onchange: (e) => { onchange(e.target.checked); render(); } }));
-  const nothing = !draft.survival && !chosenKinds().length;
+  const nothing = !draft.survival && !pickedKinds().length;
   return h('div.form',
     h('div.panel.lines',
       choice('survival', 'Survival', 'Normal Minecraft survival.', draft.survival, (on) => { draft.survival = on; }),
@@ -204,7 +206,7 @@ function worldsStep() {
       app.state.worldKinds.filter((kind) => kind.id !== 'survival').map((kind) => choice(`kind-${kind.id}`, kind.name, kind.text, Boolean(draft.kinds[kind.id]), (on) => { draft.kinds[kind.id] = on; })),
       choice('games', 'Minigames and duels', 'Arenas for duels, spleef and more.', draft.games, (on) => { draft.games = on; })),
     h('p.small', nothing ? (draft.games ? 'Minigames need a world next to them: choose at least one.' : 'Choose at least one.')
-      : onlyMode() ? 'Only this one: players join straight into it, without a lobby.'
+      : onlyMode() || (draft.survival && !pickedKinds().length && !draft.games) ? 'Only this one: players join straight into it, without a lobby.'
         : 'A lobby is built for you, where everyone arrives and walks to what they want to play.'),
     h('p.small', 'Every world has its own items, rules and features. You change them later on the Worlds page.'));
 }
@@ -350,7 +352,7 @@ function finishStep() {
     h('p.small', 'The launcher downloads Paper from papermc.io and, if this computer has no fitting Java, Eclipse Temurin from adoptium.net.'));
 }
 
-const chosenKinds = () => (draft.several && !onlyMode() ? app.state.worldKinds.filter((kind) => draft.kinds[kind.id]) : []);
+const chosenKinds = () => (onlyMode() ? [] : pickedKinds());
 
 function summary() {
   if (draft.shared) return `${draft.name}, Minecraft ${draft.version}, shared with your friends.`;
@@ -358,7 +360,7 @@ function summary() {
   if (draft.found) return `A copy of ${draft.name} with Minecraft ${draft.version}.`;
   const only = onlyMode();
   const worlds = only ? `${app.state.worldKinds.find((kind) => SURVIVAL_MODES[kind.id] === only).name} only`
-    : draft.several ? [draft.survival && 'Survival', ...chosenKinds().map((kind) => kind.name), draft.games && 'Minigames', 'a lobby'].filter(Boolean).join(', ') : 'one survival world';
+    : draft.several && (chosenKinds().length || draft.games) ? [draft.survival && 'Survival', ...chosenKinds().map((kind) => kind.name), draft.games && 'Minigames', 'a lobby'].filter(Boolean).join(', ') : 'one survival world';
   const { size: count } = draft.features;
   return `${draft.name}, Minecraft ${draft.version}: ${worlds}, ${count ? `${count} ${count === 1 ? 'extra' : 'extras'}` : 'no extras'}.`;
 }
