@@ -14,4 +14,4 @@ Which commands exist depends on the modules that are switched on; `/settings` an
 mvn -B -q verify
 ```
 
-Run from this directory. It runs the unit tests and produces `target/minecord.jar`.
+Run from this directory. It runs the unit tests and produces `target/cubora.jar`.

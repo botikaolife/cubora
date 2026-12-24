@@ -24,14 +24,14 @@ final class OtherMoney {
     }
 
     /** The first money plugin that is not Cubora, or null. */
-    static OtherMoney find(Plugin minecord) {
+    static OtherMoney find(Plugin cubora) {
         Plugin vault = Bukkit.getPluginManager().getPlugin("Vault");
         if (vault == null || !vault.isEnabled()) return null;
         try {
             Class<?> economy = Reflect.type(vault.getClass().getClassLoader(), "net.milkbowl.vault.economy.Economy");
-            for (RegisteredServiceProvider<?> p : Bukkit.getServicesManager().getRegistrations(economy)) if (p.getPlugin() != minecord) return new OtherMoney(p, economy);
+            for (RegisteredServiceProvider<?> p : Bukkit.getServicesManager().getRegistrations(economy)) if (p.getPlugin() != cubora) return new OtherMoney(p, economy);
         } catch (ReflectiveOperationException | LinkageError e) {
-            minecord.getLogger().warning("Vault does not fit this Cubora version: " + e);
+            cubora.getLogger().warning("Vault does not fit this Cubora version: " + e);
         }
         return null;
     }

@@ -37,7 +37,7 @@ import java.util.stream.Stream;
  */
 public final class PrivacyModule implements CommandExecutor, TabCompleter {
 
-    public static final String PERMISSION = "minecord.privacy.admin";
+    public static final String PERMISSION = "cubora.privacy.admin";
     static final String FOLDER = "exports";
     private static final long DAY = 86_400;
     private static final long KEEP_FILES = 30 * DAY;
@@ -93,7 +93,7 @@ public final class PrivacyModule implements CommandExecutor, TabCompleter {
         long now = now();
         String gone = said(Retention.clean(db, settings::getInt, now));
         if (!gone.isEmpty()) {
-            audit.write("minecord", "privacy.retention", "", gone, now);
+            audit.write("cubora", "privacy.retention", "", gone, now);
             plugin.getLogger().info("Older than the limits of the privacy module and deleted: " + gone);
         }
         try (Stream<Path> files = Files.isDirectory(folder()) ? Files.list(folder()) : Stream.empty()) {
@@ -137,12 +137,12 @@ public final class PrivacyModule implements CommandExecutor, TabCompleter {
         long now = now();
         if (last != null && last.at() > now - DAY) return new Copy("You can ask for a copy once a day. Try again in " + Durations.format(last.at() + DAY - now) + ".", null, null, 0);
         long id = store.add("EXPORT", p, "OPEN", "", now);
-        return new Copy(null, "minecord-data-" + p.name().replaceAll("[^A-Za-z0-9_-]", "_") + "-" + id + ".json", PersonalData.export(db, p, now), id);
+        return new Copy(null, "cubora-data-" + p.name().replaceAll("[^A-Za-z0-9_-]", "_") + "-" + id + ".json", PersonalData.export(db, p, now), id);
     }
 
     /** The copy reached the person. */
     public void delivered(long request) {
-        store.move(request, "OPEN", "DONE", "minecord", "", now());
+        store.move(request, "OPEN", "DONE", "cubora", "", now());
     }
 
     /** @return the answer for the person */
@@ -223,7 +223,7 @@ public final class PrivacyModule implements CommandExecutor, TabCompleter {
     /** Without Discord there is no private way to a player, so staff pass the file on. */
     private String handOver(Person p, Copy c) throws IOException {
         write(c.fileName(), c.content());
-        alerts.raise(Kind.PRIVACY, "export " + c.request(), p.name() + " asked for a copy of their data. Pass on plugins/Minecord/" + FOLDER + "/" + c.fileName() + ", then /datarequests done " + c.request());
+        alerts.raise(Kind.PRIVACY, "export " + c.request(), p.name() + " asked for a copy of their data. Pass on plugins/Cubora/" + FOLDER + "/" + c.fileName() + ", then /datarequests done " + c.request());
         return "Your copy is ready. A staff member has to pass the file on to you, because your Discord account is not linked or does not take messages.";
     }
 
@@ -274,7 +274,7 @@ public final class PrivacyModule implements CommandExecutor, TabCompleter {
             case "export" -> {
                 if (raw.isEmpty()) Msg.err(sender, "/datarequests export <player>");
                 else Lookup.player(plugin, db, directory, sender, args[1], known -> say(sender, () -> {
-                    String file = "minecord-data-" + known.name().replaceAll("[^A-Za-z0-9_-]", "_") + "-staff.json";
+                    String file = "cubora-data-" + known.name().replaceAll("[^A-Za-z0-9_-]", "_") + "-staff.json";
                     try {
                         write(file, PersonalData.export(db, person(known.uuid(), known.name()), now()));
                     } catch (IOException e) {
@@ -282,7 +282,7 @@ public final class PrivacyModule implements CommandExecutor, TabCompleter {
                         return "The file could not be written. See the console.";
                     }
                     audit.record(sender.getName(), "privacy.export", known.name(), "");
-                    return "Written to plugins/Minecord/" + FOLDER + "/" + file + ". It is deleted after 30 days.";
+                    return "Written to plugins/Cubora/" + FOLDER + "/" + file + ". It is deleted after 30 days.";
                 }, null));
             }
             case "retention" -> Tasks.db(plugin, db, () -> Retention.preview(db, settings::getInt, now()), old -> {

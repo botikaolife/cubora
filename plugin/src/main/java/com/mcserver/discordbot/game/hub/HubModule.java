@@ -55,8 +55,8 @@ import java.util.function.Supplier;
  */
 public final class HubModule implements CommandExecutor, TabCompleter {
 
-    public static final String USE = "minecord.hub";
-    public static final String ADMIN = "minecord.hub.admin";
+    public static final String USE = "cubora.hub";
+    public static final String ADMIN = "cubora.hub.admin";
 
     /** Arenas that {@code /hub games} builds stand in the hub's world, this far away from the hub. */
     private static final int ARENAS_Z = 500;
@@ -159,7 +159,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
     /** Builds the hub unless it stands. Null when it stands or is on its way, or the reason why not. */
     public String ensure(CommandSender by) {
         if (built || building || hub != null) return null;
-        if (store.get("world") == null && ModeWorlds.folderExists(ModeWorlds.HUB)) return "There is already a folder called " + ModeWorlds.HUB + " on the server that Cubora did not make. Move it away first.";
+        if (store.get("world") == null && ModeWorlds.folderExists(ModeWorlds.hub())) return "There is already a folder called " + ModeWorlds.hub() + " on the server that Cubora did not make. Move it away first.";
         build(by, false);
         return building ? null : "The world could not be created (see the server log).";
     }
@@ -185,7 +185,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
 
     public void start() {
         // Whoever deleted the world can build it again.
-        built = store.get("built") != null && ModeWorlds.folderExists(ModeWorlds.HUB);
+        built = store.get("built") != null && ModeWorlds.folderExists(ModeWorlds.hub());
         if (built && prepareWorld() == null) throw new IllegalStateException("the hub world could not be loaded");
         hub = Places.read(store.get("spawn"));
         plate = Places.read(store.get(PARKOUR));
@@ -214,7 +214,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
         editing.clear();
         clicked.clear();
         confirm.clear();
-        World world = Bukkit.getWorld(ModeWorlds.HUB);
+        World world = Bukkit.getWorld(ModeWorlds.hub());
         if (world != null) world.removePluginChunkTickets(plugin);
         // Nobody can do anything here while the hub is off.
         if (world != null && !Bukkit.isStopping()) for (Player p : world.getPlayers()) if (!inMatch.test(p)) p.teleport(way(store.place(p.getUniqueId())));
@@ -223,7 +223,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
     // ---- what the listeners ask
 
     boolean protects(World world) {
-        return world.getName().equals(ModeWorlds.HUB) && settings.getBoolean("hub.protect");
+        return world.getName().equals(ModeWorlds.hub()) && settings.getBoolean("hub.protect");
     }
 
     boolean mayBuild(Player p) {
@@ -237,13 +237,13 @@ public final class HubModule implements CommandExecutor, TabCompleter {
     /** At the hub itself, not in an arena of the same world. */
     boolean atHub(Location at) {
         if (at.getWorld() == null) return false;
-        if (at.getWorld().getName().equals(ModeWorlds.HUB)) return at.getZ() < ARENAS_Z - 200;
+        if (at.getWorld().getName().equals(ModeWorlds.hub())) return at.getZ() < ARENAS_Z - 200;
         return hub != null && at.getWorld().getName().equals(hub.world()) && Math.hypot(at.getX() - hub.x(), at.getZ() - hub.z()) < 64;
     }
 
     /** In the ready-made hub nobody is hurt or hungry. An own lobby keeps its own rules. */
     boolean safe(Player p) {
-        return p.getWorld().getName().equals(ModeWorlds.HUB) && atHub(p.getLocation()) && !inMatch.test(p);
+        return p.getWorld().getName().equals(ModeWorlds.hub()) && atHub(p.getLocation()) && !inMatch.test(p);
     }
 
     HubFigures figures() {
@@ -281,7 +281,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             Location to = hub == null || building ? null : hub.toLocation();
             if (!p.isOnline() || to == null || p.isDead() || busy.apply(p) != null || inMatch.test(p)) return;
-            boolean here = p.getWorld().getName().equals(ModeWorlds.HUB) && atHub(p.getLocation());
+            boolean here = p.getWorld().getName().equals(ModeWorlds.hub()) && atHub(p.getLocation());
             if (here || settings.getBoolean("hub.on-join") && p.hasPermission(USE)) {
                 remember(p, p.getLocation());
                 p.teleport(to);
@@ -291,7 +291,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
 
     /** Keeps the place a player comes from, unless they are at the hub already. */
     void remember(Player p, Location from) {
-        if (atHub(from) || inMatch.test(p) || from.getWorld().getName().equals(ModeWorlds.HUB)) return;
+        if (atHub(from) || inMatch.test(p) || from.getWorld().getName().equals(ModeWorlds.hub())) return;
         SavedLocation at = SavedLocation.of(from);
         UUID u = p.getUniqueId();
         db.async(() -> store.place(u, at));
@@ -300,7 +300,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
     // ---- every few ticks
 
     private void rescue() {
-        World world = Bukkit.getWorld(ModeWorlds.HUB);
+        World world = Bukkit.getWorld(ModeWorlds.hub());
         Location to = hub == null ? null : hub.toLocation();
         if (world == null || to == null) return;
         for (Player p : world.getPlayers()) {
@@ -353,7 +353,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
                 }
             }
             case SURVIVAL -> {
-                for (Player p : Bukkit.getOnlinePlayers()) if (!p.getWorld().getName().equals(ModeWorlds.HUB) && !inMatch.test(p)) playing++;
+                for (Player p : Bukkit.getOnlinePlayers()) if (!p.getWorld().getName().equals(ModeWorlds.hub()) && !inMatch.test(p)) playing++;
             }
             case WORLD -> {
                 World w = Bukkit.getWorld(n.action().value());
@@ -393,7 +393,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
     }
 
     private static SavedLocation at(HubPlan.Pad p) {
-        return new SavedLocation(ModeWorlds.HUB, p.x(), p.y(), p.z(), p.yaw(), 0);
+        return new SavedLocation(ModeWorlds.hub(), p.x(), p.y(), p.z(), p.yaw(), 0);
     }
 
     /** Gives every game mode that can be played a figure in a free house, once. */
@@ -489,7 +489,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
 
     /** Where a player goes from the hub: their last place, or the server's spawn. */
     private Location way(SavedLocation last) {
-        Location to = last == null || last.world().equals(ModeWorlds.HUB) ? null : last.toLocation();
+        Location to = last == null || last.world().equals(ModeWorlds.hub()) ? null : last.toLocation();
         to = to == null ? null : ground(to);
         if (to == null) to = spawn.get();
         return to.getWorld() != null && !atHub(to) ? to : Bukkit.getWorlds().get(0).getSpawnLocation().add(0.5, 0, 0.5);
@@ -610,7 +610,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
         switch (sub) {
             case "build" -> {
                 if (built) Msg.err(by, "The hub stands already: /hub takes you there. /hub rebuild puts it back as it was at first.");
-                else if (store.get("world") == null && ModeWorlds.folderExists(ModeWorlds.HUB)) Msg.err(by, "There is already a folder called " + ModeWorlds.HUB + " on the server that Cubora did not make. Move it away first.");
+                else if (store.get("world") == null && ModeWorlds.folderExists(ModeWorlds.hub())) Msg.err(by, "There is already a folder called " + ModeWorlds.hub() + " on the server that Cubora did not make. Move it away first.");
                 else build(by, false);
             }
             case "rebuild" -> {
@@ -641,7 +641,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
                 SavedLocation now = hub;
                 db.async(() -> store.put("spawn", Places.write(now)));
                 log(p, sub, now.describe());
-                Msg.ok(p, "/hub leads here now." + (now.world().equals(ModeWorlds.HUB) ? "" : " This is not the ready-made hub, so protect the place yourself."));
+                Msg.ok(p, "/hub leads here now." + (now.world().equals(ModeWorlds.hub()) ? "" : " This is not the ready-made hub, so protect the place yourself."));
             }
             default -> {
                 Location at = p.getLocation().getBlock().getLocation();
@@ -675,7 +675,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
     }
 
     private void build(CommandSender by, boolean again) {
-        store.put("world", ModeWorlds.HUB);
+        store.put("world", ModeWorlds.hub());
         World world = prepareWorld();
         if (world == null) {
             Msg.err(by, "The world could not be created (see the server log).");
@@ -791,7 +791,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
 
     /** Whether a place is where the first look of the hub, a floating island, had it. */
     private static boolean stands(SavedLocation at, double x, double z) {
-        return at.world().equals(ModeWorlds.HUB) && at.x() == x && at.z() == z;
+        return at.world().equals(ModeWorlds.hub()) && at.x() == x && at.z() == z;
     }
 
     /** One arena for every game that can be made without a map, one after the other. */
@@ -820,7 +820,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
         }
         GameKind game = todo.remove(0);
         // Every game has its own place, so one that was deleted can be built again there only when its blocks are gone.
-        arenas.buildFor(by, Bukkit.getWorld(ModeWorlds.HUB), game.ordinal() * 80, HubPlan.GROUND, ARENAS_Z, game, () -> nextGame(by, todo));
+        arenas.buildFor(by, Bukkit.getWorld(ModeWorlds.hub()), game.ordinal() * 80, HubPlan.GROUND, ARENAS_Z, game, () -> nextGame(by, todo));
     }
 
     // ---- figures

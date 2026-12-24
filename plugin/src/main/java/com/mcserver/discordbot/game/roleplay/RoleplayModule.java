@@ -46,7 +46,7 @@ import java.util.stream.Collectors;
  */
 public final class RoleplayModule implements Listener, CommandExecutor, TabCompleter {
 
-    public static final String ADMIN = "minecord.roleplay.admin";
+    public static final String ADMIN = "cubora.roleplay.admin";
     private static final int AGE = 20;
     private static final int BIO = 300;
 

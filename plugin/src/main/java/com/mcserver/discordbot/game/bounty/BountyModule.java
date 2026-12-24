@@ -91,7 +91,7 @@ public final class BountyModule implements CommandExecutor, TabCompleter, Listen
             Msg.err(sender, "Only players can place bounties.");
             return;
         }
-        if (!sender.hasPermission("minecord.bounty.set")) {
+        if (!sender.hasPermission("cubora.bounty.set")) {
             Msg.err(sender, "You don't have permission to place bounties.");
             return;
         }
@@ -112,7 +112,7 @@ public final class BountyModule implements CommandExecutor, TabCompleter, Listen
                 return;
             }
             Player online = Bukkit.getPlayer(target);
-            if (online != null && online.hasPermission("minecord.bounty.exempt")) {
+            if (online != null && online.hasPermission("cubora.bounty.exempt")) {
                 Msg.err(sender, name + " can't have a bounty.");
                 return;
             }
@@ -185,7 +185,7 @@ public final class BountyModule implements CommandExecutor, TabCompleter, Listen
         Player victim = event.getEntity();
         Player killer = victim.getKiller();
         if (killer == null || killer.equals(victim)) return;
-        if (!killer.hasPermission("minecord.bounty.claim")) return;
+        if (!killer.hasPermission("cubora.bounty.claim")) return;
         UUID victimId = victim.getUniqueId();
         UUID killerId = killer.getUniqueId();
         String victimName = victim.getName();

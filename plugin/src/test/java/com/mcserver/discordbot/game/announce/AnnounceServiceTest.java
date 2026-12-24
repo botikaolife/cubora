@@ -82,7 +82,7 @@ class AnnounceServiceTest {
     @Test
     void aMessageNobodyCanSeeIsSkippedAndTheRotationDoesNotAdvancePastIt() {
         AnnounceService s = new AnnounceService();
-        s.configure(List.of("public", Map.of("text", "staff", "permission", "minecord.activity")), 60, "order");
+        s.configure(List.of("public", Map.of("text", "staff", "permission", "cubora.activity")), 60, "order");
         Predicate<Announcement> nonStaff = a -> a.permission() == null;
         assertEquals("public", s.next(b -> 0, nonStaff).text());
         assertEquals("public", s.next(b -> 0, nonStaff).text(), "staff message skipped, so public again");

@@ -27,7 +27,7 @@ import java.util.UUID;
  */
 public final class AppealCommands implements CommandExecutor, TabCompleter {
 
-    public static final String REVIEW = "minecord.appeals.review";
+    public static final String REVIEW = "cubora.appeals.review";
 
     private final Plugin plugin;
     private final Database db;

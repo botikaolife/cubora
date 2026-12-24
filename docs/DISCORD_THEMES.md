@@ -8,7 +8,7 @@ One theme is one JSON file.
 
 1. Copy `plugin/src/main/resources/themes/cozy.json` and give the file a new name, for example `ocean.json`.
 2. Change `id` to the same name, then the rest.
-3. To try it on your own server without building anything, put the file in `plugins/Minecord/themes/`, restart, run `/setup` and choose **Theme**.
+3. To try it on your own server without building anything, put the file in `plugins/Cubora/themes/`, restart, run `/setup` and choose **Theme**.
 4. To send it to everyone, open a pull request with the file in `plugin/src/main/resources/themes/`. It is found by itself; there is no list to add it to.
 
 `mvn -B -q test -Dtest=BlueprintTest,SetupScreensTest` (in `plugin/`) reads every theme and says what is wrong.

@@ -24,7 +24,7 @@ class DatabaseTest {
 
     @Test
     void reopeningAFileKeepsDataAndDoesNotRemigrate(@TempDir Path dir) {
-        File file = dir.resolve("minecord.db").toFile();
+        File file = dir.resolve("cubora.db").toFile();
         try (Database db = Database.open(file)) {
             db.update("INSERT INTO settings(guild_id, key, value) VALUES (?, ?, ?)", "1", "k", "v");
         }

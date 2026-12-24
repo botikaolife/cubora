@@ -7,7 +7,7 @@
 - Discord: JDA 6 embedded in the plugin.
 - Storage: SQLite bundled with the plugin.
 - Main package: `com.mcserver.discordbot`.
-- Default artifact: `plugin/target/minecord.jar`.
+- Default artifact: `plugin/target/cubora.jar`.
 - `backend/` and `supabase/` are parked experiments, not runtime dependencies.
 
 The embedded bot starts and stops with the Minecraft server process. If Paper is offline, the embedded Discord bot is offline too. Do not imply it is a separate always-on hosted bot.

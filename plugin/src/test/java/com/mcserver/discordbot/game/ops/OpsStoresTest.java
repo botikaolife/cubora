@@ -73,7 +73,7 @@ class OpsStoresTest {
     void sensitiveActionsWaitUntilSomeoneTicksThemOff() {
         AuditLog audit = new AuditLog(db);
         audit.write("Ana", "ban", "Bob", "", NOW);
-        audit.write("minecord", "ban", "Bob", "", NOW);
+        audit.write("cubora", "ban", "Bob", "", NOW);
         audit.write("Ana", "mail", "Bob", "", NOW);
         audit.write("Ana", "backup.delete", "x", "", NOW - 30 * DAY);
         List<AuditLog.Entry> waiting = security.waiting("ban,backup.*", NOW - DAY);

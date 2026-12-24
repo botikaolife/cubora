@@ -10,7 +10,7 @@ import java.util.concurrent.CompletableFuture;
  * Cubora's money. Amounts are whole cents: 12.50 is 1250. Every change is written down with your plugin's name, for
  * {@code /ecolog}.
  */
-public interface MinecordEconomy {
+public interface CuboraEconomy {
 
     enum Result {
         OK,

@@ -42,7 +42,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class HealthModule implements Listener, CommandExecutor, TabCompleter {
 
-    public static final String PERMISSION = "minecord.health";
+    public static final String PERMISSION = "cubora.health";
     private static final String ALIVE = "health.alive";
     private static final long MB = 1024 * 1024;
     private static final long GB = 1024 * MB;
@@ -114,7 +114,7 @@ public final class HealthModule implements Listener, CommandExecutor, TabComplet
         boolean starting = Bukkit.getCurrentTick() < 20 && here == 0;
         timer = Bukkit.getScheduler().runTaskTimer(plugin, this::second, 20, 20);
         hangWatch = Executors.newSingleThreadScheduledExecutor(r -> {
-            Thread t = new Thread(r, "Minecord-Hang-Watch");
+            Thread t = new Thread(r, "Cubora-Hang-Watch");
             t.setDaemon(true);
             return t;
         });

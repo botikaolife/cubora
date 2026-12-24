@@ -58,11 +58,11 @@ import java.util.function.Predicate;
  */
 public final class GroupsModule implements CommandExecutor, TabCompleter, Listener {
 
-    public static final String OWN = "minecord.groups";
-    public static final String GIVE = "minecord.groups.give";
-    public static final String ADMIN = "minecord.groups.admin";
+    public static final String OWN = "cubora.groups";
+    public static final String GIVE = "cubora.groups.give";
+    public static final String ADMIN = "cubora.groups.admin";
     /** Each player's permissions hang under one permission with this name and their id, so they change in one go. */
-    private static final String HOLDER = "minecordgroup.";
+    private static final String HOLDER = "cuboragroup.";
     private static final int MAX_TEXT = 48;
     private static final Set<String> STAFF = Set.of("list", "info", "members", "player", "history", "check", "give", "take", "menu");
     private static final Set<String> OWNER = Set.of("create", "delete", "set", "parent", "perm");
@@ -365,7 +365,7 @@ public final class GroupsModule implements CommandExecutor, TabCompleter, Listen
         List<GroupBook.Rule> all = new ArrayList<>();
         for (GroupBook.Group c : book.chain(g)) {
             all.addAll(c.rules());
-            if (isRank.test(c.name)) all.add(new GroupBook.Rule("minecord.rank." + c.name, "", true));
+            if (isRank.test(c.name)) all.add(new GroupBook.Rule("cubora.rank." + c.name, "", true));
         }
         return mayTouch(sender, all);
     }

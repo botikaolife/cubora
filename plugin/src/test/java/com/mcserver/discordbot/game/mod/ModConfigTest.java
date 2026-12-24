@@ -51,14 +51,14 @@ class ModConfigTest {
         Map<String, Object> plugin = yaml("/plugin.yml");
         Map<String, Object> commands = (Map<String, Object>) plugin.get("commands");
         Map<String, Object> permissions = (Map<String, Object>) plugin.get("permissions");
-        Map<String, Object> wildcard = (Map<String, Object>) ((Map<String, Object>) permissions.get("minecord.*")).get("children");
+        Map<String, Object> wildcard = (Map<String, Object>) ((Map<String, Object>) permissions.get("cubora.*")).get("children");
         for (String cmd : List.of("mute", "unmute", "warn", "punishments", "freeze", "unfreeze", "kitreset")) {
             Map<String, Object> declared = (Map<String, Object>) commands.get(cmd);
             assertNotNull(declared, cmd);
             String node = (String) declared.get("permission");
             assertNotNull(permissions.get(node), cmd + ": " + node + " is not declared");
             assertEquals("op", ((Map<String, Object>) permissions.get(node)).get("default"), node + " must be op only");
-            assertTrue(wildcard.containsKey(node), node + " is missing from minecord.*");
+            assertTrue(wildcard.containsKey(node), node + " is missing from cubora.*");
         }
         assertEquals("op", ((Map<String, Object>) permissions.get(ModCommands.EXEMPT_PERMISSION)).get("default"));
         assertTrue(wildcard.containsKey(ModCommands.EXEMPT_PERMISSION));
@@ -67,12 +67,12 @@ class ModConfigTest {
                 ModCommands.FREEZE_PERMISSION)) {
             assertNotNull(permissions.get(node), node + " is not declared");
             assertEquals("op", ((Map<String, Object>) permissions.get(node)).get("default"), node + " must be op only");
-            assertTrue(wildcard.containsKey(node), node + " is missing from minecord.*");
+            assertTrue(wildcard.containsKey(node), node + " is missing from cubora.*");
         }
-        assertEquals("minecord.warn", ((Map<String, Object>) commands.get("warn")).get("permission"));
-        assertEquals("minecord.punishments", ((Map<String, Object>) commands.get("punishments")).get("permission"));
-        assertEquals("minecord.freeze", ((Map<String, Object>) commands.get("freeze")).get("permission"));
-        assertEquals("minecord.unfreeze", ((Map<String, Object>) commands.get("unfreeze")).get("permission"));
-        assertEquals("minecord.kitreset", ((Map<String, Object>) commands.get("kitreset")).get("permission"));
+        assertEquals("cubora.warn", ((Map<String, Object>) commands.get("warn")).get("permission"));
+        assertEquals("cubora.punishments", ((Map<String, Object>) commands.get("punishments")).get("permission"));
+        assertEquals("cubora.freeze", ((Map<String, Object>) commands.get("freeze")).get("permission"));
+        assertEquals("cubora.unfreeze", ((Map<String, Object>) commands.get("unfreeze")).get("permission"));
+        assertEquals("cubora.kitreset", ((Map<String, Object>) commands.get("kitreset")).get("permission"));
     }
 }

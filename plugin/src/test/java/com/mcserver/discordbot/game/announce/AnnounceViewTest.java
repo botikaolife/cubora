@@ -14,7 +14,7 @@ class AnnounceViewTest {
     @Test
     void aLineShowsNumberTextPermissionAndSortedWorlds() {
         assertEquals("#1 Hello", AnnounceView.line(1, Announcement.of("Hello")));
-        assertEquals("#2 Sale [needs minecord.vip]", AnnounceView.line(2, new Announcement("Sale", "minecord.vip", Set.of())));
+        assertEquals("#2 Sale [needs cubora.vip]", AnnounceView.line(2, new Announcement("Sale", "cubora.vip", Set.of())));
         assertEquals("#3 Hi [worlds: end, nether]", AnnounceView.line(3, new Announcement("Hi", null, Set.of("nether", "end"))));
         assertEquals("#4 Hi [needs a.b] [worlds: w]", AnnounceView.line(4, new Announcement("Hi", "a.b", Set.of("w"))));
     }

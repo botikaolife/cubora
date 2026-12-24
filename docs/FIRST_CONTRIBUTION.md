@@ -35,8 +35,8 @@ You need Git, JDK 17 or newer, and Maven. IntelliJ IDEA Community brings Maven w
 1. Click **Fork** on GitHub.
 2. Get your copy and start a branch:
    ```bash
-   git clone https://github.com/YOUR-NAME/minecord.git
-   cd minecord
+   git clone https://github.com/YOUR-NAME/minecord.git cubora
+   cd cubora
    git checkout -b my-change
    ```
 3. Make your change. [CODE_MAP.md](CODE_MAP.md) says where things are.
@@ -45,7 +45,7 @@ You need Git, JDK 17 or newer, and Maven. IntelliJ IDEA Community brings Maven w
    cd plugin
    mvn -B -q verify
    ```
-   No error at the end means everything passed. The plugin is now in `target/minecord.jar`.
+   No error at the end means everything passed. The plugin is now in `target/cubora.jar`.
    For a change in the launcher (`launcher/`), you need Node.js 22 instead: run `npm ci`, then `npm test`, and `npm start` to see it.
 5. If players can see your change, try it on a test server: put the jar into the `plugins` folder of a Paper server and start it.
 6. Save it and send it to your fork:

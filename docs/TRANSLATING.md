@@ -11,7 +11,7 @@
 ## Change a text
 
 1. Find it: `/messages find teleport`.
-2. Put it in `plugins/Minecord/lang/en.yml` (or `de.yml` and so on), the original on the left:
+2. Put it in `plugins/Cubora/lang/en.yml` (or `de.yml` and so on), the original on the left:
    ```yaml
    "You claimed this chunk ({1}). /trust <player> lets friends build.": "&aYours now! &7Friends can build after /trust."
    ```
@@ -21,6 +21,6 @@
 
 ## Add a language
 
-Create `plugins/Minecord/lang/<code>.yml`, for example `nl.yml` or `pt_br.yml`. To share it, add it to `plugin/src/main/resources/lang/` and to `LanguageFiles.BUNDLED`.
+Create `plugins/Cubora/lang/<code>.yml`, for example `nl.yml` or `pt_br.yml`. To share it, add it to `plugin/src/main/resources/lang/` and to `LanguageFiles.BUNDLED`.
 
 After changing texts in the source, run `python3 tools/list-messages.py`. A test fails when a translation belongs to a text that no longer exists. A line in your own file that no longer matches after an update is simply not used.

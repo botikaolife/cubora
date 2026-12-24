@@ -54,8 +54,8 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  */
 public final class BlockLogModule implements CommandExecutor, TabCompleter, Listener {
 
-    public static final String PERMISSION = "minecord.blocklog";
-    public static final String ROLLBACK = "minecord.blocklog.rollback";
+    public static final String PERMISSION = "cubora.blocklog";
+    public static final String ROLLBACK = "cubora.blocklog.rollback";
 
     private record Pending(UUID player, String name, long seconds, int radius, Location center, List<BlockLogStore.Entry> entries,
                            int restore, int remove, int skip, long createdAt) { }

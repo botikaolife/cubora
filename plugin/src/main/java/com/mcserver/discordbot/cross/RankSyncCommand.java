@@ -53,7 +53,7 @@ public final class RankSyncCommand implements CrossCommand, SlashCapable {
                 new SubcommandData("permission", "Let a role give a Minecraft permission from the allow list").addOptions(
                         new OptionData(OptionType.STRING, "action", "Add or remove", true).addChoice("add", "add").addChoice("remove", "remove"),
                         new OptionData(OptionType.ROLE, "role", "The Discord role", true),
-                        new OptionData(OptionType.STRING, "permission", "Like minecord.homes.10", true).setMaxLength(80)),
+                        new OptionData(OptionType.STRING, "permission", "Like cubora.homes.10", true).setMaxLength(80)),
                 new SubcommandData("sync", "Check everyone online now"));
     }
 

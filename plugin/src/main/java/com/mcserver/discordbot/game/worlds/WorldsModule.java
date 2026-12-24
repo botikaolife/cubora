@@ -66,8 +66,8 @@ import java.util.function.Predicate;
  */
 public final class WorldsModule implements Listener, CommandExecutor, TabCompleter {
 
-    public static final String USE = "minecord.worlds";
-    public static final String ADMIN = "minecord.worlds.admin";
+    public static final String USE = "cubora.worlds";
+    public static final String ADMIN = "cubora.worlds.admin";
 
     /** The launcher reads these; docs/WORLDS.md describes them. */
     private static final String JSON_HEAD = "Cubora worlds: ";
@@ -725,8 +725,8 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
         String name = args.length > 3 ? name(Lookup.rest(args, 3)) : args.length > 2 ? Character.toUpperCase(id.charAt(0)) + id.substring(1) : kind.label;
         if (name.isEmpty()) return Answer.failed("Use 1 to 32 characters for the name.");
         String world = switch (kind) {
-            case PLOTS -> ModeWorlds.PLOTS;
-            case SKYBLOCK -> ModeWorlds.ISLANDS;
+            case PLOTS -> ModeWorlds.plots();
+            case SKYBLOCK -> ModeWorlds.islands();
             default -> PREFIX + id;
         };
         if (kind.many() && ModeWorlds.folderExists(world)) return Answer.failed("There is already a folder called " + world + " on the server. Choose another id, or move it away first.");

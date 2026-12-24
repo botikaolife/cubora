@@ -42,7 +42,7 @@ public final class HooksWiring implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!sender.hasPermission("minecord.admin")) {
+        if (!sender.hasPermission("cubora.admin")) {
             Msg.err(sender, "You don't have permission.");
             return true;
         }

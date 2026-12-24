@@ -67,7 +67,7 @@ final class FriendMenus {
             if (on && settings.isModuleEnabled("parties")) m.set(13, Items.make(Material.CAKE, "§dInvite to your party"), e -> GroupMenus.leave(p, "party invite " + name));
             m.set(15, Items.make(Material.BARRIER, "§cRemove friend"), e -> MenuManager.push(p,
                     GroupMenus.confirm("Remove friend", name + " will no longer be your friend.", q -> {
-                        q.chat("/minecord:friend remove " + name);
+                        q.chat("/cubora:friend remove " + name);
                         open(q);
                     })));
             return m;

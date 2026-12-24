@@ -155,7 +155,7 @@ public final class TradeManager implements Listener {
     /** {@code trade.max-distance}: checked when inviting and again at completion, so teleporting away mid-trade does not get around it. */
     private boolean tooFar(Player a, Player b) {
         double maxDistance = config.decimal("trade.max-distance", 0);
-        if (maxDistance <= 0 || a.hasPermission("minecord.trade.bypass-distance")) return false; // a = the one who sent the request
+        if (maxDistance <= 0 || a.hasPermission("cubora.trade.bypass-distance")) return false; // a = the one who sent the request
         return a.getWorld() != b.getWorld() || a.getLocation().distance(b.getLocation()) > maxDistance;
     }
 

@@ -91,7 +91,7 @@ public final class WarpSpawnCommands implements CommandExecutor, TabCompleter, L
     }
 
     private void setSpawn(Player player) {
-        if (!player.hasPermission("minecord.setspawn")) {
+        if (!player.hasPermission("cubora.setspawn")) {
             Msg.err(player, "You don't have permission.");
             return;
         }
@@ -123,9 +123,9 @@ public final class WarpSpawnCommands implements CommandExecutor, TabCompleter, L
     // ---- warps
 
     private boolean mayUse(Player player, WarpStore.Warp warp) {
-        if (!player.hasPermission("minecord.warp")) return false;
+        if (!player.hasPermission("cubora.warp")) return false;
         if (!config.bool("warps.per-warp-permission", false)) return true;
-        return player.hasPermission("minecord.warp." + warp.name().toLowerCase(Locale.ROOT)) || player.hasPermission("minecord.warp.*");
+        return player.hasPermission("cubora.warp." + warp.name().toLowerCase(Locale.ROOT)) || player.hasPermission("cubora.warp.*");
     }
 
     private List<WarpStore.Warp> usable(Player player) {
@@ -184,7 +184,7 @@ public final class WarpSpawnCommands implements CommandExecutor, TabCompleter, L
     }
 
     private void setWarp(Player player, String[] args) {
-        if (!player.hasPermission("minecord.warp.set")) {
+        if (!player.hasPermission("cubora.warp.set")) {
             Msg.err(player, "You don't have permission.");
             return;
         }
@@ -193,7 +193,7 @@ public final class WarpSpawnCommands implements CommandExecutor, TabCompleter, L
             return;
         }
         if (args[0].equalsIgnoreCase("set")) {
-            // minecord.warp.set is the admin permission; a warp called "set" would share its per-warp node.
+            // cubora.warp.set is the admin permission; a warp called "set" would share its per-warp node.
             Msg.err(player, "'set' is reserved. Pick another warp name.");
             return;
         }
@@ -213,7 +213,7 @@ public final class WarpSpawnCommands implements CommandExecutor, TabCompleter, L
     }
 
     private void delWarp(Player player, String[] args) {
-        if (!player.hasPermission("minecord.warp.set")) {
+        if (!player.hasPermission("cubora.warp.set")) {
             Msg.err(player, "You don't have permission.");
             return;
         }

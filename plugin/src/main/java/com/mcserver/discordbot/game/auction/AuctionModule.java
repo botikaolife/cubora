@@ -134,7 +134,7 @@ public final class AuctionModule implements CommandExecutor, TabCompleter {
     }
 
     private void list(Player player, String[] args, boolean bidding) {
-        if (!player.hasPermission("minecord.auction.sell")) {
+        if (!player.hasPermission("cubora.auction.sell")) {
             Msg.err(player, "You don't have permission to sell on the auction house.");
             return;
         }
@@ -247,7 +247,7 @@ public final class AuctionModule implements CommandExecutor, TabCompleter {
     }
 
     private void buy(Player player, long listing) {
-        if (!player.hasPermission("minecord.auction.buy")) {
+        if (!player.hasPermission("cubora.auction.buy")) {
             Msg.err(player, "You don't have permission to buy on the auction house.");
             return;
         }
@@ -281,7 +281,7 @@ public final class AuctionModule implements CommandExecutor, TabCompleter {
     }
 
     private void bid(Player player, long listing, long amount) {
-        if (!player.hasPermission("minecord.auction.buy")) {
+        if (!player.hasPermission("cubora.auction.buy")) {
             Msg.err(player, "You don't have permission to bid.");
             return;
         }
@@ -314,7 +314,7 @@ public final class AuctionModule implements CommandExecutor, TabCompleter {
     }
 
     private void cancel(Player player, long listing) {
-        boolean staff = player.hasPermission("minecord.auction.admin");
+        boolean staff = player.hasPermission("cubora.auction.admin");
         UUID id = player.getUniqueId();
         Tasks.db(plugin, db, () -> store.cancel(listing, id, staff, now()), r -> {
             if (r == null) Msg.err(player, "Could not cancel (database error).");

@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.game.mode;
 
+import com.mcserver.discordbot.OldName;
 import com.mcserver.discordbot.compat.ServerCompat;
 import com.mcserver.discordbot.db.Database;
 import com.mcserver.discordbot.game.audit.AuditLog;
@@ -54,8 +55,8 @@ import java.util.function.Predicate;
  */
 public final class HeartsModule extends LifeModule {
 
-    public static final String ADMIN = "minecord.hearts.admin";
-    private static final NamespacedKey MODIFIER = new NamespacedKey("minecord", "minecord-hearts");
+    public static final String ADMIN = "cubora.hearts.admin";
+    private static final NamespacedKey MODIFIER = new NamespacedKey("cubora", "cubora-hearts");
     private static final UUID MODIFIER_ID = UUID.fromString("5b0f3d0e-7f0a-4d52-9a35-6d1c0b9f4e11");
 
     private record Fight(UUID with, String name, long until) { }
@@ -242,12 +243,12 @@ public final class HeartsModule extends LifeModule {
 
     private String heartId(ItemStack item) {
         if (item == null || item.getType() != Material.NETHER_STAR || !item.hasItemMeta()) return null;
-        return item.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
+        return OldName.get(item.getItemMeta().getPersistentDataContainer(), key, PersistentDataType.STRING);
     }
 
     private void withdraw(Player player) {
         if (!Toggles.on(settings, player, "hearts.withdraw", "Withdrawing hearts")) return;
-        if (!player.hasPermission("minecord.hearts.withdraw")) {
+        if (!player.hasPermission("cubora.hearts.withdraw")) {
             Msg.err(player, "You don't have permission.");
             return;
         }
@@ -363,7 +364,7 @@ public final class HeartsModule extends LifeModule {
             return;
         }
         if (!Toggles.on(settings, sender, "hearts.revive", "Reviving players")) return;
-        if (!sender.hasPermission("minecord.hearts.revive")) {
+        if (!sender.hasPermission("cubora.hearts.revive")) {
             Msg.err(sender, "You don't have permission.");
             return;
         }

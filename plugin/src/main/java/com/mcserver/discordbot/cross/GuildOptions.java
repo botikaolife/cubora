@@ -80,7 +80,7 @@ public final class GuildOptions {
                     on("welcome.embed", "Welcome in a frame", "", false),
                     on("welcome.link-hint", "Explain how to link Minecraft", "A short line under the welcome.", true),
                     on("welcome.picture", "Welcome picture", "With the member's avatar and name.", true),
-                    choice("welcome.picture-style", "Style of the picture", "\"own\" is the file plugins/Minecord/welcome/background.png.", "grass", WelcomePicture.STYLES),
+                    choice("welcome.picture-style", "Style of the picture", "\"own\" is the file plugins/Cubora/welcome/background.png.", "grass", WelcomePicture.STYLES),
                     text("welcome.picture-title", "Title on the picture", "", CommunitySettings.DEFAULT_TITLE, 40),
                     on("goodbye.enabled", "Say goodbye", "", false),
                     channel("goodbye.channel-id", "Goodbye channel", "", Use.POST),

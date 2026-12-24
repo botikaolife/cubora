@@ -34,7 +34,7 @@ public final class CommandGate implements Listener {
      * They work as before when typed, and the launcher has them as pages and buttons.
      */
     static final java.util.Set<String> RARE = java.util.Set.of("announcements", "audit", "automation", "backup", "bundle", "customcommand",
-            "datamove", "datarequests", "ecolog", "health", "integrations", "joinguard", "kitreset", "messages", "minecord", "profiles",
+            "datamove", "datarequests", "ecolog", "health", "integrations", "joinguard", "kitreset", "messages", "cubora", "profiles",
             "protection", "security", "settings", "setup", "wlrequests", "worldrules");
 
     private volatile java.util.function.BooleanSupplier shortList = () -> false;
@@ -85,7 +85,7 @@ public final class CommandGate implements Listener {
     @EventHandler
     public void onCommandSend(PlayerCommandSendEvent event) {
         event.getCommands().removeAll(owners.hidden(event.getCommands(), modules::state));
-        // Every command is also known as minecord:<name>. Suggesting both doubles the list for nothing.
+        // Every command is also known as cubora:<name>. Suggesting both doubles the list for nothing.
         String own = plugin.getName().toLowerCase(java.util.Locale.ROOT) + ":";
         event.getCommands().removeIf(name -> name.startsWith(own));
         if (shortList.getAsBoolean()) event.getCommands().removeAll(RARE);

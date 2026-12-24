@@ -7,12 +7,13 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const oldName = require('./old-name');
 const paper = require('./paper');
 const { UserError } = require('./net');
 const { withZip } = require('./zip');
 
 const OFF = '.off';
-const OURS = /^(minecord|cubora)$/i;
+const OURS = /^cubora$/i;
 
 const unquote = (text) => text.trim().replace(/^(["'])(.*)\1$/, '$2');
 
@@ -65,7 +66,7 @@ function list(folder, minecraft) {
     } catch (error) {
       one.problems.push(error.message);
     }
-    one.cubora = OURS.test(one.name);
+    one.cubora = OURS.test(one.name) || oldName.IS_JAR.test(one.file);
     return one;
   });
   const active = new Set(found.filter((one) => one.on).map((one) => one.name.toLowerCase()));

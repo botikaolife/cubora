@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.game.gameevent;
 
+import com.mcserver.discordbot.OldName;
 import com.mcserver.discordbot.db.Database;
 import com.mcserver.discordbot.game.GameConfig;
 import com.mcserver.discordbot.game.SavedLocation;
@@ -68,8 +69,8 @@ import java.util.function.Predicate;
  */
 public final class EventsModule implements CommandExecutor, TabCompleter, Listener {
 
-    public static final String JOIN = "minecord.gameevents";
-    public static final String ADMIN = "minecord.gameevents.admin";
+    public static final String JOIN = "cubora.gameevents";
+    public static final String ADMIN = "cubora.gameevents.admin";
     private static final int MAX_OPEN = 50;
     private static final int PLACED_MEMORY = 50_000;
     private static final List<String> STAFF = List.of("create", "set", "here", "reward", "start", "end", "cancel", "rewards");
@@ -395,7 +396,7 @@ public final class EventsModule implements CommandExecutor, TabCompleter, Listen
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDeath(EntityDeathEvent e) {
         Player killer = e.getEntity().getKiller();
-        if (killer != null && e.getEntity() instanceof Enemy && !e.getEntity().getPersistentDataContainer().has(spawnerKey, PersistentDataType.BYTE)) {
+        if (killer != null && e.getEntity() instanceof Enemy && !OldName.has(e.getEntity().getPersistentDataContainer(), spawnerKey, PersistentDataType.BYTE)) {
             did(killer, "kill", e.getEntityType().name());
         }
         for (Runner r : List.copyOf(runners.values())) r.died(e.getEntity());

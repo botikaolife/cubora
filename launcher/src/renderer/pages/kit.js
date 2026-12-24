@@ -57,7 +57,7 @@ function kitPage() {
     server.state === 'running' && h('div.panel', h('h2', 'Looking after the server'),
       h('p.help', 'Things you need now and then. The answer shows in the console.'),
       h('div.row',
-        h('button', { id: 'tool-check', onclick: run('minecord check') }, 'Check for problems'),
-        h('button', { id: 'tool-report', onclick: run('minecord report') }, 'Write a support report'),
-        h('button', { id: 'tool-reload', onclick: run('minecord reload') }, 'Read the settings files again'))));
+        h('button', { id: 'tool-check', onclick: run('cubora check') }, 'Check for problems'),
+        h('button', { id: 'tool-report', onclick: run('cubora report') }, 'Write a support report'),
+        h('button', { id: 'tool-reload', onclick: run('cubora reload') }, 'Read the settings files again'))));
 }

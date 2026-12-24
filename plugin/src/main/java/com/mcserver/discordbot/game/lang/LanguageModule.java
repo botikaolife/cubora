@@ -23,11 +23,11 @@ import java.util.Map;
 
 /**
  * The {@code language} module: players read Cubora in the language of their own game, and owners change any text in
- * {@code plugins/Minecord/lang/}. Switched off, everything is the built-in English. {@code /messages} is for staff.
+ * {@code plugins/Cubora/lang/}. Switched off, everything is the built-in English. {@code /messages} is for staff.
  */
 public final class LanguageModule implements CommandExecutor, TabCompleter, Msg.Wording {
 
-    public static final String PERMISSION = "minecord.messages";
+    public static final String PERMISSION = "cubora.messages";
     private static final String ENGLISH = "en";
     private static final int SHOWN = 12;
 
@@ -126,7 +126,7 @@ public final class LanguageModule implements CommandExecutor, TabCompleter, Msg.
         List<String> parts = new ArrayList<>();
         languages.forEach((code, p) -> parts.add(code + " (" + p.size() + ")"));
         Msg.info(sender, "Languages and their texts: " + String.join(", ", parts) + ". Everything else is shown in English.");
-        Msg.info(sender, "Players without one of these get " + settings.get("language.default") + ". Your own wording goes in plugins/Minecord/lang/.");
+        Msg.info(sender, "Players without one of these get " + settings.get("language.default") + ". Your own wording goes in plugins/Cubora/lang/.");
         for (String line : problems.subList(0, Math.min(SHOWN, problems.size()))) Msg.err(sender, line);
         if (problems.size() > SHOWN) Msg.err(sender, problems.size() - SHOWN + " more problems are in the console.");
     }

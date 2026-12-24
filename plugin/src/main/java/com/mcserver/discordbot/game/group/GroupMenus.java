@@ -27,7 +27,7 @@ public final class GroupMenus {
 
     /** Runs a command as if typed and draws the page again once it had time to work. */
     public static void run(Player p, String command) {
-        p.chat("/minecord:" + command);
+        p.chat("/cubora:" + command);
         Bukkit.getScheduler().runTaskLater(JavaPlugin.getProvidingPlugin(GroupMenus.class), () -> {
             if (p.isOnline() && MenuManager.isOpen(p)) MenuManager.refresh(p);
         }, 4);
@@ -36,7 +36,7 @@ public final class GroupMenus {
     /** Runs a command and closes the menu, for what happens in chat or somewhere else. */
     public static void leave(Player p, String command) {
         MenuManager.close(p);
-        p.chat("/minecord:" + command);
+        p.chat("/cubora:" + command);
     }
 
     /** Closes the menu and lets the player finish a command in chat. */

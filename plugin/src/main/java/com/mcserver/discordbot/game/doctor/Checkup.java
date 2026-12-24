@@ -49,13 +49,13 @@ public final class Checkup {
             case NO_SERVER -> fix(out, "The Discord bot is connected but in no Discord server.", "Invite it: INSTALL.md shows how.");
             case CONNECTED -> good(out, "The Discord bot is connected.");
         }
-        if (f.tokenReadable) fix(out, "Everyone with an account on this machine can read the bot token in config.yml.", "Run chmod 600 on config.yml, or use the environment variable MINECORD_TOKEN.");
+        if (f.tokenReadable) fix(out, "Everyone with an account on this machine can read the bot token in config.yml.", "Run chmod 600 on config.yml, or use the environment variable CUBORA_TOKEN.");
         if (f.onlineMode) good(out, "Minecraft accounts are checked (online-mode).");
         else if (f.behindProxy) note(out, "Accounts are checked by your proxy, not here.", "Make sure nobody can reach this server without going through the proxy.");
         else fix(out, "Minecraft accounts are not checked (online-mode is false), so anyone can join as an operator.", "Set online-mode=true in server.properties, or put a proxy in front that checks.");
         backups(out, f);
         if (f.databaseProblem == null) good(out, "The database is healthy.");
-        else fix(out, "The database has a problem: " + f.databaseProblem + ".", "Stop the server, keep a copy of plugins/Minecord and restore a backup.");
+        else fix(out, "The database has a problem: " + f.databaseProblem + ".", "Stop the server, keep a copy of plugins/Cubora and restore a backup.");
         if (f.freeMb < LOW_DISK_MB) fix(out, "Only " + f.freeMb + " MB of disk space is left.", "Make room. A full disk damages worlds.");
         if (f.maxMemoryMb < LOW_MEMORY_MB) note(out, "The server may use only " + f.maxMemoryMb + " MB of memory.", "Give it 2 GB or more with -Xmx when it lags.");
         if (f.operators > MANY_OPERATORS) note(out, f.operators + " players are operators and may do everything.", "Give staff only what they need: docs/PERMISSIONS.md.");
@@ -69,7 +69,7 @@ public final class Checkup {
             else if (p.connected()) good(out, "Connected to " + p.found() + ".");
             else fix(out, p.problem() == null ? p.found() + " is not running." : p.problem() + ".", "Update both plugins, or: /settings set " + p.id() + ".enabled off");
         }
-        for (String r : f.rivals) note(out, r + " has some of the same commands as Cubora.", "Switch off what you don't want twice: /settings, or write /minecord:home for Cubora's. To move over: /settings set datamove.enabled on");
+        for (String r : f.rivals) note(out, r + " has some of the same commands as Cubora.", "Switch off what you don't want twice: /settings, or write /cubora:home for Cubora's. To move over: /settings set datamove.enabled on");
         return out;
     }
 

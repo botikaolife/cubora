@@ -18,7 +18,7 @@ import java.util.UUID;
 final class Flag {
 
     /** Marks the item in the world, so nothing but the game picks it up. */
-    static final String TAG = "minecord_flag";
+    static final String TAG = "cubora_flag";
     private static final double REACH = 1.3;
 
     final Side side;

@@ -22,7 +22,7 @@ Switch one on with `/settings set vault.enabled on`.
 
 ## PlaceholderAPI
 
-Put `%minecord_<name>%` in any plugin that knows PlaceholderAPI.
+Put `%cubora_<name>%` in any plugin that knows PlaceholderAPI.
 
 | Name | Shows |
 |---|---|

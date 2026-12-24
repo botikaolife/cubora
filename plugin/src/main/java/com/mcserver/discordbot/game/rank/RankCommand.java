@@ -22,7 +22,7 @@ public final class RankCommand implements CommandExecutor {
 
     private final GameConfig config;
     private final RankManager ranks;
-    /** The home limit {@code /sethome} enforces (rank plus {@code minecord.homes.<n>} permissions). */
+    /** The home limit {@code /sethome} enforces (rank plus {@code cubora.homes.<n>} permissions). */
     private final ToIntFunction<Player> homeLimit;
 
     public RankCommand(GameConfig config, RankManager ranks, ToIntFunction<Player> homeLimit) {

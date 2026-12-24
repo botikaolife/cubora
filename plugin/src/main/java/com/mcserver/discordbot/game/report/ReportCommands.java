@@ -34,7 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class ReportCommands implements CommandExecutor, TabCompleter {
 
-    public static final String STAFF = "minecord.reports.staff";
+    public static final String STAFF = "cubora.reports.staff";
     public static final int MAX_REASON = 200;
 
     private final Plugin plugin;

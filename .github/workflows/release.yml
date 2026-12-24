@@ -24,7 +24,7 @@ permissions:
 jobs:
   check:
     if: ${{ inputs.confirm_release == 'yes' }}
-    environment: minecord-release
+    environment: cubora-release
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -69,6 +69,17 @@ jobs:
             exit 1
           fi
 
+      - name: Check that the download links on the front page lead to the files of this release
+        working-directory: .
+        run: |
+          set -euo pipefail
+          grep -oh 'releases/latest/download/[^)"]*' README.md INSTALL.md | sed 's#.*/##' | sort -u | while read -r file; do
+            case "$file" in
+              cubora.jar|Cubora-Launcher-Windows.exe|Cubora-Launcher-Linux.deb|Cubora-Launcher-Linux.AppImage) ;;
+              *) echo "README.md or INSTALL.md links to $file, which this release does not have."; exit 1 ;;
+            esac
+          done
+
       - name: Hand the version on
         id: version
         env:
@@ -106,9 +117,9 @@ jobs:
           test -s changes.md
           # The file list is at the very bottom of a release page, so the download comes first.
           {
-            echo "# [⬇️ Download for Windows]($FILES/MineCord-Launcher-Windows.exe)"
+            echo "# [⬇️ Download for Windows]($FILES/Cubora-Launcher-Windows.exe)"
             echo
-            echo "Linux: [Ubuntu, Debian, Mint]($FILES/MineCord-Launcher-Linux.deb) · [other]($FILES/MineCord-Launcher-Linux.AppImage). Server at a hosting provider: [minecord.jar]($FILES/minecord.jar)."
+            echo "Linux: [Ubuntu, Debian, Mint]($FILES/Cubora-Launcher-Linux.deb) · [other]($FILES/Cubora-Launcher-Linux.AppImage). Server at a hosting provider: [cubora.jar]($FILES/cubora.jar)."
             echo
             echo "**Everything is open source. Let's revive peak Minecraft.**"
             cat changes.md
@@ -117,7 +128,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: files
-          pattern: '{launcher-*,minecord-plugin}'
+          pattern: '{launcher-*,cubora-plugin}'
           merge-multiple: true
 
       - name: Write the checksums
@@ -125,9 +136,9 @@ jobs:
         run: |
           set -euo pipefail
           # Each file is only there when its build and its try-out passed.
-          ls minecord.jar MineCord-Launcher-Windows.exe MineCord-Launcher-Linux.deb MineCord-Launcher-Linux.AppImage
-          sha256sum minecord.jar > minecord.jar.sha256
-          sha256sum MineCord-Launcher-* > launcher-checksums.txt
+          ls cubora.jar Cubora-Launcher-Windows.exe Cubora-Launcher-Linux.deb Cubora-Launcher-Linux.AppImage
+          sha256sum cubora.jar > cubora.jar.sha256
+          sha256sum Cubora-Launcher-* > launcher-checksums.txt
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2

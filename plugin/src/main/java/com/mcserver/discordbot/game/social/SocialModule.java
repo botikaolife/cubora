@@ -40,10 +40,10 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class SocialModule implements CommandExecutor, TabCompleter, Listener {
 
-    public static final String IGNORE_EXEMPT = "minecord.social.ignore.exempt";
-    public static final String MSG_BYPASS = "minecord.social.msg.bypass";
-    public static final String NICK_COLOUR = "minecord.social.nick.colour";
-    public static final String NICK_OTHERS = "minecord.social.nick.others";
+    public static final String IGNORE_EXEMPT = "cubora.social.ignore.exempt";
+    public static final String MSG_BYPASS = "cubora.social.msg.bypass";
+    public static final String NICK_COLOUR = "cubora.social.nick.colour";
+    public static final String NICK_OTHERS = "cubora.social.nick.others";
 
     private final Plugin plugin;
     private final Database db;

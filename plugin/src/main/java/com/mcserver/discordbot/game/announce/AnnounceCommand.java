@@ -17,7 +17,7 @@ import java.util.Locale;
  */
 public final class AnnounceCommand implements CommandExecutor, TabCompleter {
 
-    public static final String PERMISSION = "minecord.announcements";
+    public static final String PERMISSION = "cubora.announcements";
     static final int LIST_LIMIT = 20;
     static final int PROBLEM_LIMIT = 5;
     private static final List<String> SUBCOMMANDS = List.of("status", "list", "now");

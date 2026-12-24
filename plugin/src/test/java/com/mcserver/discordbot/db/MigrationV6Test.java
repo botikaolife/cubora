@@ -13,8 +13,8 @@ class MigrationV6Test {
 
     @Test
     void upgradesAV5DatabaseWithoutLosingData() throws Exception {
-        File dir = Files.createTempDirectory("minecord-v6").toFile();
-        File file = new File(dir, "minecord.db");
+        File dir = Files.createTempDirectory("cubora-v6").toFile();
+        File file = new File(dir, "cubora.db");
         try (Connection c = new org.sqlite.JDBC().connect("jdbc:sqlite:" + file.getAbsolutePath(), new Properties());
              Statement st = c.createStatement()) {
             for (int i = 0; i < 5; i++) for (String sql : Migrations.STEPS.get(i)) st.execute(sql);

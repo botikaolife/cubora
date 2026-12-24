@@ -3,14 +3,14 @@ package com.mcserver.discordbot.api.event;
 import org.bukkit.event.HandlerList;
 
 /** A module was switched on or off, or failed to start. */
-public final class MinecordModuleEvent extends MinecordEvent {
+public final class CuboraModuleEvent extends CuboraEvent {
 
     private static final HandlerList HANDLERS = new HandlerList();
 
     private final String module;
     private final boolean running;
 
-    public MinecordModuleEvent(String module, boolean running) {
+    public CuboraModuleEvent(String module, boolean running) {
         this.module = module;
         this.running = running;
     }

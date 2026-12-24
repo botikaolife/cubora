@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.game.home;
 
+import com.mcserver.discordbot.OldName;
 import com.mcserver.discordbot.db.Database;
 import com.mcserver.discordbot.game.SavedLocation;
 
@@ -161,20 +162,20 @@ public class HomeStore {
     }
 
     /**
-     * The highest limit the player is entitled to: the config default, or the biggest {@code minecord.homes.<n>}
-     * permission they hold. {@code unlimited} (a {@code minecord.homes.unlimited} holder) returns -1, and so does a
+     * The highest limit the player is entitled to: the config default, or the biggest {@code cubora.homes.<n>}
+     * permission they hold. {@code unlimited} (a {@code cubora.homes.unlimited} holder) returns -1, and so does a
      * {@code defaultLimit} of -1 (a rank with {@code homes: unlimited}).
      */
     public static int resolveLimit(int defaultLimit, boolean unlimited, Iterable<String> permissionsHeld) {
         if (unlimited || defaultLimit < 0) return -1;
         int best = defaultLimit;
         for (String node : permissionsHeld) {
-            String lower = node.toLowerCase(Locale.ROOT);
-            if (!lower.startsWith("minecord.homes.")) continue;
+            String lower = OldName.permission(node.toLowerCase(Locale.ROOT));
+            if (!lower.startsWith("cubora.homes.")) continue;
             try {
-                best = Math.max(best, Integer.parseInt(lower.substring("minecord.homes.".length())));
+                best = Math.max(best, Integer.parseInt(lower.substring("cubora.homes.".length())));
             } catch (NumberFormatException ignored) {
-                // minecord.homes.unlimited and friends
+                // cubora.homes.unlimited and friends
             }
         }
         return best;

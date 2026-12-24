@@ -18,7 +18,7 @@ import java.util.function.Consumer;
 public final class DiscordTasks {
 
     private final ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor(r -> {
-        Thread t = new Thread(r, "Minecord-Discord-Tasks");
+        Thread t = new Thread(r, "Cubora-Discord-Tasks");
         t.setDaemon(true);
         return t;
     });

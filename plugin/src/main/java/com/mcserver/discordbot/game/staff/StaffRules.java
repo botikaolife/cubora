@@ -17,11 +17,11 @@ public final class StaffRules {
     }
 
     /**
-     * The staff level a player has: the highest {@code n} (1 to 10) of the {@code minecord.staff.level.<n>} permissions
+     * The staff level a player has: the highest {@code n} (1 to 10) of the {@code cubora.staff.level.<n>} permissions
      * they hold, 0 when none. Higher can act on lower; equal or lower cannot.
      */
     public static int level(java.util.function.Predicate<String> has) {
-        for (int n = 10; n >= 1; n--) if (has.test("minecord.staff.level." + n)) return n;
+        for (int n = 10; n >= 1; n--) if (has.test("cubora.staff.level." + n)) return n;
         return 0;
     }
 

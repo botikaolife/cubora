@@ -45,7 +45,7 @@ import java.util.stream.Collectors;
  */
 public final class SecurityModule implements Listener, CommandExecutor, TabCompleter {
 
-    public static final String PERMISSION = "minecord.security";
+    public static final String PERMISSION = "cubora.security";
     public static final String CONSOLE = "CONSOLE";
     private static final String BEGAN = "security.began";
     private static final long DAY = 86_400;
@@ -153,10 +153,10 @@ public final class SecurityModule implements Listener, CommandExecutor, TabCompl
         if (before == null || first) return;
         String was = had == null ? before : had;
         if (has.isEmpty()) {
-            audit.record("minecord", "access.lost", name, StaffPowers.shorten(was));
+            audit.record("cubora", "access.lost", name, StaffPowers.shorten(was));
             return;
         }
-        audit.record("minecord", "access.changed", name, StaffPowers.shorten(has));
+        audit.record("cubora", "access.changed", name, StaffPowers.shorten(has));
         alerts.raise(Kind.ACCESS, name + ": " + has.hashCode(), name + (was.isEmpty() ? " now has staff access: " : " has different staff access now: ") + StaffPowers.shorten(has)
                 + ". If that is right: /security access " + name + " ok");
     }

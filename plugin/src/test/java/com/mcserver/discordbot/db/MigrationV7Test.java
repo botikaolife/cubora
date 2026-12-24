@@ -16,8 +16,8 @@ class MigrationV7Test {
 
     @Test
     void upgradesAV6DatabaseAndTheStoreRoundTrips() throws Exception {
-        File dir = Files.createTempDirectory("minecord-v7").toFile();
-        File file = new File(dir, "minecord.db");
+        File dir = Files.createTempDirectory("cubora-v7").toFile();
+        File file = new File(dir, "cubora.db");
         try (Connection c = new org.sqlite.JDBC().connect("jdbc:sqlite:" + file.getAbsolutePath(), new Properties());
              Statement st = c.createStatement()) {
             for (int i = 0; i < 6; i++) for (String sql : Migrations.STEPS.get(i)) st.execute(sql);

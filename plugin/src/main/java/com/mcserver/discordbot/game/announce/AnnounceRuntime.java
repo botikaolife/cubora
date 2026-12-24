@@ -46,7 +46,7 @@ public final class AnnounceRuntime {
         }
     }
 
-    /** {@code /minecord reload}: read the config again and restart the timer if the interval changed. */
+    /** {@code /cubora reload}: read the config again and restart the timer if the interval changed. */
     public void reload() {
         if (task == null) return; // module off: start() reads the config when it is switched on
         applyConfig();

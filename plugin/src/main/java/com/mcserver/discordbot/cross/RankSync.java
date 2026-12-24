@@ -43,7 +43,7 @@ public final class RankSync extends ListenerAdapter implements Listener {
     }
 
     static String rankPermission(String rankId) {
-        return "minecord.rank." + rankId.toLowerCase(java.util.Locale.ROOT);
+        return "cubora.rank." + rankId.toLowerCase(java.util.Locale.ROOT);
     }
 
     // ---- triggers ----------------------------------------------------------------------------------------------------
@@ -178,7 +178,7 @@ public final class RankSync extends ListenerAdapter implements Listener {
             if (d.minecraft() != mc) {
                 teamChanges.add(() -> {
                     if (grants.team(m.key(), p.name(), d.minecraft())) {
-                        ctx.game.audit().record("minecord-sync", d.minecraft() ? "team-join" : "team-leave", p.name(), m.key());
+                        ctx.game.audit().record("cubora-sync", d.minecraft() ? "team-join" : "team-leave", p.name(), m.key());
                     }
                 });
             }

@@ -22,7 +22,7 @@ Built with JDA 6.7.0. The bot runs inside the server and is offline when the ser
 
 ## Storage
 
-SQLite, in `plugins/Minecord/minecord.db`. MySQL and other databases are not supported. One server per database file.
+SQLite, in `plugins/Cubora/cubora.db`. MySQL and other databases are not supported. One server per database file.
 
 ## Other plugins
 
@@ -39,4 +39,4 @@ None of the real plugins was tried on 26.4.1.
 
 Cubora has some of the same commands as EssentialsX and CMI. Running both works, but decide whose `/home` you want: switch off the module here, or the command there.
 
-A version that is not listed can still work. Try it on a copy of your server and run `/minecord check`.
+A version that is not listed can still work. Try it on a copy of your server and run `/cubora check`.

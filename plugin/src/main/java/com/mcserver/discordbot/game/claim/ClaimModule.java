@@ -58,9 +58,9 @@ import java.util.function.BiPredicate;
  */
 public final class ClaimModule implements CommandExecutor, TabCompleter, Listener {
 
-    public static final String BYPASS = "minecord.claims.bypass";
-    public static final String ADMIN = "minecord.claims.admin";
-    public static final String UNLIMITED = "minecord.claims.unlimited";
+    public static final String BYPASS = "cubora.claims.bypass";
+    public static final String ADMIN = "cubora.claims.admin";
+    public static final String UNLIMITED = "cubora.claims.unlimited";
 
     private final Plugin plugin;
     private final Database db;
@@ -94,7 +94,7 @@ public final class ClaimModule implements CommandExecutor, TabCompleter, Listene
         loaded = false;
         Tasks.db(plugin, db, () -> new Object[] {store.all(), store.trust()}, data -> {
             if (data == null) {
-                plugin.getLogger().warning("Claims could not be loaded; claimed land stays locked until /minecord reload.");
+                plugin.getLogger().warning("Claims could not be loaded; claimed land stays locked until /cubora reload.");
                 return;
             }
             claims.clear();

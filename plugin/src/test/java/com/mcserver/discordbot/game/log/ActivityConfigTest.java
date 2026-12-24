@@ -69,13 +69,13 @@ class ActivityConfigTest {
         Map<String, Object> plugin = yaml("/plugin.yml");
         Map<String, Object> commands = (Map<String, Object>) plugin.get("commands");
         Map<String, Object> permissions = (Map<String, Object>) plugin.get("permissions");
-        Map<String, Object> wildcard = (Map<String, Object>) ((Map<String, Object>) permissions.get("minecord.*")).get("children");
+        Map<String, Object> wildcard = (Map<String, Object>) ((Map<String, Object>) permissions.get("cubora.*")).get("children");
         Map<String, Object> declared = (Map<String, Object>) commands.get("activity");
         assertNotNull(declared, "/activity is not in plugin.yml");
         assertEquals(ActivityCommand.PERMISSION, declared.get("permission"));
         Map<String, Object> node = (Map<String, Object>) permissions.get(ActivityCommand.PERMISSION);
         assertNotNull(node, ActivityCommand.PERMISSION + " is not declared");
         assertEquals("op", node.get("default"), "reading the log is staff only");
-        assertTrue(wildcard.containsKey(ActivityCommand.PERMISSION), "missing from minecord.*");
+        assertTrue(wildcard.containsKey(ActivityCommand.PERMISSION), "missing from cubora.*");
     }
 }

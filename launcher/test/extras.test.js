@@ -65,11 +65,11 @@ test('plugins are added, replaced, switched off and removed, but never Cubora', 
   assert.deepEqual([one.file, one.on], ['chat-2.jar.off', false]);
   await plugins.setOn(folder, minecraft, 'chat-2.jar.off', true);
 
-  jar(folder, 'minecord.jar', 'name: Minecord\nversion: 1\n');
-  await assert.rejects(plugins.remove(folder, minecraft, 'minecord.jar'), /can not be changed/);
+  jar(folder, 'cubora.jar', 'name: Cubora\nversion: 1\n');
+  await assert.rejects(plugins.remove(folder, minecraft, 'cubora.jar'), /can not be changed/);
   await assert.rejects(plugins.remove(folder, minecraft, '../chat-2.jar'), /Unknown plugin/);
   await plugins.remove(folder, minecraft, 'chat-2.jar');
-  assert.deepEqual(plugins.list(folder, minecraft).map((plugin) => plugin.name), ['Minecord']);
+  assert.deepEqual(plugins.list(folder, minecraft).map((plugin) => plugin.name), ['Cubora']);
 });
 
 test('a mod or a broken file is not taken for a plugin', async () => {

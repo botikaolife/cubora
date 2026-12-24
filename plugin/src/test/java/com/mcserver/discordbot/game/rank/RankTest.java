@@ -150,8 +150,8 @@ class RankTest {
         assertEquals(100, rank.limit(Rank.RTP_COST).getAsLong());
         assertEquals(300, rank.limit(Rank.cooldownKey("rtp")).getAsLong());
         assertTrue(rank.limit(Rank.cooldownKey("home")).isEmpty());
-        assertEquals("minecord.rank.vip", rank.permission());
-        assertEquals("minecord.rank.gold", RankSpec.parse("Gold", Map.of()).permission());
+        assertEquals("cubora.rank.vip", rank.permission());
+        assertEquals("cubora.rank.gold", RankSpec.parse("Gold", Map.of()).permission());
     }
 
     @Test
@@ -200,9 +200,9 @@ class RankTest {
     @Test
     void highestWeightHeldWins() {
         RankSet set = load(SAMPLE, new ArrayList<>());
-        assertEquals("vip", set.resolve(held("minecord.rank.vip")::contains).orElseThrow().id());
-        assertEquals("mvp", set.resolve(held("minecord.rank.vip", "minecord.rank.mvp")::contains).orElseThrow().id());
-        assertEquals("mvp", set.resolve(held("minecord.rank.mvp", "minecord.rank.vip")::contains).orElseThrow().id());
+        assertEquals("vip", set.resolve(held("cubora.rank.vip")::contains).orElseThrow().id());
+        assertEquals("mvp", set.resolve(held("cubora.rank.vip", "cubora.rank.mvp")::contains).orElseThrow().id());
+        assertEquals("mvp", set.resolve(held("cubora.rank.mvp", "cubora.rank.vip")::contains).orElseThrow().id());
         assertEquals("mvp", set.resolve(n -> true).orElseThrow().id()); // an op holding every node
     }
 
@@ -210,7 +210,7 @@ class RankTest {
     void noRankPermissionGivesTheDefaultRank() {
         RankSet set = load(SAMPLE, new ArrayList<>());
         assertEquals("member", set.resolve(n -> false).orElseThrow().id());
-        assertEquals("member", set.resolve(held("minecord.homes.5", "minecord.rank")::contains).orElseThrow().id());
+        assertEquals("member", set.resolve(held("cubora.homes.5", "cubora.rank")::contains).orElseThrow().id());
         assertEquals("member", set.defaultRank().orElseThrow().id());
     }
 
@@ -224,7 +224,7 @@ class RankTest {
                 """, new ArrayList<>());
         assertTrue(set.resolve(n -> false).isEmpty());
         assertTrue(set.defaultRank().isEmpty());
-        assertEquals("vip", set.resolve(held("minecord.rank.vip")::contains).orElseThrow().id());
+        assertEquals("vip", set.resolve(held("cubora.rank.vip")::contains).orElseThrow().id());
     }
 
     @Test
@@ -234,7 +234,7 @@ class RankTest {
                   Gold:
                     weight: 5
                 """, new ArrayList<>());
-        assertEquals("Gold", set.resolve(held("minecord.rank.gold")::contains).orElseThrow().id());
+        assertEquals("Gold", set.resolve(held("cubora.rank.gold")::contains).orElseThrow().id());
     }
 
     @Test

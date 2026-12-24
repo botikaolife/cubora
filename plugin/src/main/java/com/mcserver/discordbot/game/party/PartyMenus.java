@@ -79,7 +79,7 @@ final class PartyMenus {
     }
 
     private void bye(Player p, String command) {
-        p.chat("/minecord:" + command);
+        p.chat("/cubora:" + command);
         open(p);
     }
 

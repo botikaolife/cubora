@@ -29,10 +29,10 @@ import java.util.UUID;
  */
 public final class TeleportService implements Listener {
 
-    public static final String PERM_BYPASS_WARMUP = "minecord.teleport.bypass-warmup";
-    public static final String PERM_BYPASS_COOLDOWN = "minecord.teleport.bypass-cooldown";
-    public static final String PERM_UNSAFE = "minecord.teleport.unsafe";
-    public static final String PERM_BACK_DEATH = "minecord.back.death";
+    public static final String PERM_BYPASS_WARMUP = "cubora.teleport.bypass-warmup";
+    public static final String PERM_BYPASS_COOLDOWN = "cubora.teleport.bypass-cooldown";
+    public static final String PERM_UNSAFE = "cubora.teleport.unsafe";
+    public static final String PERM_BACK_DEATH = "cubora.back.death";
 
     private record Pending(Location origin, BukkitTask task) { }
 
@@ -155,7 +155,7 @@ public final class TeleportService implements Listener {
     }
 
     /** Worlds listed under {@code gameplay.teleport.blocked-worlds}: no player teleport may end there. */
-    public static final String PERM_BYPASS_WORLDS = "minecord.teleport.bypass-worlds";
+    public static final String PERM_BYPASS_WORLDS = "cubora.teleport.bypass-worlds";
 
     private boolean blockedWorld(String world) {
         for (String w : config.strings("teleport.blocked-worlds")) if (w.equalsIgnoreCase(world)) return true;
