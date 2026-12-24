@@ -60,11 +60,11 @@ public class FirstRunListener extends ListenerAdapter {
             MessageEmbed embed = EmbedUtil.base().setTimestamp(null)
                     .setTitle("👋 Do you want me to build your Discord server?")
                     .setDescription("I make everything a Minecraft server needs: chat that is shared with the game, memes, voice rooms, support with"
-                            + " ticket buttons, a tutorial, and ranks.\n\nIs there something here already? Then I show you the plan first, and I only"
-                            + " delete what you tell me to.")
+                            + " ticket buttons, a tutorial, and ranks.\n\n**Using the Cubora launcher?** Do it there, it is easier: **Discord bot**,"
+                            + " then **Build the server**. You see the whole plan first.\n\nNo launcher? Use the buttons here. I only delete what you tell me to.")
                     .build();
             channel.sendMessage("<@" + guild.getOwnerId() + ">").addEmbeds(embed).setComponents(ActionRow.of(
-                    Button.success(SetupScreens.YES, "Yes, build it").withEmoji(Emoji.fromUnicode("✨")),
+                    Button.success(SetupScreens.YES, "Build it from here").withEmoji(Emoji.fromUnicode("✨")),
                     Button.primary(SetupScreens.OPEN, "Let me choose first"),
                     Button.secondary(SetupScreens.NO, "No, thanks"))).queue(ok -> { }, err -> writeToOwner(guild));
         } catch (RuntimeException e) {
@@ -75,7 +75,8 @@ public class FirstRunListener extends ListenerAdapter {
     private static void writeToOwner(Guild guild) {
         MessageEmbed embed = EmbedUtil.base()
                 .setTitle("👋 Thanks for adding Cubora to " + guild.getName())
-                .setDescription("Type **/setup** there and I build the whole Discord server for you. You see everything before I make it.\n\n"
+                .setDescription("In the Cubora launcher open **Discord bot**, then **Build the server**. Without the launcher, type **/setup** there."
+                        + " You see everything before I make it.\n\n"
                         + "The easiest way is to give my role **Administrator**, which the invite link asks for.")
                 .build();
         guild.retrieveOwner().queue(owner -> owner.getUser().openPrivateChannel().queue(

@@ -36,9 +36,9 @@ final class OldThings {
 
     private OldThings() { }
 
-    /** Everything that is left over. {@code keep} is one more id that is ours, or blank. Open tickets, the channels Discord itself needs and roles above the bot are never in it. */
-    static List<Old> find(Guild guild, SetupPlanner.Plan plan, String keep) {
-        Set<String> used = new HashSet<>(Set.of(keep));
+    /** Everything that is left over. {@code keep} are more ids that are ours. Open tickets, the channels Discord itself needs and roles above the bot are never in it. */
+    static List<Old> find(Guild guild, SetupPlanner.Plan plan, Set<String> keep) {
+        Set<String> used = new HashSet<>(keep);
         for (SetupPlanner.Item item : plan.items()) if (item.match() != null) used.add(item.match().id());
 
         List<Old> out = new ArrayList<>();

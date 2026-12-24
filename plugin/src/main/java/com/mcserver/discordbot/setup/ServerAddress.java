@@ -42,21 +42,36 @@ final class ServerAddress {
         return channel != null && channel.canTalk() ? channel : null;
     }
 
-    /** Renames the locked voice channel, or makes it the first time. One an admin deleted is not made again. */
+    /**
+     * The locked channel at the very top. It is made with the first address, or by a build without one. One an admin
+     * deleted is not made again.
+     */
     static void show(Guild guild, SetupService service, String address) {
-        String id = service.addressChannel(guild.getId());
-        String name = address.isEmpty() ? "📍 No address yet" : "📍 " + address;
+        String name = address.isEmpty() ? "📍 IP: not set yet" : "📍 IP: " + address;
+        if (address.isEmpty() && !service.isConfigured(guild.getId()) && service.infoChannel(guild.getId(), SetupService.ADDRESS_CHANNEL).isBlank()) return;
+        locked(guild, service, SetupService.ADDRESS_CHANNEL, name, 0);
+    }
+
+    /**
+     * Makes or renames one of the locked voice channels at the top: everyone sees it, nobody can join. Returns false when
+     * there is nothing to change or the bot may not.
+     */
+    static boolean locked(Guild guild, SetupService service, String key, String wanted, int position) {
+        String name = wanted.length() > 100 ? wanted.substring(0, 100) : wanted;
+        String id = service.infoChannel(guild.getId(), key);
         if (!id.isBlank()) {
             VoiceChannel channel = guild.getVoiceChannelById(id);
-            if (channel != null && !channel.getName().equals(name) && guild.getSelfMember().hasPermission(channel, Permission.MANAGE_CHANNEL)) {
-                channel.getManager().setName(name).queue(ok -> { }, err -> { });
-            }
-            return;
+            if (channel == null || channel.getName().equals(name) || !guild.getSelfMember().hasPermission(channel, Permission.MANAGE_CHANNEL)) return false;
+            channel.getManager().setName(name).queue(ok -> { }, err -> { });
+            return true;
         }
-        if (address.isEmpty() || !guild.getSelfMember().hasPermission(Permission.MANAGE_CHANNEL, Permission.MANAGE_ROLES, Permission.VOICE_CONNECT)) return;
-        guild.createVoiceChannel(name).setPosition(0)
+        if (!guild.getSelfMember().hasPermission(Permission.MANAGE_CHANNEL, Permission.MANAGE_ROLES, Permission.VOICE_CONNECT)) return false;
+        // Stored at once, so that a second call while Discord still answers does not make a second one.
+        VoiceChannel made = guild.createVoiceChannel(name).setPosition(position)
                 .addPermissionOverride(guild.getSelfMember(), EnumSet.of(Permission.VOICE_CONNECT, Permission.MANAGE_CHANNEL), EnumSet.noneOf(Permission.class))
                 .addPermissionOverride(guild.getPublicRole(), EnumSet.of(Permission.VIEW_CHANNEL), EnumSet.of(Permission.VOICE_CONNECT))
-                .queue(made -> service.storeAddressChannel(guild.getId(), made.getId()), err -> { });
+                .complete();
+        service.storeInfoChannel(guild.getId(), key, made.getId());
+        return true;
     }
 }
