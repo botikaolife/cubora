@@ -199,6 +199,11 @@ public final class HubModule implements CommandExecutor, TabCompleter {
         tasks.add(Bukkit.getScheduler().runTaskTimer(plugin, this::second, 40, 20));
     }
 
+    /** True while the player is on the endless parkour. */
+    public boolean onParkour(UUID player) {
+        return parkour.running(player);
+    }
+
     public void stop() {
         for (BukkitTask t : tasks) t.cancel();
         tasks.clear();

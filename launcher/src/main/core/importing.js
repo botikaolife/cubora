@@ -35,8 +35,8 @@ async function paperVersion(folder) {
   }
 }
 
-/** The files a copy would hold, as { from, to, size }. */
-async function files(folder) {
+/** The files a copy would hold, as { from, to, size }. `skip` tells which ones, by their place in the folder, it does not. */
+async function files(folder, skip = skipped) {
   const out = [];
   const seen = new Set();
   const walk = async (from, to) => {
@@ -45,7 +45,7 @@ async function files(folder) {
     seen.add(real);
     for (const name of await fs.promises.readdir(from)) {
       const inner = path.join(to, name);
-      if (skipped(inner)) continue;
+      if (skip(inner)) continue;
       const source = path.join(from, name);
       const stat = await fs.promises.stat(source).catch(() => null); // null: a broken link
       if (stat?.isDirectory()) await walk(source, inner);
@@ -119,4 +119,4 @@ async function copy(from, serverDir, { onProgress = () => {}, signal } = {}) {
   }
 }
 
-module.exports = { checkTarget, copy, inspect };
+module.exports = { checkTarget, copy, files, inspect };

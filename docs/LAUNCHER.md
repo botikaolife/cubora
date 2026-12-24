@@ -47,13 +47,34 @@ Press **Get an address** on the Home page. Your browser opens [playit.gg](https:
 
 ## Bring in a server you have
 
-Turn the old server off, choose **Bring in a server you have** and point to its folder, the one with the file `server.properties` in it. A server at a hosting provider has to be downloaded first.
+Turn the old server off, choose **Bring in a server you have** and point to its folder, the one with the file `server.properties` in it. **In one file** takes a `.zip` or `.tar.gz` instead, such as a backup you downloaded from a hosting provider.
 
 - You get a copy with the worlds, plugins, players and settings. The old folder is not changed.
 - The launcher finds out the Minecraft version and stays on it unless you choose a newer one. Worlds can't go back to an older version.
 - Cubora is added with every extra switched off, so the server plays as before. If it had Cubora already, its settings stay.
 - The copy uses the normal port 25565, not the address a hosting provider gave it.
 - Mods for Fabric or Forge don't run on Paper. The launcher warns you when it finds some.
+
+## Share and move
+
+This page of a server has three things:
+
+**Share the setup.** A code or a small file for someone who wants a server like yours. It holds the features, the kinds and names of the worlds, their rules, and the settings you changed. It never holds the bot token, players, addresses or anything you built. Your friend chooses **Add a server**, **Something from a friend**. Other plugins are only named, because each has its own terms.
+
+**Run it in turns with friends.** You and your friends run the same server, whoever is at the computer.
+
+1. Make an empty folder in Google Drive, OneDrive, Dropbox or Syncthing on your computer, and share it there with the friends you choose. They need to be able to edit it.
+2. Stop the server, open **Share and move**, enter your name and choose that folder.
+3. Your friends install the app of the same service, choose **Something from a friend** and then the folder.
+
+- Only one computer runs the server at a time. The launcher fetches the newest world before a start and gives yours back after a stop, also when you close the launcher. Wait until the app of the folder has finished syncing before you switch the computer off.
+- If a computer goes off without giving the world back, the others can go on after 15 minutes, with the last world that was shared. **Share it now** shares the world while you play.
+- If two computers did run it at once, the launcher notices. Nobody's world is overwritten: the one that does not fit stays on its own computer.
+- Only do this with people you trust. Whoever runs the server has all of its files. The bot token does not travel, so the bot is online while you run the server.
+- The address for friends belongs to a computer, so it changes with whoever runs the server.
+- The folder holds the two newest worlds, so it needs room for both.
+
+**Move the whole server.** One zip with the worlds, plugins, players and settings, for another computer or a hosting provider; the page shows the steps. The bot token and passwords for remote control are not in it.
 
 ## Several servers
 
@@ -66,7 +87,7 @@ With one server, the launcher opens it at once. With several it asks which one. 
 - The bot token is stored encrypted by Windows, macOS or the key ring of your Linux desktop. Without a key ring it is in a file only your user can read. It never goes into the server folder or a backup.
 - The key for your playit.gg account is in the launcher's own folder, in a file only your user can read. The playit program runs only while a server with an address is on, or while an address is being made.
 - A backup holds worlds, plugins and settings. Restoring keeps what was there in a folder beside the server. Backups are on the same disk, so copy important ones elsewhere.
-- The launcher sends no statistics. It contacts papermc.io (Paper), adoptium.net (Java), discord.com (your bot), playit.gg (only after you asked for an address), github.com (updates and playit's program) and Mojang (the faces on the Players page, asked by account id), when it needs something there. Paper itself also contacts Mojang.
+- The launcher sends no statistics. It contacts papermc.io (Paper), adoptium.net (Java), discord.com (your bot), playit.gg (only after you asked for an address), github.com (updates and playit's program), Google (only after you sign in there) and Mojang (the faces on the Players page, asked by account id), when it needs something there. Paper itself also contacts Mojang.
 
 ## When something does not work
 
@@ -83,6 +104,15 @@ With one server, the launcher opens it at once. With several it asks which one. 
 | The AppImage does not open | Use the `.deb`, or start it with `--appimage-extract-and-run` |
 
 More in [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+
+## Google sign-in
+
+With it, sharing a server on Google Drive needs no other app: the launcher makes the files, invites people by email address and shows who has access. It only asks for the permission `drive.file`, so it can not see anything else in a Drive. A build offers it only when the project is registered at Google, which its owner has to do once:
+
+1. In the [Google Cloud console](https://console.cloud.google.com), make a project and enable the **Google Drive API** and the **Google Picker API**.
+2. Under **Google Auth Platform**, fill in the branding, choose **External**, add the scope `drive.file` and publish the app. While it is in testing, people are signed out every 7 days.
+3. Under **Clients**, make one of the type **Desktop app**.
+4. On GitHub, under Settings, Secrets and variables, Actions, **Variables**, add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. For a desktop app Google does not treat the second one as a secret, since it is in every copy of the program. The next installers have the sign-in.
 
 ## Work on it
 

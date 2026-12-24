@@ -24,4 +24,6 @@ function withNeeds(ids) {
 
 const clash = (a, b) => Boolean(features.get(a)?.clashes?.includes(b) || features.get(b)?.clashes?.includes(a));
 
-module.exports = { list, withNeeds };
+const knows = (id) => features.has(id);
+
+module.exports = { knows, list, withNeeds };

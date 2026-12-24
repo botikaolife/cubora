@@ -97,6 +97,25 @@ async function main() {
     if (servers.length !== 2 || !fs.existsSync(path.join(copy, 'server', 'world', 'level.dat'))) throw new Error('The server was not brought in');
     await page.shot('3-brought-in');
     console.log('The server was brought in as a second one');
+
+    // Friends run it in turns: shared by one, joined by the other, on the same computer.
+    const folder = path.join(path.dirname(root), 'Shared folder');
+    fs.mkdirSync(folder);
+    await page.call('open', servers.find((one) => one.root === root).id);
+    await page.call('share', folder, 'Anna');
+    const joined = path.join(path.dirname(root), 'Joined');
+    await page.call('install', { root: joined, shared: { place: { kind: 'folder', folder }, me: 'Ben' }, memoryMb: 2048, eula: true });
+    if (!fs.existsSync(path.join(joined, 'server', 'world', 'level.dat'))) throw new Error('The shared world is missing');
+    await page.call('start');
+    await until('the shared server', 300, async () => (await page.call('state')).server.state === 'running');
+    await page.shot('4-shared');
+    await page.call('stop');
+    const { turn } = await until('the world to be given back', 120, async () => {
+      const { shared } = await page.call('state');
+      return !shared.holding && JSON.parse(fs.readFileSync(path.join(folder, 'cubora-shared.json'), 'utf8'));
+    });
+    if (turn !== 2) throw new Error(`The shared world is number ${turn}`);
+    console.log('A friend ran the shared server and gave it back');
   } catch (error) {
     if (page) {
       await page.shot('failed').catch(() => {});

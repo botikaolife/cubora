@@ -16,6 +16,7 @@ function homePage() {
         h('p', `Minecraft ${paper.version}`, on && [' · on for ', h('span', { id: 'uptime' }, duration(Date.now() - server.startedAt))],
           server.state === 'starting' && !features && ' · the first start takes a few minutes')),
       h('div.row', powerButtons())),
+    sharedHint(),
     waitingWorlds.length > 0 && server.state === 'stopped' && h('p.hint', `${waitingWorlds.length === 1 ? 'One world is' : `${waitingWorlds.length} worlds are`} made at the next start, and a lobby where players choose between them. This can take some minutes.`),
     waiting > waitingWorlds.length && features && server.state === 'stopped' && h('p.hint', `${waiting - waitingWorlds.length} ${waiting - waitingWorlds.length === 1 ? 'change is' : 'changes are'} waiting for the next start.`),
     friendsPanel(),

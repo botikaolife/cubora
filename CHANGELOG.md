@@ -15,6 +15,13 @@
 - Launcher: a new server starts as **plain Minecraft** instead of a server style. In the setup you add groups of features, or single ones. The same groups are on the Features page.
 
 ### Added
+- Launcher: a **Starter kit** page. Add and remove items, choose whether new players get it, or copy exactly what an online player carries. It also has buttons to check the server for problems, write a support report and reload the settings files.
+- Rarely used staff commands (`/settings`, `/setup`, `/backup` and others) are no longer suggested while typing. They work as before; `gameplay.short-command-list: false` suggests everything.
+- **Troll commands** (module `troll`, off by default): `/troll <player> sound|song|lag|boom|ban|spin|chickens` for operators, with a menu. Nothing is damaged, given or taken, each prank has its own switch, and every use is in the audit log.
+- **Set the starter kit in the game:** carry what new players should get and type `/kit set starter`. `/kit add`, `remove`, `show` and `join` work from the console too.
+- `/sky` sets day, night or the weather, with a menu, for operators.
+- Command suggestions no longer list every command a second time as `minecord:...`.
+- A short guide to [shaders](docs/SHADERS.md), which each player installs for themselves.
 - Launcher: the Discord page now walks you through the bot step by step, sends a test message and asks whether it arrived, and changes the bot's name, profile picture and banner.
 - A linked player's Discord rank shows in Minecraft: its name and colour above the head, in the TAB list and in chat (`ranksync.name-tags`).
 - Linked OPs get a real Administrator role on Discord and lose it with their OP (`ranksync.op-admin`, only while `online-mode` is on).
@@ -38,6 +45,9 @@
 - Launcher: the setup asks for **one world or several**. Several worlds come with game modes and a lobby, and minigames if you want.
 - Launcher: a **Worlds** page with buttons for time, weather and rules such as "always day", for each world, and which features work there. Worlds can be added, renamed and taken off.
 - Launcher: **one address for your friends**. Press Get an address, approve the computer once on playit.gg, and copy the address from the Home page. No router settings, no plugin to install, and it stays the same.
+- Launcher: **share your setup** as a code or a file, so that a friend makes the same server: features, worlds, their rules and settings. The bot token, players and buildings are never in it.
+- Launcher: **run one server in turns with friends**. When you are away, a friend goes on with the same world. It lives in a folder you share (Google Drive, OneDrive, Dropbox, Syncthing), and only one computer can run it at a time.
+- Launcher: **move a whole server** as one file between computers and hosting providers. It also brings in a `.zip` or `.tar.gz` you downloaded from a provider.
 - The profile `vanilla` (`/profiles`) switches every extra off.
 - Launcher: the **Players** page shows faces, and a "may join" switch for everyone the server knows.
 

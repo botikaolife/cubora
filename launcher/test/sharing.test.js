@@ -1,0 +1,326 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { test } = require('node:test');
+const yazl = require('yazl');
+const archive = require('../src/main/core/archive');
+const setups = require('../src/main/core/setups');
+const network = require('../src/main/core/net');
+const { run, TAR } = require('../src/main/core/run');
+const { inviteCode } = require('../src/main/core/turns');
+const { Launcher } = require('../src/main/core/launcher');
+
+const temporary = () => fs.mkdtempSync(path.join(os.tmpdir(), 'cubora share '));
+const write = (folder, files) => {
+  for (const [name, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(folder, name)), { recursive: true });
+    fs.writeFileSync(path.join(folder, name), text);
+  }
+};
+const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
+const PAPER = { version: '1.21.11', build: 1, jar: 'paper-1.21.11-1.jar' };
+const TOKEN = 'secret.bot.token';
+
+/** Someone's launcher with one finished server, or none. The game itself is not needed for passing a world on. */
+function person(name, { server = true, google } = {}) {
+  const launcher = new Launcher({ dataDir: temporary(), version: '1.0.0', bundledPlugin: 'none', protect: (x) => x, reveal: (x) => x, googleClient: google && { id: 'app' }, openPage: google });
+  launcher.notices = [];
+  launcher.on('notice', ({ text }) => launcher.notices.push(text));
+  if (server) {
+    const root = temporary();
+    write(path.join(root, 'server'), {
+      'server.properties': 'motd=Ours\nlevel-name=world\nserver-ip=10.0.0.5\nrcon.password=hunter2\nenable-rcon=true\n', 'world/level.dat': 'x', 'world/region/r.0.0.mca': 'built once',
+      'plugins/minecord.jar': 'jar', 'plugins/Minecord/config.yml': `# bot\ntoken: "${TOKEN}"\nother: 1\n`, 'plugins/Minecord/backups/old.zip': 'big',
+      'logs/latest.log': 'log', 'paper-1.21.11-1.jar': 'paper', 'eula.txt': 'eula=true', 'world/session.lock': '',
+    });
+    launcher.open(launcher.adopt(launcher.store.add({ name: 'Ours', installed: true, root, paper: PAPER, plugin: { version: '1', sha256: '' }, token: 'saved' })).id);
+  }
+  return launcher;
+}
+
+const world = (launcher) => path.join(launcher.current.store.serverDir, 'world', 'region', 'r.0.0.mca');
+const quick = (launcher) => { launcher.current.turns.settleMs = 1; return launcher.current; };
+const take = (server, options) => server.job('start', (o) => server.turns.begin(o, options));
+/** Plays: takes the turn, builds something. */
+async function play(launcher, text) {
+  await take(quick(launcher));
+  fs.writeFileSync(world(launcher), text);
+  launcher.current.turns.touch();
+}
+
+// The game files are there already in this test, everything else is real.
+async function join(launcher, place, me) {
+  const root = path.join(temporary(), 'copy');
+  const record = launcher.store.add({ name: 'Ours', installed: true, root, paper: PAPER });
+  fs.mkdirSync(path.join(root, 'server'), { recursive: true });
+  record.set({ shared: { place, me, turn: 0, nonce: null, changed: false } });
+  launcher.open(launcher.adopt(record).id);
+}
+
+test('a packed server has everything but secrets, downloads and logs', async () => {
+  const from = person('A').current.store.serverDir;
+  const file = path.join(temporary(), 'server.zip');
+  const { sha256, size } = await archive.pack(from, file);
+  assert.equal(sha256, crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'));
+  assert.equal(size, fs.statSync(file).size);
+  const to = path.join(temporary(), 'inside');
+  await archive.unpack(file, to);
+  assert.deepEqual(fs.readdirSync(to).sort(), ['plugins', 'server.properties', 'world']);
+  assert.equal(read(to, 'world/region/r.0.0.mca'), 'built once');
+  assert.ok(!fs.existsSync(path.join(to, 'plugins/Minecord/backups')) && !fs.existsSync(path.join(to, 'world/session.lock')));
+  assert.equal(read(to, 'plugins/Minecord/config.yml'), '# bot\ntoken: "YOUR_BOT_TOKEN_HERE"\nother: 1\n');
+  assert.equal(read(to, 'server.properties'), 'motd=Ours\nlevel-name=world\nserver-ip=\nrcon.password=\nenable-rcon=false\n');
+  assert.ok(read(from, 'plugins/Minecord/config.yml').includes(TOKEN), 'the original keeps it');
+});
+
+test('a file from elsewhere is unpacked, found in its folders, and can not reach outside', async () => {
+  const zipped = async (add) => {
+    const zip = new yazl.ZipFile();
+    add(zip);
+    zip.end();
+    const file = path.join(temporary(), 'x.zip');
+    await require('node:stream/promises').pipeline(zip.outputStream, fs.createWriteStream(file));
+    return file;
+  };
+  const link = await zipped((zip) => {
+    zip.addBuffer(Buffer.from('/etc'), 'home/container/link', { mode: 0o120777 });
+    zip.addBuffer(Buffer.from('motd=Host\n'), 'home/container/server.properties');
+  });
+  const launcher = person('A', { server: false });
+  const found = await launcher.unpackServer(link);
+  assert.deepEqual([found.motd, fs.readdirSync(found.from)], ['Host', ['server.properties']]);
+
+  const text = fs.readFileSync(await zipped((zip) => zip.addBuffer(Buffer.from('x'), 'aa/evil.txt'))).toString('latin1').replaceAll('aa/evil.txt', '../evil.txt');
+  const evil = path.join(temporary(), 'evil.zip');
+  fs.writeFileSync(evil, text, 'latin1');
+  await assert.rejects(launcher.unpackServer(evil), /damaged/);
+  assert.ok(!fs.existsSync(launcher.incoming), 'nothing is left of it, and the earlier one made room');
+
+  fs.writeFileSync(evil, 'Rar!....');
+  await assert.rejects(launcher.unpackServer(evil), /\.zip and \.tar\.gz/);
+  const folder = temporary();
+  write(folder, { 'backup/server.properties': 'motd=Tar\n' });
+  fs.symlinkSync('/etc', path.join(folder, 'backup', 'link'));
+  await run(TAR, ['-czf', path.join(folder, 'b.tar.gz'), '-C', folder, 'backup']);
+  const tar = await launcher.unpackServer(path.join(folder, 'b.tar.gz'));
+  assert.deepEqual([tar.motd, fs.existsSync(path.join(tar.from, 'link', 'hosts'))], ['Tar', false]);
+});
+
+test('friends run one server in turns, and only one at a time', async () => {
+  const [anna, bela] = [person('A'), person('B', { server: false })];
+  const place = { kind: 'folder', folder: temporary() };
+  await assert.rejects(bela.inspectShared(place), /no shared server/);
+  await anna.current.share(place, 'Anna');
+  await assert.rejects(person('C').current.share(place, 'C'), /already a shared server/);
+  assert.deepEqual([(await bela.inspectShared(place)).name, (await bela.inspectShared(place)).minecraft], ['Ours', '1.21.11']);
+  assert.ok(!read(place.folder, 'cubora-shared.json').includes(TOKEN));
+
+  await play(anna, 'Anna built');
+  await join(bela, place, 'Béla');
+  await assert.rejects(take(quick(bela)), /Anna is running/);
+  await assert.rejects(take(quick(bela), { takeOver: true }), /Anna is running/, 'and is not gone long enough');
+  await anna.current.handBack();
+  assert.deepEqual([anna.current.store.data.shared.turn, anna.current.store.data.shared.nonce, anna.current.store.data.shared.changed], [2, null, false]);
+
+  await play(bela, 'Béla built');
+  assert.equal(anna.current.store.data.shared.nonce, null);
+  await bela.current.handBack();
+  await take(quick(anna));
+  assert.equal(read(world(anna)), 'Béla built');
+  assert.equal(read(anna.current.store.serverDir, 'eula.txt').includes('eula=true'), true);
+  assert.equal(read(anna.current.store.serverDir, 'plugins/Minecord/backups/old.zip'), 'big', 'what does not travel stays here');
+  assert.ok(fs.existsSync(path.join(anna.current.store.serverDir, PAPER.jar)));
+  assert.deepEqual(fs.readdirSync(anna.current.store.data.root), ['server'], 'nothing is left beside it');
+  await anna.current.turns.release();
+  assert.deepEqual(fs.readdirSync(place.folder).sort(), ['cubora-shared.json', 'world-2.zip', 'world-3.zip']);
+  anna.current.turns.leave();
+  assert.equal(anna.snapshot().shared, null);
+});
+
+test('nobody loses a world when two computers did run it', async () => {
+  const [anna, bela] = [person('A'), person('B', { server: false })];
+  const place = { kind: 'folder', folder: temporary() };
+  await anna.current.share(place, 'Anna');
+  await join(bela, place, 'Béla');
+  await play(anna, 'Anna built');
+  // Her computer goes silent for an hour.
+  const file = path.join(place.folder, 'cubora-shared.json');
+  const state = JSON.parse(read(file));
+  state.holder.seen -= 60 * 60_000;
+  fs.writeFileSync(file, JSON.stringify(state));
+  await assert.rejects(take(quick(bela)), /Anna is running/, 'only when asked to');
+  await take(quick(bela), { takeOver: true });
+  await bela.current.turns.finish(() => ({}));
+
+  await anna.current.handBack();
+  assert.match(anna.notices.at(-1), /went on with this server/);
+  assert.equal(read(world(anna)), 'Anna built');
+  await take(quick(anna));
+  assert.equal(read(world(anna)), 'built once');
+  const aside = fs.readdirSync(anna.current.store.data.root).find((name) => name.includes('before-restore'));
+  assert.equal(read(anna.current.store.data.root, aside, 'world/region/r.0.0.mca'), 'Anna built');
+  await anna.current.turns.release();
+
+  // Or she decides that hers is the right one.
+  fs.writeFileSync(world(anna), 'mine');
+  anna.current.turns.touch();
+  await anna.current.shareNow();
+  await take(quick(bela));
+  assert.equal(read(world(bela)), 'mine');
+});
+
+test('a world that is not there yet, or a place that is away, stops the start and frees the turn', async () => {
+  const [anna, bela] = [person('A'), person('B', { server: false })];
+  const place = { kind: 'folder', folder: temporary() };
+  await anna.current.share(place, 'Anna');
+  await join(bela, place, 'Béla');
+  fs.writeFileSync(path.join(place.folder, 'world-1.zip'), 'half');
+  await assert.rejects(take(quick(bela)), /has not arrived/);
+  assert.equal(JSON.parse(read(place.folder, 'cubora-shared.json')).holder, null);
+  assert.equal(bela.current.store.data.shared.nonce, null);
+  // Two start at the same moment: the one who wrote last goes on.
+  const first = quick(anna).turns;
+  first.settleMs = 200;
+  const starting = take(anna.current);
+  setTimeout(() => {
+    const state = JSON.parse(read(place.folder, 'cubora-shared.json'));
+    fs.writeFileSync(path.join(place.folder, 'cubora-shared.json'), JSON.stringify({ ...state, holder: { name: 'Béla', nonce: 'other', since: 1, seen: Date.now() } }));
+  }, 60);
+  await assert.rejects(starting, /same moment/);
+  fs.rmSync(place.folder, { recursive: true });
+  await assert.rejects(take(anna.current), /is not there/);
+});
+
+const MODULES = [
+  { id: 'economy', status: 'on', settings: [{ key: 'economy.start', value: '500', fallback: '100' }, { key: 'economy.max', value: '9', fallback: '9' }] },
+  { id: 'homes', status: 'off', settings: [] }, { id: 'warps', status: 'on', settings: [] }, { id: 'worlds', status: 'on', settings: [] },
+  { id: 'leveling', status: 'off', settings: [] }, { id: 'tickets', status: 'not available right now', settings: [] },
+];
+const WORLDS = { lobby: 'ready', kinds: [], list: [
+  { id: 'survival', kind: 'survival', main: true, name: 'Survival', features: [], rules: [{ id: 'pvp', value: 'off' }] },
+  { id: 'lobby', kind: 'lobby', name: 'Lobby', features: [], rules: [] },
+  { id: 'sky', kind: 'skyblock', name: 'Ég', features: [{ id: 'economy', on: false, server: true }, { id: 'islands', on: true, server: true, locked: true }], rules: [] },
+] };
+
+test('a setup travels as a code: features, worlds and settings, no people and no secrets', () => {
+  const launcher = person('A');
+  const server = launcher.current;
+  server.store.set({ features: MODULES, worlds: WORLDS, pendingSettings: { 'homes.enabled': 'on', 'warps.enabled': 'off' }, pendingWorlds: [{ kind: 'creative', id: 'creative', name: 'Creative' }] });
+  server.player('op', 'Alma');
+  const code = setups.toCode(server.setup());
+  assert.match(code, /^CUBORA1-[\w-]+$/);
+  const setup = launcher.readSetup(` ${code.slice(0, 50)}\n${code.slice(50)} `);
+  assert.deepEqual(setup, launcher.readSetup(JSON.stringify(server.setup())), 'the file says the same');
+  for (const secret of ['saved', TOKEN, 'Alma', 'hunter2', '10.0.0.5', server.store.data.root]) assert.ok(!JSON.stringify(setup).includes(secret), secret);
+  assert.deepEqual([setup.features, setup.settings, setup.server, setup.main], [['economy', 'homes'], { 'economy.start': '500', 'leveling.enabled': 'off' }, { motd: 'Ours' }, { pvp: 'off' }]);
+
+  const plan = server.plan({ root: temporary(), version: '1.21.11', name: 'New', maxPlayers: 5, difficulty: 'easy', whitelist: true, memoryMb: 2048, eula: true, setup });
+  assert.deepEqual(plan.pendingWorlds.map(({ kind, name }) => [kind, name]), [['skyblock', 'Ég'], ['creative', 'Creative']]);
+  assert.deepEqual(plan.pendingInWorlds, [{ id: 'survival', set: { pvp: 'off' } }, { id: plan.pendingWorlds[0].id, set: { economy: 'off' } }]);
+  assert.deepEqual([plan.pendingSettings['homes.enabled'], plan.pendingSettings['economy.start'], plan.settings.motd], ['on', '500', 'New']);
+});
+
+test('a setup from a stranger can not carry anything else', () => {
+  const launcher = person('A', { server: false });
+  const base = { cubora: 'setup', format: 1, name: 'x', minecraft: '1.21.11' };
+  const setup = launcher.readSetup(JSON.stringify({ ...base, settings: { 'a.b': 'x\nop Eve', 'bad key\n': '1', constructor: '1' }, server: { 'server-port': '1', 'resource-pack': 'http://x', difficulty: 'easy' }, features: ['homes', 'x\ny', 5] }));
+  assert.deepEqual([setup.settings, setup.server, setup.features], [{ 'a.b': 'x op Eve' }, { difficulty: 'easy' }, ['homes']]);
+  assert.throws(() => launcher.readSetup('CUBORA1-xyz'), /complete/);
+  assert.throws(() => launcher.readSetup('{}'), /not a Cubora setup/);
+  assert.throws(() => launcher.readSetup(JSON.stringify({ ...base, format: 2 })), /newer launcher/);
+});
+
+/** Stands in for Google: sign-in page, tokens, and a Drive where each account sees only files it made or picked. */
+function fakeGoogle() {
+  const files = new Map();
+  const seen = new Map([['anna', new Set()], ['bela', new Set()]]);
+  const log = { invited: [], flaky: 1, chunks: 0 };
+  const json = (value, status = 200, headers = {}) => new Response(value === null ? null : JSON.stringify(value), { status, headers });
+  const sessions = new Map();
+  network.useFetch(async (address, options = {}) => {
+    const url = new URL(address);
+    const { method = 'GET', body } = options;
+    if (url.host === 'oauth2.googleapis.com') {
+      const values = new URLSearchParams(body);
+      const user = (values.get('code') || values.get('refresh_token')).split(':')[1];
+      return json({ access_token: user, refresh_token: `r:${user}`, expires_in: 3600 });
+    }
+    const user = options.headers.Authorization.replace('Bearer ', '');
+    const mine = seen.get(user);
+    if (url.pathname.endsWith('/about')) return json({ user: { emailAddress: `${user}@example.com` } });
+    if (url.pathname === '/drive/v3/files') {
+      const id = `file_id_${files.size}xxxx`;
+      files.set(id, { ...JSON.parse(body), data: Buffer.alloc(0) });
+      mine.add(id);
+      return json({ id });
+    }
+    const [, id, rest = ''] = /\/files\/([\w-]+)(\/\w+)?/.exec(url.pathname);
+    if (!mine.has(id)) return json({ error: { errors: [{ reason: 'notFound' }] } }, 404);
+    const file = files.get(id);
+    if (rest === '/permissions') { log.invited.push([JSON.parse(body), url.searchParams.get('emailMessage')]); return json({}); }
+    if (rest === '/revisions') return json({ revisions: [] });
+    if (url.searchParams.get('session')) {
+      const total = sessions.get(id);
+      const range = options.headers['Content-Range'];
+      if (!range.startsWith('bytes */')) {
+        if (log.flaky-- > 0) throw new Error('connection lost');
+        total.push(body);
+        log.chunks++;
+      }
+      const have = Buffer.concat(total);
+      if (have.length < Number(range.split('/')[1])) return json(null, 308, have.length ? { range: `bytes=0-${have.length - 1}` } : {});
+      file.data = have;
+      return json({});
+    }
+    if (url.searchParams.get('uploadType') === 'resumable') { sessions.set(id, []); return json({}, 200, { location: `${url.origin}/files/${id}?session=1` }); }
+    if (method === 'PATCH') { file.data = Buffer.from(body); return json({}); }
+    return new Response(file.data);
+  });
+  /** What the user does in the browser. */
+  const browser = (user, pick = true) => (address) => {
+    const query = new URL(address).searchParams;
+    const picked = pick ? query.get('file_ids') || '' : '';
+    picked.split(',').filter(Boolean).forEach((id) => seen.get(user).add(id));
+    assert.equal(query.get('scope'), 'https://www.googleapis.com/auth/drive.file');
+    fetch(`${query.get('redirect_uri')}/?${new URLSearchParams({ state: query.get('state'), code: `c:${user}`, picked_file_ids: picked })}`);
+  };
+  return { log, browser, files };
+}
+
+test('on Google Drive a friend picks the files and goes on with the world', async () => {
+  const google = fakeGoogle();
+  const anna = person('A', { google: google.browser('anna') });
+  let pick = false;
+  const bela = person('B', { server: false, google: (url) => google.browser('bela', pick)(url) });
+  await anna.signIn();
+  assert.equal(anna.snapshot().google.account, 'anna@example.com');
+  // Larger than one piece of an upload, and nothing a zip could make small.
+  fs.writeFileSync(path.join(anna.current.store.serverDir, 'world', 'big.gz'), crypto.randomBytes(17 * 1024 * 1024));
+  await anna.shareOnDrive('Anna');
+  assert.equal(google.log.chunks, 2);
+  await anna.invite('bela@example.com');
+  const { code, owner } = anna.snapshot().shared;
+  assert.equal(owner, true);
+  assert.deepEqual(google.log.invited[0][0], { type: 'user', role: 'writer', emailAddress: 'bela@example.com' });
+  assert.ok(google.log.invited[0][1].includes(code));
+  await assert.rejects(anna.invite('not an address'), /email/);
+
+  await assert.rejects(bela.acceptInvite('nonsense'), /not an invitation/);
+  await assert.rejects(bela.acceptInvite(code), /Choose all 3 files/);
+  pick = true;
+  const { place, name } = await bela.acceptInvite(code);
+  assert.equal(name, 'Ours');
+  await join(bela, place, 'Béla');
+  await play(bela, 'Béla built');
+  await assert.rejects(take(quick(anna)), /Béla is running/);
+  await bela.current.handBack();
+  await take(quick(anna));
+  assert.equal(read(world(anna)), 'Béla built');
+  assert.throws(() => bela.sharedFolder, /Only the one who shared/);
+  await assert.rejects(anna.signOut(), /still needs/);
+  assert.equal(inviteCode(place.files), code);
+});

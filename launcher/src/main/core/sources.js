@@ -9,6 +9,11 @@ module.exports = {
   mojangProfile: 'https://sessionserver.mojang.com/session/minecraft/profile',
   playitApi: 'https://api.playit.gg',
   playitProgram: 'https://github.com/playit-cloud/playit-agent/releases/download',
+  googleSignIn: 'https://accounts.google.com/o/oauth2/v2/auth',
+  googleToken: 'https://oauth2.googleapis.com/token',
+  googleRevoke: 'https://oauth2.googleapis.com/revoke',
+  drive: 'https://www.googleapis.com/drive/v3',
+  driveUpload: 'https://www.googleapis.com/upload/drive/v3',
   modrinth: 'https://api.modrinth.com/v2',
   releases: 'https://api.github.com/repos/botikaolife/minecord/releases/latest',
 };
