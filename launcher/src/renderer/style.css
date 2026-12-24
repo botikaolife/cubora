@@ -110,6 +110,14 @@ span.head-icon { display: grid; place-items: center; background: var(--raised); 
 .hero h1 { overflow-wrap: anywhere; }
 .hero .row, .panel.line > .row { flex: none; flex-wrap: nowrap; }
 
+/* how it runs, plugins */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.panel.stats > * + * { margin-top: 0; }
+.figure { font-size: 22px; font-weight: 650; }
+.block { display: block; }
+.drop { border: 2px dashed var(--edge); border-radius: 8px; padding: 18px 20px; }
+.drop.over { border-color: var(--grass); background: #22301e; }
+
 /* lists of switches, tabs */
 .panel.lines > .line { padding: 9px 0; margin: 0; }
 .panel.lines > .line + .line { border-top: 1px solid var(--edge); }

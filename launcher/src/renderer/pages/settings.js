@@ -2,15 +2,56 @@
 
 /* Settings of the whole server that Minecraft or the launcher keeps. */
 
-const LABELS = {
-  motd: ['Name of the server', 'Shown in the server list.'],
-  'max-players': ['Most players at once'],
-  difficulty: ['Difficulty'],
-  gamemode: ['Game mode for new players'],
-  'view-distance': ['View distance', 'How many chunks players see. Lower it when the server is slow.'],
-  'simulation-distance': ['Simulation distance', 'How many chunks around players are alive. Lower it when the server is slow.'],
-  'server-port': ['Port', 'Leave it at 25565 unless another server uses it.'],
-};
+/** Title, then each setting with its label and, where it helps, a sentence. */
+const GROUPS = [
+  ['General', {
+    motd: ['Name of the server', 'Shown in the server list.'],
+    'max-players': ['Most players at once'],
+    'server-port': ['Port', 'Leave it at 25565 unless another server uses it.'],
+  }],
+  ['The game', {
+    gamemode: ['Game mode for new players'],
+    'force-gamemode': ['Put everyone in that mode at each join'],
+    difficulty: ['Difficulty'],
+    hardcore: ['Hardcore', 'Who dies can only watch from then on. Always the hardest difficulty.'],
+    pvp: ['Players can hurt each other'],
+    'allow-flight': ['Allow flying', 'Switch on when a plugin or mod lets players fly, so they are not kicked for it.'],
+    'spawn-protection': ['Protected blocks around the spawn', 'Only operators can build there. 0 switches it off.'],
+    'generate-structures': ['Villages, temples and other structures', 'Only in land that is made from now on.'],
+  }],
+  ['Players', {
+    'player-idle-timeout': ['Kick after minutes of doing nothing', '0 means never.'],
+    'hide-online-players': ['Hide who is on from the server list'],
+  }],
+  ['Speed', {
+    'view-distance': ['View distance', 'How many chunks players see. Lower it when the server is slow.'],
+    'simulation-distance': ['Simulation distance', 'How many chunks around players are alive. Lower it when the server is slow.'],
+  }],
+];
+
+function resourcePackPanel() {
+  const { resourcePack, server, busy } = app.state;
+  const url = app.values.pack ?? resourcePack?.url ?? '';
+  const restart = () => server.state !== 'stopped' && notice('ok', 'Restart the server to use it.');
+  const changed = async (event, ...args) => {
+    if (!(await act(event, async () => { await call(...args); return true; }))) return false;
+    restart();
+    return true;
+  };
+  return h('div.panel', h('h2', 'Resource pack'),
+    h('p.help', 'Your own look or sounds. Each player’s game downloads it when joining, so it has to be on the web: paste the direct download link of the zip file, for example from a GitHub release or Dropbox.'),
+    h('div.row', h('input', { id: 'pack', type: 'text', placeholder: 'https://…/pack.zip', value: url, oninput: (e) => { app.values.pack = e.target.value; } }),
+      h('button', { id: 'pack-save', disabled: Boolean(busy), onclick: async (event) => {
+        const ok = await changed(event, 'setResourcePack', app.values.pack ?? url, app.values.packRequired ?? resourcePack?.required ?? false);
+        if (ok) { delete app.values.pack; render(); }
+      } }, resourcePack ? 'Check again' : 'Use this pack'),
+      resourcePack && h('button', { id: 'pack-remove', onclick: async (event) => { if (await changed(event, 'removeResourcePack')) { delete app.values.pack; render(); } } }, 'Remove')),
+    h('label.line', h('span', 'Required', h('span.help', ' Who says no to the pack can not join.')),
+      toggle({ id: 'pack-required', checked: app.values.packRequired ?? resourcePack?.required ?? false, label: 'Require the resource pack', onchange: async (e) => {
+        app.values.packRequired = e.target.checked;
+        if (resourcePack && await changed(null, 'requireResourcePack', e.target.checked)) delete app.values.packRequired;
+      } })));
+}
 
 function settingsPage() {
   const { id, name, settings, limits, memoryMb, restartAfterCrash, server, root, worlds, busy } = app.state;
@@ -19,6 +60,7 @@ function settingsPage() {
     const rule = limits[key];
     const value = edits[key] ?? settings[key];
     const change = (e) => { edits[key] = e.target.value; $('save').disabled = false; };
+    if (rule.type === 'switch') return toggle({ id: key, checked: value === 'true', label: key, onchange: (e) => { edits[key] = String(e.target.checked); $('save').disabled = false; } });
     return rule.type === 'choice' ? select({ id: key, value, options: rule.options, onchange: change })
       : h('input', { id: key, type: rule.type === 'number' ? 'number' : 'text', value, min: rule.min, max: rule.type === 'number' ? rule.max : undefined, maxLength: rule.type === 'text' ? rule.max : undefined, oninput: change });
   };
@@ -33,11 +75,16 @@ function settingsPage() {
     },
   }, 'Save')),
   worlds && h('p.hint', 'These settings count for the whole server. Each world has its own on the ', h('button.link', { onclick: () => go('worlds') }, 'Worlds page'), '.'),
-  h('div.panel.form', Object.keys(LABELS).filter((key) => key in settings && !(worlds && key === 'difficulty')).map((key) => field(LABELS[key][0], control(key), LABELS[key][1])),
-    memoryField(edits.memoryMb ?? memoryMb, (value) => { edits.memoryMb = value; $('save').disabled = false; })),
+  GROUPS.map(([title, labels]) => h('div.panel.form', h('h2', title),
+    Object.entries(labels).filter(([key]) => key in settings && !(worlds && key === 'difficulty'))
+      .map(([key, [label, help]]) => (limits[key].type === 'switch'
+        ? h('label.line', h('span', label, help && h('span.help.block', help)), control(key))
+        : field(label, control(key), help))),
+    title === 'Speed' && memoryField(edits.memoryMb ?? memoryMb, (value) => { edits.memoryMb = value; $('save').disabled = false; }))),
+  resourcePackPanel(),
   h('div.panel.line', h('div', h('strong', 'Start again after a crash'), h('p.help', 'At most twice in 15 minutes.')),
     toggle({ id: 'crash', checked: restartAfterCrash, label: 'Start again after a crash', onchange: (e) => act(null, () => call('saveSettings', { restartAfterCrash: e.target.checked })) })),
-  h('div.panel', h('h2', 'Files'), h('p.help', root), h('p.help', 'Other plugins go in the plugins folder. Restart the server after adding one.'),
+  h('div.panel', h('h2', 'Files'), h('p.help', root), h('p.help', 'Add plugins on the ', h('button.link', { onclick: () => go('plugins') }, 'Plugins page'), '.'),
     h('div.row', h('button', { onclick: (event) => act(event, () => call('openFolder', 'server')) }, 'Open server folder'),
       h('button', { onclick: (event) => act(event, () => call('openFolder', 'plugins')) }, 'Open plugins folder'))),
   h('div.panel.line', h('div', h('strong', 'Take this server off the list'), h('p.help', 'Its folder with the worlds and backups stays on your computer.')),
