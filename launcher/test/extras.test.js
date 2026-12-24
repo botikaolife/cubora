@@ -119,6 +119,11 @@ test('every theme has its file, and the launcher remembers the chosen one', () =
   assert.deepEqual(new Launcher({ dataDir, version: '1.0.0' }).preferences(), { theme: 'black', developer: true });
 });
 
+test('the suggested memory grows with the players', () => {
+  const { recommended } = require('../src/main/core/memory-table');
+  assert.deepEqual([1, 10, 11, 20, 21].map(recommended), [2048, 2048, 3072, 3072, 4096]);
+});
+
 test('a game rule is only offered where Minecraft has it', () => {
   const world = require('../src/main/core/world');
   const ids = (version) => world.rulesFor(version).map(([id]) => id);

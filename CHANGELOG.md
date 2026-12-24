@@ -15,6 +15,9 @@
 - Launcher: a new server starts as **plain Minecraft** instead of a server style. In the setup you add groups of features, or single ones. The same groups are on the Features page.
 
 ### Added
+- Launcher: three themes (dark, fully black, light) and a **Developer mode** with a page of technical details, errors, folders and developer documents.
+- Launcher: more game rule switches (PvP, mob spawning, fall damage, healing, respawn, phantoms, advancements), quick buttons on the home page and **Make operator** next to who is playing.
+- Launcher: the memory slider suggests an amount for your number of players, based on [measurements](docs/PERFORMANCE.md).
 - Launcher: the Discord page now walks you through the bot step by step, sends a test message and asks whether it arrived, and changes the bot's name, profile picture and banner.
 - A linked player's Discord rank shows in Minecraft: its name and colour above the head, in the TAB list and in chat (`ranksync.name-tags`).
 - Linked OPs get a real Administrator role on Discord and lose it with their OP (`ranksync.op-admin`, only while `online-mode` is on).

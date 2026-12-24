@@ -10,6 +10,7 @@ const discord = require('./discord');
 const features = require('./features');
 const heads = require('./heads');
 const importing = require('./importing');
+const memoryTable = require('./memory-table');
 const modrinth = require('./modrinth');
 const paper = require('./paper');
 const plugins = require('./plugins');
@@ -62,8 +63,9 @@ const SERVER_SETTINGS = {
 function memoryLimits() {
   const total = Math.floor(os.totalmem() / 1024 / 1024);
   const max = Math.max(2 * GB, Math.floor((total - 2 * GB) / 512) * 512);
-  const suggested = Math.min(max, total >= 12 * GB ? 4 * GB : total >= 7 * GB ? 3 * GB : 2 * GB);
-  return { total, min: GB, max, suggested };
+  // Infinity does not survive the way to the window.
+  const table = memoryTable.TABLE.map(({ players, mb }) => ({ players: Number.isFinite(players) ? players : null, mb: Math.min(max, mb) }));
+  return { total, min: GB, max, suggested: Math.min(max, memoryTable.recommended(10)), table };
 }
 
 /** The text of a server list line as a plain name: without colour codes. */

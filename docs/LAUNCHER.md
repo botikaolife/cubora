@@ -53,6 +53,8 @@ With one server, the launcher opens it at once. With several it asks which one. 
 
 The **Launcher** page (also under **Themes** before a server is open) has three themes: dark, fully black and light. **Developer mode** on the same page adds a **Developer** page with technical details of the server, its warnings and errors, its folders and links to the developer documents.
 
+The memory slider suggests an amount for your number of players, from [measurements with test players](PERFORMANCE.md).
+
 On the home page of a running server, **Quick buttons** set the time and clear the weather, and you can make someone who is playing an operator. A server with one plain world has its game rules on the **Worlds** page.
 
 ## Good to know

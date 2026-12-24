@@ -59,6 +59,7 @@ An Electron app in plain JavaScript, without a build step. It only talks to the 
 | `src/main/core/importing.js`, `nbt.js` | Recognises and copies a server made elsewhere |
 | `src/main/core/plugins.js`, `modrinth.js`, `zip.js` | The Plugins page: what a jar says about itself, adding and switching off, and finding plugins on Modrinth |
 | `src/main/core/resource-pack.js`, `stats.js` | Checking a resource pack address; memory, processor and tick speed for the home page |
+| `src/main/core/memory-table.js` | Suggested memory by number of players; the measurements are in `PERFORMANCE.md` |
 | `src/main/core/themes.js`, `src/renderer/themes/` | The looks. A new theme is a CSS file, its line in `index.html` and a line in `themes.js` |
 | `src/main/core/` others | One job each: `java`, `paper`, `backups`, `discord`, `releases`, `properties`, `net`; `sources` has every outside address |
 | `src/main/main.js`, `preload.js` | The window, and the list of actions a page may call |
