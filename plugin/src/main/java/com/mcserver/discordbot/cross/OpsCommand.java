@@ -47,7 +47,7 @@ import java.util.function.Supplier;
 public final class OpsCommand implements CrossCommand, SlashCapable, Interactions.Handler {
 
     static final String KEY = "ops";
-    private static final String CHANNEL = "opscast.alerts";
+    static final String CHANNEL = "opscast.alerts";
     /** A crash is told right after the start, when the bot is still connecting. */
     private static final int CONNECT_TRIES = 12;
     private static final long CONNECT_WAIT = 5;

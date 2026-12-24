@@ -7,6 +7,7 @@ const path = require('node:path');
 const backups = require('./backups');
 const categories = require('./categories');
 const discord = require('./discord');
+const discordSettings = require('./discord-settings');
 const features = require('./features');
 const heads = require('./heads');
 const importing = require('./importing');
@@ -186,6 +187,7 @@ class GameServer extends EventEmitter {
       waitingWorlds: data.pendingWorlds,
       worlds: data.worlds,
       kit: this.kit || null,
+      discordSettings: this.discordSettings || null,
       ...this.people(),
       rules: this.rules,
       addresses: { port: this.port(), lan: lanAddresses() },
@@ -277,6 +279,48 @@ class GameServer extends EventEmitter {
       return text;
     } finally {
       await this.readKit();
+    }
+  }
+
+  // ---- settings that can be changed in other places too ---------------------------------------------
+
+  /** Reads everything of the Features page again: Discord and the game change the same settings. */
+  async readSettings() {
+    this.needInstalled();
+    if (this.server.state !== 'running') return;
+    await this.readFeatures();
+    await this.readDiscordSettings(null);
+  }
+
+  /** Asks Cubora for the settings of one Discord server of the bot; null is the one that was open, or the first. */
+  async readDiscordSettings(id) {
+    this.needInstalled();
+    if (this.server.state !== 'running') return;
+    const [line] = await this.server.ask(['settings discord json'], discordSettings.isAll, { idleMs: 50, firstMs: 5000 });
+    const all = discordSettings.parseAll(line);
+    if (all) {
+      const wanted = all.servers.find((one) => one.id === (id || this.discordSettings?.open?.id)) || all.servers[0];
+      const [one] = wanted ? await this.server.ask([`settings discord json ${wanted.id}`], discordSettings.isOne, { idleMs: 50, firstMs: 10_000 }) : [];
+      all.open = discordSettings.parseOne(one);
+    }
+    this.discordSettings = all;
+    this.changed();
+  }
+
+  /** Changes one setting of a Discord server. Resolves with Cubora's answer, or throws it when it was refused. */
+  async setOnDiscord(id, key, value) {
+    this.needInstalled();
+    const open = this.discordSettings?.open;
+    const command = discordSettings.change(open?.id === id ? open : null, key, value);
+    if (this.server.state !== 'running') throw new UserError('Start the server first.');
+    try {
+      const [line] = await this.server.ask([command], discordSettings.isAnswer, { idleMs: 50 });
+      if (!line) throw new UserError('Cubora did not answer. The console may say why.');
+      const { ok, text } = discordSettings.answer(line);
+      if (!ok) throw new UserError(text);
+      return text;
+    } finally {
+      await this.readDiscordSettings(id);
     }
   }
 

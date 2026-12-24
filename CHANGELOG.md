@@ -15,6 +15,11 @@
 - Launcher: a new server starts as **plain Minecraft** instead of a server style. In the setup you add groups of features, or single ones. The same groups are on the Features page.
 
 ### Added
+- **The same settings in the launcher, in Minecraft and on Discord.** All three change the same values, so it does not matter where you do it:
+  - Launcher: the Features page has a **Your Discord** tab with the channels, roles, welcome, log, AutoMod, tickets and the rest of each Discord server. The page also reads everything again when you open it.
+  - Minecraft: `/settings` is sorted into the launcher's categories, and also has the settings of each world and of your Discord. Texts are typed in chat, and only you see them.
+  - Discord: the new `/settings` (module `discordsettings`) switches features and changes their settings, for the whole server or one world. It needs the admin server tier. Features that give rights or run commands can only be looked at there.
+  - What each place can change is in [docs/SETTINGS.md](docs/SETTINGS.md).
 - Launcher: a **Starter kit** page. Add and remove items, choose whether new players get it, or copy exactly what an online player carries. It also has buttons to check the server for problems, write a support report and reload the settings files.
 - Rarely used staff commands (`/settings`, `/setup`, `/backup` and others) are no longer suggested while typing. They work as before; `gameplay.short-command-list: false` suggests everything.
 - **Troll commands** (module `troll`, off by default): `/troll <player> sound|song|lag|boom|ban|spin|chickens` for operators, with a menu. Nothing is damaged, given or taken, each prank has its own switch, and every use is in the audit log.

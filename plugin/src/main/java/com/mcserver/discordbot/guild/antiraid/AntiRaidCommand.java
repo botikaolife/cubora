@@ -35,12 +35,12 @@ import java.time.OffsetDateTime;
 public class AntiRaidCommand extends ListenerAdapter implements BotCommand, SlashCapable {
 
     public static final String MODULE = "antiraid";
-    static final String JOINS = "antiraid.joins";
-    static final String SECONDS = "antiraid.seconds";
-    static final String ACTION = "antiraid.action";
-    static final String MINUTES = "antiraid.raid-minutes";
-    static final String YOUNG_DAYS = "antiraid.young-days";
-    static final String CHANNEL = "antiraid.alert-channel-id";
+    public static final String JOINS = "antiraid.joins";
+    public static final String SECONDS = "antiraid.seconds";
+    public static final String ACTION = "antiraid.action";
+    public static final String MINUTES = "antiraid.raid-minutes";
+    public static final String YOUNG_DAYS = "antiraid.young-days";
+    public static final String CHANNEL = "antiraid.alert-channel-id";
 
     private final RaidDetector detector = new RaidDetector();
     private final GuildConfig config;

@@ -132,6 +132,10 @@ public final class CrossWiring {
         interactions.register(RemoteCommand.KEY, CrossModules.REMOTE, remote);
         bind(CrossModules.REMOTE, null, remote);
 
+        SettingsOnDiscord settings = new SettingsOnDiscord(ctx);
+        interactions.register(SettingsOnDiscord.KEY, CrossModules.SETTINGS, settings);
+        bind(CrossModules.SETTINGS, null, settings);
+
         ClanSyncStore clanLinks = new ClanSyncStore(ctx.db);
         ClanStore clans = new ClanStore(ctx.db, new EconomyStore(ctx.db)); // only read from: Minecraft decides about clans
         ClanSync clanSync = new ClanSync(ctx, clanLinks, clans);

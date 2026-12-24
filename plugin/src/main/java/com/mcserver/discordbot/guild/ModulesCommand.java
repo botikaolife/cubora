@@ -141,7 +141,7 @@ public class ModulesCommand implements BotCommand, SlashCapable, AutoCompletes {
         audit.record(guild.getId(), event.getUser().getId(), on ? "module.enable" : "module.disable", id, "");
         resync.run();
         String note = on && !modules.runningGlobally(id)
-                ? " It is still off for the whole plugin; the server owner turns it on in Minecraft with `/settings set " + id + ".enabled on`."
+                ? " It is still off for the whole plugin; the server owner turns it on with `/settings`, here or in Minecraft, or in the launcher."
                 : "";
         Interactions.reply(event, (on ? "Switched on " : "Switched off ") + modules.displayName(id) + " in this server."
                 + (on ? "" : " Nothing was deleted.") + note);
