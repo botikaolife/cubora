@@ -43,6 +43,7 @@ final class ConsoleLine {
         });
         line = line.replaceAll("<t:(\\d+):R>", "").replaceAll("<t:(\\d+)(:\\w)?>", "")
                 .replaceAll("\\(?\\[jump]\\(\\S+\\)\\)?", "").replace("**", "").replaceAll("(?m)^> ?", "")
+                .replaceAll("([#@](\\S.*)) \\(\\2\\)", "$1")
                 .replaceAll("[\\p{Cntrl}\\u2028\\u2029\\s]+", " ").strip();
         return line.length() > MAX ? line.substring(0, MAX) + "…" : line;
     }

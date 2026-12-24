@@ -37,6 +37,7 @@ public final class SkinWatch implements Listener {
     }
 
     private void look(Player player) {
+        SkinRender.called(player.getUniqueId(), player.getName());
         if (SkinRender.remember(player.getUniqueId(), player.getPlayerProfile().getTextures().getSkin())) return;
         // A server without Microsoft accounts knows no skins: ask Mojang for the account with this name, off the main thread.
         String name = player.getName();

@@ -49,8 +49,7 @@ function openDiscordPage() {
 }
 
 function botSettings() {
-  return [h('p.help', 'Everything you can set on Discord: the server address, welcome, log, tickets, AutoMod and more. What the bot is “playing” is on the ',
-    h('button.link', { onclick: () => { app.values.category = 'discord'; app.values.search = 'status'; go('features'); } }, 'Features page'), ' under Server status.'),
+  return [h('p.help', 'Everything you can set on Discord: the server address, welcome, log, tickets, AutoMod and more. '),
   h('div.row.tools', h('input', { id: 'bot-search', type: 'search', placeholder: 'Search these settings', value: app.values.search || '', oninput: (e) => { app.values.search = e.target.value; render(); } })),
   discordSettingsTab()];
 }
@@ -166,6 +165,7 @@ async function readLooks() {
 function botLooks(bot) {
   const looks = app.values.looks ||= {};
   const now = app.values.looksNow || {};
+  const playing = app.state.features?.find((one) => one.id === 'statusboard')?.settings.find((one) => one.key === 'statusboard.activity')?.value;
   const picker = (key, label, help) => field(label, h('div.row',
     (looks[key] || now[key]) && h('img', { className: `preview ${key}`, src: looks[key] || now[key], alt: '' }),
     h('button', {
@@ -180,6 +180,8 @@ function botLooks(bot) {
   return h('div.panel.form', h('h2', 'Name and pictures'),
     field('Name of the bot', h('input', { id: 'bot-name', type: 'text', maxLength: 32, value: looks.name ?? now.name ?? bot.name, oninput: (e) => { looks.name = e.target.value; } }),
       'Discord allows only a few name changes an hour.'),
+    field('Playing', h('input', { id: 'bot-playing', type: 'text', maxLength: 100, disabled: playing === undefined, value: looks.playing ?? playing ?? '', oninput: (e) => { looks.playing = e.target.value; } }),
+      playing === undefined ? 'Start the server once to change this.' : 'Stands under the bot\'s name on Discord. {players} and {max} are filled in.'),
     picker('avatar', 'Profile picture', 'Square. PNG, JPG, or a GIF that moves.'),
     picker('banner', 'Banner', 'The wide picture on the bot\'s profile. It can move too.'),
     h('div.row', h('button.primary', {
@@ -187,10 +189,14 @@ function botLooks(bot) {
       onclick: (event) => act(event, async () => {
         const changes = { avatar: looks.avatar, banner: looks.banner };
         if (looks.name !== undefined && looks.name.trim() !== (now.name ?? bot.name)) changes.name = looks.name;
-        await call('saveBotProfile', changes);
+        if (looks.playing !== undefined && looks.playing !== playing) {
+          const answer = await call('setFeature', 'statusboard.activity', looks.playing.trim());
+          if (!answer.ok) throw new Error(answer.text);
+        }
+        if (Object.values(changes).some(Boolean)) await call('saveBotProfile', changes);
         app.values.looksNow = { ...now, ...(looks.avatar && { avatar: looks.avatar }), ...(looks.banner && { banner: looks.banner }), ...(changes.name && { name: changes.name }) };
         app.values.looks = {};
-        notice('ok', 'Saved. Discord shows the change within a few minutes.');
+        notice('ok', 'Saved. Discord shows it within a few minutes.');
         render();
       }),
     }, 'Save')));

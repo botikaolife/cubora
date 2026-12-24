@@ -1,12 +1,12 @@
 # Discord themes
 
-`/setup` on Discord asks a few questions and then builds the server. The answers decide **which** channels and roles there are. The theme decides **how they look**: emojis, names, colours and the welcome message. A theme cannot change permissions.
+`/setup` on Discord asks a few questions and then builds the server. The answers decide **which** channels and roles there are. The theme decides **how they look**: emojis, names, colours and the welcome message. People choose one by how `general` looks in it. A theme cannot change permissions.
 
 One theme is one JSON file.
 
 ## Make one
 
-1. Copy `plugin/src/main/resources/themes/cozy.json` and give the file a new name, for example `ocean.json`.
+1. Copy `plugin/src/main/resources/themes/dot.json` and give the file a new name, for example `ocean.json`.
 2. Change `id` to the same name, then the rest.
 3. To try it on your own server without building anything, put the file in `plugins/Cubora/themes/`, restart, run `/setup` and choose **Theme**.
 4. To send it to everyone, open a pull request with the file in `plugin/src/main/resources/themes/`. It is found by itself; there is no list to add it to.

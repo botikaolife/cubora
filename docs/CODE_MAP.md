@@ -61,6 +61,7 @@ An Electron app in plain JavaScript, without a build step. It only talks to the 
 | `src/main/core/feature-categories.json` | The features in plain words, by category, for the setup and the Features page. `LauncherCategoriesTest` in the plugin checks it against `ModuleCatalog` |
 | `src/main/core/worlds.js` | The kinds of worlds in the setup, and the console format of `/worlds json` (see `WORLDS.md`) |
 | `src/main/core/discord-settings.js` | The settings of a Discord server, and the console format of `/settings discord` (see `SETTINGS.md`) |
+| `src/renderer/pages/discord*.js`, `bot-steps.js` | The Discord bot page: making a bot, building the server, settings, writing as the bot |
 | `src/main/core/importing.js`, `nbt.js` | Recognises and copies a server made elsewhere |
 | `src/main/core/friends.js`, `playit.js` | The address for friends. `playit.js` talks to playit.gg and its program (version and checksums are at the top); `friends.js` decides which server's address is open. `tools/try-playit.js` checks both against the real thing, without an account |
 | `src/main/core/archive.js` | A whole server as one zip, without secrets, and unpacking what comes from elsewhere |

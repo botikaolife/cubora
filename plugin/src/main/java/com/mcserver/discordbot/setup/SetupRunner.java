@@ -66,6 +66,7 @@ public class SetupRunner {
     private final Consumer<String> warn;
     private final GuildBuildGuard guard = new GuildBuildGuard();
     /** The progress of a build that runs now, by Discord server. */
+    private volatile String launcherAddress;
     private final Map<String, String> progress = new ConcurrentHashMap<>();
     /** The summary of the last build since the start, by Discord server. */
     private final Map<String, MessageEmbed> last = new ConcurrentHashMap<>();
@@ -117,6 +118,11 @@ public class SetupRunner {
         String problem = ServerAddress.problem(text.strip());
         if (problem == null) changeAddress(guild, text.strip(), false, actorId);
         return problem;
+    }
+
+    /** For the Discord servers that are only built later. */
+    void rememberLauncherAddress(String address) {
+        launcherAddress = address;
     }
 
     /** The address the launcher opened. A Discord server where someone chose another one by hand keeps that. */
@@ -199,12 +205,16 @@ public class SetupRunner {
                     SetupPlanner.Plan plan = draft.plan();
                     int total = plan.items().size();
                     BuildControl control = BuildControl.standard();
-                    ServerBuilder.Result result = ServerBuilder.build(guild, plan, control, draft.untouched(), report -> {
+                    // Later the admin may have put the categories in an order of their own.
+                    boolean sort = draft.untouched() || order.restyleFound() && !service.isConfigured(guildId);
+                    ServerBuilder.Result result = ServerBuilder.build(guild, plan, control, sort, report -> {
                         String line = BuildControl.progressLine(report.handled(), total);
                         progress.put(guildId, line);
                         shown.accept(building(plan.theme().name(), line));
                     });
                     built = result;
+                    String opened = launcherAddress;
+                    if (opened != null && service.address(guildId).isEmpty() && service.addressIsOurs(guildId)) service.storeAddress(guildId, opened, true);
                     service.remember(guildId, order.choices(), result);
                     // Only what is still no part of the plan; something may have changed since the admin agreed.
                     List<OldThings.Old> going = draft.old().stream().filter(one -> order.delete().contains(one.id())).toList();

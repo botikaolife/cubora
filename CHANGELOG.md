@@ -7,6 +7,18 @@
 - **At a hosting provider or on your own Paper server:** delete the plugin's old `.jar` file, then put `cubora.jar` in. [What moves and what to look at](https://github.com/botikaolife/minecord/blob/main/docs/UPGRADING.md#from-100-beta1-or-beta2).
 - **If friends take turns** running the server, everyone needs the new launcher.
 
+### The Discord server and bot
+- **New look for the server that the bot builds:** channels are called `⨠「💬」general`. Choosing another style shows how `general` looks in each. The styles Cozy Cottage, Royal Kingdom, Nether Fortress, Starlight End and Neon Arcade are gone; a server built with one keeps its names until you build again.
+- **The bot asks when it joins a Discord server** whether it should build it. Nothing is made without a yes (`setup.auto-build` is gone).
+- **More in every server:** chat, memes, a tutorial, support, tickets with a button for each reason, a building voice room, and the ranks Moderator and VIP.
+- **Old channels and ranks can go:** `/setup` lists what is not part of the new server and deletes only what you agree to.
+- **The address to join with is always visible** at the top of the channel list and in how-to-join, and everyone gets a message when it changes. The launcher passes its address on by itself.
+- **The bot can be run from the launcher's Discord bot page:** build the server with a preview, all its settings, write as the bot, and its name, pictures and what it is playing. In the game: `/settings discord build`.
+- **Making a bot takes three steps.** The launcher switches on the two intents itself.
+- The bot shows "Playing Cubora Launcher"; change it in the launcher or with `/settings`.
+- **The Discord log no longer has every command and join.** Making someone operator, game mode changes and the like are in it. What happens on Discord is also in the console, where the launcher can show only that.
+- Fixed: player heads on Discord were often Steve.
+
 ### Changed
 - **New licence: AGPL, version 3 or later** (it was MIT). Who shares Cubora or a changed version of it, or lets others use a changed version over a network, gives the source code and keeps the credit. Selling is allowed, and addons of your own may have any licence. 1.0.0-beta.1 and beta.2 stay under MIT. See [NOTICE.md](https://github.com/botikaolife/minecord/blob/main/NOTICE.md).
 - `/cubora about` (for everyone) and the launcher's Licence box show the credit and where the source code is.

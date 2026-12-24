@@ -92,7 +92,7 @@ public final class ServerBuilder {
      * Builds the plan.
      *
      * @param control  decides before each Discord call whether it may be made
-     * @param sort     put the categories in the theme's order at the end; only right for a server that was empty
+     * @param sort     put the categories in the theme's order, before any others, and restyled channels in them; only right for the first build
      * @param progress called from this thread after an item when a progress message is due; may be null
      */
     public static Result build(Guild guild, SetupPlanner.Plan plan, BuildControl control, boolean sort, Consumer<BuildReport> progress) {
@@ -184,6 +184,11 @@ public final class ServerBuilder {
                 try {
                     String existing = item.match() == null ? null : item.match().id();
                     if (existing != null && guild.getGuildChannelById(existing) != null) {
+                        // Later it stays wherever the admin has moved it.
+                        if (sort && item.restyled() && guild.getGuildChannelById(existing) instanceof ICategorizableChannel channel
+                                && !parent.getId().equals(channel.getParentCategoryId())) {
+                            run.call(type, () -> channel.getManager().setParent(parent).complete());
+                        }
                         boolean done = settle(item, label, run, () -> restyle(guild, def, existing));
                         if (done) made.put(def.key(), new MadeItems.Made(existing, def.name()));
                         ids.put(def.key(), existing);

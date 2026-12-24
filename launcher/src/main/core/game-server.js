@@ -36,7 +36,7 @@ const GB = 1024;
 const PLAYER = /^\.?[A-Za-z0-9_]{1,17}$/;
 const MAX_CRASHES = 3;
 // What the plugin writes once its bot is on a Discord server. Anchored, so chat can not fake it.
-const BOT_ONLINE = /^\[[^\]]*INFO\]: \[Cubora\] Bot is in [1-9]\d* server/;
+const BOT_ONLINE = /^\[[^\]]*INFO\]: \[Cubora\] (Bot is in [1-9]\d* server|Registered \d+ slash commands in )/;
 const VANILLA = 'vanilla'; // the profile of Cubora that switches every extra off
 
 // What each command does to the lists. Used to show what waits for the next start.
@@ -129,7 +129,11 @@ class GameServer extends EventEmitter {
     this.heads = new Map();
     this.server.on('state', (state) => {
       if (state !== 'running') this.rules = {};
-      if (state === 'stopped' || state === 'starting') this.botOnline = false;
+      if (state === 'stopped' || state === 'starting') {
+        this.botOnline = false;
+        this.toldAddress = null;
+      }
+      if (state === 'running') this.tellAddress();
       if (state === 'starting') this.soundsGiven = sounds.stamp(this.store.serverDir);
       this.changed();
     });
@@ -138,7 +142,6 @@ class GameServer extends EventEmitter {
     this.server.on('line', (line) => {
       if (!this.botOnline && BOT_ONLINE.test(line)) {
         this.botOnline = true;
-        this.toldAddress = null;
         this.tellAddress();
         this.changed();
       }
@@ -368,7 +371,7 @@ class GameServer extends EventEmitter {
   /** Discord shows the address for friends. Said again after every start, because friends may have a new one by then. */
   async tellAddress() {
     const address = this.store.data.tunnel?.address;
-    if (!address || !this.botOnline || this.toldAddress === address || !/^[\w.:-]+$/.test(address)) return;
+    if (!address || !this.botOnline || this.server.state !== 'running' || this.toldAddress === address || !/^[\w.:-]+$/.test(address)) return;
     this.toldAddress = address;
     await this.askDiscord(`settings discord address ${address}`).catch(() => {}); // an older Cubora does not know it
   }

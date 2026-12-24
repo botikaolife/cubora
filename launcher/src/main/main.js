@@ -167,7 +167,7 @@ const actions = {
   },
   versions: () => launcher.versions(),
   suggestRoot: (name, from) => launcher.suggestRoot(String(name), from || null),
-  pasteToken: () => discord.pastedToken(clipboard.readText()),
+  pasteToken: async () => discord.pastedToken(await clipboard.readText()),
   prepareBot: (token) => launcher.prepareBot(token),
   dropSetupBot: () => launcher.dropSetupBot(),
   cancelPlayit: () => launcher.friends.cancelClaim(),

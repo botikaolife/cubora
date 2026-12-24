@@ -225,6 +225,7 @@ dialog p { margin: 10px 0 22px; color: var(--muted); }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
 .card { display: flex; flex-direction: column; justify-content: flex-start; gap: 3px; padding: 11px 14px; text-align: left; background: var(--ground); }
 .card[aria-pressed=true] { border-color: var(--grass); background: var(--selected); box-shadow: inset 0 0 0 1px var(--grass); }
+.columns h3 { margin: 0 0 6px; font-size: 14px; }
 .tree, .ticks { list-style: none; padding: 0; }
 .tree li { padding: 3px 0 3px 14px; }
 .tree li.category { padding: 10px 0 3px; font-weight: 650; }

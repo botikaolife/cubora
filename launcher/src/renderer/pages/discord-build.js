@@ -25,6 +25,8 @@ async function readPlan(changes = null) {
     mine.away = new Set([...(mine.away || [])].filter((id) => setup.old.some((one) => one.id === id)));
   });
   if (app.page === 'discord') render();
+  if (mine.building && !mine.setup?.working) readDiscord(); // the channels have new names
+  mine.building = Boolean(mine.setup?.working);
   if (mine.setup?.working && mine === plan()) {
     clearTimeout(mine.timer);
     mine.timer = setTimeout(() => app.page === 'discord' && readPlan(), 2000);

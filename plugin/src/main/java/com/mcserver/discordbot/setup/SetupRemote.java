@@ -133,6 +133,8 @@ public final class SetupRemote {
     }
 
     public void addressFromLauncher(List<Guild> guilds, String address) {
-        if (ServerAddress.problem(address) == null && !address.isEmpty()) for (Guild guild : guilds) runner.addressFromLauncher(guild, address);
+        if (address.isEmpty() || ServerAddress.problem(address) != null) return;
+        runner.rememberLauncherAddress(address);
+        for (Guild guild : guilds) runner.addressFromLauncher(guild, address);
     }
 }
