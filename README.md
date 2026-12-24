@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="launcher/build/icon.png" width="96" alt="">
+<img src="docs/images/banner.jpg" width="100%" alt="Cubora: bring back peak Minecraft. Free and open source, all of it.">
 
 # Cubora - Launch your Minecraft server within minutes
 
@@ -16,7 +16,7 @@ One click downloads the `.exe`. Windows warns about it: press **More info**, the
 
 [![Release](https://img.shields.io/github/v/release/botikaolife/minecord?include_prereleases&label=release&color=6cc24a)](https://github.com/botikaolife/minecord/releases/latest)
 [![Paper 1.20.1+](https://img.shields.io/badge/Paper-1.20.1%20and%20newer-6cc24a)](docs/COMPATIBILITY.md)
-[![Licence: MIT](https://img.shields.io/badge/licence-MIT-6cc24a)](LICENSE)
+[![Licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-6cc24a)](NOTICE.md)
 
 [Features](#what-is-in-it) · [Guide](docs/LAUNCHER.md) · [Report a problem](https://github.com/botikaolife/minecord/issues) · [Help build it](#help-build-it)
 
@@ -103,6 +103,7 @@ The page **How friends join** in the launcher shows how others reach your server
 You don't have to know Java. Translating, testing a Minecraft version and improving a guide all help.
 
 - [Your first contribution](docs/FIRST_CONTRIBUTION.md), step by step
+- [Make your own addon](docs/ADDONS.md), a small plugin that builds on Cubora
 - [First tasks](docs/FIRST_TASKS.md) that are ready to pick
 - [Share an idea](docs/IDEAS.md)
 - [Rules for code](CONTRIBUTING.md)
@@ -119,7 +120,7 @@ The plugin's code is in [`plugin/`](plugin/), the launcher's in [`launcher/`](la
 
 ## More
 
-[Help](SUPPORT.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [All documents](docs/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/ROADMAP.md) · [Security](SECURITY.md) · [MIT licence](LICENSE)
+[Help](SUPPORT.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [All documents](docs/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/ROADMAP.md) · [Security](SECURITY.md) · [AGPL licence and credit](NOTICE.md)
 
 If you like Cubora, a star helps others find it.
 

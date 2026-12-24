@@ -829,6 +829,12 @@ public final class GameplayModule {
     private final class AdminCommand implements CommandExecutor, TabCompleter {
         @Override
         public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+            // For everyone: the licence asks that players can find the credit and the source code. See NOTICE.md.
+            if (args.length == 1 && args[0].equalsIgnoreCase("about")) {
+                Msg.info(sender, "Cubora by botikaolife and contributors, https://github.com/botikaolife/minecord");
+                Msg.info(sender, "Free software under the AGPL, version 3 or later, without any warranty. The source code is at that address.");
+                return true;
+            }
             if (!sender.hasPermission("cubora.admin")) {
                 Msg.err(sender, "You don't have permission.");
                 return true;
@@ -860,14 +866,15 @@ public final class GameplayModule {
             } else if (args.length == 1 && args[0].equalsIgnoreCase("report")) {
                 doctor.report(sender);
             } else {
-                Msg.info(sender, "Usage: /cubora <reload|check|report>");
+                Msg.info(sender, "Usage: /cubora <reload|check|report|about>");
             }
             return true;
         }
 
         @Override
         public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-            return args.length == 1 ? com.mcserver.discordbot.game.util.Lookup.matching(List.of("reload", "check", "report"), args) : List.of();
+            return args.length == 1 ? com.mcserver.discordbot.game.util.Lookup.matching(
+                    sender.hasPermission("cubora.admin") ? List.of("reload", "check", "report", "about") : List.of("about"), args) : List.of();
         }
     }
 }

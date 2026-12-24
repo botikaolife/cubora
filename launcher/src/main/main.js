@@ -24,6 +24,8 @@ const PAGE_URL = pathToFileURL(PAGE).href;
 const LINKS = {
   eula: 'https://aka.ms/MinecraftEULA',
   project: 'https://github.com/botikaolife/minecord',
+  source: 'https://github.com/botikaolife/minecord',
+  licence: 'https://github.com/botikaolife/minecord/blob/main/NOTICE.md',
   problems: 'https://github.com/botikaolife/minecord/issues',
   releases: 'https://github.com/botikaolife/minecord/releases',
   apiDocs: 'https://github.com/botikaolife/minecord/blob/main/docs/API.md',
