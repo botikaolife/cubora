@@ -41,6 +41,10 @@ class Server extends EventEmitter {
     this.queue = Promise.resolve();
   }
 
+  get pid() {
+    return this.child?.pid ?? null;
+  }
+
   setState(state) {
     this.state = state;
     this.emit('state', state);

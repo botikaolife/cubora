@@ -1,6 +1,7 @@
 'use strict';
 
-/** Every outside address the launcher talks to. Nothing else is contacted, and nothing about the user is sent. */
+/** Every outside address the launcher talks to. Nothing else is contacted, and nothing about the user is sent.
+ * A resource pack is fetched from the address the user types. */
 module.exports = {
   paper: 'https://fill.papermc.io/v3/projects/paper',
   java: 'https://api.adoptium.net/v3',
@@ -8,5 +9,6 @@ module.exports = {
   mojangProfile: 'https://sessionserver.mojang.com/session/minecraft/profile',
   playitApi: 'https://api.playit.gg',
   playitProgram: 'https://github.com/playit-cloud/playit-agent/releases/download',
+  modrinth: 'https://api.modrinth.com/v2',
   releases: 'https://api.github.com/repos/botikaolife/minecord/releases/latest',
 };

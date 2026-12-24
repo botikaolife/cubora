@@ -17,6 +17,7 @@ const DEFAULTS = {
   memoryMb: 0,
   restartAfterCrash: true,
   dailyBackup: true,
+  autoUpdate: false, // move to a newer Minecraft by itself at a start
   token: null, // encrypted by the operating system where it can
   bot: null, // { id, name }
   pendingCommands: [], // console lines for the next start

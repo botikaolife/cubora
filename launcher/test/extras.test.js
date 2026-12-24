@@ -1,0 +1,104 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const zlib = require('node:zlib');
+const { test } = require('node:test');
+const plugins = require('../src/main/core/plugins');
+const resourcePack = require('../src/main/core/resource-pack');
+const { processor, TPS } = require('../src/main/core/stats');
+const { Launcher } = require('../src/main/core/launcher');
+
+const temporary = () => fs.mkdtempSync(path.join(os.tmpdir(), 'cubora-'));
+
+/** A small zip with the given files, as a jar is one. */
+function zip(file, entries) {
+  const locals = [];
+  const directory = [];
+  let at = 0;
+  for (const [name, text] of Object.entries(entries)) {
+    const data = zlib.deflateRawSync(Buffer.from(text));
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(8, 8);
+    local.writeUInt32LE(data.length, 18);
+    local.writeUInt16LE(name.length, 26);
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt16LE(8, 10);
+    central.writeUInt32LE(data.length, 20);
+    central.writeUInt16LE(name.length, 28);
+    central.writeUInt32LE(at, 42);
+    locals.push(local, Buffer.from(name), data);
+    directory.push(central, Buffer.from(name));
+    at += 30 + name.length + data.length;
+  }
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt32LE(Buffer.concat(directory).length, 12);
+  end.writeUInt32LE(at, 16);
+  fs.writeFileSync(file, Buffer.concat([...locals, ...directory, end]));
+  return file;
+}
+
+const jar = (folder, file, yml) => zip(path.join(folder, file), { 'plugin.yml': yml });
+
+test('plugins are added, replaced, switched off and removed, but never Cubora', async () => {
+  const from = temporary();
+  const folder = temporary();
+  const minecraft = '1.21.1';
+  const chat = jar(from, 'chat-1.jar', "name: Chat\nversion: '1.0'\napi-version: '1.20'\ndepend: [Vault]\n");
+  await plugins.add(folder, chat, { minecraft, running: false });
+  let [one] = plugins.list(folder, minecraft);
+  assert.deepEqual([one.name, one.version, one.on], ['Chat', '1.0', true]);
+  assert.match(one.problems.join(), /Needs Vault/);
+
+  const newer = jar(from, 'chat-2.jar', 'name: Chat\nversion: 2.0\napi-version: 26.1\n');
+  await assert.rejects(plugins.add(folder, newer, { minecraft, running: true }), /Stop the server/);
+  assert.match((await plugins.add(folder, newer, { minecraft, running: false })).warning, /26.1 or newer/);
+  assert.deepEqual(plugins.list(folder, minecraft).map((plugin) => plugin.file), ['chat-2.jar']);
+
+  await plugins.setOn(folder, minecraft, 'chat-2.jar', false);
+  [one] = plugins.list(folder, minecraft);
+  assert.deepEqual([one.file, one.on], ['chat-2.jar.off', false]);
+  await plugins.setOn(folder, minecraft, 'chat-2.jar.off', true);
+
+  jar(folder, 'minecord.jar', 'name: Minecord\nversion: 1\n');
+  await assert.rejects(plugins.remove(folder, minecraft, 'minecord.jar'), /can not be changed/);
+  await assert.rejects(plugins.remove(folder, minecraft, '../chat-2.jar'), /Unknown plugin/);
+  await plugins.remove(folder, minecraft, 'chat-2.jar');
+  assert.deepEqual(plugins.list(folder, minecraft).map((plugin) => plugin.name), ['Minecord']);
+});
+
+test('a mod or a broken file is not taken for a plugin', async () => {
+  const from = temporary();
+  const options = { minecraft: '1.21.1', running: false };
+  await assert.rejects(plugins.add(temporary(), zip(path.join(from, 'mod.jar'), { 'fabric.mod.json': '{}' }), options), /is a mod/);
+  fs.writeFileSync(path.join(from, 'broken.jar'), 'not a zip');
+  await assert.rejects(plugins.add(temporary(), path.join(from, 'broken.jar'), options), /damaged/);
+  assert.deepEqual(plugins.describe('name: A\ndepend:\n  - B\n  - "C"\n').depend, ['B', 'C']);
+});
+
+test('a resource pack address has to be https, and Dropbox links give the file', () => {
+  assert.throws(() => resourcePack.address('http://example.com/a.zip'), /https/);
+  assert.throws(() => resourcePack.address('nonsense'), /web address/);
+  assert.equal(resourcePack.address('https://www.dropbox.com/s/x/a.zip?dl=0'), 'https://www.dropbox.com/s/x/a.zip?dl=1');
+});
+
+test('tick speed and processor share are read', () => {
+  assert.equal(TPS.exec('TPS from last 1m, 5m, 15m: *20.0, 19.5, 20.0')[1], '20.0');
+  assert.equal(processor({ at: 0, seconds: 1 }, { at: 10_000, seconds: 11 }, 4), 25);
+});
+
+test('settings Minecraft has not written yet show their usual value', () => {
+  const launcher = new Launcher({ dataDir: temporary(), version: '1.0.0', bundledPlugin: 'none', protect: (x) => x, reveal: (x) => x });
+  const root = temporary();
+  const server = launcher.adopt(launcher.store.add({ installed: true, root, paper: { version: '26.3', build: 1 } }));
+  fs.mkdirSync(path.join(root, 'server'));
+  const { settings, autoUpdate } = server.snapshot();
+  assert.deepEqual([settings.hardcore, settings['spawn-protection'], 'pvp' in settings, autoUpdate], ['false', '16', false, false]);
+  server.saveSettings({ hardcore: 'true', autoUpdate: true });
+  assert.deepEqual([server.snapshot().settings.hardcore, server.snapshot().autoUpdate], ['true', true]);
+});

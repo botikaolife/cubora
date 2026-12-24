@@ -26,6 +26,7 @@ const LINKS = {
   playit: 'https://playit.gg',
   playitTunnels: 'https://playit.gg/account/tunnels',
   playitComputers: 'https://playit.gg/account/agents',
+  modrinth: 'https://modrinth.com/plugins',
   ...Object.fromEntries(hosts.map((host) => [`host-${host.id}`, host.url])),
 };
 
@@ -79,6 +80,16 @@ const forServer = {
   updatePlugin: (server) => server.updatePlugin(),
   getAddress: (server) => launcher.friends.turnOn(server),
   dropAddress: (server) => launcher.friends.turnOff(server),
+  stats: (server) => server.stats(),
+  plugins: (server) => server.plugins(),
+  addPlugins: (server, files) => server.addPlugins(Array.isArray(files) ? files.slice(0, 50) : []),
+  removePlugin: (server, file) => server.removePlugin(String(file)),
+  togglePlugin: (server, file, on) => server.togglePlugin(String(file), on),
+  searchPlugins: (server, text) => server.searchPlugins(String(text)),
+  installPlugin: (server, id) => server.installPlugin(String(id)),
+  setResourcePack: (server, url, required) => server.setResourcePack(String(url), required),
+  requireResourcePack: (server, required) => server.requireResourcePack(required),
+  removeResourcePack: (server) => server.removeResourcePack(),
 };
 
 const actions = {
@@ -101,6 +112,10 @@ const actions = {
   async chooseServer() {
     const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'Folder of your old server', properties: ['openDirectory'] });
     return canceled ? null : { ...await launcher.inspect(filePaths[0]), from: filePaths[0] };
+  },
+  async choosePlugins() {
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'Plugin files', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Plugin', extensions: ['jar'] }] });
+    return canceled ? [] : filePaths;
   },
   async chooseFolder() {
     const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'Folder for your server', properties: ['openDirectory', 'createDirectory'] });

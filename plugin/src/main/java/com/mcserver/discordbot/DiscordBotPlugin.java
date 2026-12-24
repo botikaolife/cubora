@@ -134,6 +134,7 @@ import com.mcserver.discordbot.util.SettingsStore;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.requests.GatewayIntent;
+import net.dv8tion.jda.api.utils.ChunkingFilter;
 import net.dv8tion.jda.api.utils.MemberCachePolicy;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -326,6 +327,9 @@ public class DiscordBotPlugin extends JavaPlugin {
                             GatewayIntent.GUILD_MODERATION)
                     .enableCache(net.dv8tion.jda.api.utils.cache.CacheFlag.VOICE_STATE)
                     .setMemberCachePolicy(MemberCachePolicy.ALL)
+                    // Discord only sends the bot itself when it connects. Without this, everyone who has not written
+                    // since the last start is unknown, and giveaways, tickets and applications skip them.
+                    .setChunkingFilter(ChunkingFilter.ALL)
                     .addEventListeners(
                             new MessageListener(commands, config.prefix(), config.prefixCommands(),
                                     g -> guildModules.isOn(g, "leveling"),
