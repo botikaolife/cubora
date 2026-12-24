@@ -111,7 +111,7 @@ function folderShare() {
         await call('share', folder, app.values.me || '');
         notice('ok', 'Shared. Your friend chooses the same folder under Something from a friend.');
       }),
-    }, 'Choose another folder')));
+    }, app.values.synced?.length ? 'Choose another folder' : 'Choose the shared folder')));
 }
 
 function turnsPanel() {

@@ -92,6 +92,8 @@ Turn the old server off, choose **Bring in a server you have** and point to its 
 
 ## Share
 
+If Google Drive, OneDrive or Dropbox is installed, **Put it in my …** makes the folder there for you. Then share that folder with your friend in that app.
+
 This page gives the open server to others, in three ways.
 
 **Let a friend run it too.** You and your friends run the same server and world, whoever is at the computer.
@@ -117,15 +119,19 @@ This page gives the open server to others, in three ways.
 
 With one server, the launcher opens it at once. With several it asks which one. **All servers**, at the top of the menu, brings you back to the list. Servers can be on at the same time if each has its own port under Server settings. **Take off** on that page removes a server from the list and leaves its folder alone.
 
-## Looks and developer mode
+## Looks and the Developer page
 
-The **Launcher** page (also under **Themes** before a server is open) has six themes: dark, fully black, ocean, nether, end and light. **Developer mode** on the same page adds a **Developer** page with technical details of the server, its warnings and errors, its folders and links to the developer documents.
+The **Launcher** page (also under **Themes** before a server is open) has six themes: dark, fully black, ocean, nether, end and light. The **Developer** page, under Server in the menu, has technical details of the server, its warnings and errors, its folders and links to the developer documents.
 
 The memory slider suggests an amount for your number of players, from [measurements with test players](PERFORMANCE.md).
 
 The home page shows whether the server is on, its Minecraft version, how many play, how fast it runs (20 ticks a second is full speed), its memory out of what it may use, the share of the processor, and the addresses. You can make someone who is playing an operator there. Time, weather and the game rules of a server with one plain world are on the **Worlds** page.
 
 Every server on one computer has the same address; the port, the number after the colon, tells them apart. If you start a server while its port is taken, the launcher offers to stop the other server or to move this one to a free port.
+
+## Updates
+
+On Windows and Linux, **Update the launcher** (on the Launcher page, under Server settings, or from the list on the home page) downloads only the parts that changed, then closes the launcher and opens the new one. Stop your servers first. On Linux the `.deb` asks for your password and downloads the whole file. A Mac can't do this yet: download the new file. The Windows installer is not signed, so Smart App Control can block an update the same way as a first install.
 
 ## Desktop widget
 

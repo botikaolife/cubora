@@ -142,6 +142,7 @@ table.load tbody tr { border-top: 1px solid var(--edge); }
 table.load .share { display: flex; align-items: center; gap: 8px; width: 160px; }
 table.load .share .bar { flex: 1; margin: 0; }
 .stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.home .columns { align-items: start; }
 .todo { border-left: 4px solid var(--amber); }
 .todo .line { gap: 14px; }
 /* An odd one out takes the whole row. */
