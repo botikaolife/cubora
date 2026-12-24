@@ -2,7 +2,7 @@
 
 const { contextBridge, ipcRenderer } = require('electron');
 
-const EVENTS = ['state', 'lines', 'progress', 'notice'];
+const EVENTS = ['state', 'lines', 'reset', 'progress', 'notice'];
 
 contextBridge.exposeInMainWorld('minecord', {
   /** Runs one of the actions main.js offers. Rejects with a message that can be shown. */

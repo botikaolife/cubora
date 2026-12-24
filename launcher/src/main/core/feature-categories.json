@@ -1,0 +1,88 @@
+[
+  {"id":"basics","name":"Basics","text":"Homes, warps and teleporting, so nobody has to walk forever.", "features": [
+    {"id":"homes","name":"Homes","text":"Save a place as your home and go back to it: /home.","pick":true},
+    {"id":"spawn","name":"Spawn","text":"One meeting point for everyone: /spawn.","pick":true},
+    {"id":"warps","name":"Warps","text":"Places you choose that everyone can go to: /warp.","pick":true},
+    {"id":"tpa","name":"Teleport to friends","text":"Ask a friend to let you come to them: /tpa.","pick":true},
+    {"id":"rtp","name":"Random teleport","text":"Start somewhere new, far from the others: /rtp."},
+    {"id":"kits","name":"Starter kits","text":"A set of items for new players, or to claim now and then: /kit."},
+    {"id":"backpacks","name":"Backpacks","text":"Extra storage that everyone carries along: /backpack."}
+  ]},
+  {"id":"social","name":"Chat and friends","text":"Private messages, friends, groups and clans.", "features": [
+    {"id":"social","name":"Private messages","text":"Message, reply, ignore and nicknames: /msg.","pick":true},
+    {"id":"friends","name":"Friends","text":"A friend list that tells you who is on: /friend.","pick":true},
+    {"id":"parties","name":"Parties","text":"Play together in a small group with its own chat: /party.","pick":true},
+    {"id":"mail","name":"Mail","text":"Leave a message for someone who is not on: /mail."},
+    {"id":"clans","name":"Clans","text":"Lasting groups with a home, a bank and levels: /clan."},
+    {"id":"chat","name":"Nicer chat","text":"Ranks and colours in front of names."},
+    {"id":"visuals","name":"Player list and server list","text":"Your own text in the player list and the server list."},
+    {"id":"announcements","name":"Announcements","text":"Messages of yours that appear in chat from time to time."},
+    {"id":"roleplay","name":"Roleplay","text":"Characters, chat that only people nearby hear, and dice: /character."}
+  ]},
+  {"id":"money","name":"Money and trading","text":"Earn money, trade with each other and open shops.", "features": [
+    {"id":"economy","name":"Money","text":"Everyone has a balance and can pay others: /balance.","pick":true},
+    {"id":"trade","name":"Trading","text":"Swap items safely with another player: /trade.","pick":true},
+    {"id":"shop","name":"Server shop","text":"Buy and sell items at fixed prices: /shop.","pick":true,"needs":["economy"]},
+    {"id":"jobs","name":"Jobs","text":"Earn money by mining, farming or fishing: /jobs.","pick":true,"needs":["economy"]},
+    {"id":"chestshops","name":"Chest shops","text":"Players sell from their own chests with a sign.","needs":["economy"]},
+    {"id":"auction","name":"Auction house","text":"Sell to the highest bidder: /ah.","needs":["economy"]},
+    {"id":"bank","name":"Bank","text":"Savings with a little interest: /bank.","needs":["economy"]},
+    {"id":"banknotes","name":"Banknotes","text":"Turn money into paper you can hand over.","needs":["economy"]},
+    {"id":"bounties","name":"Bounties","text":"Put a price on someone’s head.","needs":["economy"]}
+  ]},
+  {"id":"goals","name":"Goals and rewards","text":"Something to do every day, and to show off with.", "features": [
+    {"id":"stats","name":"Statistics","text":"Play time, kills and more: /stats.","pick":true},
+    {"id":"rewards","name":"Daily reward","text":"Money for coming back every day: /daily.","pick":true,"needs":["economy"]},
+    {"id":"quests","name":"Daily quests","text":"A few new tasks every day: /quests.","pick":true,"needs":["economy"]},
+    {"id":"achievements","name":"Achievements","text":"Goals to reach once: /achievements.","pick":true,"needs":["economy"]},
+    {"id":"seasons","name":"Seasons","text":"A reward track that starts again each season: /season.","needs":["economy"]},
+    {"id":"crates","name":"Crates","text":"Open them with keys. The odds are always shown: /crate.","needs":["economy"]}
+  ]},
+  {"id":"protect","name":"Protection","text":"Keep builds and items safe.", "features": [
+    {"id":"claims","name":"Land claims","text":"Claim land so others can not build there: /claim.","pick":true,"clashes":["factions"]},
+    {"id":"blocklog","name":"Block history","text":"See who broke what, and undo it.","pick":true},
+    {"id":"protection","name":"Spawn protection","text":"Only operators build around the spawn."},
+    {"id":"worldrules","name":"World rules","text":"Fighting, hunger, explosions and lost items, set for each world."},
+    {"id":"chatfilter","name":"Chat filter","text":"Stops bad words, spam and links."},
+    {"id":"joinguard","name":"Join protection","text":"Notices when many strangers join at once."}
+  ]},
+  {"id":"modes","name":"Game modes","text":"A different way to play.", "features": [
+    {"id":"hearts","name":"Lifesteal","text":"Every kill takes a heart. Lose the last one and you are out.","clashes":["hardcore"]},
+    {"id":"hardcore","name":"Hardcore lives","text":"Three lives, then you can only watch.","clashes":["hearts"]},
+    {"id":"factions","name":"Factions","text":"Groups fight over land and power: /faction.","clashes":["claims"]},
+    {"id":"arenas","name":"Minigames","text":"Duels, spleef, TNT run and more in arenas: /arena."},
+    {"id":"gameevents","name":"Events","text":"Tournaments, treasure hunts and bosses: /gameevent."},
+    {"id":"plots","name":"Creative plots","text":"A world where everyone builds on their own plot: /plot.","later":true},
+    {"id":"islands","name":"Skyblock","text":"A world where every team grows its own island: /island.","later":true},
+    {"id":"mines","name":"Prison mines","text":"Mines that refill, and ranks to climb: /mine.","later":true},
+    {"id":"hub","name":"Lobby","text":"A village where players choose where to go: /hub.","later":true}
+  ]},
+  {"id":"staff","name":"Running the server","text":"Tools for you and your helpers. Useful once strangers play too.", "features": [
+    {"id":"adminutils","name":"Operator tools","text":"Fly, heal, look into inventories and more.","pick":true},
+    {"id":"moderation","name":"Moderation","text":"Mute, warn and freeze players.","pick":true},
+    {"id":"staff","name":"Helper tools","text":"Become invisible, a chat for helpers, maintenance mode.","pick":true},
+    {"id":"reports","name":"Reports","text":"Players tell you about trouble: /report.","pick":true},
+    {"id":"appeals","name":"Appeals","text":"Punished players can ask for another chance.","needs":["moderation"]},
+    {"id":"activity","name":"Activity log","text":"Who joined, left and died, and when."},
+    {"id":"groups","name":"Ranks","text":"Groups such as VIP or Helper with their own rights: /group."},
+    {"id":"health","name":"Server health","text":"Warns you when the server lags."},
+    {"id":"backups","name":"Backups inside the server","text":"Also makes copies while the server is on. The launcher has its own backups."},
+    {"id":"security","name":"Security check","text":"Who has special rights, and what they did."},
+    {"id":"privacy","name":"Personal data","text":"Players can see and delete what is stored about them."}
+  ]},
+  {"id":"extra","name":"For advanced users","text":"Your own commands and menus, and other plugins.","advanced":true, "features": [
+    {"id":"customcommands","name":"Own commands","text":"Make your own commands without programming."},
+    {"id":"menus","name":"Own menus","text":"Make your own click menus."},
+    {"id":"automation","name":"Automation","text":"When this happens, do that."},
+    {"id":"bundles","name":"Reward bundles","text":"Sets of rewards for commands, menus and automations."},
+    {"id":"language","name":"Languages","text":"Cubora speaks the language of each player’s game."},
+    {"id":"bedrock","name":"Bedrock players","text":"For players who join with Geyser from a phone or console."},
+    {"id":"vault","name":"Vault","text":"Other plugins can use Cubora’s money.","needs":["economy"]},
+    {"id":"placeholders","name":"PlaceholderAPI","text":"Shares texts with other plugins."},
+    {"id":"luckperms","name":"LuckPerms","text":"Uses the groups of LuckPerms."},
+    {"id":"worldedit","name":"WorldEdit","text":"Uses its selections for mines and arenas."},
+    {"id":"regions","name":"WorldGuard","text":"Respects its regions."},
+    {"id":"datamove","name":"Moving data","text":"Brings homes, warps and money over from other plugins."},
+    {"id":"api","name":"For programmers","text":"Other plugins can talk to Cubora."}
+  ]}
+]

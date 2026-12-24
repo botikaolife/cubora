@@ -137,4 +137,4 @@ async function restore(serverDir, backupDir, id) {
   }
 }
 
-module.exports = { archiveOf, create, list, remove, restore, stamp };
+module.exports = { SKIP, archiveOf, create, list, remove, restore, stamp };

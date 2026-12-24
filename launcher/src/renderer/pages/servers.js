@@ -1,0 +1,30 @@
+'use strict';
+
+/* Before a server is open: the list to choose from, and the ways to get another one. */
+
+function serversPage() {
+  return h('section.servers', head('Your servers', h('button.primary', { id: 'add', onclick: () => go('add') }, 'Add a server')),
+    app.state.servers.map((one) => h('button.choice.server', { id: `server-${one.id}`, onclick: (event) => openServer(one.id, event) },
+      h('span', h('strong', one.name), h('span', `Minecraft ${one.minecraft}`), h('span.small', one.root)),
+      h('span', { className: `state ${one.state}` }, h('i.dot'), STATES[one.state],
+        one.state === 'running' && ` · ${one.players === 1 ? '1 player' : `${one.players} players`}`))),
+    h('p.small', 'Servers that are on keep running while you look at another one.'));
+}
+
+function addPage() {
+  const first = !app.state.servers.length;
+  return h('section.welcome',
+    first && h('img.logo', { src: 'logo.svg', alt: '' }),
+    h('h1', first ? 'Run your own Minecraft server with friends' : 'Add a server'),
+    h('div.choices',
+      h('button.choice', { id: 'choose-own', onclick: () => startSetup() },
+        h('strong', 'Make a new server'),
+        h('span', 'It runs on this computer. The launcher downloads and sets up everything. Free.')),
+      h('button.choice', { id: 'choose-import', onclick: (event) => bringIn(event) },
+        h('strong', 'Bring in a server you have'),
+        h('span', 'Choose its folder. The launcher makes a copy with your worlds and plugins, and leaves the old one alone.'))),
+    h('p', h('button.link', { id: 'choose-host', onclick: () => go('hosting') }, 'I want to use a hosting provider'), h('span.help', ' You then only need the plugin.')),
+    !first && h('div.row', h('button', { id: 'back', onclick: () => go(startPage()) }, 'Back')),
+    h('p.small', 'Cubora is open source. ', link('project', 'Look at the project')),
+    h('p.small', 'Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.'));
+}

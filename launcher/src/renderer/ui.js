@@ -84,7 +84,7 @@ function select({ id, value, options, onchange }) {
 }
 
 function link(name, text) {
-  return h('button.link', { type: 'button', onclick: (event) => act(event, () => call('open', name)) }, text);
+  return h('button.link', { type: 'button', onclick: (event) => act(event, () => call('openLink', name)) }, text);
 }
 
 function copyable(text) {
@@ -117,3 +117,48 @@ function duration(ms) {
 }
 
 const when = (time) => new Date(time).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+
+/* ---- shared by several pages ---- */
+
+const STATES = { stopped: 'Off', starting: 'Starting', running: 'On', stopping: 'Stopping' };
+
+function head(title, ...actions) {
+  return h('header.head', h('h1', title), h('div.row', actions));
+}
+
+function powerButtons() {
+  const { state, stuck } = app.state.server;
+  if (state === 'stopped') return [h('button.primary.big', { id: 'start', disabled: Boolean(app.state.busy), onclick: (event) => act(event, () => call('start')) }, 'Start')];
+  if (state === 'running') {
+    return [
+      h('button.big', { id: 'restart', onclick: (event) => act(event, () => call('restart')) }, 'Restart'),
+      h('button.big', { id: 'stop', onclick: (event) => act(event, () => call('stop')) }, 'Stop'),
+    ];
+  }
+  if (stuck) {
+    return [h('button.danger.big', {
+      onclick: async (event) => {
+        if (await confirmFirst({ title: 'End the server by force?', text: 'It has not stopped by itself. Whatever was built in the last minutes may be lost.', yes: 'End it', danger: true })) act(event, () => call('kill'));
+      },
+    }, 'Force stop')];
+  }
+  return state === 'starting' ? [h('button.big', { onclick: (event) => act(event, () => call('stop')) }, 'Cancel')] : [];
+}
+
+function botSteps(value, oninput) {
+  return h('ol.steps',
+    h('li', 'Open the ', link('discordApps', 'Discord Developer Portal'), ', press ', h('b', 'New Application'), ' and give it a name.'),
+    h('li', 'On its ', h('b', 'Bot'), ' page switch on ', h('b', 'Server Members Intent'), ' and ', h('b', 'Message Content Intent'), ', then save.'),
+    h('li', 'On the same page press ', h('b', 'Reset Token'), ', copy the token and paste it here:',
+      h('input', { id: 'token', type: 'password', autocomplete: 'off', placeholder: 'Bot token', value, oninput: (e) => oninput(e.target.value) }),
+      h('span.help', 'The token is the password of your bot. It is stored on this computer and only sent to Discord. Never show it to anyone: the bot is invited as Administrator, so whoever has the token can do anything on your Discord server.')));
+}
+
+function memoryField(value, change) {
+  const { memory } = app.state;
+  const output = h('output', gigabytes(value));
+  return field('Memory for the server', h('div.row',
+    h('input', { id: 'memory', type: 'range', min: memory.min, max: memory.max, step: 512, value,
+      oninput: (e) => { change(Number(e.target.value)); output.textContent = gigabytes(Number(e.target.value)); } }), output),
+  `This computer has ${gigabytes(Math.round(memory.total / 512) * 512)}. Minecraft itself, if you play on this computer too, needs about 4 GB.`);
+}
