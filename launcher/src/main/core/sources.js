@@ -16,5 +16,6 @@ module.exports = {
   drive: 'https://www.googleapis.com/drive/v3',
   driveUpload: 'https://www.googleapis.com/upload/drive/v3',
   modrinth: 'https://api.modrinth.com/v2',
+  geyser: 'https://download.geysermc.org/v2/projects',
   releases: 'https://api.github.com/repos/botikaolife/cubora/releases/latest',
 };

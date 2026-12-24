@@ -27,6 +27,7 @@ const DEFAULTS = {
   pendingProfile: null,
   online: false, // friends can reach it over the internet, through playit
   tunnel: null, // { id, address } at playit; the address stays the same
+  bedrockTunnel: null, // the same for phones and consoles
   features: null, // what Cubora last said about its modules
   worlds: null, // what Cubora last said about its worlds
   pendingInWorlds: [], // { id, set } switches and rules of single worlds, for once those are made
