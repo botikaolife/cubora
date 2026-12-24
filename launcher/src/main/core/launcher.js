@@ -16,6 +16,7 @@ const places = require('./places');
 const setups = require('./setups');
 const turns = require('./turns');
 const worlds = require('./worlds');
+const { Friends } = require('./friends');
 const { GameServer, memoryLimits } = require('./game-server');
 const { Google } = require('./google');
 const { UserError } = require('./net');
@@ -44,6 +45,11 @@ class Launcher extends EventEmitter {
     this.servers = new Map();
     this.opened = null;
     this.installing = null;
+    this.friends = new Friends({
+      store: this.store, servers: () => this.installed(), folder: path.join(options.dataDir, 'playit'), openPage: options.openPage,
+    });
+    this.friends.on('state', () => this.changed());
+    this.friends.on('notice', (notice) => this.emit('notice', notice));
     this.setupBot = null; // a checked token, until the server it is for exists
     for (const record of this.store.records()) this.adopt(record);
     const ready = this.installed();
@@ -55,6 +61,7 @@ class Launcher extends EventEmitter {
     const server = new GameServer(record, { ...this.options, google: this.google, portUser: (port) => this.portUser(port, server) });
     this.servers.set(server.id, server);
     server.on('state', () => this.changed());
+    server.server.on('state', () => this.friends.sync());
     server.on('line', (line) => server === this.opened && this.emit('line', line));
     server.on('progress', (progress) => server === (this.installing || this.opened) && this.emit('progress', progress));
     server.on('notice', ({ kind, text }) => {
@@ -92,6 +99,7 @@ class Launcher extends EventEmitter {
       google: { offered: this.google.offered, account: this.google.account },
       open: this.opened?.id || null,
       ...this.opened?.snapshot(),
+      friends: this.opened && this.friends.snapshot(this.opened),
     };
   }
 
@@ -135,6 +143,7 @@ class Launcher extends EventEmitter {
     if (!server) throw new UserError('Unknown server.');
     if (server.server.state !== 'stopped' || server.busy) throw new UserError('Stop the server first.');
     if (server.store.data.shared?.nonce) throw new UserError('Give the server back first, so that your friends can go on. See Share and move.');
+    this.friends.drop(server);
     this.servers.delete(id);
     this.store.remove(id);
     if (this.opened === server) this.open(null);
@@ -334,6 +343,7 @@ class Launcher extends EventEmitter {
     this.receiving?.abort();
     this.google.cancel();
     await Promise.all(this.running().map((server) => server.stop()));
+    await this.friends.close();
     // A shared world goes to the others before the launcher is gone.
     await Promise.all([...this.servers.values()].map((server) => server.handing));
   }

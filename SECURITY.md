@@ -18,6 +18,7 @@ Report vulnerabilities privately through the repository's GitHub security adviso
 - Discord, when a bot token is set: what the modules you switch on post there.
 - `mc-heads.net`, for the pictures of player heads on Discord. Discord loads them, and the address has the player's id in it. Player ids are public in Minecraft.
 - The launcher asks Mojang (`sessionserver.mojang.com`, `textures.minecraft.net`) for the skins of the players on your server, to show their faces.
+- When you press **Get an address** in the launcher, it runs the [program of playit.gg](https://github.com/playit-cloud/playit-agent) in a fixed version with a fixed checksum. Your friends' connections then go through playit.gg, which sees their addresses and yours. The server sees all of them as coming from your own computer, so banning by IP address does not work for them; ban by name.
 - Nothing else. Cubora has no statistics, no update check and no server of its own.
 
 ## Other plugins

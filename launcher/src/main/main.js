@@ -33,7 +33,8 @@ const LINKS = {
   contributing: 'https://github.com/botikaolife/minecord/blob/main/CONTRIBUTING.md',
   discordApps: 'https://discord.com/developers/applications',
   playit: 'https://playit.gg',
-  playitPlugin: 'https://hangar.papermc.io/playit/playit',
+  playitTunnels: 'https://playit.gg/account/tunnels',
+  playitComputers: 'https://playit.gg/account/agents',
   modrinth: 'https://modrinth.com/plugins',
   ...Object.fromEntries(hosts.map((host) => [`host-${host.id}`, host.url])),
 };
@@ -125,6 +126,8 @@ const forServer = {
   checkUpdates: (server) => server.checkUpdates(),
   updatePaper: (server, version) => server.updatePaper(String(version)),
   updatePlugin: (server) => server.updatePlugin(),
+  getAddress: (server) => launcher.friends.turnOn(server),
+  dropAddress: (server) => launcher.friends.turnOff(server),
   stats: (server) => server.stats(),
   developerInfo: (server) => server.developerInfo(),
   plugins: (server) => server.plugins(),
@@ -160,6 +163,8 @@ const actions = {
   suggestRoot: (name, from) => launcher.suggestRoot(String(name), from || null),
   prepareBot: (token) => launcher.prepareBot(token),
   dropSetupBot: () => launcher.dropSetupBot(),
+  cancelPlayit: () => launcher.friends.cancelClaim(),
+  leavePlayit: () => launcher.friends.leave(),
   install: (options) => launcher.install(options),
   cancel: () => launcher.cancelInstall(),
   widget: () => desktopWidget.info(),
@@ -252,7 +257,9 @@ const actions = {
     const bot = launcher.opened?.store.data.bot?.id;
     const url = name === 'invite' ? launcher.current.invite()
       : name === 'botPage' && /^\d+$/.test(bot || '') ? `https://discord.com/developers/applications/${bot}/bot`
-        : Object.hasOwn(LINKS, name) ? LINKS[name] : null;
+        : name === 'playitClaim' ? launcher.friends.claim?.url
+          : name === 'playitSave' ? launcher.friends.loginLink()
+            : Object.hasOwn(LINKS, name) ? LINKS[name] : null;
     if (!url) throw new UserError('Unknown page.');
     return shell.openExternal(url);
   },

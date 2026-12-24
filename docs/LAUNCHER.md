@@ -33,7 +33,17 @@ Extra worlds are made at the first start, which then takes some minutes.
 
 After the setup, the **Players** page decides who may join and who is an operator. **Features** and **Server settings** count for the whole server. The **Worlds** page has what belongs to one world: time, weather, rules and which features work there. You also add worlds there.
 
-On the same computer you join with the address `localhost`. The page **How friends join** explains the rest.
+On the same computer you join with the address `localhost`.
+
+## Let friends join
+
+Press **Get an address** on the Home page. Your browser opens [playit.gg](https://playit.gg), a free service that carries the connection: sign in there and approve this computer. Then the address is on the Home page. Press it to copy it, and send it to your friends. They choose Multiplayer, Add Server in Minecraft and paste it.
+
+- You sign in only once. The address stays the same, and another server gets its own with one click.
+- It works while the server is on. You need no router settings, and your friends do not see your home address.
+- Only people you allow on the Players page can join, unless you switched that off.
+- **How friends join** has the switch to close the server to the internet again, and the ways without playit.gg: on the same Wi-Fi, or through your router.
+- playit.gg belongs to someone else and has its own terms. As a guest there you can lose the address, so make it an account.
 
 ## Bring in a server you have
 
@@ -92,9 +102,10 @@ The wallpapers have not been tried inside either program yet. If yours stays on 
 - **Features > Your Discord** has the channels, roles, welcome, log, AutoMod and more of each Discord server of the bot. The server has to be on, and the bot connected.
 - Changes on the Features page work at once while the server runs. While it is off they wait for the next start.
 - The bot token is stored encrypted by Windows, macOS or the key ring of your Linux desktop. Without a key ring it is in a file only your user can read. It never goes into the server folder or a backup.
+- The key for your playit.gg account is in the launcher's own folder, in a file only your user can read. The playit program runs only while a server with an address is on, or while an address is being made.
 - On the **Sounds** page you record sounds of the game yourself, see [SOUNDS.md](SOUNDS.md).
 - A backup holds worlds, plugins and settings. Restoring keeps what was there in a folder beside the server. Backups are on the same disk, so copy important ones elsewhere.
-- The launcher sends no statistics. It contacts papermc.io (Paper), adoptium.net (Java), discord.com (your bot) github.com (updates), Google (only after you sign in there) and Mojang (the faces on the Players page, asked by account id), when it needs something there. Paper itself also contacts Mojang.
+- The launcher sends no statistics. It contacts papermc.io (Paper), adoptium.net (Java), discord.com (your bot), playit.gg (only after you asked for an address), github.com (updates and playit's program), Google (only after you sign in there) and Mojang (the faces on the Players page, asked by account id), when it needs something there. Paper itself also contacts Mojang.
 
 ## When something does not work
 
@@ -104,7 +115,8 @@ The wallpapers have not been tried inside either program yet. If yours stays on 
 | "Something else already uses port 25565" | Another Minecraft server is running. Close it, or change the port under Server settings |
 | "... is already on, and both use port 25565" | Stop the other server, or give one of them another port under Server settings |
 | Friends at home can't join | Allow Java in the firewall, and check that everyone has the same Minecraft version |
-| Friends elsewhere can't join | They need another address than those at home: see How friends join |
+| Friends elsewhere can't join | They need the address from the Home page, and it has to say **Friends can join now** |
+| "The playit program closed by itself" | A virus scanner may block it. Allow `playitd`, then press **Try again** |
 | "You are not whitelisted" | Add the name on the Players page |
 | The bot stays offline | Discord bot page, **Check the bot** |
 | The microphone does not work | Windows: Settings > Privacy & security > Microphone, allow desktop apps. Or record with something else and press **Use a file** |

@@ -72,6 +72,8 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: npm version "$VERSION" --no-git-tag-version --allow-same-version
       - run: npm test
+      - name: Try the playit program and its website
+        run: node tools/try-playit.js
       - run: npm run dist
         env:
           GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
