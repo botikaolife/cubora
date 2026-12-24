@@ -1038,7 +1038,7 @@ permissions:
     description: "Build, break and use blocks inside the spawn protection zone"
     default: op
 
-  # --- BETA-02 / BETA-03
+  # --- Staff tools, chat and moderation
   cubora.adminutils.fly:
     description: "Use /fly"
     default: op

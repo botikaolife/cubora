@@ -124,7 +124,7 @@ The plugin's code is in [`plugin/`](plugin/), the launcher's in [`launcher/`](la
 
 ## More
 
-[Help](SUPPORT.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [All documents](docs/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/ROADMAP.md) · [Security](SECURITY.md) · [AGPL licence and credit](NOTICE.md)
+[Help](SUPPORT.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [All documents](docs/README.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [AGPL licence and credit](NOTICE.md)
 
 If you like Cubora, a star helps others find it.
 

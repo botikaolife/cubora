@@ -2,7 +2,6 @@
 
 | Document | What it covers |
 |---|---|
-| [ROADMAP.md](ROADMAP.md) | What is planned |
 | [FEATURE_CATALOG.md](FEATURE_CATALOG.md) | Every feature and what it does |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Runtime, module lifecycle and shared services |
 | [CODE_MAP.md](CODE_MAP.md) | Where things live in the source |
