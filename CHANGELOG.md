@@ -8,10 +8,12 @@
 - **If friends take turns** running the server, everyone needs the new launcher.
 
 ### Changed
--- **The setup in the launcher is clearer:** the first step shows the choice between one survival world and a lobby with game modes, only Minecraft versions that Paper has finished are offered, and a wrong number of players or a folder that is already used is told right there.
+- **New licence: AGPL, version 3 or later** (it was MIT). Who shares Cubora or a changed version of it, or lets others use a changed version over a network, gives the source code and keeps the credit. Selling is allowed, and addons of your own may have any licence. 1.0.0-beta.1 and beta.2 stay under MIT. See [NOTICE.md](https://github.com/botikaolife/minecord/blob/main/NOTICE.md).
+- `/cubora about` (for everyone) and the launcher's Licence box show the credit and where the source code is.
+- **The setup in the launcher is clearer:** the first step shows the choice between one survival world and a lobby with game modes, only Minecraft versions that Paper has finished are offered, and a wrong number of players or a folder that is already used is told right there.
 - **Feature groups have been sorted again,** and switching a group on switches on everything in it.
 - **Lifesteal and Hardcore can be on one server,** each in a world of its own. The "Fun" world is called "Challenges" in the launcher.
- **Everything is called Cubora now:** the downloads, the installed app and its folder, `cubora.jar`, `plugins/Cubora`, the `/cubora` command, `cubora.…` permissions, `%cubora_…%` placeholders and the plugin API.
+- **Everything is called Cubora now:** the downloads, the installed app and its folder, `cubora.jar`, `plugins/Cubora`, the `/cubora` command, `cubora.…` permissions, `%cubora_…%` placeholders and the plugin API.
 - Launcher: on Windows the desktop widget stays on your desktop **above live wallpapers** such as Wallpaper Engine and Lively, also after Win+D. The widget wallpapers of beta 2, which replaced your own wallpaper, are gone; the launcher removes them.
 
 ### Added

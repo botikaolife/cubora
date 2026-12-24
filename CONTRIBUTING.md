@@ -35,6 +35,10 @@ This runs the unit tests and produces `plugin/target/cubora.jar`. Before opening
   - how you tested it.
 - Add a line to `CHANGELOG.md` under "Unreleased".
 
+## Licence
+
+Cubora is under the [AGPL, version 3 or later](LICENSE), with the terms in [NOTICE.md](NOTICE.md). By opening a pull request you offer your change under the same licence and terms. Only add code or files that may be used that way. An addon of your own, outside this repository, may have any licence.
+
 ## Scope
 
 `backend/` and `supabase/` are a parked experiment. Don't make the plugin depend on a hosted service. Optional integrations must not be required for core features.
