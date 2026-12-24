@@ -114,3 +114,86 @@ jobs:
             launcher/dist/Cubora-Launcher-*.AppImage
             launcher/dist/Cubora-Launcher-*.deb
           if-no-files-found: error
+
+  # The package for the Microsoft Store. Microsoft signs it after the upload, so the one kept here is unsigned.
+  # Until the STORE_ variables are set (docs/RELEASING.md) it carries a test identity and is only good for trying it out.
+  store:
+    needs: plugin
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: launcher
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: launcher/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: cubora-plugin
+          path: plugin/target
+      - run: npm ci
+      - name: Set the version
+        if: inputs.version != ''
+        env:
+          VERSION: ${{ inputs.version }}
+        run: npm version "$VERSION" --no-git-tag-version --allow-same-version
+      - name: Build the package
+        env:
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ vars.GOOGLE_CLIENT_SECRET }}
+          IDENTITY: ${{ vars.STORE_IDENTITY_NAME }}
+          PUBLISHER: ${{ vars.STORE_PUBLISHER }}
+          PUBLISHER_NAME: ${{ vars.STORE_PUBLISHER_NAME }}
+        run: |
+          node tools/copy-plugin.js
+          identity=()
+          if [ -n "$IDENTITY" ]; then
+            identity=("-c.appx.identityName=$IDENTITY" "-c.appx.publisher=$PUBLISHER" "-c.appx.publisherDisplayName=$PUBLISHER_NAME")
+          fi
+          npx electron-builder --win appx --publish never "${identity[@]}"
+      # Installs a copy signed with a certificate made here, and runs a real server from inside the package.
+      - name: Try the package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $copy = Join-Path $env:RUNNER_TEMP 'Cubora-Try.appx'
+          Copy-Item dist/Cubora-Store.appx $copy
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [IO.Compression.ZipFile]::OpenRead($copy)
+          $reader = [IO.StreamReader]::new($zip.GetEntry('AppxManifest.xml').Open())
+          $identity = ([xml]$reader.ReadToEnd()).Package.Identity
+          $reader.Dispose(); $zip.Dispose()
+          Write-Host "$($identity.Name) $($identity.Version), $($identity.Publisher)"
+          $cert = New-SelfSignedCertificate -Type Custom -Subject $identity.Publisher -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
+          $file = Join-Path $env:RUNNER_TEMP 'try.cer'
+          Export-Certificate -Cert $cert -FilePath $file | Out-Null
+          Import-Certificate -FilePath $file -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          $signtool = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe' | Sort-Object FullName | Select-Object -Last 1
+          & $signtool.FullName sign /fd SHA256 /sha1 $cert.Thumbprint $copy
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Add-AppxPackage $copy
+          $package = Get-AppxPackage $identity.Name
+          node tools/try-app.js "$($package.InstallLocation)\app\Cubora Launcher.exe"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # Inside a package Windows keeps the app's data apart. If it is not there, this tried an ordinary program.
+          $data = Get-ChildItem "$env:LOCALAPPDATA/Packages/$($package.PackageFamilyName)/LocalCache" -Recurse -Filter launcher.json
+          if (-not $data) { throw 'The launcher did not run as a package' }
+          Write-Host "Data: $($data.FullName)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-store
+          path: launcher/screenshots/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-package
+          path: launcher/dist/Cubora-Store.appx
+          if-no-files-found: error

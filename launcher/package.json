@@ -59,6 +59,21 @@
       ],
       "artifactName": "Cubora-Launcher-Windows.${ext}"
     },
+    "appx": {
+      "applicationId": "Cubora",
+      "displayName": "Cubora",
+      "identityName": "CuboraTest",
+      "publisher": "CN=Cubora Test",
+      "publisherDisplayName": "Cubora contributors",
+      "backgroundColor": "transparent",
+      "capabilities": [
+        "microphone"
+      ],
+      "minVersion": "10.0.17763.0",
+      "maxVersionTested": "10.0.26100.0",
+      "artifactName": "Cubora-Store.${ext}"
+    },
+    "appxManifestCreated": "tools/store-version.js",
     "nsis": {
       "oneClick": true,
       "perMachine": false,

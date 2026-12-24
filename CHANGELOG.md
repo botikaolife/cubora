@@ -10,6 +10,10 @@
 ### Changed
 - **Everything is called Cubora now:** the downloads, the installed app and its folder, `cubora.jar`, `plugins/Cubora`, the `/cubora` command, `cubora.…` permissions, `%cubora_…%` placeholders and the plugin API.
 
+### Added
+- Prepared a version for the Microsoft Store, for computers where Windows' Smart App Control does not let the unsigned installer run. It is not in the Store yet.
+- [Privacy](docs/PRIVACY.md): what the app keeps, and who it talks to.
+
 ## [1.0.0-beta.2] - 2026-12-24
 
 The launcher is a lot bigger. Still a **beta**: keep backups.
