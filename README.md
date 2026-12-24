@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="launcher/build/icon.png" width="96" alt="">
+<img src="docs/images/banner.jpg" width="100%" alt="Cubora: bring back peak Minecraft. Free and open source, all of it.">
 
 # Cubora - Launch your Minecraft server within minutes
 
