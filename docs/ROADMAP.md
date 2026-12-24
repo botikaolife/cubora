@@ -239,7 +239,7 @@ Cubora is an open-source **all-in-one Minecraft server platform and Discord bot*
 
 ## Follow-up: launcher
 
-**Status:** IMPLEMENTED IN SOURCE (2026-12-23). A desktop app in `launcher/` that sets up and runs a server on the owner's computer, and hands out the plugin for hosting providers. Several servers, bringing in an existing one, and a setup from plain vanilla with categories and several worlds were added the same day. Run on Linux with real Paper servers (1.21.11 and 26.3), without players. Also added 2026-12-24: a Plugins page with Modrinth search, a fuller home page and settings, a resource pack from a link, and optional automatic Minecraft updates (tried on Linux only). Not built: signed installers, controlling a server at a provider.
+**Status:** IMPLEMENTED IN SOURCE (2026-12-23). A desktop app in `launcher/` that sets up and runs a server on the owner's computer, and hands out the plugin for hosting providers. Several servers, bringing in an existing one, and a setup from plain vanilla with categories and several worlds were added the same day. Run on Linux with real Paper servers (1.21.11 and 26.3), without players. Also added 2026-12-24: a Plugins page with Modrinth search, a fuller home page and settings, a resource pack from a link, and optional automatic Minecraft updates (tried on Linux only). Also added 2026-12-24: sharing a setup, running one server in turns with friends, and moving a server as one file (tried on Linux with real servers and a plain folder, not with a real cloud drive). Signing in with Google is written but waits for an app registration at Google. Not built: signed installers, controlling a server at a provider.
 
 ---
 

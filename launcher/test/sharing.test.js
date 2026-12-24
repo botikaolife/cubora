@@ -197,6 +197,7 @@ test('a world that is not there yet, or a place that is away, stops the start an
 const MODULES = [
   { id: 'economy', status: 'on', settings: [{ key: 'economy.start', value: '500', fallback: '100' }, { key: 'economy.max', value: '9', fallback: '9' }] },
   { id: 'homes', status: 'off', settings: [] }, { id: 'warps', status: 'on', settings: [] }, { id: 'worlds', status: 'on', settings: [] },
+  { id: 'leveling', status: 'off', settings: [] }, { id: 'tickets', status: 'not available right now', settings: [] },
 ];
 const WORLDS = { lobby: 'ready', kinds: [], list: [
   { id: 'survival', kind: 'survival', main: true, name: 'Survival', features: [], rules: [{ id: 'pvp', value: 'off' }] },
@@ -214,7 +215,7 @@ test('a setup travels as a code: features, worlds and settings, no people and no
   const setup = launcher.readSetup(` ${code.slice(0, 50)}\n${code.slice(50)} `);
   assert.deepEqual(setup, launcher.readSetup(JSON.stringify(server.setup())), 'the file says the same');
   for (const secret of ['saved', TOKEN, 'Alma', 'hunter2', '10.0.0.5', server.store.data.root]) assert.ok(!JSON.stringify(setup).includes(secret), secret);
-  assert.deepEqual([setup.features, setup.settings, setup.server, setup.main], [['economy', 'worlds', 'homes'], { 'economy.start': '500' }, { motd: 'Ours' }, { pvp: 'off' }]);
+  assert.deepEqual([setup.features, setup.settings, setup.server, setup.main], [['economy', 'homes'], { 'economy.start': '500', 'leveling.enabled': 'off' }, { motd: 'Ours' }, { pvp: 'off' }]);
 
   const plan = server.plan({ root: temporary(), version: '1.21.11', name: 'New', maxPlayers: 5, difficulty: 'easy', whitelist: true, memoryMb: 2048, eula: true, setup });
   assert.deepEqual(plan.pendingWorlds.map(({ kind, name }) => [kind, name]), [['skyblock', 'Ég'], ['creative', 'Creative']]);

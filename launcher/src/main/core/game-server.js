@@ -633,6 +633,7 @@ class GameServer extends EventEmitter {
         }
       }
     }
+    await this.readWorlds();
     this.store.set({ pendingInWorlds: [] });
     if (refused) this.notice('warn', `${refused} settings of single worlds could not be taken over. Look at the Worlds page.`);
   }

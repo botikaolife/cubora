@@ -20,6 +20,9 @@ const { Google } = require('./google');
 const { UserError } = require('./net');
 const { Store } = require('./store');
 
+/** What an unfinished copy of a shared server is recognised by. */
+const sharedFrom = (place) => `shared ${JSON.stringify(place)}`;
+
 /**
  * Everything the app does, without any window: the list of servers, which one is open, and setting up another.
  * What concerns one server is in GameServer. Emits "state" (the snapshot), "line" (console of the open server),
@@ -182,7 +185,7 @@ class Launcher extends EventEmitter {
     const state = turns.check(await places.open(place, this.google).read());
     if (!state) throw new UserError('There is no shared server in this folder. Choose the folder your friend shared, and wait until it has synced.');
     const { name, holder, world } = state;
-    return { name, minecraft: world.minecraft, size: world.size, by: world.by, at: world.at, holder: holder?.name || null, place };
+    return { name, minecraft: world.minecraft, size: world.size, by: world.by, at: world.at, holder: holder?.name || null, place, from: sharedFrom(place) };
   }
 
   /** The code a friend sent, for a server on Google Drive. The browser asks for the account and the files. */
@@ -249,7 +252,7 @@ class Launcher extends EventEmitter {
       state = turns.check(await places.open(options.shared.place, this.google).read());
       if (!state) throw new UserError('The shared server is not there any more.');
       if (!String(options.shared.me || '').trim()) throw new UserError('Enter your name, so that your friends see who runs the server.');
-      options = { ...options, name: state.name, version: state.world.minecraft, from: `shared ${JSON.stringify(options.shared.place)}` };
+      options = { ...options, name: state.name, version: state.world.minecraft, from: sharedFrom(options.shared.place) };
     }
     const before = this.unfinished(options.root);
     // An interrupted attempt goes on where it was, unless it was for something else.

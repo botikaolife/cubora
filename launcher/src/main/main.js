@@ -138,7 +138,7 @@ const actions = {
   },
   async chooseServerFile() {
     const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'Your server as a file', properties: ['openFile'], filters: [{ name: 'Server', extensions: ['zip', 'gz', 'tgz'] }] });
-    return canceled ? null : launcher.unpackServer(filePaths[0]);
+    return canceled ? null : { ...await launcher.unpackServer(filePaths[0]), file: path.basename(filePaths[0]) };
   },
   readSetup: (text) => launcher.readSetup(String(text)),
   async chooseSetup() {

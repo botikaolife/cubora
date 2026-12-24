@@ -23,13 +23,16 @@ const value = (raw) => String(raw).replace(/[\u0000-\u001f\u007f]/g, ' ').trim()
 
 /** @param data the launcher's record of the server, @param properties what server.properties says */
 function make(data, properties, plugins = []) {
-  const features = new Set((data.features || []).filter((module) => module.status !== 'off').map((module) => module.id));
+  const features = new Set((data.features || []).filter((module) => module.status !== 'off' && categories.knows(module.id)).map((module) => module.id));
   const settings = Object.fromEntries((data.features || []).flatMap((module) => module.settings)
     .filter((setting) => setting.value !== setting.fallback && setting.value !== '').map((setting) => [setting.key, setting.value]));
+  // The Discord side is on in a new server, so there it matters what is off.
+  for (const { id, status } of data.features || []) if (status === 'off' && !categories.knows(id) && id !== 'worlds') settings[`${id}.enabled`] = 'off';
   // What still waits for the next start counts already.
   for (const [key, wanted] of Object.entries(data.pendingSettings)) {
     const id = /^([a-z0-9_-]+)\.enabled$/.exec(key)?.[1];
     if (!id) settings[key] = wanted;
+    else if (!categories.knows(id)) settings[key] = wanted;
     else if (wanted === 'on') features.add(id);
     else features.delete(id);
   }
@@ -73,11 +76,8 @@ function check(raw) {
 
 /** What a checked setup leaves to do for the first start. */
 function toPending(setup) {
-  const on = categories.withNeeds(setup.features);
-  // Features the launcher has no words for still go through; Cubora itself decides.
-  const all = [...on, ...setup.features.filter((id) => !on.includes(id) && !categories.knows(id))];
   return {
-    pendingSettings: { ...Object.fromEntries(all.map((id) => [`${id}.enabled`, 'on'])), ...setup.settings },
+    pendingSettings: { ...Object.fromEntries(categories.withNeeds(setup.features).map((id) => [`${id}.enabled`, 'on'])), ...setup.settings },
     pendingWorlds: setup.worlds.map(({ kind, id, name }) => ({ kind, id, name })),
     pendingInWorlds: [{ id: 'survival', set: setup.main }, ...setup.worlds.map(({ id, set }) => ({ id, set }))].filter((one) => Object.keys(one.set).length),
     pendingGames: setup.games,
