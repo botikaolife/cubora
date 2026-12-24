@@ -10,9 +10,13 @@ const discord = require('./discord');
 const features = require('./features');
 const heads = require('./heads');
 const importing = require('./importing');
+const modrinth = require('./modrinth');
 const paper = require('./paper');
+const plugins = require('./plugins');
 const properties = require('./properties');
 const releases = require('./releases');
+const resourcePack = require('./resource-pack');
+const stats = require('./stats');
 const world = require('./world');
 const worlds = require('./worlds');
 const { ensureJava } = require('./java');
@@ -43,6 +47,16 @@ const SERVER_SETTINGS = {
   'view-distance': { type: 'number', min: 3, max: 32 },
   'simulation-distance': { type: 'number', min: 3, max: 32 },
   'server-port': { type: 'number', min: 1024, max: 65535 },
+  // "default" is what Minecraft uses while its file does not say, which is so until the first start.
+  'force-gamemode': { type: 'switch', default: 'false' },
+  hardcore: { type: 'switch', default: 'false' },
+  'allow-flight': { type: 'switch', default: 'false' },
+  'spawn-protection': { type: 'number', min: 0, max: 1000, default: '16' },
+  'generate-structures': { type: 'switch', default: 'true' },
+  'player-idle-timeout': { type: 'number', min: 0, max: 1440, default: '0' },
+  'hide-online-players': { type: 'switch', default: 'false' },
+  // A game rule since Minecraft 1.21.9, so it is only offered where the file still has it.
+  pvp: { type: 'switch' },
 };
 
 function memoryLimits() {
@@ -157,7 +171,9 @@ class GameServer extends EventEmitter {
       updates: this.updates,
       paper: { version: data.paper.version, build: data.paper.build },
       plugin: data.plugin,
-      settings: Object.fromEntries(Object.keys(SERVER_SETTINGS).filter((key) => key in values).map((key) => [key, values[key]])),
+      settings: Object.fromEntries(Object.entries(SERVER_SETTINGS).map(([key, rule]) => [key, values[key] ?? rule.default]).filter(([, value]) => value !== undefined)),
+      autoUpdate: data.autoUpdate,
+      resourcePack: values['resource-pack'] ? { url: values['resource-pack'], required: values['require-resource-pack'] === 'true' } : null,
       limits: SERVER_SETTINGS,
       restartAfterCrash: data.restartAfterCrash,
       dailyBackup: data.dailyBackup,
@@ -460,7 +476,7 @@ class GameServer extends EventEmitter {
 
   // ---- running -------------------------------------------------------------------------------------
 
-  async start() {
+  async start({ update = true } = {}) {
     this.needInstalled();
     this.needOff();
     const { data } = this.store;
@@ -471,8 +487,9 @@ class GameServer extends EventEmitter {
       if (!(await portIsFree(port))) {
         throw new UserError(`Something else already uses port ${port}, most likely another Minecraft server. Close it, or choose another port under Server settings.`);
       }
+      if (update && this.store.data.autoUpdate) await this.autoUpdate(options);
       // Both are quick when nothing is missing, and repair the server when something was deleted.
-      const javaPath = await ensureJava(data.paper.javaMinimum, path.join(this.dataDir, 'java'), options('java'));
+      const javaPath = await ensureJava(this.store.data.paper.javaMinimum, path.join(this.dataDir, 'java'), options('java'));
       if (javaPath !== data.javaPath) this.store.set({ javaPath });
       if (!fs.existsSync(this.file(data.paper.jar))) this.store.set({ paper: await paper.installPaper(data.paper.version, this.store.serverDir, options('paper')) });
       if (!fs.existsSync(this.file('plugins', 'minecord.jar'))) this.store.set({ plugin: await this.placeBundledPlugin() });
@@ -587,7 +604,7 @@ class GameServer extends EventEmitter {
     this.crashes = this.crashes.filter((at) => now - at < 15 * 60_000).concat(now);
     if (this.store.data.restartAfterCrash && this.crashes.length < MAX_CRASHES) {
       this.notice('warn', `The server stopped by itself after ${Math.max(1, Math.round(uptimeMs / 60_000))} min. It is being started again.`);
-      this.start().catch((error) => this.complain(error));
+      this.start({ update: false }).catch((error) => this.complain(error));
     } else {
       this.notice('error', 'The server stopped by itself and stays off. The last lines of the console say why.');
     }
@@ -658,13 +675,14 @@ class GameServer extends EventEmitter {
   }
 
   /** Saves server.properties and what the launcher keeps itself. Minecraft reads its file at the start only. */
-  saveSettings({ memoryMb, restartAfterCrash, dailyBackup, ...changes }) {
+  saveSettings({ memoryMb, restartAfterCrash, dailyBackup, autoUpdate, ...changes }) {
     this.needInstalled();
     const checked = this.checkSettings(changes);
     const own = {};
     if (memoryMb !== undefined) own.memoryMb = this.checkMemory(memoryMb);
     if (restartAfterCrash !== undefined) own.restartAfterCrash = Boolean(restartAfterCrash);
     if (dailyBackup !== undefined) own.dailyBackup = Boolean(dailyBackup);
+    if (autoUpdate !== undefined) own.autoUpdate = Boolean(autoUpdate);
     if ('white-list' in checked) checked['enforce-whitelist'] = checked['white-list'];
     if ('motd' in checked) own.name = cleanLabel(checked.motd) || this.store.data.name;
     if (Object.keys(checked).length) properties.write(this.file('server.properties'), checked);
@@ -822,9 +840,15 @@ class GameServer extends EventEmitter {
     return this.job('restore', async (options) => {
       // Fetched first: without it the old world would have no server to run on.
       const { data } = this.store;
-      const installed = chosen.paper === data.paper.version ? data.paper : await paper.installPaper(chosen.paper, this.store.serverDir, options('paper'));
+      const before = data.paper.version;
+      const installed = chosen.paper === before ? data.paper : await paper.installPaper(chosen.paper, this.store.serverDir, options('paper'));
       const aside = await backups.restore(this.store.serverDir, this.store.backupDir, id);
       this.store.set({ paper: installed, plugin: chosen.plugin || data.plugin });
+      // Otherwise the next start would undo going back.
+      if (data.autoUpdate && paper.compareVersions(installed.version, before) < 0) {
+        this.store.set({ autoUpdate: false });
+        this.notice('warn', 'Updating Minecraft by itself is now off, so this older version stays.');
+      }
       return aside;
     });
   }
@@ -833,6 +857,117 @@ class GameServer extends EventEmitter {
     this.needInstalled();
     await backups.remove(this.store.backupDir, id);
     this.changed();
+  }
+
+  // ---- plugins -------------------------------------------------------------------------------------
+
+  pluginDir() {
+    return this.file('plugins');
+  }
+
+  plugins() {
+    this.needInstalled();
+    return plugins.list(this.pluginDir(), this.store.data.paper.version);
+  }
+
+  /** Files the user chose or dropped on the window. Each one that fails says why; the others are still added. */
+  async addPlugins(files) {
+    this.needInstalled();
+    if (['starting', 'stopping'].includes(this.server.state)) throw new UserError('Wait until the server has started or stopped.');
+    return this.job('plugin', () => this.placePlugins(files));
+  }
+
+  async placePlugins(files) {
+    const added = [];
+    for (const file of files) {
+      try {
+        const one = await plugins.add(this.pluginDir(), String(file), { minecraft: this.store.data.paper.version, running: this.server.state !== 'stopped' });
+        added.push(one.name);
+        if (one.warning) this.notice('warn', one.warning);
+      } catch (error) {
+        this.complain(error);
+      }
+    }
+    return added;
+  }
+
+  async removePlugin(file) {
+    this.needInstalled();
+    this.needOff();
+    await plugins.remove(this.pluginDir(), this.store.data.paper.version, file);
+  }
+
+  async togglePlugin(file, on) {
+    this.needInstalled();
+    this.needOff();
+    await plugins.setOn(this.pluginDir(), this.store.data.paper.version, file, on === true);
+  }
+
+  searchPlugins(text) {
+    this.needInstalled();
+    return modrinth.search(text, this.store.data.paper.version);
+  }
+
+  /** From Modrinth, together with the plugins it can not run without. What is installed already is left alone. */
+  async installPlugin(id) {
+    this.needInstalled();
+    if (['starting', 'stopping'].includes(this.server.state)) throw new UserError('Wait until the server has started or stopped.');
+    return this.job('plugin', async (options) => {
+      const folder = path.join(this.dataDir, 'download', `plugins-${this.id}`);
+      try {
+        const version = this.store.data.paper.version;
+        const files = await modrinth.fetchPlugin(String(id), version, folder, options('addon'));
+        const there = new Set(plugins.list(this.pluginDir(), version).map((one) => one.name.toLowerCase()));
+        const wanted = files.filter((file, i) => i === files.length - 1 || !there.has(plugins.inspect(file).name.toLowerCase()));
+        return await this.placePlugins(wanted);
+      } finally {
+        await fs.promises.rm(folder, { recursive: true, force: true });
+      }
+    });
+  }
+
+  // ---- resource pack -------------------------------------------------------------------------------
+
+  /** Players' games download the pack from this address when they join. */
+  async setResourcePack(text, required) {
+    this.needInstalled();
+    const url = resourcePack.address(text);
+    await this.job('resourcepack', async (options) => {
+      const sha1 = await resourcePack.check(url, path.join(this.dataDir, 'download'), options('addon'));
+      // Without an id of its own Minecraft makes one from the address, so an old one has to go.
+      const old = 'resource-pack-id' in properties.read(this.file('server.properties')) ? { 'resource-pack-id': '' } : {};
+      properties.write(this.file('server.properties'), { 'resource-pack': url, 'resource-pack-sha1': sha1, 'require-resource-pack': String(required === true), ...old });
+    });
+  }
+
+  requireResourcePack(required) {
+    this.needInstalled();
+    properties.write(this.file('server.properties'), { 'require-resource-pack': String(required === true) });
+    this.changed();
+  }
+
+  removeResourcePack() {
+    this.needInstalled();
+    properties.write(this.file('server.properties'), { 'resource-pack': '', 'resource-pack-sha1': '', 'require-resource-pack': 'false' });
+    this.changed();
+  }
+
+  // ---- how it runs ---------------------------------------------------------------------------------
+
+  /** Memory, processor and tick speed of a running server, or null. */
+  async stats() {
+    const pid = this.server.pid;
+    if (this.server.state !== 'running' || !pid) return null;
+    const used = await stats.usage(pid);
+    const before = this.lastUsage?.pid === pid ? this.lastUsage : null;
+    const now = used && { ...used, pid, at: Date.now() };
+    this.lastUsage = now;
+    let tps = null;
+    if (this.server.state === 'running') {
+      const [line] = await this.server.ask(['tps'], (text) => stats.TPS.test(text), { idleMs: 50, firstMs: 3000 });
+      if (line) tps = Math.min(20, Number(stats.TPS.exec(line)[1]));
+    }
+    return { memory: used?.memory ?? null, processor: before && now ? stats.processor(before, now) : null, tps };
   }
 
   // ---- updates -------------------------------------------------------------------------------------
@@ -861,16 +996,38 @@ class GameServer extends EventEmitter {
     this.needOff();
     const { data } = this.store;
     if (paper.compareVersions(version, data.paper.version) < 0) throw new UserError('A world can not go back to an older Minecraft. Restore a backup instead.');
-    await this.job('update', async (options) => {
-      await this.backupBeforeUpdate();
-      const old = data.paper.jar;
-      const minimum = await paper.javaMinimum(version);
-      const javaPath = await ensureJava(minimum, path.join(this.dataDir, 'java'), options('java'));
-      const installed = await paper.installPaper(version, this.store.serverDir, options('paper'));
-      this.store.set({ paper: installed, javaPath });
-      if (old !== installed.jar) await fs.promises.rm(this.file(old), { force: true });
-    });
+    await this.job('update', (options) => this.installVersion(version, options));
     await this.checkUpdates();
+  }
+
+  /** A backup first, then the newest Paper of that Minecraft version. */
+  async installVersion(version, options) {
+    await this.backupBeforeUpdate();
+    const old = this.store.data.paper.jar;
+    const minimum = await paper.javaMinimum(version);
+    const javaPath = await ensureJava(minimum, path.join(this.dataDir, 'java'), options('java'));
+    const installed = await paper.installPaper(version, this.store.serverDir, options('paper'));
+    this.store.set({ paper: installed, javaPath });
+    if (old !== installed.jar) await fs.promises.rm(this.file(old), { force: true });
+  }
+
+  /**
+   * Moves to the newest Minecraft that has a finished Paper, as part of a start. A problem (no internet, no room for
+   * the backup) is told and the server starts as it was.
+   */
+  async autoUpdate(options) {
+    const before = this.store.data.paper.version;
+    try {
+      const { recommended } = await paper.listVersions();
+      if (this.abort.signal.aborted) throw new UserError('Cancelled.');
+      if (paper.compareVersions(recommended, before) <= 0) return;
+      await this.installVersion(recommended, options);
+      this.updates = null;
+      this.notice('ok', `Updated to Minecraft ${recommended}. Everyone needs that version to join now.`);
+    } catch (error) {
+      if (this.abort.signal.aborted) throw error;
+      this.notice('warn', `Minecraft was not updated, the server starts with ${before}. ${error.message}`);
+    }
   }
 
   async updatePlugin() {

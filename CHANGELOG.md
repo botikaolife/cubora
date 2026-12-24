@@ -28,6 +28,11 @@
 - `bridge.player-heads` in `config.yml` switches the player heads in Discord chat off.
 - **Several worlds on one server**, with the new module `worlds` (off by default): `/worlds create` makes survival, Lifesteal, hardcore, creative, plots and Skyblock worlds, and the lobby is built with the first one.
 - Features can be switched per world, so money can be off in Skyblock while profiles work everywhere. Each world has its own rules (PvP, difficulty, always day and more), items, ender chest, XP and bed. See [docs/WORLDS.md](docs/WORLDS.md).
+- Launcher: a **Plugins page**. Drag a plugin file onto it or search Modrinth; it warns about a wrong version, a mod or a missing plugin, and switches plugins off or removes them.
+- Launcher: the home page shows speed (TPS), memory, processor, the last backup and the Discord bot.
+- Launcher: more server settings, in groups (hardcore, flying, spawn protection, idle kick and others).
+- Launcher: your own **resource pack** from a download link, optional or required.
+- Launcher: an optional switch that updates Minecraft by itself at a start, after a backup. Off unless you switch it on.
 - Launcher: **several servers**. With one it opens at once, with more you choose, and they can run at the same time.
 - Launcher: **bring in a server you already have**. It copies the worlds, plugins and settings, and recognises the Minecraft version.
 - Launcher: the setup asks for **one world or several**. Several worlds come with game modes and a lobby, and minigames if you want.

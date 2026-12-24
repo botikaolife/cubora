@@ -10,10 +10,11 @@ const PAGES = {
   add: { draw: addPage },
   setup: { draw: setupPage },
   hosting: { draw: hostingPage },
-  home: { draw: homePage, name: 'Home' },
+  home: { draw: homePage, name: 'Home', open: readStats },
   players: { draw: playersPage, name: 'Players' },
   worlds: { draw: worldsPage, name: 'Worlds', open: readWorlds },
   features: { draw: featuresPage, name: 'Features' },
+  plugins: { draw: pluginsPage, name: 'Plugins', open: readPlugins },
   console: { draw: consolePage, name: 'Console' },
   discord: { draw: discordPage, name: 'Discord bot', open: readDiscord },
   join: { draw: joinPage, name: 'How friends join' },
@@ -22,8 +23,8 @@ const PAGES = {
   updates: { draw: updatesPage, name: 'Updates', open: () => !app.state.updates && !app.state.busy && act(null, () => call('checkUpdates')) },
 };
 
-const STEP_NAMES = { copy: 'Copying your server', java: 'Downloading Java', paper: 'Downloading Paper', plugin: 'Installing Cubora', backup: 'Making a backup' };
-const JOB_NAMES = { install: 'Installing', start: 'Starting', backup: 'Making a backup', restore: 'Restoring the backup', update: 'Updating', world: 'Making a world' };
+const STEP_NAMES = { copy: 'Copying your server', java: 'Downloading Java', paper: 'Downloading Paper', addon: 'Downloading', plugin: 'Installing Cubora', backup: 'Making a backup' };
+const JOB_NAMES = { install: 'Installing', start: 'Starting', backup: 'Making a backup', restore: 'Restoring the backup', update: 'Updating', world: 'Making a world', plugin: 'Adding the plugin', resourcepack: 'Checking the resource pack' };
 
 /** Where someone without an open server belongs. */
 const startPage = () => (app.state.open ? 'home' : app.state.servers.length ? 'servers' : 'add');
@@ -112,6 +113,7 @@ window.minecord.on('state', (state) => {
   const installing = app.state?.installing !== state.installing;
   app.state = state;
   if (started && app.page === 'worlds') readWorlds();
+  if (started && app.page === 'home') readStats();
   if (typing && !installing) { drawNav(); drawWork(); } // a half-typed value must not be thrown away
   else render();
 });
@@ -128,6 +130,8 @@ window.minecord.on('progress', (progress) => {
   if (app.page === 'setup' && app.state.installing && progress?.step !== step) render();
 });
 window.minecord.on('notice', ({ kind, text }) => notice(kind, text));
+
+setInterval(() => { if (app.page === 'home' && app.state?.server?.state === 'running') readStats(); }, 5000);
 
 setInterval(() => {
   if ($('uptime')) $('uptime').textContent = duration(Date.now() - app.state.server.startedAt);
