@@ -96,6 +96,7 @@ You don't have to know Java. Translating, testing a Minecraft version and improv
 
 - [Your first contribution](docs/FIRST_CONTRIBUTION.md), step by step
 - [First tasks](docs/FIRST_TASKS.md) that are ready to pick
+- [Share an idea](docs/IDEAS.md)
 - [Rules for code](CONTRIBUTING.md)
 
 To build the plugin yourself you need JDK 17 or newer and Maven:

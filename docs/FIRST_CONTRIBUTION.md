@@ -14,9 +14,9 @@ This guide is for people who have never changed someone else's project before. Y
 
 ## 1. Pick a task
 
-Choose one from [FIRST_TASKS.md](FIRST_TASKS.md) or an issue with the label `good first issue`. Write in the issue that you are taking it, so that nobody does it twice. If there is no issue for it yet, open one with the task's name.
+Choose one from [FIRST_TASKS.md](FIRST_TASKS.md) or an issue with the label `good first issue`. Write in the issue that you are taking it, so that nobody does it twice. If there is no issue for it yet, open one with the task's code and name.
 
-Do you have an idea of your own? Open an issue first, so that you don't work on something that won't fit.
+Do you have [an idea of your own](IDEAS.md)? Open an issue first, so that you don't work on something that won't fit.
 
 ## 2. Make your change
 
@@ -46,6 +46,7 @@ You need Git, JDK 17 or newer, and Maven. IntelliJ IDEA Community brings Maven w
    mvn -B -q verify
    ```
    No error at the end means everything passed. The plugin is now in `target/minecord.jar`.
+   For a change in the launcher (`launcher/`), you need Node.js 22 instead: run `npm ci`, then `npm test`, and `npm start` to see it.
 5. If players can see your change, try it on a test server: put the jar into the `plugins` folder of a Paper server and start it.
 6. Save it and send it to your fork:
    ```bash
