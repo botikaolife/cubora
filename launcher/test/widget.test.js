@@ -11,7 +11,8 @@ const temporary = () => fs.mkdtempSync(path.join(os.tmpdir(), 'cubora-widget-tes
 
 function server(name, state, root, players = []) {
   return {
-    store: { data: { name } },
+    store: { data: { name, memoryMb: 4096 } },
+    stats: async () => ({ memory: 2 * 1024 ** 3, tps: 19.8 }),
     server: { state, pid: null, players: new Map(players.map((player) => [player, { name: player }])) },
     port: () => 25570,
     file: (file) => path.join(root, file),
@@ -30,7 +31,8 @@ test('the widget shows the server that is on, and nothing secret', async () => {
   assert.deepEqual(status.players, ['Anna', 'Ben']);
   assert.equal(status.max, 8);
   assert.match(status.address, /:25570$/);
-  assert.deepEqual(Object.keys(status).sort(), ['address', 'max', 'memory', 'name', 'players', 'state']);
+  assert.deepEqual([status.memory, status.allowed, status.tps], [2 * 1024 ** 3, 4 * 1024 ** 3, 19.8]);
+  assert.deepEqual(Object.keys(status).sort(), ['address', 'allowed', 'max', 'memory', 'name', 'players', 'state', 'tps']);
   assert.equal((await widget.status(launcher(null, []))).name, null);
 });
 

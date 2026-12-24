@@ -117,7 +117,7 @@ function widgetPanel() {
     return true;
   });
   return h('div.panel', { id: 'widget' },
-    h('label.line', h('span', h('strong', 'Desktop widget'), h('span.help.block', 'A small window with the server, players, memory and address. It stays on your desktop, also above Wallpaper Engine, Lively and other live wallpapers. Drag it where you like.')),
+    h('label.line', h('span', h('strong', 'Desktop widget'), h('span.help.block', 'A small window with the server, players, lag, memory and address. It stays on your desktop, also above Wallpaper Engine, Lively and other live wallpapers. Drag it where you like.')),
       toggle({ id: 'widget-on', checked: info.on, label: 'Desktop widget', onchange: (e) => change({ on: e.target.checked }) })),
     info.on && h('label.line', h('span', 'Keep it above other windows'),
       toggle({ id: 'widget-top', checked: info.onTop, label: 'Keep the widget above other windows', onchange: (e) => change({ onTop: e.target.checked }) })));

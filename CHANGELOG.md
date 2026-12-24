@@ -15,6 +15,7 @@
 - Launcher: the home page is a dashboard with players, speed, memory out of the allowed amount, processor and the addresses. The quick buttons are gone from it; time and weather are on the **Worlds** page.
 - Launcher: when a server's port is taken, **Start** offers to stop the other server or to use a free port.
 - Launcher: three more themes (ocean, nether, end).
+- Launcher: the desktop widget also shows whether the server lags, and its memory out of the allowed amount.
 - Prepared a version for the Microsoft Store, for computers where Windows' Smart App Control does not let the unsigned installer run. It is not in the Store yet.
 - [Privacy](docs/PRIVACY.md): what the app keeps, and who it talks to.
 

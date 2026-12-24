@@ -5,7 +5,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const properties = require('./properties');
-const stats = require('./stats');
 const { lanAddresses } = require('./game-server');
 
 const FOLDER = 'cubora-widget';
@@ -21,17 +20,20 @@ function choose(launcher) {
 /** What the widget shows. Nothing secret is in here. */
 async function status(launcher) {
   const server = choose(launcher);
-  if (!server) return { name: null, state: 'stopped', players: [], max: null, memory: null, address: null };
-  const { state, pid } = server.server;
+  if (!server) return { name: null, state: 'stopped', players: [], max: null, memory: null, allowed: null, tps: null, address: null };
+  const { state } = server.server;
   const port = server.port();
   const host = lanAddresses()[0] || 'localhost';
-  const used = state === 'running' && pid ? await stats.usage(pid) : null;
+  // A server that is just stopping answers no more; the widget then shows less.
+  const now = state === 'running' ? await server.stats().catch(() => null) : null;
   return {
     name: server.store.data.name,
     state,
     players: [...server.server.players.values()].map((player) => player.name),
     max: Number(properties.read(server.file('server.properties'))['max-players']) || null,
-    memory: used?.memory ?? null,
+    memory: now?.memory ?? null,
+    allowed: server.store.data.memoryMb * 1024 * 1024 || null,
+    tps: now?.tps ?? null,
     address: port === 25565 ? host : `${host}:${port}`,
   };
 }

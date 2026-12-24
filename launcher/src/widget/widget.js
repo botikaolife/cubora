@@ -15,7 +15,14 @@ function draw(value) {
   at('players').hidden = state !== 'running';
   at('players').textContent = `${players.length}${value.max ? ` of ${value.max}` : ''} playing${players.length ? `: ${players.join(', ')}` : ''}`;
   at('memory').hidden = !value.memory;
-  at('memory').textContent = value.memory ? `Memory: ${(value.memory / 1024 ** 3).toFixed(1)} GB` : '';
+  const gigabytes = (bytes) => (bytes / 1024 ** 3).toFixed(1).replace(/\.0$/, '');
+  at('memory').textContent = value.memory ? `Memory: ${gigabytes(value.memory)}${value.allowed ? ` of ${gigabytes(value.allowed)}` : ''} GB` : '';
+  // 20 ticks a second is full speed; the same limits as on the launcher's home page.
+  const { tps } = value;
+  const known = tps !== null && tps !== undefined;
+  at('speed').hidden = !known;
+  at('speed').className = !known ? '' : tps >= 19 ? 'good' : tps >= 15 ? 'slow' : 'bad';
+  at('speed').textContent = !known ? '' : tps >= 19 ? 'No lag' : tps >= 15 ? `A bit slow (${tps.toFixed(1)} TPS)` : `Lagging (${tps.toFixed(1)} TPS)`;
   at('address-line').hidden = !value.address;
   at('address').textContent = value.address || '';
 }
