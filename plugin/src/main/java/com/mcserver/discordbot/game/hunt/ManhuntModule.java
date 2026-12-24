@@ -7,6 +7,7 @@ import com.mcserver.discordbot.game.gui.MenuManager;
 import com.mcserver.discordbot.game.mode.KeptState;
 import com.mcserver.discordbot.game.util.Lookup;
 import com.mcserver.discordbot.game.util.Msg;
+import com.mcserver.discordbot.game.util.Tasks;
 import com.mcserver.discordbot.game.worlds.WorldsModule;
 import com.mcserver.discordbot.settings.SettingsService;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -75,7 +76,7 @@ public final class ManhuntModule implements Listener, CommandExecutor, TabComple
 
     private static final int TICKS = 20;
     /** Seconds everyone has to arrive with their items of this world. */
-    private static final int ARRIVE_SECONDS = 20;
+    private static final int ARRIVE_SECONDS = 30;
     private static final int CALL_SECONDS = 30;
     private static final int POINT_SECONDS = 3;
     private static final int FULL_FOOD = 20;
@@ -270,7 +271,13 @@ public final class ManhuntModule implements Listener, CommandExecutor, TabComple
         phase = Phase.ARRIVING;
         seconds = 0;
         seen.clear();
-        for (Player p : players()) send(p);
+        World w = Bukkit.getWorld(ground.worlds().get(0));
+        // The ground where they arrive first, without making the server wait for it.
+        w.getChunkAtAsync(w.getSpawnLocation()).thenRun(() -> Tasks.sync(plugin, () -> {
+            if (hunt != next) return;
+            seconds = 0;
+            for (UUID u : next.all()) if (online(u) != null) send(online(u));
+        }));
     }
 
     /** The map of the round before. It was made for that round only, and nothing in it can be taken elsewhere. */

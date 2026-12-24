@@ -797,6 +797,7 @@ Nobody has ranked up yet.
 Nobody has season XP yet.
 Nobody has used your shops yet.
 Nobody has won {1} yet.
+Nobody is in a Discord call right now.
 Nobody is in it.
 Nobody is on page {1}.
 Nobody is on the list yet.
@@ -1024,6 +1025,7 @@ Random drops
 Random teleport failed. Try again.
 Random teleport is turned off on this server.
 Random teleport only works in overworld-type worlds (it is not available in this world).
+Rank sync is turned off on this server.
 Ranks cost money, and the economy is off on this server.
 ranks.yml
 Reach the last mine rank first. See /rankup list.
@@ -1107,7 +1109,9 @@ Season {1} has started.
 second.
 seconds.
 See private messages between other players
+See who is in a Discord voice call
 See, copy or ask to delete what Cubora stores about you
+Seeing Discord calls is switched off on this server.
 seen {1} ago
 Select the mine in game.
 Select two corners in this world with WorldEdit first.
@@ -1207,8 +1211,8 @@ Stand on a full block, with nothing where your feet are.
 Stand on faction land first.
 Stand on your island first.
 Stand outside the mine, so refills don't bury anyone.
-start
 Start
+start
 Start a clan
 Start a party
 Start the hunt
@@ -1344,6 +1348,7 @@ The chest is full.
 The chest of this shop is gone, so the shop is closed.
 The clan bank needs the economy, which is off on this server.
 The database from before is in plugins/Minecord/datamove. Delete it when you are happy with the result.
+The Discord bot is not connected.
 the door closes for new players for {1} minutes.
 The door is open again. {1} new players were refused.
 The door is open for everyone.

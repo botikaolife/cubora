@@ -18,7 +18,7 @@ public enum WorldKind {
     SKYBLOCK("Skyblock", "Every team grows its own island in the sky", "turtle", "OAK_SAPLING", "islands", false, false,
             Set.of("economy", "claims", "protection", "rtp", "backpacks"), Map.of()),
     FUN("Fun", "Survival with a funny twist, such as being ten times smaller", "parrot", "SLIME_BLOCK", "twists", false, true,
-            Set.of("economy", "claims"), Map.of("twist", "random")),
+            Set.of("economy", "claims", "protection"), Map.of("twist", "random")),
     MANHUNT("Manhunt", "Kill the dragon while the others hunt you", "pillager", "COMPASS", "manhunt", false, true,
             Set.of("homes", "warps", "tpa", "rtp", "economy", "trade", "kits", "claims", "protection", "rewards", "achievements"), Map.of("pvp", "on", "keep-inventory", "off"));
 

@@ -27,10 +27,10 @@ final class RandomDropsTwist extends Twist {
         return STAFF_ONLY.matcher(material).matches();
     }
 
-    private Material draw(World world) {
+    private Material draw() {
         if (items.isEmpty()) {
             for (Material m : Material.values()) {
-                if (!m.isLegacy() && m.isItem() && !m.isAir() && !staffOnly(m.name()) && m.isEnabledByFeature(world)) items.add(m);
+                if (!m.isLegacy() && m.isItem() && !m.isAir() && !staffOnly(m.name())) items.add(m);
             }
         }
         return stage.any(items);
@@ -42,6 +42,6 @@ final class RandomDropsTwist extends Twist {
         if (e.getPlayer().getGameMode() == GameMode.CREATIVE || !e.isDropItems()) return;
         e.setDropItems(false);
         World world = e.getBlock().getWorld();
-        world.dropItemNaturally(e.getBlock().getLocation(), new ItemStack(draw(world)));
+        world.dropItemNaturally(e.getBlock().getLocation(), new ItemStack(draw()));
     }
 }

@@ -20,8 +20,8 @@ The server pauses for 5 to 20 seconds while a world is made, and its log may say
 | `creative` | Flat land where everyone builds in creative mode | money, claims, achievements |
 | `plots` | Creative building on plots (module `plots`), once per server | money, claims, achievements |
 | `skyblock` | An island for each team (module `islands`), once per server | money, claims, random teleport, backpacks |
-| `fun` | Survival with a funny twist (module `twists`), drawn by chance at first: [TWISTS.md](TWISTS.md) | money, claims |
-| `manhunt` | Runners against hunters on a new map each round (module `manhunt`), once per server: [TWISTS.md](TWISTS.md) | homes, warps, teleport requests, random teleport, money, trading, kits, claims, daily rewards, achievements |
+| `fun` | Survival with a funny twist (module `twists`), drawn by chance at first: [TWISTS.md](TWISTS.md) | money, claims, spawn protection |
+| `manhunt` | Runners against hunters on a new map each round (module `manhunt`), once per server: [TWISTS.md](TWISTS.md) | homes, warps, teleport requests, random teleport, money, trading, kits, claims, spawn protection, daily rewards, achievements |
 
 - `/worlds create <kind> [id] [name]` makes a world. The id becomes part of its folder name, `cubora_<id>`.
 - `/worlds set <world> <feature> on|off` switches a feature for one world. What needs that feature follows: without `economy` there is no shop. If the feature was off on the whole server, it is switched on and stays off in the other worlds.
