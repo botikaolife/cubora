@@ -40,6 +40,9 @@
 - Launcher: the **Players** page shows faces, and a "may join" switch for everyone the server knows.
 
 ### Fixed
+- **The Discord bot was online but did nothing after a restart.** This happened in 1.0.0-beta.1 when the Discord server had a voice channel the bot may not see.
+- After a restart the bot knows all members of the Discord server again. Before, a giveaway could end with "Nobody entered", an accepted application gave no role, and a closed ticket asked for no rating, until the person wrote something.
+- `/help` on Discord shows the list again when a category has more than 25 commands.
 - Launcher: a wrong Minecraft name is pointed out at the field, not only when you press Install.
 
 ## [1.0.0-beta.1] - 2026-12-23

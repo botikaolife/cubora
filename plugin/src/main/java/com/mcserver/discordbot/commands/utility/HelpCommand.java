@@ -84,11 +84,10 @@ public class HelpCommand implements BotCommand, SlashCapable {
     }
 
     /**
-     * One embed per category, one field per command (name, description,
-     * example) - every category here comfortably stays under Discord's
-     * 25-field cap per embed, so no further pagination is needed.
+     * One field per command (name, description, example), grouped by category. A category that is over Discord's
+     * limits for one embed (25 fields, 6000 characters) goes on in the next.
      */
-    private List<MessageEmbed> buildFullReference() {
+    List<MessageEmbed> buildFullReference() {
         Map<String, List<BotCommand>> categories = new LinkedHashMap<>();
         for (BotCommand cmd : ModuleCommands.snapshot(commands)) {
             categories.computeIfAbsent(cmd.getCategory(), k -> new ArrayList<>()).add(cmd);
@@ -96,13 +95,17 @@ public class HelpCommand implements BotCommand, SlashCapable {
 
         List<MessageEmbed> embeds = new ArrayList<>();
         for (Map.Entry<String, List<BotCommand>> entry : categories.entrySet()) {
-            EmbedBuilder embed = EmbedUtil.base().setTitle("📖 " + entry.getKey() + " Commands");
+            String title = "📖 " + entry.getKey() + " Commands";
+            EmbedBuilder embed = EmbedUtil.base().setTitle(title);
             for (BotCommand cmd : entry.getValue()) {
-                embed.addField(
-                        prefix + cmd.getName(),
-                        cmd.getDescription() + "\n**Example:** `" + cmd.getExample() + "`",
-                        false
-                );
+                MessageEmbed.Field field = new MessageEmbed.Field(prefix + cmd.getName(),
+                        cmd.getDescription() + "\n**Example:** `" + cmd.getExample() + "`", false);
+                if (embed.getFields().size() == MessageEmbed.MAX_FIELD_AMOUNT
+                        || embed.length() + field.getName().length() + field.getValue().length() > MessageEmbed.EMBED_MAX_LENGTH_BOT) {
+                    embeds.add(embed.build());
+                    embed = EmbedUtil.base().setTitle(title + " (continued)");
+                }
+                embed.addField(field);
             }
             embeds.add(embed.build());
         }
