@@ -219,7 +219,9 @@ const actions = {
   },
   async chooseFolder() {
     const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'Folder for your server', properties: ['openDirectory', 'createDirectory'] });
-    return canceled ? null : filePaths[0];
+    if (canceled) return null;
+    launcher.checkRoot(filePaths[0]);
+    return filePaths[0];
   },
   async savePlugin() {
     const { canceled, filePath } = await dialog.showSaveDialog(window, {

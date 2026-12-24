@@ -23,7 +23,7 @@ The app is not signed with a paid certificate, so Windows and macOS warn about i
 ## Set up a server
 
 1. Choose **Make a new server**.
-2. Choose **One world**, which is normal survival, or **Several worlds** with game modes such as Skyblock, Lifesteal or creative. Several worlds also get a lobby, where players choose where to go.
+2. Choose **One survival world**, which is normal survival, or **Lobby with game modes** such as Skyblock, Lifesteal or creative. Players arrive in the lobby and choose where to go.
 3. Add what you like. A new server is plain Minecraft until you switch on a group, such as Basics (homes, warps) or Money, or single features. Everything can be changed later.
 4. Enter your Minecraft name, the one you play with. You become the operator.
 5. Connect a Discord bot, or skip it. The app shows how to make one.
