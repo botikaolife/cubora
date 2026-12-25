@@ -27,7 +27,8 @@ async function control(actions = {}, remote = {}) {
   const dataDir = temporary();
   const launcher = new Launcher({ dataDir, version: '1.0.0', bundledPlugin: 'none', protect: (x) => x, reveal: (x) => x });
   const server = launcher.adopt(launcher.store.add({ name: 'Test', installed: true, root: temporary(), paper: PAPER }));
-  launcher.store.data.phone = { on: true, port: 40000 + Math.floor(Math.random() * 20000), phones: [] };
+  // Below the ports that systems hand out themselves: Windows keeps whole ranges of those for itself.
+  launcher.store.data.phone = { on: true, port: 25000 + Math.floor(Math.random() * 7000), phones: [] };
   const phone = new PhoneControl({ launcher, actions, links: { modrinth: 'https://modrinth.com' }, folder: temporary(), protect: (x) => x, reveal: (x) => x, addresses: () => ['127.0.0.1'], remote });
   await phone.start();
   return { launcher, server, phone, url: `http://127.0.0.1:${phone.port}` };
