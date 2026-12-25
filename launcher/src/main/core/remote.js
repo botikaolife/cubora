@@ -8,7 +8,8 @@
  * that only paired phones and open invitations have, under a secret name on ntfy.sh, where phones look it up. Both
  * services only ever carry messages that are locked with a phone's key, see phone.js.
  *
- * To move to a newer version of the program, change VERSION and the checksums.
+ * To move to a newer version of the program, change VERSION and the checksums. For the Mac, the list in Cloudflare's release
+ * notes has the program inside the .tgz; the one of the .tgz is the "digest" of the file in GitHub's API.
  */
 
 const { spawn } = require('node:child_process');
@@ -25,8 +26,8 @@ const PROGRAMS = {
   'win32-x64': { file: 'cloudflared-windows-amd64.exe', sha256: '6957105acaf646bd45a85f651057bde93738a7124dc41d6324f8abfe530a7264' },
   'linux-x64': { file: 'cloudflared-linux-amd64', sha256: '758796d8fdea3c095a6899865e50a7a80b99d12d63a6e0e881ac14dcb1da51c2' },
   'linux-arm64': { file: 'cloudflared-linux-arm64', sha256: '4dcab96c353485a9b7f3919c2762f2875560553469460c821a696b6f16e2d947' },
-  'darwin-x64': { file: 'cloudflared-darwin-amd64.tgz', sha256: '@darwin-x64@', inside: 'cloudflared' },
-  'darwin-arm64': { file: 'cloudflared-darwin-arm64.tgz', sha256: '@darwin-arm64@', inside: 'cloudflared' },
+  'darwin-x64': { file: 'cloudflared-darwin-amd64.tgz', sha256: 'f64432dc7b116f78f70853900cc2bb2fd8bc2d9b38acd704b23dcdce2cacfa97', inside: 'cloudflared' },
+  'darwin-arm64': { file: 'cloudflared-darwin-arm64.tgz', sha256: '9a01239dc2fbdb1af4b7ea7230db612069ae2e6a2ca4466ee70e18b04b7156e3', inside: 'cloudflared' },
 };
 
 const ADDRESS = /https:\/\/(?!api\.)[a-z0-9-]+\.trycloudflare\.com/; // it also names its API

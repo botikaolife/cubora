@@ -73,6 +73,11 @@ For the listing: category **Utilities & tools**, not a game. Privacy policy: the
 >
 > NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 
+## The phone app
+
+- **The page:** the codes of phone control lead to `https://botikaolife.github.io/cubora/phone/`. In the repository's Settings, Pages, choose **GitHub Actions** as the source, once. From then on `phone-page.yml` puts every change of `phone-app/web` there. Its address is in `launcher/src/main/core/sources.js`; phones that were paired keep the old one.
+- **The Android app:** Android installs an update only when it is signed with the same key. Make one with `keytool -genkeypair -keystore key.jks -alias cubora -keyalg RSA -keysize 3072 -validity 10000 -dname CN=Cubora`, keep the file and its password somewhere safe, and add two Actions **secrets**: `PHONE_KEYSTORE` (the file as base64) and `PHONE_KEYSTORE_PASSWORD`. Without them the app is built for trying out and left out of releases.
+
 ## Release
 
 1. Create the tag on `main` with a [new release](https://github.com/botikaolife/cubora/releases/new), for example `v1.0.0-beta.3`. Tick **Set as a pre-release**: the download links then lead to the last version until the files of this one are there. The workflow below takes the tick away.

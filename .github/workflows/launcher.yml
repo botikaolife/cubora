@@ -19,14 +19,6 @@ permissions:
   contents: read
 
 jobs:
-  checksums:
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          curl -sSf https://api.github.com/repos/cloudflare/cloudflared/releases/tags/2026.12.2 | jq -r '.assets[]|select(.name|test("darwin"))|"SUM \(.name) \(.digest) \(.updated_at) \(.uploader.login)"'
-          for a in amd64 arm64; do
-            curl -sSfL -o c.tgz "https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-darwin-$a.tgz"; tar -tvzf c.tgz; tar -xzf c.tgz; echo "SUM inner $a $(sha256sum cloudflared)"; strings cloudflared | grep -m3 "Developer ID"
-          done
   plugin:
     runs-on: ubuntu-latest
     steps:
@@ -191,11 +183,12 @@ jobs:
             keytool -genkeypair -keystore "$RUNNER_TEMP/key.jks" -storepass "$PHONE_KEYSTORE_PASSWORD" -alias cubora -keyalg RSA -keysize 3072 -validity 10000 -dname CN=Cubora
           fi
           export PHONE_KEYSTORE_PASSWORD PHONE_KEYSTORE_FILE="$RUNNER_TEMP/key.jks"
+          [ -z "$PHONE_KEYSTORE" ] || echo "NAME=phone-app" >> "$GITHUB_ENV"
           gradle --no-daemon -q lintRelease assembleRelease -PappVersion="${VERSION:-trial}" -PappNumber="$RUN"
           cp app/build/outputs/apk/release/app-release.apk ../../Cubora-Phone.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: phone-app
+          name: ${{ env.NAME || 'phone-app-trial' }} # releases take only the first
           path: Cubora-Phone.apk
           if-no-files-found: error
       # Starts it in an Android of its own, connects it to a launcher over the internet, and takes pictures.

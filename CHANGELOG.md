@@ -3,9 +3,13 @@
 ## Unreleased
 
 ### Added
-- Launcher: **phone control.** Under Server, Phone control, scan a code with an Android phone or an iPhone and it becomes a remote with big buttons: start and stop, time, weather and rules, players and pranks, Manhunt, and nearly every setting of the launcher. No app to install. The server keeps running on the computer.
-- **Your own buttons** on the phone: a name, a picture, a colour and up to ten things that happen one after the other, such as "night, food for everyone, a big text".
-- Phone control is off until you switch it on, works in your home network only, and only for phones you paired. See docs/LAUNCHER.md.
+- Launcher: **phone control.** Under Server, Phone control, scan a code with an Android phone or an iPhone and it becomes a remote for your servers: start and stop, players, time, weather and rules, backups, Manhunt, and nearly every setting of the launcher. The server keeps running on the computer. Off until you switch it on.
+- **From anywhere:** a second switch makes it work outside your home too, without an account or router settings. It goes through Cloudflare and ntfy.sh, and everything is locked between the phone and your computer.
+- **Invite a friend to help:** a link that works once, for one server. You choose whether they can only help (start, stop, players, world, backup) or do everything.
+- **Performance on the phone:** speed, processor, memory and players over the last two hours, and what each world costs.
+- **Your own actions** on the phone: a name, a picture and up to ten things that happen one after the other. A restart with warnings, closing with warnings and clearing dropped items are there from the start.
+- An **Android app** (`Cubora-Phone.apk`) for those who like one better than the page. On an iPhone, add the page to the home screen.
+- See docs/LAUNCHER.md#phone-control.
 
 ## [1.0.0-beta.4] - 2026-12-24
 

@@ -33,4 +33,4 @@ Versions up to and including 1.0.0-beta.2 were released under the MIT licence, a
 
 ## Other people's code
 
-The libraries inside the plugin and the launcher keep their own licences (Apache 2.0, MIT, BSD, LGPL and public domain), all of which may be combined with this one.
+The libraries inside the plugin and the launcher keep their own licences (Apache 2.0, MIT, BSD, LGPL and public domain), all of which may be combined with this one. The pictures on the phone's page are from [Lucide](https://lucide.dev) (ISC License, parts from Feather under the MIT License).
