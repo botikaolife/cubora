@@ -1,16 +1,17 @@
 'use strict';
 
-/* The phone's own frame around the launcher's pages: four tabs, the way back, and asking for news. */
+/* The phone's own frame around the launcher's pages: tabs, the way back, and asking for news. */
 
 const app = { phone: true, state: null, page: 'deck', lines: [], progress: null, values: {}, history: [], historyAt: 0, server: undefined, tag: null, notice: null, trouble: null };
 
-const TABS = { deck: ['🎛️', 'Buttons'], world: ['🌍', 'World'], people: ['👥', 'Players'], more: ['⚙️', 'Settings'] };
+const TABS = { deck: ['server', 'Server'], people: ['users', 'Players'], world: ['globe', 'World'], numbers: ['activity', 'Performance'], more: ['ellipsis', 'More'] };
 
 /* What is not a tab is one of the launcher's pages, opened from the tab named under "under". */
 const PAGES = {
   deck: { draw: deckTab },
   world: { draw: worldTab, open: readWorlds },
   people: { draw: peopleTab },
+  numbers: { draw: numbersTab, open: readNumbers },
   more: { draw: moreTab },
   servers: { draw: serversTab, under: 'deck' },
   players: { draw: playersPage, under: 'people' },
@@ -23,24 +24,31 @@ const PAGES = {
   settings: { draw: settingsPage, under: 'more', open: () => !app.state.updates && !app.state.busy && act(null, () => call('checkUpdates')) },
 };
 
-const EVERY = 1500;
+const EVERY = phoneLink.far ? 2500 : 1500;
 
 /* ---- the same actions as in the launcher's window ---- */
 
 /** Without https a page may not use the clipboard directly. */
 function copyText(text) {
+  if (phoneLink.copy) return phoneLink.copy(text);
   const box = h('textarea', { value: text, readOnly: true });
   ($('dialog').open ? $('dialog') : document.body).append(box);
   box.select();
   const done = document.execCommand('copy');
   box.remove();
   if (!done) throw new Error('Hold your finger on the text to copy it.');
+  return undefined;
+}
+
+function openPage(url) {
+  if (phoneLink.openPage) phoneLink.openPage(url);
+  else location.href = url;
 }
 
 const HERE = {
   copy: copyText,
   portClash: () => null, // starting says itself what is wrong
-  openLink: async (name) => { location.href = (await phoneLink.send('link', null, [name])).value; },
+  openLink: async (name) => { openPage((await phoneLink.send('link', null, [name])).value); },
 };
 
 window.cubora = {
@@ -80,8 +88,8 @@ function drawNav() {
   if (nav.hidden) return;
   const here = PAGES[app.page].under || app.page;
   const count = app.state.server.players.length;
-  nav.replaceChildren(...Object.entries(TABS).map(([id, [icon, name]]) => h('button', { id: `nav-${id}`, 'aria-current': id === here ? 'page' : undefined, onclick: () => go(id) },
-    h('span.icon', { 'aria-hidden': 'true' }, icon, id === 'people' && count > 0 && h('b', String(count))), h('span', name))));
+  nav.replaceChildren(...Object.entries(TABS).map(([id, [picture, name]]) => h('button', { id: `nav-${id}`, 'aria-current': id === here ? 'page' : undefined, onclick: () => go(id) },
+    h('span.icon', icon(picture), id === 'people' && count > 0 && h('b', String(count))), h('span', name))));
 }
 
 const JOBS = { start: 'Starting', backup: 'Making a backup', restore: 'Restoring the backup', update: 'Updating', world: 'Making a world', plugin: 'Adding the plugin', resourcepack: 'Checking the resource pack', share: 'Sharing the world', pack: 'Packing the server' };
@@ -110,7 +118,7 @@ function render(fresh = false) {
   const focused = document.activeElement?.id;
   const top = page.scrollTop;
   const { under } = PAGES[app.page];
-  page.replaceChildren(...[under && app.state.open && h('button.back', { id: 'back', onclick: () => history.back() }, '‹ ', h('span', 'Back')), PAGES[app.page].draw()].filter(Boolean));
+  page.replaceChildren(...[under && app.state.open && h('button.back', { id: 'back', onclick: () => history.back() }, icon('chevron-left'), h('span', 'Back')), PAGES[app.page].draw()].filter(Boolean));
   page.scrollTop = fresh === true ? 0 : top;
   if ($('log')) $('log').scrollTop = $('log').scrollHeight;
   // A row of tabs that is wider than the screen shows the chosen one.
@@ -123,17 +131,18 @@ function troublePage() {
   const kind = app.trouble;
   if (!kind) return h('section.welcome', h('p.help', 'One moment…'));
   const gone = kind === 'gone';
-  return h('section.welcome', h('img.logo', { src: '/logo.svg', alt: '' }),
+  return h('section.welcome', h('img.logo', { src: phoneLink.logo || '/logo.svg', alt: '' }),
     h('h1', gone ? 'Pair this phone' : 'The launcher does not answer'),
     gone ? h('ol.steps', h('li', 'Open the Cubora Launcher on your computer.'), h('li', 'Open a server and choose Phone control in the menu.'), h('li', 'Press Pair a phone and scan the code with your camera.'))
-      : h('ul.steps', h('li', 'Is the computer on, and the launcher open?'), h('li', 'Is this phone on the same Wi-Fi?'), h('li', 'If the computer got a new address, scan the code again.')),
-    !gone && h('p.help', 'This page tries again by itself.'));
+      : h('ul.steps', h('li', 'Is the computer on, and the launcher open?'), phoneLink.far ? h('li', 'Is this phone online?') : [h('li', 'Is this phone on the same Wi-Fi?'), h('li', 'If the computer got a new address, scan the code again.')]),
+    !gone && h('p.help', 'This page tries again by itself.'),
+    phoneLink.leave && h('button.wide', { id: 'leave', onclick: () => phoneLink.leave() }, 'My computers'));
 }
 
 /* ---- news ---- */
 
 function buzz(...pattern) {
-  if (localStorage.getItem('quiet') !== 'yes') navigator.vibrate?.(pattern);
+  if (!phoneLink.quiet()) (phoneLink.vibrate || navigator.vibrate?.bind(navigator))?.(pattern);
 }
 
 /** Tells who came and went, and when the server went on or off. */
@@ -231,6 +240,7 @@ setInterval(() => {
   round += 1;
   if (app.page === 'console') readLines();
   if (app.page === 'deck' && round % 4 === 1) readStats();
+  if (app.page === 'numbers' && round % 5 === 1) readNumbers();
 }, EVERY);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && phoneLink.paired()) look(); });
 

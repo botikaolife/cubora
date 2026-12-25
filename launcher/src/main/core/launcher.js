@@ -69,7 +69,7 @@ class Launcher extends EventEmitter {
     server.on('record', (id) => server === this.opened && this.emit('record', id));
     server.on('progress', (progress) => server === (this.installing || this.opened) && this.emit('progress', progress));
     server.on('notice', ({ kind, text }) => {
-      this.emit('notice', { kind, text: server === this.opened || server === this.installing ? text : `${server.store.data.name}: ${text}` });
+      this.emit('notice', { server: server.id, kind, text: server === this.opened || server === this.installing ? text : `${server.store.data.name}: ${text}` });
     });
     return server;
   }

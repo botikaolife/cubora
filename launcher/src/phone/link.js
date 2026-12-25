@@ -1,7 +1,7 @@
 'use strict';
 
 /*
- * The way to the launcher. Every message is locked with the key of this phone, see main/core/phone.js. It gives the
+ * The way to the launcher in the home network. From elsewhere, phone-app/ does the same. Every message is locked with the key of this phone, see main/core/phone.js. It gives the
  * pages the same window.cubora.call() as in the launcher.
  */
 (() => {
@@ -105,5 +105,15 @@
     return answer;
   }
 
-  window.phoneLink = { pair, send, forget, remember, paired: () => Boolean(phone) };
+  /** Whether this phone should not vibrate; given a value, remembers it. */
+  function quiet(value) {
+    try {
+      if (value !== undefined) localStorage.setItem('quiet', value ? 'yes' : 'no');
+      return localStorage.getItem('quiet') === 'yes';
+    } catch {
+      return Boolean(value);
+    }
+  }
+
+  window.phoneLink = { pair, send, forget, remember, quiet, paired: () => Boolean(phone) };
 })();

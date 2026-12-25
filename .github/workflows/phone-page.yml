@@ -1,0 +1,36 @@
+name: Phone page
+
+# Puts phone-app/web on GitHub Pages, at https://botikaolife.github.io/cubora/phone/, where the codes and invitations of
+# phone control lead. Settings > Pages > Source has to be "GitHub Actions" once.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['phone-app/web/**', 'phone-app/build.js', '.github/workflows/phone-page.yml']
+
+permissions:
+  contents: read
+
+concurrency: phone-page
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}phone/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --prefix launcher
+      - run: node phone-app/build.js site/phone
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

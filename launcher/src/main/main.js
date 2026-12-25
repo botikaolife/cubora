@@ -226,6 +226,9 @@ const actions = {
   pairPhone: () => phone.pair(),
   stopPairing: () => phone.stopPairing(),
   removePhone: (id) => phone.remove(String(id)),
+  setPhoneFar: (on) => phone.setFar(on === true),
+  invitePhone: (server, role) => phone.invite(String(server), String(role)),
+  dropPhoneInvite: (id) => phone.dropInvite(String(id)),
   usePhoneAddress: (address) => phone.useAddress(String(address)),
 
   /** Lets the user point at the server they already have, and tells what is in it. */
@@ -479,7 +482,7 @@ if (!app.requestSingleInstanceLock()) {
     useLanguage();
     desktopWidget = new Widget({ launcher, showLauncher: showWindow, changed: (info) => send('widget', info) });
     desktopWidget.apply();
-    phone = new PhoneControl({ launcher, actions: forServer, links: LINKS, protect, reveal });
+    phone = new PhoneControl({ launcher, actions: forServer, links: LINKS, folder: path.join(app.getPath('userData'), 'cloudflared'), protect, reveal });
     phone.on('changed', (info) => send('phone', info));
     phone.start().then(() => send('phone', phone.info()));
   });
