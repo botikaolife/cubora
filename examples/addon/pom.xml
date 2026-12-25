@@ -13,7 +13,7 @@
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- The Cubora you built with "mvn install" -->
-        <cubora.version>1.0.0-beta.4</cubora.version>
+        <cubora.version>1.0.0-beta.5</cubora.version>
     </properties>
 
     <repositories>

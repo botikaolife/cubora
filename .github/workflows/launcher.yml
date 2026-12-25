@@ -174,10 +174,12 @@ jobs:
           VERSION: ${{ inputs.version }}
           RUN: ${{ github.run_number }}
           PHONE_KEYSTORE: ${{ secrets.PHONE_KEYSTORE }}
-          PHONE_KEYSTORE_PASSWORD: ${{ secrets.PHONE_KEYSTORE_PASSWORD }}
         run: |
           if [ -n "$PHONE_KEYSTORE" ]; then
-            printf '%s' "$PHONE_KEYSTORE" | base64 -d > "$RUNNER_TEMP/key.jks"
+            # One secret: the password, a colon, and the key file as base64.
+            PHONE_KEYSTORE_PASSWORD="${PHONE_KEYSTORE%%:*}"
+            echo "::add-mask::$PHONE_KEYSTORE_PASSWORD"
+            printf '%s' "${PHONE_KEYSTORE#*:}" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/key.jks"
           else
             PHONE_KEYSTORE_PASSWORD=only-for-trying
             keytool -genkeypair -keystore "$RUNNER_TEMP/key.jks" -storepass "$PHONE_KEYSTORE_PASSWORD" -alias cubora -keyalg RSA -keysize 3072 -validity 10000 -dname CN=Cubora

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## [1.0.0-beta.5] - 2026-12-25
+
+Your phone becomes the remote for your server. Still a **beta**: keep backups. [Everything Cubora can do](https://github.com/botikaolife/cubora#what-is-in-it) is on the front page.
+
+### Updating from beta 4
+- Download the launcher once more and run it over the old one, or let the launcher update itself on the Launcher page. Your servers stay as they are.
+
 ### Added
 - Launcher: **phone control.** Under Server, Phone control, scan a code with an Android phone or an iPhone and it becomes a remote for your servers: start and stop, players, time, weather and rules, backups, Manhunt, and nearly every setting of the launcher. The server keeps running on the computer. Off until you switch it on.
 - **From anywhere:** a second switch makes it work outside your home too, without an account or router settings. It goes through Cloudflare and ntfy.sh, and everything is locked between the phone and your computer.
@@ -58,7 +65,7 @@ Everything from the first tries of beta 3. Still a **beta**.
 
 ## [1.0.0-beta.3] - 2026-12-24
 
-MineCord is called **Cubora** now. Still a **beta**: keep backups.
+Still a **beta**: keep backups.
 
 This is what is new. [Everything Cubora can do](https://github.com/botikaolife/cubora#what-is-in-it) is on the front page.
 

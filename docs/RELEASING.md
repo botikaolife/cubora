@@ -76,7 +76,7 @@ For the listing: category **Utilities & tools**, not a game. Privacy policy: the
 ## The phone app
 
 - **The page:** the codes of phone control lead to `https://botikaolife.github.io/cubora/phone/`. In the repository's Settings, Pages, choose **GitHub Actions** as the source, once. From then on `phone-page.yml` puts every change of `phone-app/web` there. Its address is in `launcher/src/main/core/sources.js`; phones that were paired keep the old one.
-- **The Android app:** Android installs an update only when it is signed with the same key. Make one with `keytool -genkeypair -keystore key.jks -alias cubora -keyalg RSA -keysize 3072 -validity 10000 -dname CN=Cubora`, keep the file and its password somewhere safe, and add two Actions **secrets**: `PHONE_KEYSTORE` (the file as base64) and `PHONE_KEYSTORE_PASSWORD`. Without them the app is built for trying out and left out of releases.
+- **The Android app:** Android installs an update only when it is signed with the same key. Make one with `keytool -genkeypair -keystore key.jks -alias cubora -keyalg RSA -keysize 3072 -validity 10000 -dname CN=Cubora`, keep the file and its password somewhere safe, and add the Actions **secret** `PHONE_KEYSTORE`: the password, a colon, and the file as base64 (`echo "$PASSWORD:$(base64 -w0 key.jks)"`). Without it the app is built for trying out and left out of releases.
 
 ## Release
 
