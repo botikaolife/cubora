@@ -14,7 +14,7 @@
 | [DISCORD_THEMES.md](DISCORD_THEMES.md) | Making your own theme for the Discord server that `/setup` builds |
 | [SETTINGS.md](SETTINGS.md) | What you can set in the launcher, in Minecraft and on Discord |
 | [SOUNDS.md](SOUNDS.md) | Recording your own sounds for the game |
-| [TRANSLATING.md](TRANSLATING.md) | Languages and your own wording |
+| [TRANSLATING.md](TRANSLATING.md) | Help translate (one file), languages and your own wording |
 | [PERMISSIONS.md](PERMISSIONS.md) | Every permission |
 | [LAUNCHER.md](LAUNCHER.md) | The desktop app that runs a server on your own computer |
 | [PRIVACY.md](PRIVACY.md) | What the app keeps, and who it talks to |
