@@ -28,6 +28,18 @@ final class GameLines {
         return STAFF.contains(name) ? name : null;
     }
 
+    /** {@code /op Alex} in words, or null when it is not one of op and deop with a name. */
+    static String operatorChange(String typed, String by) {
+        String[] parts = typed.strip().replaceFirst("^/", "").split("\\s+");
+        String name = staffCommand(typed);
+        if (parts.length < 2 || name == null) return null;
+        return switch (name) {
+            case "op" -> parts[1] + " was made operator by " + by;
+            case "deop" -> parts[1] + " is no longer operator (by " + by + ")";
+            default -> null;
+        };
+    }
+
     /** A typed command, with what must not be copied to Discord left out. */
     static String command(String typed) {
         String line = typed.strip();
@@ -41,11 +53,15 @@ final class GameLines {
 
     /** Lines joined into as few messages as fit, in order. */
     static List<String> pages(List<String> lines) {
+        return pages(lines, MAX_MESSAGE);
+    }
+
+    static List<String> pages(List<String> lines, int max) {
         List<String> out = new ArrayList<>();
         StringBuilder page = new StringBuilder();
         for (String line : lines) {
-            String cut = line.length() > MAX_MESSAGE ? line.substring(0, MAX_MESSAGE) : line;
-            if (page.length() > 0 && page.length() + 1 + cut.length() > MAX_MESSAGE) {
+            String cut = line.length() > max ? line.substring(0, max) : line;
+            if (page.length() > 0 && page.length() + 1 + cut.length() > max) {
                 out.add(page.toString());
                 page.setLength(0);
             }

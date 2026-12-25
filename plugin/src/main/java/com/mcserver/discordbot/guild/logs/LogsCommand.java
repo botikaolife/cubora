@@ -8,8 +8,12 @@ import com.mcserver.discordbot.guild.GuildConfig;
 import com.mcserver.discordbot.guild.GuildModules;
 import com.mcserver.discordbot.guild.Interactions;
 import com.mcserver.discordbot.guild.Staff;
-import com.mcserver.discordbot.util.EmbedUtil;
+import com.mcserver.discordbot.bridge.BridgeFormat;
+import com.mcserver.discordbot.guild.status.StatusBoardCommand;
+import com.mcserver.discordbot.setup.SetupService;
 import net.dv8tion.jda.api.JDA;
+import net.dv8tion.jda.api.EmbedBuilder;
+import net.dv8tion.jda.api.events.guild.GuildAuditLogEntryCreateEvent;
 import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Message;
@@ -62,8 +66,6 @@ public class LogsCommand extends ListenerAdapter implements BotCommand, SlashCap
     public static final String CHANNEL = "logs.channel-id";
     public static final String CONSOLE = "logs.console";
     private static final Color RED = new Color(0xe7, 0x4c, 0x3c);
-    private static final Color ORANGE = new Color(0xe6, 0x7e, 0x22);
-    private static final Color GREEN = new Color(0x2e, 0xcc, 0x71);
 
     private final GuildConfig config;
     private final GuildModules modules;
@@ -147,16 +149,26 @@ public class LogsCommand extends ListenerAdapter implements BotCommand, SlashCap
         return channel != null && channel.canTalk() ? channel : null;
     }
 
-    private void post(Guild guild, LogType type, Color color, String title, String text) {
+    /** One plain line, with no pings and no sound. */
+    private void post(Guild guild, LogType type, String text) {
+        post(guild, type, text, false);
+    }
+
+    /** What deserves a second look, such as a deletion: the same line with a red bar. */
+    private void alert(Guild guild, LogType type, String text) {
+        post(guild, type, text, true);
+    }
+
+    private void post(Guild guild, LogType type, String text, boolean red) {
         if (!logged(guild, type)) return;
         // What happened in Minecraft is on the console already.
         boolean fromGame = type == LogType.GAME || type == LogType.COMMANDS || type == LogType.OPERATORS;
-        if (!fromGame && config.flag(guild.getId(), CONSOLE, true)) console.accept(ConsoleLine.of(guild, title, text));
+        if (!fromGame && config.flag(guild.getId(), CONSOLE, true)) console.accept(ConsoleLine.of(guild, text));
         TextChannel channel = target(guild);
         if (channel == null) return;
-        String body = text.length() > 4000 ? text.substring(0, 4000) : text;
-        channel.sendMessageEmbeds(EmbedUtil.base().setColor(color).setTitle(title).setDescription(body).build())
-                .setAllowedMentions(EnumSet.noneOf(Message.MentionType.class))
+        String body = text.length() > 1900 && !red ? text.substring(0, 1900) : text.length() > 4000 ? text.substring(0, 4000) : text;
+        var send = red ? channel.sendMessageEmbeds(new EmbedBuilder().setColor(RED).setDescription(body).build()) : channel.sendMessage(body);
+        send.setAllowedMentions(EnumSet.noneOf(Message.MentionType.class))
                 // A log never pings or buzzes anyone.
                 .setSuppressedNotifications(true).queue(ok -> { }, err -> { });
     }
@@ -167,25 +179,71 @@ public class LogsCommand extends ListenerAdapter implements BotCommand, SlashCap
         JDA current = jda.get();
         if (current == null || current.getStatus() != JDA.Status.CONNECTED) return;
         for (Guild guild : current.getGuilds()) {
-            for (String page : GameLines.pages(batch.game())) post(guild, LogType.GAME, GREEN, "In the game", page);
-            for (String page : GameLines.pages(batch.commands())) post(guild, LogType.COMMANDS, ORANGE, "Commands", page);
-            for (String page : GameLines.pages(batch.operators())) post(guild, LogType.OPERATORS, RED, "Operators", page);
+            // Plain messages are shorter than embeds.
+            for (String page : GameLines.pages(batch.game(), 1900)) post(guild, LogType.GAME, page);
+            for (String page : GameLines.pages(batch.commands(), 1900)) post(guild, LogType.COMMANDS, page);
+            for (String page : GameLines.pages(batch.operators(), 1900)) post(guild, LogType.OPERATORS, page);
+            for (String page : GameLines.pages(batch.alerts())) alert(guild, LogType.OPERATORS, page);
         }
+    }
+
+    /** Whether the audit log tells who did it. Then channels and roles are written from there, not from the plain events. */
+    private static boolean namesWho(Guild guild) {
+        return guild.getSelfMember().hasPermission(Permission.VIEW_AUDIT_LOGS);
+    }
+
+    @Override
+    public void onGuildAuditLogEntryCreate(GuildAuditLogEntryCreateEvent event) {
+        var entry = event.getEntry();
+        Guild guild = event.getGuild();
+        if (!namesWho(guild)) return;
+        var change = entry.getChangeByKey("name");
+        String was = change == null ? null : change.getOldValue();
+        String is = change == null ? null : change.getNewValue();
+        String by = " by <@" + entry.getUserId() + ">";
+        var channel = guild.getGuildChannelById(entry.getTargetIdLong());
+        var role = guild.getRoleById(entry.getTargetIdLong());
+        switch (entry.getType()) {
+            case CHANNEL_CREATE -> post(guild, LogType.CHANNELS, "Channel created: #" + shown(is != null ? is : channel == null ? "?" : channel.getName()) + by);
+            case CHANNEL_DELETE -> alert(guild, LogType.CHANNELS, "**Channel deleted:** #" + shown(was != null ? was : "?") + by);
+            case CHANNEL_UPDATE -> {
+                if (was != null && is != null && !ownRename(guild, entry.getTargetId())) {
+                    post(guild, LogType.SERVER, "Channel renamed: " + shown(was) + " to " + shown(is) + by);
+                }
+            }
+            case ROLE_CREATE -> post(guild, LogType.SERVER, "Role created: " + shown(is != null ? is : role == null ? "?" : role.getName()) + by);
+            case ROLE_DELETE -> alert(guild, LogType.SERVER, "**Role deleted:** " + shown(was != null ? was : "?") + by);
+            case ROLE_UPDATE -> {
+                if (was != null && is != null) post(guild, LogType.SERVER, "Role renamed: " + shown(was) + " to " + shown(is) + by);
+            }
+            default -> { }
+        }
+    }
+
+    private static String shown(String name) {
+        return BridgeFormat.escapeMarkdown(name);
+    }
+
+    /** The bot renames the channels that show the address, the version, the players and counters all the time. */
+    private boolean ownRename(Guild guild, String channelId) {
+        String g = guild.getId();
+        for (String key : SetupService.INFO_CHANNEL_KEYS) if (channelId.equals(config.text(g, key, ""))) return true;
+        return StatusBoardCommand.counterIds(config, g).contains(channelId);
     }
 
     @Override
     public void onRoleCreate(RoleCreateEvent event) {
-        post(event.getGuild(), LogType.SERVER, GREEN, "Role created", event.getRole().getAsMention() + " (" + event.getRole().getName() + ")");
+        if (!namesWho(event.getGuild())) post(event.getGuild(), LogType.SERVER, "Role created: " + shown(event.getRole().getName()));
     }
 
     @Override
     public void onRoleDelete(RoleDeleteEvent event) {
-        post(event.getGuild(), LogType.SERVER, RED, "Role deleted", event.getRole().getName());
+        if (!namesWho(event.getGuild())) alert(event.getGuild(), LogType.SERVER, "**Role deleted:** " + shown(event.getRole().getName()));
     }
 
     @Override
     public void onRoleUpdateName(RoleUpdateNameEvent event) {
-        post(event.getGuild(), LogType.SERVER, ORANGE, "Role renamed", event.getOldName() + " → " + event.getNewName());
+        if (!namesWho(event.getGuild())) post(event.getGuild(), LogType.SERVER, "Role renamed: " + shown(event.getOldName()) + " to " + shown(event.getNewName()));
     }
 
     @Override
@@ -196,8 +254,8 @@ public class LogsCommand extends ListenerAdapter implements BotCommand, SlashCap
         var removed = EnumSet.noneOf(Permission.class);
         removed.addAll(event.getOldPermissions());
         removed.removeAll(event.getNewPermissions());
-        post(event.getGuild(), LogType.SERVER, ORANGE, "Role permissions changed", event.getRole().getAsMention()
-                + (added.isEmpty() ? "" : "\nAdded: " + names(added)) + (removed.isEmpty() ? "" : "\nRemoved: " + names(removed)));
+        post(event.getGuild(), LogType.SERVER, "Role permissions changed: " + shown(event.getRole().getName())
+                + (added.isEmpty() ? "" : ". Added: " + names(added)) + (removed.isEmpty() ? "" : ". Removed: " + names(removed)));
     }
 
     private static String names(EnumSet<Permission> permissions) {
@@ -206,19 +264,21 @@ public class LogsCommand extends ListenerAdapter implements BotCommand, SlashCap
 
     @Override
     public void onChannelUpdateName(ChannelUpdateNameEvent event) {
-        post(event.getGuild(), LogType.SERVER, ORANGE, "Channel renamed", event.getOldValue() + " → " + event.getNewValue());
+        if (!namesWho(event.getGuild()) && !ownRename(event.getGuild(), event.getEntity().getId())) {
+            post(event.getGuild(), LogType.SERVER, "Channel renamed: " + shown(String.valueOf(event.getOldValue())) + " to " + shown(String.valueOf(event.getNewValue())));
+        }
     }
 
     @Override
     public void onGuildUpdateName(GuildUpdateNameEvent event) {
-        post(event.getGuild(), LogType.SERVER, ORANGE, "Server renamed", event.getOldName() + " → " + event.getNewName());
+        post(event.getGuild(), LogType.SERVER, "Server renamed: " + shown(event.getOldName()) + " to " + shown(event.getNewName()));
     }
 
     @Override
     public void onGuildMemberUpdateTimeOut(GuildMemberUpdateTimeOutEvent event) {
         var until = event.getNewTimeOutEnd();
-        post(event.getGuild(), LogType.SERVER, until == null ? GREEN : RED, until == null ? "Timeout removed" : "Member timed out",
-                event.getMember().getAsMention() + (until == null ? "" : " until <t:" + until.toEpochSecond() + ":f>"));
+        String who = event.getMember().getAsMention();
+        post(event.getGuild(), LogType.SERVER, until == null ? "Timeout removed: " + who : who + " got a timeout until <t:" + until.toEpochSecond() + ":f>");
     }
 
     /** Posts an audit entry (the "bot" log). Wired to {@link DiscordAudit#onRecord}. */
@@ -226,9 +286,8 @@ public class LogsCommand extends ListenerAdapter implements BotCommand, SlashCap
         JDA current = jda.get();
         if (current == null) return;
         Guild guild = current.getGuildById(e.guildId());
-        post(guild, LogType.BOT, EmbedUtil.BLUE, "Staff action: " + e.action(),
-                "By <@" + e.actorId() + ">" + (e.target().isEmpty() ? "" : "\nTarget: " + e.target())
-                        + (e.detail().isEmpty() ? "" : "\n" + e.detail()));
+        post(guild, LogType.BOT, e.action() + (e.target().isEmpty() ? "" : " " + e.target())
+                + (e.detail().isEmpty() ? "" : " (" + e.detail() + ")") + " by <@" + e.actorId() + ">");
     }
 
     @Override
@@ -243,8 +302,7 @@ public class LogsCommand extends ListenerAdapter implements BotCommand, SlashCap
         if (!event.isFromGuild()) return;
         MessageCache.Cached c = cache.remove(event.getMessageId());
         if (c == null || c.channelId().equals(config.id(event.getGuild().getId(), CHANNEL))) return;
-        post(event.getGuild(), LogType.MESSAGES, RED, "Message deleted",
-                "<@" + c.authorId() + "> in <#" + c.channelId() + ">\n" + quote(c.content()));
+        alert(event.getGuild(), LogType.MESSAGES, "**Message deleted:** <@" + c.authorId() + "> in <#" + c.channelId() + ">\n" + quote(c.content()));
     }
 
     @Override
@@ -254,9 +312,8 @@ public class LogsCommand extends ListenerAdapter implements BotCommand, SlashCap
         String now = event.getMessage().getContentRaw();
         cache.put(event.getMessageId(), event.getGuild().getId(), event.getChannel().getId(), event.getAuthor().getId(), now);
         if (c == null || c.content().equals(now)) return;
-        post(event.getGuild(), LogType.MESSAGES, ORANGE, "Message edited",
-                "<@" + c.authorId() + "> in <#" + c.channelId() + "> ([jump](" + event.getMessage().getJumpUrl() + "))\n**Before**\n"
-                        + quote(c.content()) + "\n**After**\n" + quote(now));
+        post(event.getGuild(), LogType.MESSAGES, "Message edited: <@" + c.authorId() + "> in <#" + c.channelId() + "> ([jump](<"
+                + event.getMessage().getJumpUrl() + ">))\nBefore:\n" + quote(c.content()) + "\nAfter:\n" + quote(now));
     }
 
     static String quote(String text) {
@@ -268,30 +325,29 @@ public class LogsCommand extends ListenerAdapter implements BotCommand, SlashCap
     @Override
     public void onGuildMemberJoin(GuildMemberJoinEvent event) {
         long created = event.getUser().getTimeCreated().toEpochSecond();
-        post(event.getGuild(), LogType.MEMBERS, GREEN, "Member joined",
-                event.getUser().getAsMention() + " (" + event.getUser().getName() + ")\nAccount created <t:" + created + ":R>");
+        post(event.getGuild(), LogType.MEMBERS, shown(event.getUser().getName()) + " joined the Discord server (account made <t:" + created + ":R>)");
     }
 
     @Override
     public void onGuildMemberRemove(GuildMemberRemoveEvent event) {
-        post(event.getGuild(), LogType.MEMBERS, RED, "Member left", event.getUser().getAsMention() + " (" + event.getUser().getName() + ")");
+        post(event.getGuild(), LogType.MEMBERS, shown(event.getUser().getName()) + " left the Discord server");
     }
 
     @Override
     public void onGuildMemberUpdateNickname(GuildMemberUpdateNicknameEvent event) {
-        post(event.getGuild(), LogType.MEMBERS, ORANGE, "Nickname changed", event.getMember().getAsMention() + ": "
-                + (event.getOldNickname() == null ? "*(none)*" : event.getOldNickname()) + " → "
-                + (event.getNewNickname() == null ? "*(none)*" : event.getNewNickname()));
+        post(event.getGuild(), LogType.MEMBERS, "Nickname of " + event.getMember().getAsMention() + ": "
+                + (event.getOldNickname() == null ? "(none)" : shown(event.getOldNickname())) + " to "
+                + (event.getNewNickname() == null ? "(none)" : shown(event.getNewNickname())));
     }
 
     @Override
     public void onGuildMemberRoleAdd(GuildMemberRoleAddEvent event) {
-        post(event.getGuild(), LogType.ROLES, GREEN, "Roles added", event.getMember().getAsMention() + ": " + roles(event.getRoles()));
+        post(event.getGuild(), LogType.ROLES, event.getMember().getAsMention() + " got " + roles(event.getRoles()));
     }
 
     @Override
     public void onGuildMemberRoleRemove(GuildMemberRoleRemoveEvent event) {
-        post(event.getGuild(), LogType.ROLES, RED, "Roles removed", event.getMember().getAsMention() + ": " + roles(event.getRoles()));
+        post(event.getGuild(), LogType.ROLES, event.getMember().getAsMention() + " lost " + roles(event.getRoles()));
     }
 
     private static String roles(List<Role> roles) {
@@ -300,36 +356,35 @@ public class LogsCommand extends ListenerAdapter implements BotCommand, SlashCap
 
     @Override
     public void onChannelCreate(ChannelCreateEvent event) {
-        if (!event.isFromGuild()) return;
-        post(event.getGuild(), LogType.CHANNELS, GREEN, "Channel created", event.getChannel().getAsMention() + " (" + event.getChannel().getName() + ")");
+        if (!event.isFromGuild() || namesWho(event.getGuild())) return;
+        post(event.getGuild(), LogType.CHANNELS, "Channel created: #" + shown(event.getChannel().getName()));
     }
 
     @Override
     public void onChannelDelete(ChannelDeleteEvent event) {
-        if (!event.isFromGuild()) return;
-        post(event.getGuild(), LogType.CHANNELS, RED, "Channel deleted", "#" + event.getChannel().getName());
+        if (!event.isFromGuild() || namesWho(event.getGuild())) return;
+        alert(event.getGuild(), LogType.CHANNELS, "**Channel deleted:** #" + shown(event.getChannel().getName()));
     }
 
     @Override
     public void onGuildVoiceUpdate(GuildVoiceUpdateEvent event) {
         String who = event.getMember().getAsMention();
         if (event.getChannelJoined() != null && event.getChannelLeft() != null) {
-            post(event.getGuild(), LogType.VOICE, ORANGE, "Voice move", who + ": " + event.getChannelLeft().getAsMention()
-                    + " → " + event.getChannelJoined().getAsMention());
+            post(event.getGuild(), LogType.VOICE, who + " moved from " + event.getChannelLeft().getAsMention() + " to " + event.getChannelJoined().getAsMention());
         } else if (event.getChannelJoined() != null) {
-            post(event.getGuild(), LogType.VOICE, GREEN, "Voice join", who + " joined " + event.getChannelJoined().getAsMention());
+            post(event.getGuild(), LogType.VOICE, who + " joined " + event.getChannelJoined().getAsMention());
         } else if (event.getChannelLeft() != null) {
-            post(event.getGuild(), LogType.VOICE, RED, "Voice leave", who + " left " + event.getChannelLeft().getAsMention());
+            post(event.getGuild(), LogType.VOICE, who + " left " + event.getChannelLeft().getAsMention());
         }
     }
 
     @Override
     public void onGuildBan(GuildBanEvent event) {
-        post(event.getGuild(), LogType.MODERATION, RED, "Member banned", event.getUser().getAsMention() + " (" + event.getUser().getName() + ")");
+        alert(event.getGuild(), LogType.MODERATION, shown(event.getUser().getName()) + " was banned");
     }
 
     @Override
     public void onGuildUnban(GuildUnbanEvent event) {
-        post(event.getGuild(), LogType.MODERATION, GREEN, "Member unbanned", event.getUser().getAsMention() + " (" + event.getUser().getName() + ")");
+        post(event.getGuild(), LogType.MODERATION, shown(event.getUser().getName()) + " was unbanned");
     }
 }

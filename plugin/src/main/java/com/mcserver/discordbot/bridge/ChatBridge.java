@@ -93,6 +93,10 @@ public class ChatBridge {
         return isEnabled() && switches.relays(event);
     }
 
+    public boolean silent(BridgeEvent event) {
+        return switches.silent(event);
+    }
+
     public boolean moduleOn() {
         return switches.moduleOn();
     }
@@ -209,14 +213,23 @@ public class ChatBridge {
 
     /** A small grey line for what happens in the game, so it does not get in the way of the talk. */
     public void sendEvent(String line) {
-        for (TextChannel c : admit()) post(c, "-# " + line, () -> { });
+        sendEvent(line, false);
+    }
+
+    public void sendEvent(String line, boolean silent) {
+        for (TextChannel c : admit()) post(c, "-# " + line, silent, () -> { });
     }
 
     /** Plain text message that can never ping anyone. */
     private void post(TextChannel c, String plainMessage, Runnable sent) {
+        post(c, plainMessage, false, sent);
+    }
+
+    private void post(TextChannel c, String plainMessage, boolean silent, Runnable sent) {
         try {
             c.sendMessage(plainMessage)
                     .setAllowedMentions(List.<Message.MentionType>of())
+                    .setSuppressedNotifications(silent)
                     .queue(s -> {
                         warned = false;
                         sent.run();
@@ -235,6 +248,7 @@ public class ChatBridge {
         for (TextChannel c : channels()) {
             try {
                 c.sendMessageEmbeds(noticeEmbed(text, good))
+                        .setSuppressedNotifications(silent(BridgeEvent.SERVER))
                         .queue(s -> warned = false, e -> warnOnce("could not post to Discord: " + e.getMessage()));
             } catch (RuntimeException e) {
                 warnOnce("could not post to Discord: " + e.getMessage());
@@ -251,7 +265,8 @@ public class ChatBridge {
         List<TextChannel> channels = channels();
         if (channels.isEmpty()) return false;
         try {
-            var sends = channels.stream().map(c -> c.sendMessageEmbeds(noticeEmbed(text, good)).submit()).toList();
+            var sends = channels.stream()
+                    .map(c -> c.sendMessageEmbeds(noticeEmbed(text, good)).setSuppressedNotifications(silent(BridgeEvent.SERVER)).submit()).toList();
             java.util.concurrent.CompletableFuture.allOf(sends.toArray(java.util.concurrent.CompletableFuture[]::new))
                     .get(timeoutMillis, TimeUnit.MILLISECONDS);
             return true;

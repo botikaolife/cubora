@@ -157,6 +157,27 @@ public class StatusBoardCommand implements BotCommand, SlashCapable {
         }
     }
 
+    /** The channels whose names show a number. */
+    public static List<String> counterIds(GuildConfig config, String guildId) {
+        return StatusFormat.parse(config.text(guildId, COUNTERS, "")).stream().map(StatusFormat.Counter::channelId).toList();
+    }
+
+    /** The server stops: the status message says so. The requests are handed back so that the caller can wait for them. */
+    public List<java.util.concurrent.CompletableFuture<?>> offline() {
+        List<java.util.concurrent.CompletableFuture<?>> sent = new ArrayList<>();
+        JDA current = jda.get();
+        if (current == null || current.getStatus() != JDA.Status.CONNECTED) return sent;
+        for (Guild guild : current.getGuilds()) {
+            TextChannel channel = config.channel(guild, CHANNEL);
+            if (modules.isOn(guild.getId(), MODULE) && channel != null && !config.id(guild.getId(), MESSAGE).isEmpty()) {
+                EmbedBuilder embed = board(guild, null);
+                embed.clearFields().addField("Members", values(guild, null).get("humans"), true).addField("Minecraft", "🔴 Offline", false);
+                sent.add(channel.editMessageEmbedsById(config.id(guild.getId(), MESSAGE), embed.build()).submit(false));
+            }
+        }
+        return sent;
+    }
+
     private Map<String, String> values(Guild guild, Minecraft mc) {
         Map<String, String> v = new LinkedHashMap<>();
         long bots = guild.getMembers().stream().filter(m -> m.getUser().isBot()).count();

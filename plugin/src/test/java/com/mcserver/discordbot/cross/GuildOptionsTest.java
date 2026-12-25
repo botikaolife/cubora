@@ -61,7 +61,8 @@ class GuildOptionsTest {
         for (String id : SettingsOnDiscord.GUARDED) assertNotNull(registry.module(id), id);
         // Anything new that gives rights or runs commands has to be added on purpose.
         for (SettingDefinition d : registry.settings()) {
-            if (d.key().matches(".*(permission|command|operator|console|token|key|webhook).*") && !SettingsOnDiscord.GUARDED.contains(d.moduleId())) {
+            if (d.key().matches(".*(permission|command|operator|console|token|key|webhook).*") && !SettingsOnDiscord.GUARDED.contains(d.moduleId())
+                    && !SettingsOnDiscord.GUARDED_SETTINGS.contains(d.key())) {
                 assertTrue(Set.of("arenas.commands").contains(d.key()), d.key() + " in " + d.moduleId());
             }
         }

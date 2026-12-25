@@ -75,6 +75,11 @@ public class TicketCommand implements BotCommand, SlashCapable {
         String sub = event.getSubcommandName();
         if ("open".equals(sub)) {
             String reason = event.getOption("reason") != null ? event.getOption("reason").getAsString() : null;
+            var form = reason == null ? desk.quickForm(event.getGuild()) : null;
+            if (form != null) {
+                event.replyModal(form).queue();
+                return;
+            }
             event.deferReply(ReplyPolicy.isPrivate(ReplyPolicy.Surface.TICKET_OPEN)).queue();
             desk.open(event.getGuild(), event.getMember(), TicketForm.DEFAULT_TOPIC, reason, msg -> event.getHook().sendMessage(msg).queue());
         } else if ("close".equals(sub)) {

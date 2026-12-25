@@ -9,6 +9,14 @@ import org.junit.jupiter.api.Test;
 class GameLinesTest {
 
     @Test
+    void operatorChangesAreWords() {
+        assertEquals("Alex was made operator by Bo", GameLines.operatorChange("/minecraft:op Alex", "Bo"));
+        assertEquals("Alex is no longer operator (by CONSOLE)", GameLines.operatorChange("deop Alex", "CONSOLE"));
+        assertEquals(null, GameLines.operatorChange("/ban Alex", "Bo"));
+        assertEquals(null, GameLines.operatorChange("/op", "Bo"));
+    }
+
+    @Test
     void secretsStayOutOfTheCommandLog() {
         assertEquals("/login …", GameLines.command("/login hunter2"));
         assertEquals("/essentials:msg …", GameLines.command("/essentials:msg Steve my secret"));

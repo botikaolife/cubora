@@ -1,10 +1,14 @@
 package com.mcserver.discordbot.guild.tickets;
 
+import com.mcserver.discordbot.bridge.BridgeFormat;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Pure helpers for ticket forms, topics and transcripts. */
 public final class TicketForm {
@@ -47,11 +51,49 @@ public final class TicketForm {
         return out;
     }
 
+    /** One box of the form a ticket opens with. */
+    public record Field(String label, boolean paragraph, boolean required, int max) { }
+
+    /** A report about a player asks its own questions; every other topic asks the server's. */
+    public static boolean isReport(String topic) {
+        return topic != null && topic.toLowerCase(Locale.ROOT).contains("report");
+    }
+
+    public static List<Field> fields(String topic, List<String> configured) {
+        if (isReport(topic)) {
+            return List.of(new Field("Player name", false, true, 40), new Field("Why are you reporting them?", true, true, 1000),
+                    new Field("Proof, such as a link (optional)", false, false, 300));
+        }
+        List<String> questions = questions(configured);
+        List<Field> out = new ArrayList<>();
+        for (int i = 0; i < questions.size(); i++) out.add(new Field(questions.get(i), i == 0, i == 0, i == 0 ? 1000 : 300));
+        return out;
+    }
+
+    private static final Pattern LINK = Pattern.compile("https?://[^\\s<>()\\[\\]`|]+");
+
+    /** A member's words, so that they cannot mention anyone or change the look of the message. Links stay links. */
+    public static String escape(String text) {
+        Matcher links = LINK.matcher(text);
+        StringBuilder out = new StringBuilder();
+        int from = 0;
+        while (links.find()) {
+            out.append(plain(text.substring(from, links.start()))).append(links.group());
+            from = links.end();
+        }
+        return out.append(plain(text.substring(from))).toString();
+    }
+
+    private static String plain(String text) {
+        // Quotes, headings and lists only work at the start of a line.
+        return BridgeFormat.escapeMarkdown(text).replaceAll("(?m)^(\\s*)([>-])", "$1\\\\$2");
+    }
+
     /** Questions and answers as one block of text, for the ticket's first message and its row. */
     public static String answers(List<String> questions, List<String> answers) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < questions.size(); i++) {
-            String a = i < answers.size() && answers.get(i) != null && !answers.get(i).isBlank() ? answers.get(i).trim() : "-";
+            String a = i < answers.size() && answers.get(i) != null && !answers.get(i).isBlank() ? escape(answers.get(i).trim()) : "-";
             sb.append("**").append(questions.get(i)).append("**\n").append(a).append("\n\n");
         }
         return sb.toString().trim();

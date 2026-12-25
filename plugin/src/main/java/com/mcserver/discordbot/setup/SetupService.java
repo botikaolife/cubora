@@ -1,6 +1,7 @@
 package com.mcserver.discordbot.setup;
 
 import com.mcserver.discordbot.bridge.ChatBridge;
+import com.mcserver.discordbot.bridge.ConsoleChannel;
 import com.mcserver.discordbot.community.CommunitySettings;
 import com.mcserver.discordbot.guild.logs.LogsCommand;
 import com.mcserver.discordbot.guild.tickets.TicketDesk;
@@ -38,6 +39,8 @@ public class SetupService {
     /** The locked voice channels under it: the version, and how many are playing. */
     static final String VERSION_CHANNEL = "setup.version-channel-id";
     static final String PLAYERS_CHANNEL = "setup.players-channel-id";
+    /** The channels the bot renames by itself. */
+    public static final List<String> INFO_CHANNEL_KEYS = List.of(ADDRESS_CHANNEL, VERSION_CHANNEL, PLAYERS_CHANNEL);
     /** Whether the bot answers when somebody asks for the address or the version: {@code on} unless switched off. */
     public static final String ANSWERS_KEY = "server.answers";
     static final String TICKET_TOPICS = "Help | Report a player | Something is broken | Idea | Something else";
@@ -103,8 +106,18 @@ public class SetupService {
 
     /** The locked channels: they are ours, and so never "old". */
     Set<String> infoChannels(String guildId) {
-        return Set.of(ADDRESS_CHANNEL, VERSION_CHANNEL, PLAYERS_CHANNEL).stream()
+        // The console channel is no part of a build either, and never "old".
+        return java.util.stream.Stream.concat(INFO_CHANNEL_KEYS.stream(), java.util.stream.Stream.of(ConsoleChannel.CHANNEL_KEY))
                 .map(key -> infoChannel(guildId, key)).filter(id -> !id.isBlank()).collect(java.util.stream.Collectors.toSet());
+    }
+
+    /** A stored value of one Discord server, or blank. */
+    String setting(String guildId, String key) {
+        return settings.get(guildId, key, "");
+    }
+
+    void setSetting(String guildId, String key, String value) {
+        settings.set(guildId, key, value);
     }
 
     /** The channel that is the Minecraft chat of this server now, or null. */

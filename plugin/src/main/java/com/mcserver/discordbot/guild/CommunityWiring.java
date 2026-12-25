@@ -70,6 +70,7 @@ public final class CommunityWiring {
     private final Interactions interactions;
     private final DiscordTasks tasks;
     private volatile Runnable boardTick = () -> { };
+    private StatusBoardCommand statusBoard;
     private final SuggestionStore suggestions;
     private final List<Object> listeners = new ArrayList<>();
     private TicketDesk desk;
@@ -132,6 +133,11 @@ public final class CommunityWiring {
     /** Runs with every refresh of the status boards, so only while that feature is on. */
     public void onBoardTick(Runnable work) {
         boardTick = work;
+    }
+
+    /** The server stops: the status boards say so. */
+    public List<java.util.concurrent.CompletableFuture<?>> statusOffline() {
+        return statusBoard == null ? List.of() : statusBoard.offline();
     }
 
     /** The /event command, built by {@link #start()}; events in Minecraft update its cards. */
@@ -215,6 +221,7 @@ public final class CommunityWiring {
         bind(VoiceCommand.MODULE, tasks.repeating("Voice room cleanup", 300, voice::cleanup), voice);
 
         StatusBoardCommand status = new StatusBoardCommand(config, modules, audit, jda, minecraft);
+        statusBoard = status;
         BotActivity playingNow = new BotActivity(jda, activity, minecraft);
         bind(StatusBoardCommand.MODULE, DiscordTasks.all(playingNow, tasks.repeating("Status boards", 60, () -> {
             status.tick();

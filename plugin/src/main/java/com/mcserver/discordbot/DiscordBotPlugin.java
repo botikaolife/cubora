@@ -165,6 +165,7 @@ public class DiscordBotPlugin extends JavaPlugin {
     private volatile ChatBridge bridgeForNotices;
     /** The locked channel that shows who is playing; told "Offline" before the bot stops. */
     private ServerCounter serverCounter;
+    private com.mcserver.discordbot.bridge.ConsoleChannel consoleChannel;
     private SettingsService sharedSettings;
     private SlashCommandRegistrationListener slashRegistration;
     /** MAJOR-II Discord community modules (tickets, giveaways, logs, ...). */
@@ -338,14 +339,24 @@ public class DiscordBotPlugin extends JavaPlugin {
         moduleManager.bind("automod", moduleCommands.lifecycle("automod"));
         // Off = no Bukkit listener. /bridge stays, so the channel can still be seen and set.
         MinecraftBridgeListener bridgeListener = new MinecraftBridgeListener(chatBridge);
-        moduleManager.bind(BridgeEvent.MODULE, new ModuleLifecycle() {
+        consoleChannel = new com.mcserver.discordbot.bridge.ConsoleChannel(() -> jda,
+                () -> sharedSettings.get(com.mcserver.discordbot.bridge.ConsoleChannel.SETTING), settingsStore,
+                g -> com.mcserver.discordbot.guild.Staff.staffRoleIds(g, communityWiring.config()),
+                g -> {
+                    var staff = setupService.made(g).items().get("staff");
+                    return staff == null ? "" : staff.id();
+                },
+                java.util.Arrays.asList(config.token()), msg -> getLogger().warning(msg));
+        ModuleLifecycle chat = new ModuleLifecycle() {
             @Override public void enable() {
                 Bukkit.getPluginManager().registerEvents(bridgeListener, DiscordBotPlugin.this);
             }
             @Override public void disable() {
                 HandlerList.unregisterAll(bridgeListener);
             }
-        });
+        };
+        moduleManager.bind(BridgeEvent.MODULE, com.mcserver.discordbot.guild.DiscordTasks.all(chat, consoleChannel,
+                communityWiring.tasks().repeating("Console channel", 2, consoleChannel::tick)));
         moduleManager.start(ModuleSide.DISCORD);
 
         try {
@@ -385,9 +396,13 @@ public class DiscordBotPlugin extends JavaPlugin {
                             confirmManager);
             builder.addEventListeners(communityWiring.listeners().toArray());
             if (crossWiring != null) builder.addEventListeners(crossWiring.listeners().toArray());
-            if (config.firstRunDm()) {
-                builder.addEventListeners(new FirstRunListener(settingsStore, setupRunner, msg -> getLogger().warning(msg)));
-            }
+            builder.addEventListeners(new FirstRunListener(settingsStore, setupRunner, config.firstRunDm(), msg -> getLogger().warning(msg)));
+            // The status board's own timer starts before the bot is connected and would come a minute later.
+            builder.addEventListeners(new net.dv8tion.jda.api.hooks.ListenerAdapter() {
+                @Override public void onReady(net.dv8tion.jda.api.events.session.ReadyEvent event) {
+                    if (moduleManager.isRunning("statusboard")) communityWiring.tasks().later(3, serverCounter::tick);
+                }
+            });
             jda = builder.build();
             if (gameplay != null && gameplay.services() != null) gameplay.services().doctor().bot(this::botState);
             chatBridge.setJda(jda);
@@ -408,7 +423,8 @@ public class DiscordBotPlugin extends JavaPlugin {
         stopping = true;
         // First, while the bridge module is still running: the module stop below would switch the notice off.
         postStopNotice();
-        if (serverCounter != null) serverCounter.offline();
+        if (serverCounter != null) serverCounter.offline(communityWiring == null ? java.util.List.of() : communityWiring.statusOffline());
+        if (consoleChannel != null) consoleChannel.flush();
         if (moduleManager != null) {
             moduleManager.shutdown();
         }

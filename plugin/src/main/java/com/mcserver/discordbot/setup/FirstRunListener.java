@@ -27,8 +27,13 @@ public class FirstRunListener extends ListenerAdapter {
     private final SettingsStore settings;
     private final SetupService setup;
     private final Consumer<String> warn;
+    private final SetupRunner runner;
+    private final boolean ask;
 
-    public FirstRunListener(SettingsStore settings, SetupRunner runner, Consumer<String> warn) {
+    /** @param ask whether to ask in a new server ({@code setup.first-run-dm}); taking over happens either way */
+    public FirstRunListener(SettingsStore settings, SetupRunner runner, boolean ask, Consumer<String> warn) {
+        this.runner = runner;
+        this.ask = ask;
         this.settings = settings;
         this.setup = runner.service();
         this.warn = warn;
@@ -41,13 +46,17 @@ public class FirstRunListener extends ListenerAdapter {
 
     @Override
     public void onGuildReady(GuildReadyEvent event) {
-        maybeAsk(event.getGuild(), false);
+        // The version and the address in the how-to-join message may have changed while the server was off.
+        if (setup.isConfigured(event.getGuild().getId())) runner.refresh(event.getGuild());
+        else maybeAsk(event.getGuild(), false);
     }
 
     private void maybeAsk(Guild guild, boolean justJoined) {
         try {
             String id = guild.getId();
-            if (setup.isConfigured(id) || settings.get(id, SetupService.DM_SENT_KEY) != null) return;
+            // Built by Cubora before, for a server whose data is not here: take it over, never offer to build it again.
+            if (!setup.isConfigured(id) && runner.adopt(guild)) return;
+            if (!ask || setup.isConfigured(id) || settings.get(id, SetupService.DM_SENT_KEY) != null) return;
             if (!justJoined && settings.hasAny(id)) return; // set up by hand earlier: don't nag
             settings.set(id, SetupService.DM_SENT_KEY, "asked");
 

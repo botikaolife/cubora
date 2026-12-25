@@ -181,6 +181,10 @@ public final class ModuleCatalog {
         for (BridgeEvent e : BridgeEvent.values()) {
             r.define(SettingDefinition.bool(e.key(), BridgeEvent.MODULE, true, e.legacyPath(), e.description()));
         }
+        r.define(SettingDefinition.bool("bridge.server-silent", BridgeEvent.MODULE, true, null, "Server online and offline messages make no sound."));
+        r.define(SettingDefinition.bool("bridge.join-quit-silent", BridgeEvent.MODULE, true, null, "Join and leave messages make no sound."));
+        r.define(SettingDefinition.string(com.mcserver.discordbot.bridge.ConsoleChannel.SETTING, BridgeEvent.MODULE, "off", 8, null,
+                com.mcserver.discordbot.bridge.ConsoleChannel.ABOUT));
         // MAJOR-II: Discord community modules. On by default: each does nothing in a server until staff set it up there,
         // and each can also be switched off per server with /modules.
         for (com.mcserver.discordbot.guild.CommunityModules.Def d : com.mcserver.discordbot.guild.CommunityModules.ALL) {
