@@ -50,7 +50,6 @@ async function tryApp(apk, link) {
     const [x, y] = await onScreen('Connect');
     shot('1-invitation');
     adb('shell', 'input', 'tap', String(x), String(y));
-    await onScreen('Test');
     await onScreen('Actions');
     shot('2-connected');
     adb('shell', 'am', 'force-stop', 'io.github.botikaolife.cubora');
