@@ -1,5 +1,6 @@
 package com.mcserver.discordbot.game.setup;
 
+import com.mcserver.discordbot.game.panel.PanelQuestion;
 import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.game.gui.Items;
 import com.mcserver.discordbot.game.gui.LoreWrap;
@@ -48,10 +49,13 @@ public final class SetupMenus {
     private static final int WRAP = 38;
 
     private final MinecraftSetup setup;
+    private final PanelQuestion panel;
     /** Reads a key under {@code gameplay.} in config.yml as text, null when absent. Display only. */
     private final Function<String, String> configLookup;
 
-    public SetupMenus(MinecraftSetup setup, Function<String, String> configLookup) {
+    /** @param panel the question whether players see the panel, which is asked only once */
+    public SetupMenus(MinecraftSetup setup, Function<String, String> configLookup, PanelQuestion panel) {
+        this.panel = panel;
         this.setup = setup;
         this.configLookup = configLookup;
     }
@@ -282,9 +286,22 @@ public final class SetupMenus {
             for (String line : outcome.failed()) detail.addAll(LoreWrap.wrap("§c" + line, WRAP));
             if (detail.isEmpty()) detail.add("§7Nothing needed to change.");
             if (!outcome.failed().isEmpty()) detail.add("§7Nothing was rolled back. Run /setup again or use /settings.");
+            // Once, unless somebody was asked in the chat already.
+            if (panel.open()) {
+                menu.set(4, Items.make(Material.PAINTING, 1, "§6A panel at the right side?", LoreWrap.wrap("§7Players would see their name, world and more there. Title, colour and lines are in /settings, and every player can hide it.", WRAP)), null);
+                menu.set(3, Items.make(Material.LIME_DYE, "§aYes, show it"), e -> choosePanel(player, "on"));
+                menu.set(5, Items.make(Material.GRAY_DYE, "§7No, thanks"), e -> choosePanel(player, "off"));
+            }
             menu.set(15, Items.make(Material.BOOK, 1, "§6Details", detail.size() > 30 ? detail.subList(0, 30) : detail), null);
             return menu;
         };
+    }
+
+    private void choosePanel(Player player, String value) {
+        if (!allowed(player)) return;
+        panel.done();
+        player.performCommand("settings set panel.enabled " + value);
+        MenuManager.refresh(player);
     }
 
     // ---- shared --------------------------------------------------------------------------------------

@@ -69,4 +69,20 @@ public final class IslandRules {
         next -= next % 2;
         return Math.max(size, next);
     }
+
+    /** Seconds until an island can be helped again; 0 when it can now. A clock that was set back does not lock anyone out. */
+    static long helpWait(long last, long wait, long now) {
+        return last <= 0 || last > now ? 0 : Math.max(0, last + wait - now);
+    }
+
+    /** What the generator gives instead of cobblestone for a number from 0 to 999, or null for plain cobblestone. */
+    static String ore(int drawn) {
+        String[] ores = {"COAL_ORE", "IRON_ORE", "COPPER_ORE", "REDSTONE_ORE", "LAPIS_ORE", "GOLD_ORE", "DIAMOND_ORE", "EMERALD_ORE"};
+        int[] chance = {50, 30, 20, 10, 8, 8, 3, 1};
+        for (int i = 0; i < ores.length; i++) {
+            if (drawn < chance[i]) return ores[i];
+            drawn -= chance[i];
+        }
+        return null;
+    }
 }

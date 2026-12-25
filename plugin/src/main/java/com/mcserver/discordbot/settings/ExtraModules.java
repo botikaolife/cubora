@@ -34,7 +34,8 @@ public final class ExtraModules {
         bool(r, "hub.protect", true, "Nobody can change the ready-made hub, except staff in creative mode or with /hub edit.");
         bool(r, "hub.compass", true, "Players in the hub have a compass that opens the list of game modes.");
         bool(r, "hub.double-jump", true, "In the hub, pressing jump twice throws you forward.");
-        integer(r, "hub.speed", 2, 0, 5, "How fast players run in the hub (0 = as usual).");
+        integer(r, "hub.speed", 2, 0, 3, "How fast players run in the hub (0 = as usual). It ends when they leave.");
+        bool(r, "hub.launch-pads", true, "An iron plate on an emerald block throws players far through the air. The ready-made hub has four.");
         bool(r, "hub.parkour", true, "The endless parkour, where new blocks appear as you jump.");
         bool(r, "hub.parkour-announce", true, "Everyone at the hub hears about a new parkour record.");
         r.define(SettingDefinition.string("hub.welcome", "hub", "&b&lWelcome!", 100, null, "The floating text in front of arriving players, with & colours."));
@@ -45,18 +46,27 @@ public final class ExtraModules {
         integer(r, "twists.random-minutes", 20, 0, 1440, "With random twists, minutes until the next one is drawn (0 = only with /twist roll).");
         integer(r, "twists.tiny-times", 10, 2, 16, "How many times smaller tiny players are.");
         integer(r, "twists.giant-times", 10, 2, 16, "How many times bigger giant players are.");
-        integer(r, "twists.swap-minutes", 5, 1, 60, "Minutes until players swap places in the twist with that name.");
+        integer(r, "twists.swap-minutes", 5, 1, 60, "Minutes until players swap places in Death Swap.");
+        integer(r, "twists.swap-countdown", 10, 3, 60, "Seconds Death Swap counts down after somebody started it.");
+        bool(r, "twists.swap-anyone", true, "Every player may start and stop Death Swap. Off: only staff.");
+        integer(r, "twists.lava-seconds", 6, 1, 60, "Seconds the rising lava takes for each block.");
         r.requires("twists", "worlds");
 
         module(r, "manhunt", "Manhunt", "Runners try to kill the dragon while hunters chase them with a compass: /manhunt.");
         integer(r, "manhunt.head-start", 30, 0, 600, "Seconds the hunters have to stand still at the start.");
         integer(r, "manhunt.rejoin-minutes", 5, 0, 60, "Minutes a runner who lost the connection has to come back.");
+        integer(r, "manhunt.minutes", 0, 0, 600, "Minutes the runners have to stay alive to win, also without the dragon (0 = no limit).");
         bool(r, "manhunt.compass", true, "Hunters get a compass that points at the nearest runner.");
         bool(r, "manhunt.announce", true, "Everyone hears when somebody wants to play.");
         bool(r, "manhunt.keep-maps", false, "Keeps the map of a round on the disk when the next one gets a new map. Otherwise it is deleted.");
         r.requires("manhunt", "worlds");
 
         module(r, "oneblock", "One Block", "A world with a single block in the sky that comes back each time you break it.");
+        bool(r, "oneblock.together", true, "Everyone plays on the same block. Off: every player gets a block of their own, far from the others.");
+        bool(r, "oneblock.void-rescue", true, "Who falls into the void is put back on the block with everything they carry, instead of dying.");
+        bool(r, "oneblock.chests", true, "Now and then the block is a chest with useful things.");
+        bool(r, "oneblock.creatures", true, "Now and then an animal or a monster appears on the block.");
+        integer(r, "oneblock.phase-percent", 100, 10, 1000, "How long every phase takes, in percent (50 = twice as fast, 200 = twice as long).");
         r.requires("oneblock", "worlds");
 
         module(r, "sheep", "Hide among the sheep", "Players look like sheep in a flock and a seeker has to find them: /sheep.");

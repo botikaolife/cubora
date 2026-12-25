@@ -138,11 +138,18 @@ public final class ModuleCatalog {
         gameplay(r, "backpacks", "Double ender chest", "An ender chest with twice the room: /enderchest.", false);
         r.define(SettingDefinition.bool("backpacks.ender-chest-block", "backpacks", true, null, "Clicking an ender chest block opens the double one too."));
         gameplay(r, "workstations", "Workstation commands", "Craft, smith and repair anywhere: /craft, /anvil, /smithing and more.", false);
-        gameplay(r, "panel", "On-screen panel", "A small panel at the side of the screen under the name Cubora: /panel.", false);
-        for (String[] line : new String[][] {{"name", "The player's name."}, {"rank", "Their rank or group."}, {"money", "Their money."},
+        gameplay(r, "panel", "On-screen panel", "A small panel at the side of the screen with a title and lines of your choice: /panel.", false);
+        for (String[] line : new String[][] {{"name", "The player's name."}, {"rank", "Their rank or group."}, {"money", "Their money, in worlds where money is used."},
                 {"world", "Which world they are in, when there are several."}, {"online", "How many are playing."}, {"ping", "Their connection speed (ping)."}}) {
             r.define(SettingDefinition.bool("panel." + line[0], "panel", true, null, line[1]));
         }
+        for (String[] line : new String[][] {{"playtime", "How long they have played."}, {"kills", "How many players they killed."}, {"deaths", "How often they died."}}) {
+            r.define(SettingDefinition.bool("panel." + line[0], "panel", false, null, line[1] + " Needs the statistics feature."));
+        }
+        r.define(SettingDefinition.bool("panel.lobby", "panel", true, null, "Also show it in the lobby. Single worlds have their own switch."));
+        r.define(SettingDefinition.string("panel.title", "panel", "Cubora", 60, null, "The title on top, such as the name of your server. & colours work."));
+        r.define(SettingDefinition.string("panel.colour", "panel", "gold", 20, null, "Its colour: gold, aqua, green, red, light_purple, blue, yellow, white or a number such as #ff8800."));
+        r.define(SettingDefinition.string("panel.text", "panel", "", 200, null, "Lines of your own at the bottom, with | between them. & colours, {player}, {rank}, {money}, {world}, {online}, {ping}, {kills}, {deaths} and {playtime} work."));
         gameplay(r, "combatlog", "Combat log protection", "Leaving in the middle of a fight counts as dying, and nobody can teleport out of one.", false);
         r.define(SettingDefinition.integer("combatlog.seconds", "combatlog", 15, 3, 300, null, "Seconds a fight lasts after the last hit."));
         for (String feeder : java.util.List.of("rewards", "jobs", "quests")) r.suggests(feeder, "achievements", "seasons");

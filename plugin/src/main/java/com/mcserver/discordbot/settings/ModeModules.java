@@ -57,6 +57,7 @@ public final class ModeModules {
         integer(r, "plots.road", 11, 3, 15, "Road width in blocks. Fixed once the plot world is created.");
         integer(r, "plots.max", 2, 1, 100, "Plots one player may own.");
         bool(r, "plots.creative", true, "Creative mode in the plot world; survival items are kept aside and returned.");
+        bool(r, "plots.explosions", false, "TNT and other explosions work in the plot world in creative mode. With the worlds feature it is a rule of that world instead.");
         bool(r, "plots.visitors-use", false, "Visitors may use doors, buttons and containers on plots.");
 
         module(r, "islands", "Skyblock islands", "A void world where every team starts on its own island: /island.");
@@ -68,6 +69,11 @@ public final class ModeModules {
         integer(r, "islands.max-members", 4, 1, 50, "Players on one island, with its owner.");
         integer(r, "islands.recreate-hours", 24, 0, 8760, "Hours after deleting an island before its owner can start another.");
         bool(r, "islands.void-rescue", true, "Falling into the void on an island world returns you home instead of killing you.");
+        bool(r, "islands.visitors", true, "A new island is open to visitors. Its owner can change that with /island lock.");
+        bool(r, "islands.visitors-use", false, "Visitors may use doors, buttons and containers on islands.");
+        bool(r, "islands.ores", false, "A cobblestone generator now and then gives ore.");
+        bool(r, "islands.helper", true, "/skillissue gives a lava bucket, ice and a sapling to who lost theirs.");
+        integer(r, "islands.helper-minutes", 60, 1, 10080, "Minutes until the same player or island can get that help again.");
         bool(r, "islands.pvp", false, "Players can hurt each other on the island world.");
 
         module(r, "mines", "Prison mines", "Mines that refill, a rank ladder and prestige: /mine, /rankup and /prestige.");

@@ -55,7 +55,9 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
 import java.time.Instant;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -118,6 +120,11 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
     private Predicate<Player> inMatch = p -> false;
     private HubModule hub;
     private BukkitTask sweeper;
+    /** Commands that wait until the world is there that is being made. */
+    private final Deque<Runnable> waiting = new ArrayDeque<>();
+    private boolean making;
+    private Runnable closing = () -> { };
+    private java.util.function.BiFunction<World, Player, Location> oneBlockSpawn = (w, p) -> w.getSpawnLocation().add(0.5, 0, 0.5);
     private boolean running;
 
     public WorldsModule(Plugin plugin, Database db, SettingsService settings, ModuleManager modules, WorldStore store, WorldKeeper keeper, PlotsModule plots, IslandsModule islands,
@@ -180,6 +187,8 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
         if (sweeper != null) sweeper.cancel();
         sweeper = null;
         confirm.clear();
+        making = false;
+        waiting.clear();
         builds.stop();
         tags.show(p -> null);
         if (!Bukkit.isStopping()) for (Player p : Bukkit.getOnlinePlayers()) keeper.check(p); // everyone gets their own items back
@@ -195,6 +204,16 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
     /** Is this module off in this world? Always false while the worlds module is off. */
     public boolean off(String world, String module) {
         return running && book.off(world, module);
+    }
+
+    /** A world is being made, or one waits for its turn. */
+    public boolean making() {
+        return making || !waiting.isEmpty();
+    }
+
+    /** @param before called right before the server stands still for a new map */
+    public void closing(Runnable before) {
+        closing = before;
     }
 
     /** More than one world, so losing in one is no reason to keep someone off the server. */
@@ -246,7 +265,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
     /** The spawn of the world the player is in, or null when that is the server's own. */
     public Location spawnFor(Player p) {
         WorldBook.Entry e = running ? book.of(p.getWorld().getName()) : null;
-        return e == null || !e.made() ? null : spawn(e);
+        return e == null || !e.made() ? null : spawn(e, p);
     }
 
     /** True when it was one of the made worlds, whose spawn is now here. */
@@ -451,6 +470,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
         int n = 2;
         while (ModeWorlds.folderExists(PREFIX + old.id() + "_" + n)) n++;
         WorldBook.Entry now = new WorldBook.Entry(old.id(), old.name(), old.kind(), PREFIX + old.id() + "_" + n, false);
+        closing.run();
         if (!load(now)) return null;
         Location out = Bukkit.getWorlds().get(0).getSpawnLocation().add(0.5, 0, 0.5);
         List<File> folders = new ArrayList<>();
@@ -502,6 +522,51 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
                 && world(e.worlds().get(2), World.Environment.THE_END, false, over.getSeed()) != null;
     }
 
+    /**
+     * Makes the maps of a new world with a pause between them. Each one stops the server for some seconds; all in one
+     * go would be longer than Minecraft waits before it drops the connection of who is online.
+     */
+    private void make(WorldBook.Entry e, java.util.function.Consumer<Boolean> then) {
+        making = true;
+        closing.run();
+        for (Player p : Bukkit.getOnlinePlayers()) Msg.info(p, "Making the world " + e.name() + ". The game stands still for 5 to 20 seconds.");
+        List<java.util.function.BooleanSupplier> parts = new ArrayList<>();
+        if (!e.kind().dimensions) parts.add(() -> load(e));
+        else {
+            parts.add(() -> world(e.world(), World.Environment.NORMAL, false, null) != null);
+            parts.add(() -> world(e.worlds().get(1), World.Environment.NETHER, false, Bukkit.getWorld(e.world()).getSeed()) != null);
+            parts.add(() -> world(e.worlds().get(2), World.Environment.THE_END, false, Bukkit.getWorld(e.world()).getSeed()) != null);
+        }
+        make(parts.iterator(), then);
+    }
+
+    private void make(java.util.Iterator<java.util.function.BooleanSupplier> parts, java.util.function.Consumer<Boolean> then) {
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!running) return;
+            closing.run();
+            boolean ok;
+            try {
+                ok = parts.next().getAsBoolean();
+            } catch (RuntimeException e) {
+                plugin.getLogger().log(java.util.logging.Level.WARNING, "A world could not be made", e);
+                ok = false;
+            }
+            if (ok && parts.hasNext()) make(parts, then);
+            else {
+                then.accept(ok);
+                next();
+            }
+        }, 5);
+    }
+
+    /** The next command that waited, once the server had time to breathe. */
+    private void next() {
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            making = false;
+            while (!making && !waiting.isEmpty()) waiting.poll().run();
+        }, 10);
+    }
+
     private World world(String name, World.Environment environment, boolean flat, Long seed) {
         World loaded = Bukkit.getWorld(name);
         if (loaded != null) return loaded;
@@ -517,8 +582,14 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
     }
 
     private Location spawn(WorldBook.Entry e) {
+        return spawn(e, null);
+    }
+
+    /** @param p who arrives there, or null; where everyone has a place of their own it is theirs */
+    private Location spawn(WorldBook.Entry e, Player p) {
         World w = Bukkit.getWorld(e.world());
         if (w == null) return null;
+        if (e.kind() == WorldKind.ONEBLOCK) return oneBlockSpawn.apply(w, p);
         Location at = w.getSpawnLocation().add(0.5, 0, 0.5);
         Location safe = stand(w, at);
         // Lava, water or a hole: the spawn moves to dry land near by, once.
@@ -572,7 +643,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
                     w.setGameRule(GameRule.DO_WEATHER_CYCLE, !on);
                     if (on) w.setStorm(false);
                 }
-                case MONSTERS, TWIST, ISLANDS, SPAWN_PROTECTION -> { } // onSpawn and the modules twists, islands and protection
+                case MONSTERS, EXPLOSIONS, TWIST, ISLANDS, SPAWN_PROTECTION -> { } // onSpawn, BlastGuard and the modules twists, islands and protection
             }
         }
     }
@@ -586,6 +657,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
             if (works(e, "protection")) return stored != null && !stored.equals("off") ? stored : usualProtection.getAsInt() == 0 ? "off" : String.valueOf(usualProtection.getAsInt());
             return e.made() || Bukkit.getSpawnRadius() <= 0 ? "off" : String.valueOf(Bukkit.getSpawnRadius()); // Minecraft's own, from server.properties
         }
+        if (rule == WorldRule.EXPLOSIONS) return stored != null ? stored : e.kind().creative ? "off" : "on";
         World w = Bukkit.getWorld(e.world());
         if (w == null || rule == WorldRule.MONSTERS) return stored != null ? stored : rule == WorldRule.DIFFICULTY ? "normal" : "on";
         if (rule == WorldRule.DIFFICULTY) return w.getDifficulty().name().toLowerCase(Locale.ROOT);
@@ -598,6 +670,11 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
             default -> !is(w, GameRule.DO_WEATHER_CYCLE);
         };
         return on ? "on" : "off";
+    }
+
+    /** @param spawn makes sure that the first block of a One Block world is there, and answers where to stand on it */
+    public void oneBlockSpawn(java.util.function.BiFunction<World, Player, Location> spawn) {
+        oneBlockSpawn = spawn;
     }
 
     private static boolean is(World w, GameRule<Boolean> rule) {
@@ -613,6 +690,18 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
         if (!natural || !(e.getEntity() instanceof Enemy)) return;
         WorldBook.Entry at = book.of(e.getLocation().getWorld().getName());
         if (at != null && "off".equals(book.rule(at.id(), WorldRule.MONSTERS.id()))) e.setCancelled(true);
+    }
+
+    /** Nothing explodes in such a world. */
+    public boolean quiet(World world) {
+        WorldBook.Entry e = running ? book.of(world.getName()) : null;
+        return e != null && value(e, WorldRule.EXPLOSIONS).equals("off");
+    }
+
+    /** The first open world where a feature works, or null. */
+    public String where(String module) {
+        if (running) for (WorldBook.Entry e : book.open()) if (works(e, module)) return e.id();
+        return null;
     }
 
     // ---- portals and death stay inside a world
@@ -667,7 +756,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
             return;
         }
         if (at == null || book.of(to.getName()) == at && !left(to)) return;
-        Location spawn = spawn(at);
+        Location spawn = spawn(at, e.getPlayer());
         if (spawn != null) e.setRespawnLocation(spawn);
     }
 
@@ -756,7 +845,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
             p.performCommand("island home");
             return;
         }
-        if (to == null) to = spawn(e);
+        if (to == null) to = spawn(e, p);
         if (to == null) return;
         if (book.of(p.getWorld().getName()) != null && !calm(p)) {
             teleports.teleport(p, to, "hub", e.name(), false, null);
@@ -922,6 +1011,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
         return rule == WorldRule.TWIST ? Twists.choicesHere() : rule.options;
     }
 
+    /** Null when the answer comes later, because the maps are being made. */
     private Answer create(CommandSender by, String[] args) {
         String word = args.length < 2 ? "" : args[1];
         if (word.equalsIgnoreCase(WorldBook.LOBBY)) return lobby(by);
@@ -953,8 +1043,18 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
                 return needed;
             }
         }
-        if (by instanceof Player) Msg.info(by, "Making the world. The server pauses for 5 to 20 seconds.");
-        String problem = kind == WorldKind.PLOTS ? plots.makeWorld(by.getName()) : kind == WorldKind.SKYBLOCK ? islands.makeWorld(by.getName()) : load(e) ? null : "The world could not be created (see the server log).";
+        if (kind.many()) {
+            make(e, ok -> answer(by, created(by, e, ok ? null : "The world could not be created (see the server log).")));
+            return null;
+        }
+        closing.run();
+        return created(by, e, kind == WorldKind.PLOTS ? plots.makeWorld(by.getName()) : islands.makeWorld(by.getName()));
+    }
+
+    /** The maps are there, or could not be made. */
+    private Answer created(CommandSender by, WorldBook.Entry e, String problem) {
+        String id = e.id();
+        WorldKind kind = e.kind();
         if (problem != null) {
             book.forget(id);
             db.async(() -> store.forget(id));
@@ -975,7 +1075,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
             if (!lobby.ok()) plugin.getLogger().warning("The lobby was not made: " + lobby.text());
         }
         refresh();
-        return Answer.done(name + " is ready.");
+        return Answer.done(e.name() + " is ready.");
     }
 
     private static String name(String text) {
@@ -1042,6 +1142,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
             while (ModeWorlds.folderExists(PREFIX + e.id() + "_" + n)) n++;
             WorldBook.Entry now = new WorldBook.Entry(e.id(), e.name(), e.kind(), PREFIX + e.id() + "_" + n, false);
             if (by instanceof Player) Msg.info(by, "Making the world. The server pauses for 5 to 20 seconds.");
+            closing.run();
             if (!load(now, same ? old.getSeed() : null)) return Answer.failed("The world could not be created (see the server log).");
             for (int i = 0; i < e.worlds().size(); i++) copyRules(Bukkit.getWorld(e.worlds().get(i)), Bukkit.getWorld(now.worlds().get(i)));
             save(now);
@@ -1174,6 +1275,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
                 return needed;
             }
         }
+        closing.run();
         if (!load(now)) {
             book.put(e);
             return Answer.failed("The world could not be loaded (see the server log).");
@@ -1193,6 +1295,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
         if (STAFF.contains(sub)) {
             if (!sender.hasPermission(ADMIN)) Msg.err(sender, "You don't have permission.");
             else if (sub.equals("json")) json(sender);
+            else if (making) waiting.add(() -> onCommand(sender, command, label, args));
             else if (sub.equals("build")) build(sender, args.length < 2 ? "" : args[1], Lookup.rest(args, 2));
             else answer(sender, staff(sender, sub, args));
             return true;
@@ -1236,6 +1339,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
 
     /** One line the launcher understands on the console, an ordinary message in the game. */
     private static void answer(CommandSender to, Answer a) {
+        if (a == null) return;
         if (to instanceof ConsoleCommandSender) to.sendMessage((a.ok() ? DONE : FAILED) + a.text());
         else if (a.ok()) Msg.ok(to, a.text());
         else Msg.err(to, a.text());

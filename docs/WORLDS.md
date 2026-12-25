@@ -10,7 +10,7 @@ The module `worlds` puts several game worlds on one server: survival beside Skyb
 /worlds create skyblock
 ```
 
-The server pauses for 5 to 20 seconds while a world is made, and its log may say that it did not respond; that is Minecraft looking for a good spawn. With the first extra world the [hub](CODE_MAP.md) is switched on and built as a lobby, and every world gets a figure there (`worlds.lobby` switches this off).
+The server pauses for 5 to 20 seconds while a world is made, and its log may say that it did not respond; that is Minecraft looking for a good spawn. The Overworld, the Nether and the End are made one after the other, and commands typed meanwhile wait for their turn. **Nobody can join while worlds or the lobby are being made:** they read "Still building the worlds, try again in about a minute." With the first extra world the [hub](CODE_MAP.md) is switched on and built as a lobby, and every world gets a figure there (`worlds.lobby` switches this off).
 
 | Kind | What it is | Starts without |
 |---|---|---|
@@ -26,7 +26,7 @@ The server pauses for 5 to 20 seconds while a world is made, and its log may say
 
 - `/worlds create <kind> [id] [name]` makes a world. The id becomes part of its folder name, `cubora_<id>`.
 - `/worlds set <world> <feature> on|off` switches a feature for one world. What needs that feature follows: without `economy` there is no shop. If the feature was off on the whole server, it is switched on and stays off in the other worlds.
-- `/worlds set <world> <rule> <value>` changes `pvp`, `difficulty`, `keep-inventory`, `always-day`, `clear-weather`, `monsters`, `mob-damage`, `fall-damage`, `twist`, `spawn-protection` (`off` or how many blocks around the spawn only operators can build) or, in Skyblock, `islands` (`together` or `own`; who has an island keeps it).
+- `/worlds set <world> <rule> <value>` changes `pvp`, `difficulty`, `keep-inventory`, `always-day`, `clear-weather`, `monsters`, `mob-damage`, `fall-damage`, `explosions` (off in creative and plots at first: TNT can't be lit there, also not by redstone, dispensers or minecarts), `twist`, `spawn-protection` (`off` or how many blocks around the spawn only operators can build) or, in Skyblock, `islands` (`together` or `own`; who has an island keeps it).
 - `/worlds info <world>` shows what is on. `/worlds rename`, `/worlds remove` and `/worlds restore` do what they say; removing never deletes files.
 - `/worlds renew <world> new|same` starts a world from the beginning, on a new map or on the same one untouched. Everyone starts there without items. The old map stays in its folder, and what players had stays in the database. In Skyblock every island is given up instead. Not for plots and Manhunt.
 - `/worlds plain <world>` switches off everything Cubora adds to a survival world.
@@ -37,13 +37,13 @@ The server pauses for 5 to 20 seconds while a world is made, and its log may say
 
 **All worlds share** profiles, friends, clans, chat, moderation, and also the balance and the list of homes: money can be off in a world, but there is one wallet. The player list shows who is in which world, and a title says where you arrive (`worlds.show-mode`). Things waiting in `/collect` can be picked up in every other world.
 
-**Starter kits and daily rewards never come in the lobby.** The starter kit is given on the first visit to the main world, and once in every other world where kits are on.
+**Starter kits and daily rewards never come in the lobby, and money can't be seen or used there.** The starter kit is given on the first visit to the main world, and once in every other world where kits are on.
 
 Switching the module off gives everyone their survival items back. The worlds and what players have in them stay stored.
 
 ## For the launcher and other programs
 
-Typed on the console, every command that changes something ends with exactly one line, `Cubora worlds done: <text>` or `Cubora worlds failed: <text>`. Creating a world that exists with the same kind is `done`, so it is safe to repeat.
+Typed on the console, every command that changes something ends with exactly one line, `Cubora worlds done: <text>` or `Cubora worlds failed: <text>`. When players can join, the console says `Cubora is ready: players can join.`: a few seconds after each start, and again after new worlds or the lobby were made. Creating a world that exists with the same kind is `done`, so it is safe to repeat.
 
 `worlds json` prints one line `Cubora worlds: {...}` and then `count` lines `Cubora world: {...}`:
 

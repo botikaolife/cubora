@@ -15,6 +15,8 @@ enum WorldRule {
     MONSTERS("Monsters", "Monsters appear on their own."),
     MOB_DAMAGE("Mobs change blocks", "Creepers and other mobs can break or take blocks."),
     FALL_DAMAGE("Fall damage", "Falling hurts."),
+    /** {@code BlastGuard} acts on this one. Off where people build in creative mode, until somebody changes it. */
+    EXPLOSIONS("TNT and explosions", "TNT can be lit and explosions do harm. Off: nothing explodes here, also not from dispensers or minecarts with TNT."),
     /** The module {@code twists} acts on this one. */
     TWIST("Funny twist", "What is different here. Tick as many as you like, or let Random draw a new one from time to time.", Twists.choices()),
     /** Kept in the setting {@code islands.together}, so it also holds without this module. */

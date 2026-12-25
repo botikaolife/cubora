@@ -68,6 +68,7 @@ import com.mcserver.discordbot.game.island.IslandStore;
 import com.mcserver.discordbot.game.island.IslandsModule;
 import com.mcserver.discordbot.game.mine.MineStore;
 import com.mcserver.discordbot.game.mine.MinesModule;
+import com.mcserver.discordbot.game.mode.BlastGuard;
 import com.mcserver.discordbot.game.mode.CreativeKeeper;
 import com.mcserver.discordbot.game.mode.EliminationGuard;
 import com.mcserver.discordbot.game.mode.HardcoreModule;
@@ -92,6 +93,7 @@ import com.mcserver.discordbot.game.staff.StaffModule;
 import com.mcserver.discordbot.game.staff.WhitelistStore;
 import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.game.util.PlayerDirectory;
+import com.mcserver.discordbot.game.worlds.FrontDoor;
 import com.mcserver.discordbot.game.worlds.WorldKeeper;
 import com.mcserver.discordbot.game.worlds.WorldStore;
 import com.mcserver.discordbot.game.worlds.WorldsModule;
@@ -468,19 +470,20 @@ public final class GameplayModule {
         commandGate.playerRule((player, command, moduleId) -> com.mcserver.discordbot.game.login.LoginModule.waiting(player) ? "Log in first." : matchKeeper.busy(player) && !"arenas".equals(moduleId) && CreativeKeeper.handsOut(command, moduleId)
                 ? "That is closed during a match. /arena leave ends it for you."
                 : keeper.busy(player) ? keeper.refusal(player, command, moduleId) : worlds.refusal(player, command, moduleId));
-        modules.bind("plots", listenerModule("plots", plots, plots::start, plots::stop));
+        modules.bind("plots", listenerModule("plots", List.of(plots, new BlastGuard(w -> plots.creativeIn(w) && !settings.getBoolean("plots.explosions") && !worlds.keepsItems(w))), plots::start, plots::stop));
         bind("plot", "plots", plots);
 
         islands = new IslandsModule(plugin, db, config, settings, new IslandStore(db, economyStore), modeWorlds, teleports, progression, deliveries, directory, audit);
         modules.bind("islands", listenerModule("islands", islands, islands::start, islands::stop));
         bind("island", "islands", islands);
+        bind("skillissue", "islands", islands);
 
         // The keeper is always on, like the two above: items of another world must find their way back.
         WorldStore worldStore = new WorldStore(db);
         WorldKeeper worldKeeper = new WorldKeeper(plugin, db, worldStore);
         plugin.getServer().getPluginManager().registerEvents(worldKeeper, plugin);
         worlds = new WorldsModule(plugin, db, settings, modules, worldStore, worldKeeper, plots, islands, teleports, audit);
-        modules.bind("worlds", listenerModule("worlds", worlds, worlds::start, worlds::stop));
+        modules.bind("worlds", listenerModule("worlds", List.of(worlds, new BlastGuard(worlds::quiet)), worlds::start, worlds::stop));
         bind("worlds", "worlds", worlds);
         hearts.worlds(w -> worlds.off(w, "hearts"), worlds::several);
         hardcore.worlds(w -> worlds.off(w, "hardcore"), worlds::several);
@@ -527,7 +530,8 @@ public final class GameplayModule {
         });
         bind("twist", "twists", twists);
 
-        com.mcserver.discordbot.game.oneblock.OneBlockModule oneBlock = new com.mcserver.discordbot.game.oneblock.OneBlockModule(plugin, worlds);
+        com.mcserver.discordbot.game.oneblock.OneBlockModule oneBlock = new com.mcserver.discordbot.game.oneblock.OneBlockModule(plugin, settings, worlds);
+        worlds.oneBlockSpawn(oneBlock::spawn);
         modules.bind("oneblock", listenerModule("oneblock", oneBlock, oneBlock::start, oneBlock::stop));
 
         mines = new MinesModule(plugin, db, config, settings, new MineStore(db, economyStore), teleports, directory, audit, outside);
@@ -628,6 +632,12 @@ public final class GameplayModule {
         hub.worlds(worlds);
         worlds.hub(hub);
         worlds.players(stays, matchKeeper::busy);
+        // Always on: nobody comes in while the worlds or the lobby are being made.
+        FrontDoor door = new FrontDoor(plugin, () -> worlds.making() || hub.building());
+        plugin.getServer().getPluginManager().registerEvents(door, plugin);
+        worlds.closing(door::busy);
+        hub.closing(door::busy);
+        door.start();
         modules.bind("hub", listenerModule("hub", hub.listeners(), hub::start, hub::stop));
         bind("hub", "hub", hub);
         com.mcserver.discordbot.game.sheep.SheepModule sheep = new com.mcserver.discordbot.game.sheep.SheepModule(plugin, settings, audit, p -> {
@@ -686,7 +696,10 @@ public final class GameplayModule {
         bind("integrations", null, hooks);
         com.mcserver.discordbot.game.api.ApiModule api = new com.mcserver.discordbot.game.api.ApiModule(plugin, db, settings, modules, config, economy, ranks, clans::clanOf, claims::ownerAt, facts, outside);
         com.mcserver.discordbot.game.panel.PanelModule panel = new com.mcserver.discordbot.game.panel.PanelModule(plugin, settings, facts,
-                worlds::placeName, (world, module) -> config.moduleOffInWorld(world, module) || worlds.off(world, module) || !running(module));
+                worlds::placeName, (world, module) -> config.moduleOffInWorld(world, module) || worlds.off(world, module) || !running(module),
+                p -> p.getWorld().getName().equals(ModeWorlds.hub()));
+        com.mcserver.discordbot.game.panel.PanelQuestion panelQuestion = new com.mcserver.discordbot.game.panel.PanelQuestion(plugin, settings);
+        if (panelQuestion.open()) plugin.getServer().getPluginManager().registerEvents(panelQuestion, plugin);
         modules.bind("panel", listenerModule("panel", panel, panel::start, panel::stop));
         bind("panel", "panel", panel);
         modules.bind("api", listenerModule("api", api, api::start, api::stop));
@@ -744,7 +757,7 @@ public final class GameplayModule {
         bind("settings", null, new SettingsCommand(settingsAdmin, new SettingsMenus(settingsAdmin, worlds::views, worlds::change, () -> discordSettings, background), () -> discordSettings, background));
         MinecraftSetup minecraftSetup = new MinecraftSetup(settingsAdmin, new SetupStateStore(db), System::currentTimeMillis,
                 msg -> plugin.getLogger().warning(msg));
-        bind("setup", null, new SetupCommand(minecraftSetup, new SetupMenus(minecraftSetup, config::describe), config::describe));
+        bind("setup", null, new SetupCommand(minecraftSetup, new SetupMenus(minecraftSetup, config::describe, panelQuestion), config::describe));
         doctor = new com.mcserver.discordbot.game.doctor.Doctor(plugin, db, settings, modules, hooks, ops, () -> minecraftSetup.status().completed());
         ProfileService profiles = new ProfileService(settingsAdmin, settings, new ProfileStore(db), () -> java.time.Instant.now().getEpochSecond());
         bind("profiles", null, new ProfileCommand(profiles, audit, plugin.getDataFolder(), plugin.getLogger()));

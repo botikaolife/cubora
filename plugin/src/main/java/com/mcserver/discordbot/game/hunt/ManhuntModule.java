@@ -410,6 +410,7 @@ public final class ManhuntModule implements Listener, CommandExecutor, TabComple
         if (hunt == null) return;
         if (hunt.huntersWon()) over("§cThe hunters win!", "Every runner was caught.");
         else if (hunt.hunters().isEmpty()) over("§aThe runners win!", "No hunter is left.");
+        else if (phase == Phase.HUNTING && number("minutes") > 0 && seconds >= number("minutes") * 60) over("§aThe runners win!", "They stayed alive until the time was up.");
     }
 
     private void over(String title, String why) {
