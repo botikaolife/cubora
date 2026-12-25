@@ -408,5 +408,6 @@ function installingPage() {
   return h('section.setup', h('h1', 'Installing'),
     h('p', 'This takes a few minutes, depending on your internet connection.'),
     h('ol.stages', all.map(([, name], i) => h('li', { className: i < now ? 'done' : i === now ? 'now' : '' }, name))),
+    workLine(),
     h('div.row', h('button', { id: 'cancel', onclick: () => call('cancel') }, 'Cancel')));
 }

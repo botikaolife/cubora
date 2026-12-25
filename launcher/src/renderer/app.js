@@ -13,7 +13,7 @@ const PAGES = {
   friend: { draw: friendPage },
   setup: { draw: setupPage },
   hosting: { draw: hostingPage },
-  home: { draw: homePage, name: 'Home', open: () => { readStats(); readShared(); readWidget(); lookForUpdates(); } },
+  home: { draw: homePage, name: 'Home', open: () => { readStats(); readShared(); readWidget(); lookForUpdates(); checkAddress(); } },
   worlds: { draw: worldsPage, name: 'Worlds', group: 'game', open: readWorlds },
   features: { draw: featuresPage, name: 'Features', group: 'game', open: readSettings },
   plugins: { draw: pluginsPage, name: 'Plugins', group: 'game', open: readPlugins },
@@ -21,7 +21,7 @@ const PAGES = {
   kit: { draw: kitPage, name: 'Starter kit', under: 'features', open: readKit },
   sounds: { draw: soundsPage, name: 'Sounds', under: 'worlds' },
   players: { draw: playersPage, name: 'Players', group: 'friends' },
-  join: { draw: joinPage, name: 'How friends join', group: 'friends' },
+  join: { draw: joinPage, name: 'How friends join', group: 'friends', open: () => { checkAddress(); readTunnels(); } },
   share: { draw: sharePage, name: 'Share', group: 'friends', open: () => { readShared(); readPeople(); readSyncedFolders(); } },
   discord: { draw: discordPage, name: 'Discord bot', group: 'friends', open: openDiscordPage },
   console: { draw: consolePage, name: 'Console', group: 'server' },
@@ -30,7 +30,7 @@ const PAGES = {
   phone: { draw: phonePage, name: 'Phone control', group: 'server', open: readPhone },
   developer: { draw: developerPage, name: 'Developer', group: 'server', open: readDeveloper },
   // Also there without an open server.
-  launcher: { draw: launcherPage, name: 'Launcher', anywhere: true },
+  launcher: { draw: launcherPage, name: 'Launcher', anywhere: true, open: readAutostart },
 };
 
 /** The folding parts of the menu, in this order. */
@@ -46,14 +46,12 @@ function foldMenu(group) {
   $(`nav-group-${group}`).focus();
 }
 
-const STEP_NAMES = { copy: 'Copying your server', java: 'Downloading Java', paper: 'Downloading Paper', addon: 'Downloading', plugin: 'Installing Cubora', backup: 'Making a backup', pack: 'Packing the server', unpack: 'Unpacking the server', send: 'Sharing the world', fetch: 'Fetching the newest world', launcher: 'Downloading the new launcher' };
-const JOB_NAMES = { install: 'Installing', start: 'Starting', backup: 'Making a backup', restore: 'Restoring the backup', update: 'Updating', world: 'Making a world', plugin: 'Adding the plugin', resourcepack: 'Checking the resource pack', receive: 'Unpacking the server', pack: 'Packing the server', share: 'Sharing the world' };
-
 /** Where someone without an open server belongs. */
 const startPage = () => (app.state.open ? 'home' : app.state.servers.length ? 'servers' : 'add');
 
 function go(page) {
   clearProblems();
+  app.said = null;
   app.page = page;
   render(true);
   PAGES[app.page].open?.();
@@ -93,21 +91,8 @@ function drawNav() {
     item(['home', PAGES.home]),
     Object.entries(MENU_PARTS).map(part),
     item(['launcher', PAGES.launcher]),
-    h('p.state', { className: `state ${server.state}` }, h('i.dot'), STATES[server.state]),
+    h('p.state', { className: `state ${stateClass(server)}` }, h('i.dot'), stateName(server)),
   ].flat(3).filter(Boolean));
-}
-
-function drawWork() {
-  const busy = app.updatingLauncher ? 'update' : app.state.installing ? 'install' : app.state.receiving ? 'receive' : app.state.busy;
-  const box = $('work');
-  box.hidden = !busy;
-  if (!busy) return;
-  const { step, name, done = 0, total = 0 } = app.progress || {};
-  box.replaceChildren(
-    h('span', name ? `Making the world ${name}` : STEP_NAMES[step] || JOB_NAMES[busy] || 'Working'),
-    total ? h('progress', { value: done, max: total }) : h('progress'),
-    h('span.help', total ? `${size(done)} of ${size(total)}` : ''),
-  );
 }
 
 /** Draws everything again. Focus, cursor and scroll position stay, unless it is a new page. */
@@ -120,7 +105,6 @@ function render(fresh = false) {
   const current = PAGES[app.page];
   if (current.name && !current.anywhere && !app.state.open) app.page = startPage();
   drawNav();
-  drawWork();
   const page = $('page');
   const focused = document.activeElement?.id;
   const range = ['text', 'search', 'password'].includes(document.activeElement?.type) ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
@@ -128,6 +112,7 @@ function render(fresh = false) {
   const log = $('log');
   const logTop = log && log.scrollTop + log.clientHeight < log.scrollHeight - 40 ? log.scrollTop : null;
   page.replaceChildren(...[tourBar(), PAGES[app.page].draw()].filter(Boolean));
+  drawWork();
   page.scrollTop = fresh === true ? 0 : top;
   if ($('log')) $('log').scrollTop = logTop ?? $('log').scrollHeight;
   if (focused && focused !== 'page' && fresh !== true) {
@@ -140,6 +125,7 @@ function render(fresh = false) {
 function addLines(fresh) {
   app.lines.push(...fresh);
   app.lines.splice(0, Math.max(0, app.lines.length - 3000));
+  drawLastLines();
   const log = $('log');
   if (!log) return;
   const atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 40;
@@ -165,6 +151,7 @@ window.cubora.on('state', (state) => {
   if (started && app.page === 'kit') readKit();
   if (botCame && app.page === 'discord') readBotTab();
   if (started && app.page === 'home') readStats();
+  if (app.page === 'join' && state.friends?.problem?.limit) readTunnels();
   if (typing && !installing) { drawNav(); drawWork(); } // a half-typed value must not be thrown away
   else render();
 });
@@ -180,11 +167,12 @@ window.cubora.on('record', (id) => { if (app.state?.sounds) recordAsked(id); });
 window.cubora.on('lines', addLines);
 window.cubora.on('reset', (lines) => {
   app.lines = lines;
-  if (app.page === 'console') render();
+  if (['console', 'home'].includes(app.page)) render();
 });
 window.cubora.on('progress', (progress) => {
   const step = app.progress?.step;
   app.progress = progress;
+  followStep(progress);
   if (!app.state) return;
   drawWork();
   if (app.page === 'setup' && app.state.installing && progress?.step !== step) render();

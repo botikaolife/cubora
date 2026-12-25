@@ -918,9 +918,12 @@ class GameServer extends EventEmitter {
       while (this.store.data.pendingWorlds.length) {
         const [wanted] = this.store.data.pendingWorlds;
         this.emit('progress', { step: 'world', name: wanted.name, done: 0, total: 0 });
+        const said = this.saidReady;
         try {
+          this.saidReady = false; // Cubora shuts its door for this, and says again when it is open
           await this.makeWorld(wanted);
         } catch (error) {
+          this.saidReady ||= said;
           if (this.server.state !== 'running') return;
           this.notice('warn', `The world ${wanted.name} was not made. ${error.message}`);
         }
@@ -969,6 +972,7 @@ class GameServer extends EventEmitter {
   /** Minigame arenas belong to the lobby, so that has to stand first. False when the server stopped meanwhile. */
   async addGames() {
     this.emit('progress', { step: 'world', name: 'Lobby', done: 0, total: 0 });
+    if (this.store.data.worlds?.lobby !== 'ready') this.saidReady = false;
     await this.askWorlds('worlds create lobby').catch((error) => this.notice('warn', error.message));
     await this.readFeatures();
     for (const end = Date.now() + 5 * 60_000; Date.now() < end; await new Promise((resolve) => { setTimeout(resolve, 3000); })) {

@@ -102,7 +102,7 @@ function copyable(text) {
       button.classList.add('copied');
       setTimeout(() => button.classList.remove('copied'), 1500);
     },
-  }, h('code', text));
+  }, h('code', text), h('span.copy-word', 'Copy'));
 }
 
 const gigabytes = (megabytes) => `${megabytes / 1024} GB`;
@@ -132,6 +132,10 @@ function dateLocale() {
 /* ---- shared by several pages ---- */
 
 const STATES = { stopped: 'Off', starting: 'Starting', running: 'On', stopping: 'Stopping' };
+
+/** A server that is on but still builds its worlds turns players away, so it is not "On" yet. */
+const stateName = ({ state, ready }) => (state === 'running' && ready === false ? 'Getting ready' : STATES[state]);
+const stateClass = ({ state, ready }) => (state === 'running' && ready === false ? 'starting' : state);
 
 function head(title, ...actions) {
   return h('header.head', h('h1', title), h('div.row', actions));

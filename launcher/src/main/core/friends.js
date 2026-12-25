@@ -16,6 +16,7 @@ const BEDROCK = 'nethernet'; // Bedrock Edition since 26.60
 const KINDS = { [JAVA]: 'tunnel', [BEDROCK]: 'bedrockTunnel' };
 const SETTLE_MS = 60_000; // a tunnel that was just made may be missing from playit's list
 const SLOW_MS = 3 * 60_000; // an address that takes longer needs a word
+const SOON_MS = 4000; // how often to look while an address is being made
 const AGAIN_MS = 5 * 60_000; // how long a no from playit.gg counts, when nothing changes there
 const CHECK_MS = 60_000; // how often a page may look whether the addresses are still there
 
@@ -217,7 +218,13 @@ class Friends extends EventEmitter {
   }
 
   lacks(server, kind) {
-    return this.wants(server, kind) && !server.store.data[KINDS[kind]]?.address && !this.refused.has(`${server.id} ${kind}`);
+    return this.wants(server, kind) && !server.store.data[KINDS[kind]]?.address && !this.no(server, kind);
+  }
+
+  /** Why it has no address. When the account is full, the address for Java comes first. */
+  no(server, kind) {
+    const java = this.refused.get(`${server.id} ${JAVA}`);
+    return this.refused.get(`${server.id} ${kind}`) || (java?.limit ? java : undefined);
   }
 
   /** On, or without an address so far: that one is made right away, also while the server is off. */
@@ -239,7 +246,7 @@ class Friends extends EventEmitter {
           : tunnel?.address && !this.active(server) ? 'waiting'
             : problem ? 'problem'
               : live && server.server.state === 'running' ? 'on' : 'connecting';
-    const no = this.refused.get(`${server.id} ${BEDROCK}`);
+    const no = bedrockTunnel?.address ? null : this.no(server, BEDROCK);
     const bedrock = { address: bedrockTunnel?.address || null, made: Boolean(bedrockTunnel), problem: no?.text || null, limit: Boolean(no?.limit) };
     return {
       phase, known, bedrock, address: tunnel?.address || null, guest: Boolean(this.loginLink()),
@@ -346,9 +353,9 @@ class Friends extends EventEmitter {
     }
   }
 
-  retryLater() {
+  retryLater(ms = this.retryMs) {
     clearTimeout(this.retry);
-    if (!this.closed) this.retry = setTimeout(() => { this.checkWanted = true; this.sync(); }, this.retryMs).unref();
+    if (!this.closed) this.retry = setTimeout(() => { this.checkWanted = true; this.sync(); }, ms).unref();
   }
 
   async step() {
@@ -412,7 +419,8 @@ class Friends extends EventEmitter {
   /** After a sync without errors. While something is still open, it looks again soon. */
   done() {
     this.problem = null;
-    if (this.refused.size || this.servers().some((one) => this.needs(one) && Object.keys(KINDS).some((kind) => this.lacks(one, kind)))) this.retryLater();
+    if (this.servers().some((one) => Object.keys(KINDS).some((kind) => this.lacks(one, kind)))) this.retryLater(Math.min(SOON_MS, this.retryMs));
+    else if (this.refused.size) this.retryLater();
   }
 
   /** Compares what the servers remember with what playit.gg really has. */
@@ -420,8 +428,7 @@ class Friends extends EventEmitter {
     const before = this.refused.size;
     // Somebody made room on the website, or there was none for another reason: it is worth another try.
     for (const [key, one] of this.refused) {
-      const changed = one.limit ? this.listed.length < one.count : this.listed.length !== one.count;
-      if (changed || Date.now() - one.at > AGAIN_MS) this.refused.delete(key);
+      if (this.listed.length !== one.count || Date.now() - one.at > AGAIN_MS) this.refused.delete(key);
     }
     for (const [kind, key] of Object.entries(KINDS)) {
       for (const server of this.servers()) {
