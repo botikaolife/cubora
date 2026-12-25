@@ -26,7 +26,7 @@ jobs:
       - name: Build the addon example
         run: mvn -B install -DskipTests && mvn -B -f ../examples/addon/pom.xml package
       - name: Upload plugin JAR
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: cubora
           path: plugin/target/cubora.jar
