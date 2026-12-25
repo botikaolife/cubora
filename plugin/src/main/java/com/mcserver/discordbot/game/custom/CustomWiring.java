@@ -15,7 +15,7 @@ import java.io.File;
 import java.util.List;
 import java.util.function.Predicate;
 
-/** Builds the modules of MAJOR-VII with the parts they share, and puts their example files in {@code custom/}. */
+/** Builds the automation and menu modules with the parts they share, and puts their example files in {@code custom/}. */
 public final class CustomWiring {
 
     static final List<String> FILES = List.of("automations.yml", "commands.yml", "menus.yml", "bundles.yml", "templates.yml");

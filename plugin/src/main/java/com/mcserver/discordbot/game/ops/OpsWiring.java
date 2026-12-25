@@ -7,7 +7,7 @@ import com.mcserver.discordbot.game.util.PlayerDirectory;
 import com.mcserver.discordbot.settings.SettingsService;
 import org.bukkit.plugin.Plugin;
 
-/** Builds the modules of MAJOR-VIII with the parts they share. */
+/** Builds the health, backup and security modules with the parts they share. */
 public final class OpsWiring {
 
     public final OpsStore store;

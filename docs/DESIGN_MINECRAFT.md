@@ -18,7 +18,7 @@ A feature may be command-only when a menu adds little value, but important setup
 - Use clear success, information, warning and error message styles.
 - Do not fill menus with decorative panes just to occupy slots. Empty space is acceptable when it makes choices clearer.
 - Use consistent pagination, Back and Close behavior.
-- Do not add a cosmetic migration of every old menu as a task of its own. Improve a surface when a change touches it or when the owner reports a concrete usability problem.
+- Do not add a cosmetic migration of every old menu as a task of its own. Improve a surface when a change touches it.
 
 ## Interaction safety
 

@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The cross-platform modules of MAJOR-III, clans on Discord from MAJOR-V game events from MAJOR-VI, automations from MAJOR-VII and operations from MAJOR-VIII: they join a Discord account and a Minecraft player. All are on the Discord
+ * The cross-platform modules: accounts, clans on Discord, game events, automations and operations: they join a Discord account and a Minecraft player. All are on the Discord
  * side, because they need the bot. They are on by default but each does nothing until staff or the player set it up;
  * anything that moves money or mirrors punishments has its own switch that ships off. Pure data.
  */

@@ -2,7 +2,7 @@ package com.mcserver.discordbot.settings;
 
 import java.util.List;
 
-/** The MAJOR-VIII modules: health, backups, security, join protection and personal data. Each works without the others. All ship switched off. */
+/** The modules: health, backups, security, join protection and personal data. Each works without the others. All ship switched off. */
 public final class OpsModules {
 
     /** Ids in registration order. */

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The MAJOR-II Discord community modules: id, name, description, the slash commands each one owns and the least
+ * The Discord community modules: id, name, description, the slash commands each one owns and the least
  * permissions the bot needs for it. Used by the module catalog, the per-server switches and {@code /modules
  * permissions}. Pure data, so it is unit tested.
  */

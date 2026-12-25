@@ -17,7 +17,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** MAJOR-I: daily rewards, banknotes, bounties and shop pricing, through the v11 tables and the ledger. */
+/** Daily rewards, banknotes, bounties and shop pricing, through the v11 tables and the ledger. */
 class ProgressionStoresTest {
 
     private Database db;

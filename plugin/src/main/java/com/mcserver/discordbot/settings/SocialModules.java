@@ -2,7 +2,7 @@ package com.mcserver.discordbot.settings;
 
 import java.util.List;
 
-/** The MAJOR-V social modules: friends, parties and clans. Each works without the others. All ship switched off. */
+/** The social modules: friends, parties and clans. Each works without the others. All ship switched off. */
 public final class SocialModules {
 
     /** Ids in registration order. */

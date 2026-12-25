@@ -23,7 +23,6 @@
 | [FIRST_CONTRIBUTION.md](FIRST_CONTRIBUTION.md) | How to send your first change, step by step |
 | [FIRST_TASKS.md](FIRST_TASKS.md) | Small tasks for new contributors |
 | [IDEAS.md](IDEAS.md) | Share an idea, and which ideas you can build yourself |
-| [RELEASING.md](RELEASING.md) | How the owner releases a version, with the test list |
 | [decisions/](decisions/) | Architecture decisions |
 
 To build, see [`../CONTRIBUTING.md`](../CONTRIBUTING.md). To install, see [`../INSTALL.md`](../INSTALL.md).

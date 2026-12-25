@@ -5,7 +5,7 @@ import com.mcserver.discordbot.game.gameevent.EventType;
 
 import java.util.List;
 
-/** The MAJOR-VI modules: arenas with minigames, and server events. Each works without the other. Both ship switched off. */
+/** The modules: arenas with minigames, and server events. Each works without the other. Both ship switched off. */
 public final class PlayModules {
 
     /** Ids in registration order. */
