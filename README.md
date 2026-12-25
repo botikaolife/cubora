@@ -22,9 +22,9 @@ There is no signed version yet.
 
 **Android:** open the downloaded file and allow your browser to install apps when Android asks. The app controls a server that runs on your computer.
 
-**You need:** Windows 10 or newer (64-bit) or Linux, 8 GB of memory and about 2 GB of free disk. Friends need Minecraft (Java or Bedrock). The Android app needs Android 8 or newer.
+**You need:** Windows 10 or newer (64-bit), macOS or Linux, 8 GB of memory and about 2 GB of free disk. Friends need Minecraft (Java or Bedrock). The Android app needs Android 8 or newer.
 
-[Linux and other downloads](#download)
+[Mac, Linux and other downloads](#download)
 
 [![Release](https://img.shields.io/github/v/release/botikaolife/cubora?include_prereleases&label=release&color=6cc24a)](https://github.com/botikaolife/cubora/releases/latest)
 [![Paper 1.20.1+](https://img.shields.io/badge/Paper-1.20.1%20and%20newer-6cc24a)](docs/COMPATIBILITY.md)
@@ -84,7 +84,7 @@ The computer has to be on, with the launcher open.
 
 | Windows | Mac | Linux |
 |---|---|---|
-| [**Download for Windows**](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Windows.exe) | Coming soon | [**Ubuntu, Debian, Mint**](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Linux.deb) · [**Other**](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Linux.AppImage) |
+| [**Download for Windows**](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Windows.exe) | [**Apple chip (M1 or newer)**](https://github.com/botikaolife/cubora/releases/download/v1.0.0-beta.6/Cubora-Launcher-macOS-arm64.dmg) · [**Intel**](https://github.com/botikaolife/cubora/releases/download/v1.0.0-beta.6/Cubora-Launcher-macOS-x64.dmg) | [**Ubuntu, Debian, Mint**](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Linux.deb) · [**Other**](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Linux.AppImage) |
 
 **At a hosting provider, or on a Paper server you already have:** you only need the plugin, [**download it here**](https://github.com/botikaolife/cubora/releases/latest/download/cubora.jar).
 
