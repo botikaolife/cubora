@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## [1.0.0-beta.6] - 2026-12-25
+
+Everything from the first long try of beta 5: an easier setup, joining that works the first time, and a better lobby and Discord bot. Still a **beta**: keep backups.
+
+### Updating from beta 5
+- Let the launcher update itself on the Launcher page, or download it once more and run it over the old one.
+- A server you already have gets the new Cubora on the Updates page of the launcher, while the server is off. Make a backup first.
+
 ### Added
 - Launcher: **a tour** of the pages, with Back, Next and Skip. It continues where you stopped and can be started again on the Launcher page.
 - Setup: a **Server basics** step with Microsoft accounts, password login, phones and consoles, and how much memory the server gets, with an estimate of how many players that is enough for.

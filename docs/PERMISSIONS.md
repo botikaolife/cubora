@@ -60,7 +60,7 @@ to everyone, whatever they may do.
 | `cubora.help` | Use /help | `/help` |
 | `cubora.homes` | Use /sethome /home /homes /delhome /renamehome | `/sethome` `/home` `/homes` `/delhome` `/renamehome` |
 | `cubora.hub` | Go to the hub and use its figures and parkour | `/hub` |
-| `cubora.islands` | Have an island | `/island` |
+| `cubora.islands` | Have an island | `/island` `/skillissue` |
 | `cubora.jobs` | Have jobs and earn from them | `/jobs` |
 | `cubora.kit` | Use /kit and /kits | `/kit` `/kits` |
 | `cubora.link` | Use /link to link your Discord account | `/link` |
