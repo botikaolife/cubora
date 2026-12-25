@@ -418,7 +418,8 @@ class PhoneControl extends EventEmitter {
     this.save({ phones: [...this.settings.phones, { id, name, key: this.protect(key.toString('base64')), added: Date.now(), seen: Date.now(), ...rights }] });
     this.launcher.emit('notice', { kind: 'ok', text: `Paired: ${name}.` });
     this.changed();
-    return seal({ id, computer: os.hostname() }, key);
+    const only = this.launcher.installed().find((one) => one.id === used.server);
+    return seal({ id, computer: only ? `${only.store.data.name} (${os.hostname()})` : os.hostname() }, key); // what the app calls it
   }
 
   keyOf(id) {
