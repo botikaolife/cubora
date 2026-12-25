@@ -145,7 +145,7 @@ jobs:
             launcher/dist/latest-linux.yml
           if-no-files-found: error
 
-  # The Android app. Without the key of the project (docs/RELEASING.md) it is signed with a key made for this run,
+  # The Android app. Without the key of the project it is signed with a key made for this run,
   # which is good for trying it out: another build can not be installed over it.
   phone:
     runs-on: ubuntu-latest
@@ -219,7 +219,7 @@ jobs:
           if-no-files-found: ignore
 
   # The package for the Microsoft Store, which is not used now, so releases leave it out. Microsoft signs it after the upload, so the one kept here is unsigned.
-  # Until the STORE_ variables are set (docs/RELEASING.md) it carries a test identity and is only good for trying it out.
+  # Until the STORE_ variables are set it carries a test identity and is only good for trying it out.
   store:
     if: inputs.ref == ''
     needs: plugin

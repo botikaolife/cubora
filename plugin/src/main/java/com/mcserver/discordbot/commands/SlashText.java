@@ -24,18 +24,18 @@ public final class SlashText {
      * A test compares this list with the classes that implement {@code SlashCapable}.
      */
     public static final Set<String> NATIVE_COMMANDS = Set.of("help", "stats", "ping", "rank", "leaderboard", "ticket", "setup",
-            // MAJOR-II community modules
+            // community modules
             "modules", "verify", "rolemenu", "profile", "case", "antiraid", "logs", "tickets", "giveaway", "suggestion",
             "starboard", "event", "application", "voice", "statusboard",
-            // MAJOR-III cross-platform modules
+            // cross-platform modules
             "link", "player", "ranksync", "modsync", "mcappeal", "notify", "mcfeeds", "money", "remote",
-            // MAJOR-V
+            // friends, parties and clans
             "team",
-            // MAJOR-VI
+            // arenas and events
             "gameevent",
-            // MAJOR-VII
+            // automations and custom commands
             "automation",
-            // MAJOR-VIII
+            // operations
             "ops", "mydata", "settings");
 
     private SlashText() { }

@@ -18,4 +18,4 @@ Cubora aims to reduce the number of separate Minecraft plugins and Discord bots 
 
 ## Consequences
 
-Specialist products such as advanced anticheat and full WorldEdit remain integration points unless explicitly promoted by the owner.
+Specialist products such as advanced anticheat and full WorldEdit remain integration points.

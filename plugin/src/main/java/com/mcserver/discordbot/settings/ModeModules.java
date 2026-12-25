@@ -3,7 +3,7 @@ package com.mcserver.discordbot.settings;
 import java.util.List;
 
 /**
- * The MAJOR-IV mode modules: the mechanics that make a server Lifesteal, Hardcore, Creative, Skyblock, Prison,
+ * The mode modules: the mechanics that make a server Lifesteal, Hardcore, Creative, Skyblock, Prison,
  * Factions or Roleplay, plus per-world rules. All ship switched off; a profile (or {@code /settings}) turns them on.
  */
 public final class ModeModules {

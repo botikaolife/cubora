@@ -362,7 +362,7 @@ public final class GameplayModule {
 
         bind("audit", null, new AuditCommand(plugin, db, audit));
 
-        // ---- MAJOR-I: economy and progression. Each needs the economy module (declared in ModuleCatalog). ------
+        // ---- economy and progression. Each needs the economy module (declared in ModuleCatalog). ------
         // Shared: the delivery box (/collect, always available) and the progression hub (counters, achievements, seasons).
         com.mcserver.discordbot.game.progress.DeliveryStore deliveryStore = new com.mcserver.discordbot.game.progress.DeliveryStore(db);
         com.mcserver.discordbot.game.progress.Deliveries deliveries = new com.mcserver.discordbot.game.progress.Deliveries(plugin, db, deliveryStore);
@@ -438,7 +438,7 @@ public final class GameplayModule {
         com.mcserver.discordbot.game.combat.CombatLogModule combatlog = new com.mcserver.discordbot.game.combat.CombatLogModule(settings);
         modules.bind("combatlog", listenerModule("combatlog", combatlog, () -> { }, combatlog::stop));
 
-        // ---- MAJOR-IV: server modes. All ship switched off; /profiles or /settings turns them on. --------------
+        // ---- server modes. All ship switched off; /profiles or /settings turns them on. --------------
         WorldRulesModule worldRules = new WorldRulesModule(settings);
         modules.bind("worldrules", listenerModule("worldrules", worldRules, () -> { }, () -> { }));
         bind("worldrules", "worldrules", worldRules);
@@ -566,7 +566,7 @@ public final class GameplayModule {
         modules.bind("chestshops", listenerModule("chestshops", chestShops.listener(), chestShops::start, chestShops::stop));
         bind("chestshop", "chestshops", chestShops);
 
-        // ---- MAJOR-V: friends, parties and clans. Each works without the others and ships switched off. ----------
+        // ---- friends, parties and clans. Each works without the others and ships switched off. ----------
         com.mcserver.discordbot.game.group.Privacy privacy = new com.mcserver.discordbot.game.group.Privacy(db);
         com.mcserver.discordbot.game.group.GroupChat.Focus focus = new com.mcserver.discordbot.game.group.GroupChat.Focus();
         com.mcserver.discordbot.game.friend.FriendsModule friends = new com.mcserver.discordbot.game.friend.FriendsModule(plugin, db, settings,
@@ -585,7 +585,7 @@ public final class GameplayModule {
         bind("team", "clans", clans);
         chat.clanTag(clans::chatTag);
 
-        // ---- MAJOR-VI: arenas, minigames and server events. Both work alone and ship switched off. ---------------
+        // ---- arenas, minigames and server events. Both work alone and ship switched off. ---------------
         com.mcserver.discordbot.game.arena.PlayRewards playRewards = new com.mcserver.discordbot.game.arena.PlayRewards(
                 db, progression, config::currencySymbol, () -> running("economy"));
         com.mcserver.discordbot.game.arena.ArenasModule arenas = new com.mcserver.discordbot.game.arena.ArenasModule(plugin, db, config, settings,
@@ -677,7 +677,7 @@ public final class GameplayModule {
         modules.bind("gameevents", listenerModule("gameevents", gameEvents, gameEvents::start, gameEvents::stop));
         bind("gameevent", "gameevents", gameEvents);
 
-        // ---- MAJOR-VII: automations, custom commands, menus and reward bundles. Each works alone and ships switched off.
+        // ---- automations, custom commands, menus and reward bundles. Each works alone and ships switched off.
         custom = new com.mcserver.discordbot.game.custom.CustomWiring(plugin, db, config, settings, economy, ranks, playRewards, directory, audit, this::running, matchKeeper::busy);
         modules.bind("bundles", lifecycle(custom.bundles::start, () -> { }));
         bind("bundle", "bundles", custom.bundles);
@@ -689,7 +689,7 @@ public final class GameplayModule {
         bind("customcommand", "customcommands", custom.commands);
         reports.onReport(custom.automation::reported);
 
-        // ---- MAJOR-IX: other plugins, the developer API, languages and moving data. ---------------------------------
+        // ---- other plugins, the developer API, languages and moving data. ---------------------------------
         com.mcserver.discordbot.game.hook.PlayerFacts facts = new com.mcserver.discordbot.game.hook.PlayerFacts(db, config, economy, ranks, statsStore, clans::clanOf, outside, this::running);
         facts.groups(groups::shownGroup, groups::ends);
         com.mcserver.discordbot.game.hook.HooksWiring hooks = new com.mcserver.discordbot.game.hook.HooksWiring(plugin, settings, modules, config, economy, directory, outside, facts);
@@ -731,7 +731,7 @@ public final class GameplayModule {
             api.matchPlayed(result);
         });
 
-        // ---- MAJOR-VIII: health, backups, security review, join protection and personal data. Each works alone and ships switched off.
+        // ---- health, backups, security review, join protection and personal data. Each works alone and ships switched off.
         ops = new com.mcserver.discordbot.game.ops.OpsWiring(plugin, db, config, settings, directory, audit);
         modules.bind("health", listenerModule("health", ops.health, ops.health::start, ops.health::stop));
         bind("health", "health", ops.health);

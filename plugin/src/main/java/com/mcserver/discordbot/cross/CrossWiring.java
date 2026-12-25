@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Builds the MAJOR-III cross-platform modules and ties each to its switch, the same way {@code CommunityWiring} does:
+ * Builds the cross-platform modules and ties each to its switch, the same way {@code CommunityWiring} does:
  * commands, timers and Bukkit listeners exist only while the module runs; Discord listeners ask first.
  */
 public final class CrossWiring {

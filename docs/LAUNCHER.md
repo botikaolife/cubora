@@ -126,7 +126,7 @@ This page gives the open server to others, in three ways.
 - Only do this with people you trust. Whoever runs the server has all of its files. The bot token does not travel, so the bot is online while you run the server.
 - The world is one file in the Google Drive of the one who invited. It holds the two newest worlds, so it needs room for both.
 
-**Without Google sign-in** the same works through a folder that Google Drive, OneDrive, Dropbox or Syncthing keeps the same on both computers. Share an empty folder there with your friends, let them edit it, and choose it on the Share page; they choose it under **Something from a friend**. Wait until its app has finished syncing before you switch the computer off. A launcher built without [the registration at Google](#google-sign-in) offers only this way.
+**Without Google sign-in** the same works through a folder that Google Drive, OneDrive, Dropbox or Syncthing keeps the same on both computers. Share an empty folder there with your friends, let them edit it, and choose it on the Share page; they choose it under **Something from a friend**. Wait until its app has finished syncing before you switch the computer off. If the Share page does not show Google, this is the way to use.
 
 **Give someone the same setup.** A code or a small file for someone who wants a server like yours, new and empty. It holds the features, the kinds and names of the worlds, their rules, and the settings you changed. It never holds the bot token, players, addresses or anything you built. Your friend chooses **Add a server**, **Something from a friend**. Other plugins are only named, because each has its own terms.
 
@@ -227,13 +227,7 @@ More in [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
 ## Google sign-in
 
-With it, an email address is all it takes to let a friend run a server too. The launcher only asks for the permission `drive.file`, so it can not see anything else in a Drive. That is also why a friend picks the server once on Google's page. A build offers the sign-in only when the project is registered at Google, which its owner has to do once:
-
-1. In the [Google Cloud console](https://console.cloud.google.com/projectcreate) make a project called Cubora. Enable the [Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com) and the [Google Picker API](https://console.cloud.google.com/apis/library/picker.googleapis.com) in it.
-2. Open [Google Auth Platform](https://console.cloud.google.com/auth/overview), press **Get started**, name the app Cubora and choose **External**.
-3. Under **Branding** enter the project's page on GitHub as the home page, the address of [PRIVACY.md](PRIVACY.md) as the privacy policy, and `github.com` as the authorized domain. Under **Data access** add the scope `drive.file`. Under **Audience** press **Publish app**. While it is in testing, only the people listed there can sign in, and they are signed out every 7 days.
-4. Under **Clients** make one of the type **Desktop app**. It shows a client ID and a client secret.
-5. On GitHub, under Settings, Secrets and variables, Actions, **Variables**, add them as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. For a desktop app Google does not treat the second one as a secret, since it is in every copy of the program. The next installers have the sign-in.
+With it, an email address is all it takes to let a friend run a server too. The launcher only asks for the permission `drive.file`, so it can not see anything else in a Drive. That is also why a friend picks the server once on Google's page.
 
 ## Work on it
 

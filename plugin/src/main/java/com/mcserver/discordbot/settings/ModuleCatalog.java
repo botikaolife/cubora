@@ -79,7 +79,7 @@ public final class ModuleCatalog {
         gameplay(r, "blocklog", "Block history", "Who broke, placed or opened what, with lookups and previewed rollbacks.", false);
         r.define(SettingDefinition.integer("blocklog.retention-days", "blocklog", 30, 1, 3650, null, "Days block history is kept."));
         r.define(SettingDefinition.bool("blocklog.containers", "blocklog", true, null, "Also records who opened containers."));
-        // MAJOR-I: economy and progression. Off by default: each one adds or removes money, so the owner opts in.
+        // economy and progression. Off by default: each one adds or removes money, so the owner opts in.
         gameplay(r, "rewards", "Daily rewards", "A daily money reward that grows with a streak: /daily and /daily top.", false);
         r.define(SettingDefinition.integer("rewards.daily-amount", "rewards", 50, 0, 1_000_000_000L, null, "Money paid by /daily on the first day of a streak."));
         r.define(SettingDefinition.integer("rewards.streak-bonus", "rewards", 10, 0, 1_000_000_000L, null, "Extra money for each further day in a row."));
@@ -153,17 +153,17 @@ public final class ModuleCatalog {
         gameplay(r, "combatlog", "Combat log protection", "Leaving in the middle of a fight counts as dying, and nobody can teleport out of one.", false);
         r.define(SettingDefinition.integer("combatlog.seconds", "combatlog", 15, 3, 300, null, "Seconds a fight lasts after the last hit."));
         for (String feeder : java.util.List.of("rewards", "jobs", "quests")) r.suggests(feeder, "achievements", "seasons");
-        // MAJOR-IV: mode mechanics and per-world rules. Off by default; see ModeModules.
+        // mode mechanics and per-world rules. Off by default; see ModeModules.
         ModeModules.register(r);
-        // MAJOR-V: friends, parties and clans. Off by default; see SocialModules.
+        // friends, parties and clans. Off by default; see SocialModules.
         SocialModules.register(r);
-        // MAJOR-VI: arenas, minigames and server events. Off by default; see PlayModules.
+        // arenas, minigames and server events. Off by default; see PlayModules.
         PlayModules.register(r);
-        // MAJOR-VII: automations, custom commands, menus and bundles. Off by default; see CustomModules.
+        // automations, custom commands, menus and bundles. Off by default; see CustomModules.
         CustomModules.register(r);
-        // MAJOR-VIII: health, backups, security, join protection and personal data. Off by default; see OpsModules.
+        // health, backups, security, join protection and personal data. Off by default; see OpsModules.
         OpsModules.register(r);
-        // MAJOR-IX: other plugins, the developer API, languages and moving data; see ConnectModules.
+        // other plugins, the developer API, languages and moving data; see ConnectModules.
         ConnectModules.register(r);
         // Permission groups and chest shops. Off by default; see ExtraModules.
         ExtraModules.register(r);
@@ -185,7 +185,7 @@ public final class ModuleCatalog {
         r.define(SettingDefinition.bool("bridge.join-quit-silent", BridgeEvent.MODULE, true, null, "Join and leave messages make no sound."));
         r.define(SettingDefinition.string(com.mcserver.discordbot.bridge.ConsoleChannel.SETTING, BridgeEvent.MODULE, "off", 8, null,
                 com.mcserver.discordbot.bridge.ConsoleChannel.ABOUT));
-        // MAJOR-II: Discord community modules. On by default: each does nothing in a server until staff set it up there,
+        // Discord community modules. On by default: each does nothing in a server until staff set it up there,
         // and each can also be switched off per server with /modules.
         for (com.mcserver.discordbot.guild.CommunityModules.Def d : com.mcserver.discordbot.guild.CommunityModules.ALL) {
             r.register(new ModuleDefinition(d.id(), d.name(), d.description(), ModuleSide.DISCORD, true, null));
@@ -195,7 +195,7 @@ public final class ModuleCatalog {
         r.define(SettingDefinition.string("statusboard.activity", "statusboard", "Cubora Launcher", 100, null,
                 "What the bot is \"playing\" on Discord. {players} and {max} are filled in."));
         r.suggests("cases", "logs");
-        // MAJOR-III: one identity on both sides. See CrossModules for the switches of each.
+        // one identity on both sides. See CrossModules for the switches of each.
         com.mcserver.discordbot.cross.CrossModules.register(r);
         return r;
     }

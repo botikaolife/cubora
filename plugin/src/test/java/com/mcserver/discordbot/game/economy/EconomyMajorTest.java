@@ -30,7 +30,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** MAJOR-I: bank, auctions, deliveries, jobs, quests, achievements, seasons and crates, through the v12 tables. */
+/** Bank, auctions, deliveries, jobs, quests, achievements, seasons and crates, through the v12 tables. */
 class EconomyMajorTest {
 
     private Database db;

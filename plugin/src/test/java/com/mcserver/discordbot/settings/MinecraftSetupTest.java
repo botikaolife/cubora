@@ -43,9 +43,9 @@ class MinecraftSetupTest {
     /** Every preset leaves password login as it is. */
     private static final int LOGIN = 1;
     private static final int ON_BY_DEFAULT = 20;
-    /** The MAJOR-IV modes; no setup preset turns them on, a profile does. */
+    /** The modes; no setup preset turns them on, a profile does. */
     private static final int MODES = 8;
-    /** The MAJOR-IX modules; presets leave them as they are. One of them, the API, ships switched on. */
+    /** The modules; presets leave them as they are. One of them, the API, ships switched on. */
     private static final int CONNECT = 9;
 
     private SettingsAdminTest.MapConfig config;

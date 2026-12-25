@@ -2,7 +2,7 @@ package com.mcserver.discordbot.settings;
 
 import java.util.List;
 
-/** The MAJOR-VII modules: automations, custom commands, menus and reward bundles. Each works without the others. All ship switched off. */
+/** The modules: automations, custom commands, menus and reward bundles. Each works without the others. All ship switched off. */
 public final class CustomModules {
 
     /** Ids in registration order. */

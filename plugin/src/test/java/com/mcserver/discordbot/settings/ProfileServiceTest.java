@@ -15,7 +15,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** MAJOR-IV: built-in and own profiles, planning, applying and undoing. */
+/** Built-in and own profiles, planning, applying and undoing. */
 class ProfileServiceTest {
 
     private Database db;

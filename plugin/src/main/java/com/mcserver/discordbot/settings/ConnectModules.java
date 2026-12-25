@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The MAJOR-IX modules: other plugins, the developer API, languages and moving data. Each works without the others. All
+ * The modules: other plugins, the developer API, languages and moving data. Each works without the others. All
  * ship switched off, except the API, which does nothing until another plugin asks for it.
  */
 public final class ConnectModules {

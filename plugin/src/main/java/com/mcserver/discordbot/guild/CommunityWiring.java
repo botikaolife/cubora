@@ -47,7 +47,7 @@ import org.bukkit.event.HandlerList;
 import org.bukkit.plugin.Plugin;
 
 /**
- * Builds the MAJOR-II Discord community modules and ties each to its module switch: its slash commands are in the
+ * Builds the Discord community modules and ties each to its module switch: its slash commands are in the
  * live command set only while the module runs, and its timer tasks only run then. Its JDA listeners stay attached,
  * but every handler first asks {@link GuildModules#isOn}, so a module that is off (for the plugin or for one server)
  * does nothing there.

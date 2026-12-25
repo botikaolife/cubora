@@ -17,7 +17,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 /**
- * Shared progression services used by every MAJOR-I module: counters and the achievements they unlock, season XP and
+ * Shared progression services used by every economy and progress module: counters and the achievements they unlock, season XP and
  * tier claims, crate keys, and granting a {@link RewardSpec}. Not a module: achievements and seasons are modules,
  * and the methods here do nothing for a module that is switched off.
  *

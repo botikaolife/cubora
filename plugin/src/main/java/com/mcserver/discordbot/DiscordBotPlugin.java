@@ -168,9 +168,9 @@ public class DiscordBotPlugin extends JavaPlugin {
     private com.mcserver.discordbot.bridge.ConsoleChannel consoleChannel;
     private SettingsService sharedSettings;
     private SlashCommandRegistrationListener slashRegistration;
-    /** MAJOR-II Discord community modules (tickets, giveaways, logs, ...). */
+    /** Discord community modules (tickets, giveaways, logs, ...). */
     private com.mcserver.discordbot.guild.CommunityWiring communityWiring;
-    /** MAJOR-III cross-platform modules (accounts, rank sync, remote controls, ...). Null when gameplay did not start. */
+    /** cross-platform modules (accounts, rank sync, remote controls, ...). Null when gameplay did not start. */
     private com.mcserver.discordbot.cross.CrossWiring crossWiring;
     /** Set at the start of onDisable so stopping the modules does not rewrite the slash commands on Discord. */
     private volatile boolean stopping;
@@ -365,7 +365,7 @@ public class DiscordBotPlugin extends JavaPlugin {
                             GatewayIntent.MESSAGE_CONTENT,
                             GatewayIntent.GUILD_MEMBERS,
                             GatewayIntent.DIRECT_MESSAGES,
-                            // MAJOR-II: starboard reactions, voice rooms and voice logs, ban logs.
+                            // starboard reactions, voice rooms and voice logs, ban logs.
                             GatewayIntent.GUILD_MESSAGE_REACTIONS,
                             GatewayIntent.GUILD_VOICE_STATES,
                             GatewayIntent.GUILD_MODERATION)
@@ -579,10 +579,10 @@ public class DiscordBotPlugin extends JavaPlugin {
         register(config, new ShipCommand());
         register(config, new BattleCommand());
 
-        // MAJOR-II community modules: each module adds its commands while it runs; /modules is always there.
+        // community modules: each module adds its commands while it runs; /modules is always there.
         register(config, communityWiring.start());
 
-        // MAJOR-III cross-platform modules use the gameplay services, so they need gameplay to have started.
+        // cross-platform modules use the gameplay services, so they need gameplay to have started.
         LinkCommand link = new LinkCommand(linkStore, linkEffects);
         com.mcserver.discordbot.game.GameplayModule.Services game = gameplay == null ? null : gameplay.services();
         if (game == null) {

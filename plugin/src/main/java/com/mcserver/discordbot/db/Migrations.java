@@ -319,7 +319,7 @@ final class Migrations {
                     "CREATE INDEX idx_audit_created ON mc_audit(created_at)",
                     "CREATE INDEX idx_audit_target ON mc_audit(target, id)"
             ),
-            // v11: MAJOR-I economy - daily reward claims (one row per player per UTC day, so a day can never be claimed
+            // v11: economy - daily reward claims (one row per player per UTC day, so a day can never be claimed
             // twice), banknotes (a note is redeemed at most once, whatever happens to the paper item) and bounties held in
             // escrow until claimed or cancelled. Money itself still moves only through balances and eco_log.
             List.of(
@@ -351,7 +351,7 @@ final class Migrations {
                             + " closed_at INTEGER)",
                     "CREATE INDEX idx_bounties_target ON mc_bounties(target_uuid, status)"
             ),
-            // v12: rest of MAJOR-I - bank accounts, the auction house, the shared delivery box (items owed to a player,
+            // v12: bank accounts, the auction house, the shared delivery box (items owed to a player,
             // collected with /collect), jobs, daily quests, progression counters and achievements, seasonal reward tracks,
             // crate keys and backpacks. Nothing here is deleted by a module being switched off.
             List.of(
@@ -430,7 +430,7 @@ final class Migrations {
                             + " items TEXT NOT NULL,"
                             + " updated_at INTEGER NOT NULL)"
             ),
-            // v13: MAJOR-II Discord community - tickets with forms/claims/transcripts/ratings, giveaways, suggestions,
+            // v13: Discord community - tickets with forms/claims/transcripts/ratings, giveaways, suggestions,
             // starboard, events with RSVPs, applications, profiles, case notes, temporary voice rooms, role menus and the
             // audit trail of Discord-side staff actions. Every table is keyed by guild; nothing here is deleted except by
             // the explicit retention settings (ticket transcripts) or when a Discord object no longer exists (voice rooms).
@@ -552,7 +552,7 @@ final class Migrations {
                             + " created_at INTEGER NOT NULL)",
                     "CREATE INDEX idx_dc_audit ON dc_audit(guild_id, id)"
             ),
-            // v14: MAJOR-III cross-platform services - link history and privacy, rank/team/permission sync, mirrored
+            // v14: cross-platform services - link history and privacy, rank/team/permission sync, mirrored
             // punishments, player notifications, Minecraft feeds and payments started on Discord.
             List.of(
                     "CREATE TABLE mc_link_history ("
@@ -640,7 +640,7 @@ final class Migrations {
                             + " created_at INTEGER NOT NULL)",
                     "CREATE INDEX idx_dc_payments ON dc_payments(from_uuid, created_at)"
             ),
-            // v15 (MAJOR-IV): server profiles with their versions and undo, and the data of the mode modules (hearts, lives,
+            // v15: server profiles with their versions and undo, and the data of the mode modules (hearts, lives,
             // plots, islands, mines, factions, characters). Nothing here is deleted by a module being switched off.
             List.of(
                     "CREATE TABLE mc_profiles ("
@@ -789,7 +789,7 @@ final class Migrations {
                             + " created_at INTEGER NOT NULL)",
                     "CREATE INDEX idx_characters ON mc_characters(uuid)"
             ),
-            // v16 (MAJOR-V): friends, privacy choices, clans, and the roles and channels clans have on Discord. Parties are
+            // v16: friends, privacy choices, clans, and the roles and channels clans have on Discord. Parties are
             // not stored. A disbanded clan keeps its row (deleted_at) for a while; only live clans need a unique name and tag.
             List.of(
                     "CREATE TABLE mc_friends ("
@@ -855,7 +855,7 @@ final class Migrations {
                             + " discord_id TEXT NOT NULL,"
                             + " PRIMARY KEY (guild_id, clan_id, discord_id))"
             ),
-            // v17: MAJOR-VI-01 arenas, matches and server events
+            // v17: arenas, matches and server events
             List.of(
                     "CREATE TABLE mc_arenas ("
                             + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
@@ -932,7 +932,7 @@ final class Migrations {
                             + " shown TEXT NOT NULL,"
                             + " PRIMARY KEY (guild_id, event_id))"
             ),
-            // v18: MAJOR-VII-01 automations, custom commands, menus and bundles (their definitions are in files)
+            // v18: automations, custom commands, menus and bundles (their definitions are in files)
             List.of(
                     "CREATE TABLE mc_auto_rules ("
                             + " rule TEXT PRIMARY KEY,"
@@ -960,7 +960,7 @@ final class Migrations {
                             + " key TEXT PRIMARY KEY,"
                             + " value TEXT NOT NULL)"
             ),
-            // v19: MAJOR-VIII-01 health, signals for staff, staff access and data requests (backups describe themselves in files)
+            // v19: health, signals for staff, staff access and data requests (backups describe themselves in files)
             List.of(
                     "CREATE TABLE mc_health ("
                             + " at INTEGER PRIMARY KEY,"
