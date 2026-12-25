@@ -11,6 +11,7 @@ const sources = require('./sources');
 const { UserError, request } = require('./net');
 
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const RETRY_MS = [1000, 4000];
 const WAIT_MS = 10 * 60_000;
 const DONE = '<!DOCTYPE html><meta charset="utf-8"><title>Cubora Launcher</title><body style="font:18px system-ui;padding:15vh 20px;text-align:center">You can close this page and go back to the Cubora Launcher.';
 
@@ -134,11 +135,23 @@ class Google {
 
   /** One request to Google Drive. Throws in words for the user, unless `raw` asks for the answer whatever it is. */
   async call(url, { json, headers, raw = false, ...options } = {}) {
-    const response = await request(url, {
+    const ask = async () => request(url, {
       signal: AbortSignal.timeout(60_000), ...options, ...(json ? { body: JSON.stringify(json) } : {}),
       headers: { ...await this.header(), ...(json ? { 'Content-Type': 'application/json' } : {}), ...headers },
     });
+    let response = await ask();
+    if (response.status === 401) {
+      this.access = null; // it ran out early; the sign-in itself still counts
+      response = await ask();
+    }
     if (response.ok || raw) return response;
+    // Google is busy for a moment. What makes something new is not repeated, or it could be there twice.
+    for (const wait of options.method === 'POST' ? [] : RETRY_MS) {
+      if (response.status < 500 && response.status !== 429) break;
+      await new Promise((resolve) => { setTimeout(resolve, wait); });
+      response = await ask();
+      if (response.ok) return response;
+    }
     const reason = (await response.json().catch(() => ({}))).error?.errors?.[0]?.reason;
     if (reason === 'storageQuotaExceeded') throw new UserError('The Google Drive of whoever shared this server is full.');
     if (response.status === 404) throw new UserError('Google Drive does not show this shared server to your account. Ask your friend to invite you again, then join it again.');

@@ -140,6 +140,8 @@ const LOBBY_LOOK = 10_000;
 /** The largest file with a building, in bytes. */
 const MAX_BUILD = 100 * 1024 * 1024;
 
+const OUTLIVED = 'The launcher was closed in the middle of the game, and the game still runs without it. Type /stop in Minecraft, or restart this computer. After that the world is saved for your friends by itself.';
+
 class GameServer extends EventEmitter {
   /**
    * @param {object} store its record in the launcher's memory
@@ -857,6 +859,7 @@ class GameServer extends EventEmitter {
     this.needInstalled();
     this.needOff();
     const { data } = this.store;
+    await this.turns.quiet();
     await this.job('start', async (options) => {
       await sounds.dropLive(this.store.serverDir); // said live once, not for those who join next time
       const port = this.port();
@@ -1595,11 +1598,51 @@ class GameServer extends EventEmitter {
   }
 
   /** After a stop. Waits for what else is being done; the launcher closes only when this is through. */
-  handBack() {
+  handBack(tries = 0) {
+    clearTimeout(this.retry);
     this.handing = this.giveBack().catch((error) => {
-      this.complain(new UserError(`The world was not shared yet, so your friends can not go on. ${error.message} Then press Share it now on the Share page.`));
+      if (!this.store.data.shared?.nonce) return;
+      if (!tries) this.complain(new UserError(`The world is not saved for your friends yet. ${error.message} The launcher tries again by itself while it is open.`));
+      this.handBackLater(tries);
     });
     return this.handing;
+  }
+
+  handBackLater(tries = 0) {
+    clearTimeout(this.retry);
+    if (this.quitting) return;
+    this.retry = setTimeout(() => this.handBack(tries + 1), Math.min(2 ** tries, 10) * 60_000);
+    this.retry.unref();
+  }
+
+  /** After the launcher or the computer was ended in the middle of a turn: the world goes to the friends now. */
+  async recoverShared() {
+    if (!this.store.data.shared?.nonce || this.server.state !== 'stopped') return;
+    this.cutOff = true;
+    if (await this.outlived()) {
+      this.turns.problem = OUTLIVED;
+      this.changed();
+      this.retry = setTimeout(() => this.recoverShared(), 60_000);
+      this.retry.unref();
+      return;
+    }
+    await this.handBack();
+  }
+
+  /** The game can go on when the launcher is ended by force. Its world must not be copied while it is written. */
+  async outlived() {
+    if (this.cutOff && await portIsFree(this.port())) this.cutOff = false;
+    return Boolean(this.cutOff);
+  }
+
+  /** Two versions of the world: takes the friend's. Mine stays beside the server. */
+  async useTheirs() {
+    this.needInstalled();
+    this.needOff();
+    await this.job('fetch', async (options) => {
+      await this.turns.begin(options, { keepTheirs: true });
+      await this.turns.release();
+    });
   }
 
   async giveBack() {
@@ -1613,6 +1656,7 @@ class GameServer extends EventEmitter {
   async shareNow() {
     this.needInstalled();
     if (['starting', 'stopping'].includes(this.server.state)) throw new UserError('Wait until the server has started or stopped.');
+    if (await this.outlived()) throw new UserError(OUTLIVED);
     return this.job('share', async (options) => {
       const live = this.server.state === 'running';
       if (!live) await this.turns.begin(options, { keepMine: true });
@@ -1621,12 +1665,18 @@ class GameServer extends EventEmitter {
         return await this.turns.finish(options, { live });
       } catch (error) {
         if (live) this.saveOn();
+        else if (this.store.data.shared?.nonce) this.handBackLater();
         throw error;
       }
     });
   }
 
-  /** Puts a packed server in place of this one. `keep`: what was here was not shared, so it stays beside it. */
+  /** The world as it was before the last friend's turn was fetched. */
+  lastTurnDir() {
+    return path.join(this.store.backupDir, 'last-turn');
+  }
+
+  /** Puts a packed server in place of this one. What was here stays beside it: for good when nobody else has it (`keep`), otherwise until the next time. */
   async takeArchive(file, world, options, { keep }) {
     const { data } = this.store;
     let installed = data.paper;
@@ -1639,7 +1689,14 @@ class GameServer extends EventEmitter {
     await this.acceptEula();
     this.store.set({ paper: installed, plugin: world.plugin });
     if (keep) this.notice('warn', `You had changes that were not shared. They are kept in ${aside}`);
-    else await fs.promises.rm(aside, { recursive: true, force: true }).catch(() => {});
+    else {
+      try {
+        await fs.promises.rm(this.lastTurnDir(), { recursive: true, force: true });
+        await fs.promises.mkdir(this.store.backupDir, { recursive: true });
+        if ((await fs.promises.readdir(aside)).length) await fs.promises.rename(aside, this.lastTurnDir());
+        else await fs.promises.rmdir(aside);
+      } catch { /* then it stays under its longer name */ }
+    }
   }
 
   /** Joins a server that a friend shared, with the state its place has now. `ours` as in install(). */

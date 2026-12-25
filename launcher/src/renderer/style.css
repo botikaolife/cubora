@@ -365,3 +365,16 @@ dialog p { max-height: 45vh; overflow-y: auto; overflow-wrap: anywhere; }
 .setup .panel.lines { margin-top: 14px; }
 .setup .panel.lines .line { gap: 20px; }
 .chosen { font-weight: 600; overflow-wrap: anywhere; }
+
+/* Share: who has the server now */
+.hero.turn .stack { gap: 6px; }
+.hero.turn .stack > p, .hero.turn .stack > .row { color: var(--muted); }
+.hero.turn.free { border-top-color: var(--grass); }
+.hero.turn.warn { border-top-color: var(--amber); }
+.hero.turn.busy { border-top-color: #6f9fd8; }
+.hero.turn > .saved { flex: 1 0 100%; }
+.hero.turn > .saved.bad { color: var(--amber); }
+.hero.turn > .choices { flex: 1 0 100%; margin: 0; }
+.hero.turn .choice { background: var(--ground); }
+.fold > .line { padding: 6px 0; }
+.fold > .line > button { flex: none; }

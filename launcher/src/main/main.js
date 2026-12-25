@@ -134,6 +134,8 @@ const forServer = {
   share: (server, folder, me) => server.share({ kind: 'folder', folder: String(folder) }, me),
   lookAtShared: (server) => server.turns.look(),
   shareNow: (server) => server.shareNow(),
+  useTheirs: (server) => server.useTheirs(),
+  setAutoSave: (server, on) => server.turns.mine && server.turns.set({ autoSave: on === true }),
   leaveShared: (server) => server.turns.leave(),
   worldTask: (server, task, id, name) => server.worldTask(String(task), String(id), name),
   renewWorld: (server, id, same) => server.renewWorld(String(id), same === true),
@@ -602,6 +604,7 @@ if (!app.requestSingleInstanceLock()) {
     useLanguage();
     applyTray();
     applyLiveKey();
+    launcher.recoverShared();
     launcher.friends.check(); // the addresses may have been deleted on the website meanwhile
     desktopWidget = new Widget({ launcher, showLauncher: showWindow, changed: (info) => send('widget', info) });
     desktopWidget.apply();

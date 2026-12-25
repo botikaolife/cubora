@@ -41,10 +41,10 @@ class Drive {
     await this.google.call(`${sources.drive}/files/${this.file}`, { method: 'PATCH', json: { description: JSON.stringify(state) } });
   }
 
-  async put(file, _, { onProgress = () => {}, signal } = {}) {
+  async put(file, _, { sha256 = null, onProgress = () => {}, signal } = {}) {
     let ref;
     const { size } = await fs.promises.stat(file);
-    const start = await this.google.call(`${sources.driveUpload}/files/${this.file}?uploadType=resumable&fields=headRevisionId`, {
+    const start = await this.google.call(`${sources.driveUpload}/files/${this.file}?uploadType=resumable&fields=headRevisionId,sha256Checksum`, {
       method: 'PATCH', json: {}, headers: { 'X-Upload-Content-Type': TYPE, 'X-Upload-Content-Length': String(size) },
     });
     const session = start.headers.get('location');
@@ -69,7 +69,10 @@ class Drive {
           continue;
         }
         if (response.ok) {
-          ref = (await response.json()).headRevisionId;
+          const arrived = await response.json();
+          // The state still names the last good world, so a broken one only takes up space.
+          if (sha256 && arrived.sha256Checksum && arrived.sha256Checksum !== sha256) throw new UserError('The world did not arrive on Google Drive in one piece.');
+          ref = arrived.headRevisionId;
           break;
         }
         if (response.status === 308) {
@@ -85,16 +88,20 @@ class Drive {
     } finally {
       await handle.close();
     }
-    await this.dropOld(ref);
+    await this.dropOld();
     return ref;
   }
 
-  /** Google keeps old versions of a file for a month, and they fill the Drive. The one the state still names stays. */
-  async dropOld(newest) {
+  /**
+   * Google keeps old versions of a file for a month, and they fill the Drive. The one the state still names stays, and
+   * everything after it: that can be a world another computer has just sent and not named yet.
+   */
+  async dropOld() {
     try {
-      const keep = [newest, (await this.read())?.world.ref];
-      const { revisions } = await (await this.google.call(`${this.versions}?fields=revisions(id)&pageSize=200`)).json();
-      for (const { id } of revisions) if (!keep.includes(id)) await this.google.call(`${this.versions}/${id}`, { method: 'DELETE' });
+      const named = (await this.read())?.world.ref;
+      const { revisions } = await (await this.google.call(`${this.versions}?fields=revisions(id,modifiedTime)&pageSize=200`)).json();
+      const since = Date.parse(revisions.find((one) => one.id === named)?.modifiedTime);
+      for (const { id, modifiedTime } of revisions) if (Date.parse(modifiedTime) < since) await this.google.call(`${this.versions}/${id}`, { method: 'DELETE' });
     } catch { /* only costs space */ }
   }
 
@@ -104,7 +111,13 @@ class Drive {
 
   async get(world, file, options) {
     if (!/^[\w-]+$/.test(world.ref)) throw new UserError('What is in the shared place is damaged.');
-    return download(`${this.versions}/${world.ref}?alt=media`, file, { sha256: world.sha256, size: world.size, headers: await this.google.header(), ...options });
+    for (let again = 1; ; again--) {
+      try {
+        return await download(`${this.versions}/${world.ref}?alt=media`, file, { sha256: world.sha256, size: world.size, headers: await this.google.header(), ...options });
+      } catch (error) {
+        if (!again || options?.signal?.aborted) throw error;
+      }
+    }
   }
 }
 

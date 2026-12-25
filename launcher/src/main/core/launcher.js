@@ -414,6 +414,11 @@ class Launcher extends EventEmitter {
     }
   }
 
+  /** Turns that were cut off when the launcher or the computer was ended are given back now. */
+  async recoverShared() {
+    await Promise.all(this.installed().map((server) => server.recoverShared()));
+  }
+
   /** For what only the one who shared the server can do: letting people in and out. */
   sharedPlace(server = this.current) {
     const { place } = server.store.data.shared || {};
