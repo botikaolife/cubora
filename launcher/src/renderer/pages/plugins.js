@@ -59,10 +59,10 @@ function pluginsPage() {
     const files = await act(event, () => call('choosePlugins'));
     if (files?.length && await trusted()) addPlugins(files);
   };
-  return h('section', head('Plugins', h('button', { id: 'plugins-folder', onclick: (event) => act(event, () => call('openFolder', 'plugins')) }, 'Open folder')),
+  return h('section', head('Plugins', !app.phone && h('button', { id: 'plugins-folder', onclick: (event) => act(event, () => call('openFolder', 'plugins')) }, 'Open folder')),
   server.state !== 'stopped' && h('p.hint', 'New plugins are loaded after a restart. Stop the server to remove or switch off one.'),
-  h('p', 'Your server can run any Paper, Spigot or Bukkit plugin next to Cubora. Add your own file, or find one below.'),
-  h('div.panel.drop', {
+  !app.phone && h('p', 'Your server can run any Paper, Spigot or Bukkit plugin next to Cubora. Add your own file, or find one below.'),
+  !app.phone && h('div.panel.drop', {
     ondragover: (e) => { e.preventDefault(); e.currentTarget.classList.add('over'); },
     ondragleave: (e) => e.currentTarget.classList.remove('over'),
     ondrop: dropped,

@@ -139,10 +139,10 @@ function settingsPage() {
   resourcePackPanel(),
   h('div.panel.line', h('div', h('strong', 'Start again after a crash'), h('p.help', 'At most twice in 15 minutes.')),
     toggle({ id: 'crash', checked: restartAfterCrash, label: 'Start again after a crash', onchange: (e) => act(null, () => call('saveSettings', { restartAfterCrash: e.target.checked })) })),
-  h('div.panel', h('h2', 'Files'), h('p.help', root), h('p.help', 'Add plugins on the ', h('button.link', { onclick: () => go('plugins') }, 'Plugins page'), '.'),
+  !app.phone && h('div.panel', h('h2', 'Files'), h('p.help', root), h('p.help', 'Add plugins on the ', h('button.link', { onclick: () => go('plugins') }, 'Plugins page'), '.'),
     h('div.row', h('button', { onclick: (event) => act(event, () => call('openFolder', 'server')) }, 'Open server folder'),
       h('button', { onclick: (event) => act(event, () => call('openFolder', 'plugins')) }, 'Open plugins folder'))),
-  h('div.panel.line', h('div', h('strong', 'Take this server off the list'), h('p.help', 'Its folder with the worlds and backups stays on your computer.')),
+  !app.phone && h('div.panel.line', h('div', h('strong', 'Take this server off the list'), h('p.help', 'Its folder with the worlds and backups stays on your computer.')),
     h('button', {
       id: 'forget', disabled: server.state !== 'stopped' || Boolean(busy), title: server.state === 'stopped' ? '' : 'Stop the server first',
       onclick: async (event) => {

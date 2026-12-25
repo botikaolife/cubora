@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+- Launcher: **phone control.** Under Server, Phone control, scan a code with an Android phone or an iPhone and it becomes a remote with big buttons: start and stop, time, weather and rules, players and pranks, Manhunt, and nearly every setting of the launcher. No app to install. The server keeps running on the computer.
+- **Your own buttons** on the phone: a name, a picture, a colour and up to ten things that happen one after the other, such as "night, food for everyone, a big text".
+- Phone control is off until you switch it on, works in your home network only, and only for phones you paired. See docs/LAUNCHER.md.
+
 ## [1.0.0-beta.4] - 2026-12-24
 
 Everything from the first tries of beta 3. Still a **beta**.

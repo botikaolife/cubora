@@ -51,7 +51,7 @@ function updatesPanels() {
     newer.length > 0 && h('div.panel.line', h('div', h('h2', 'Newer Minecraft version'), h('p.help', 'Everyone needs the new version to join, and other plugins must support it. The world can not go back, except from a backup.')),
       h('div.row', select({ id: 'upgrade', value: chosen, options: newer, onchange: (e) => { app.values.upgrade = e.target.value; render(); } }),
         update('Upgrade', { title: `Upgrade to Minecraft ${chosen}?`, text: 'A backup is made first. After the upgrade everyone needs the new version to join.', yes: 'Upgrade' }, 'updatePaper', chosen))),
-    h('div.panel.line', h('div', h('h2', 'This launcher'), h('p.help', `Installed: ${version}`)),
+    !app.phone && h('div.panel.line', h('div', h('h2', 'This launcher'), h('p.help', `Installed: ${version}`)),
       updates && (updates.launcher
         ? (canUpdate ? updateLauncherButton(`Update to ${updates.launcher.version}`)
           : h('button', { onclick: (event) => act(event, () => call('openLink', 'releases')) }, `Download ${updates.launcher.version}`))

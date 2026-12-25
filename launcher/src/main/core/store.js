@@ -32,6 +32,7 @@ const DEFAULTS = {
   features: null, // what Cubora last said about its modules
   worlds: null, // what Cubora last said about its worlds
   pendingInWorlds: [], // { id, set } switches and rules of single worlds, for once those are made
+  deck: null, // the buttons on the phone, see deck.js; null: the ones it comes with
   shared: null, // { place, me, turn, nonce, changed } when friends run it in turns, see turns.js
 };
 

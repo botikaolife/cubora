@@ -73,6 +73,7 @@ An Electron app in plain JavaScript, without a build step. It only talks to the 
 | `src/main/core/plugins.js`, `modrinth.js`, `zip.js` | The Plugins page: what a jar says about itself, adding and switching off, and finding plugins on Modrinth |
 | `src/main/core/sounds.js`, `sound-list.json` | Recorded sounds: trimming, encoding, and the resource pack made of them. **A new sound is one line in `sound-list.json`** |
 | `src/main/core/widget.js`, `core/desktop.js`, `src/main/widget-window.js`, `src/widget/` | The desktop widget. `desktop.js` keeps it on the Windows desktop above live wallpapers; `tools/try-widget.js` tries that on Windows |
+| `src/main/core/phone.js`, `deck.js`, `src/phone/` | Phone control: a page in the home network. `phone.js` pairs phones, locks every message and holds `ALLOWED`, the list of actions a phone may call; `deck.js` checks the buttons and turns them into commands. `src/phone/` is the page: `link.js` is the way to the launcher, `app.js` the frame. It draws the launcher's own `renderer/pages/`, where `app.phone` hides what only works on the computer |
 | `src/main/core/resource-pack.js`, `stats.js` | Checking a resource pack address; memory, processor and tick speed for the home page |
 | `src/main/core/memory-table.js` | Suggested memory by number of players; the measurements are in `PERFORMANCE.md` |
 | `src/main/core/themes.js`, `src/renderer/themes/` | The looks. A new theme is a CSS file, its line in `index.html` and a line in `themes.js` |

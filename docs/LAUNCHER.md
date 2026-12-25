@@ -156,6 +156,25 @@ On Windows it belongs to the desktop: it is above your wallpaper, also a moving 
 
 Version 1.0.0-beta.2 had widget wallpapers instead, which took the place of your own. The launcher removes them; choose your own wallpaper again if you used one.
 
+## Phone control
+
+Your phone as a remote for your servers. The server still runs on the computer, and the launcher has to be open there.
+
+1. In the menu choose **Server**, **Phone control**, and switch it on. If Windows asks whether the launcher may use the network, allow it for private networks.
+2. Press **Pair a phone** and scan the code with the camera of a phone on the same Wi-Fi. It works with Android and iPhone; the page opens in the browser and there is nothing to install.
+3. In the menu of the browser choose **Add to Home Screen**. It then opens like an app.
+
+- **Buttons:** start, stop, backup, and buttons of your own. **Change** adds one or changes one: time or weather, a text in the chat or on every screen, items, effects, sounds, a funny surprise, the server itself, waiting, or any command, up to ten in a row. All phones share the buttons of a server.
+- **World:** time, weather, difficulty and rules, for each world.
+- **Players:** tap a name to teleport, heal, feed, change the game mode, prank, kick or ban.
+- **Settings:** the pages of the launcher in a form that fits the phone.
+- **Only on the computer:** setting up a server, connecting or removing the bot, building the Discord server, sharing, an address from playit.gg, and everything that needs a file from the computer.
+- Messages about who joins, or that the server went off, come while the page is open. A closed page can't notify you.
+
+**Who can use it.** Only phones you paired, and each can do nearly everything you can, also type commands. The code works once and for five minutes. You can remove a phone on the same page at any time. Every message between the phone and the launcher is encrypted and works only once, so others on the Wi-Fi can't read or repeat it. The page itself comes without https, because browsers accept no certificate for an address at home; so use it only in a network you trust, not in a café or school. Do not open its port in your router and do not send it through a tunnel: it is not made for the internet, and it refuses addresses outside a home network.
+
+If the phone says that the launcher does not answer: is the launcher open, and the phone on the same Wi-Fi (not on mobile data or a guest network)? Your router may have given the computer a new address; then pair the phone again.
+
 ## Good to know
 
 - The server and the bot are on while the launcher is open. Closing it saves and stops the server. The computer does not fall asleep while the server runs.
