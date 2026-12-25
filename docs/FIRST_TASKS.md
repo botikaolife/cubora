@@ -16,9 +16,9 @@ Small tasks for new contributors. **One task is one pull request**, and most are
 
 ## Translate
 
-No Java needed, only a web browser. [TRANSLATING.md](TRANSLATING.md) explains every step.
+**Help translate, it takes one file.** No Java needed, only a web browser: [TRANSLATING.md](TRANSLATING.md) has the file, a prompt for Claude or another AI, and the upload step by step.
 
-Done when: `launcher.yml` in your language's folder is translated. `minecraft.yml` and `discord.yml` are further tasks, and part of a file is welcome too.
+Done when: your language's folder has an `all.yml` that you read through. The file is long, so a part of it is a welcome pull request too; the launcher's texts come first.
 
 | Task | Language | Folder |
 |---|---|---|

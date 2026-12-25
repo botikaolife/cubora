@@ -1,20 +1,29 @@
 'use strict';
 
-/* How to get a Discord bot of your own, for the setup and the Discord page. */
+/* How to get a Discord bot of your own, for the setup and the Discord page. In the order of Discord's own pages. */
 
 /** A button as it looks on Discord's page, so that people know what to search for. */
 const onTheirPage = (text, kind = 'blue') => h(`span.theirs.${kind}`, text);
 
+/** One stop on Discord's page. Lettered, so that it never looks like a step of the setup. */
+const guidePart = (title, ...children) => h('li', h('strong', title), ...children);
+const guideText = (...children) => h('p.help', ...children);
+
 function botSteps(value, oninput) {
-  return h('ol.steps.make',
-    h('li', h('strong', 'Make a bot. It is free and takes two minutes.'),
-      h('div.row', h('button.primary', { type: 'button', id: 'open-portal', onclick: (event) => act(event, () => call('openLink', 'discordApps')) }, 'Open Discord’s page')),
-      h('span.help', 'Sign in with your own Discord account. At the top right press ', onTheirPage('New Application'), ', type any name, tick the box and press ', onTheirPage('Create'), '.')),
-    h('li', h('strong', 'Copy its token.'),
-      h('span.help', 'On the left choose ', onTheirPage('Bot', 'menu'), '. Press ', onTheirPage('Reset Token'), ', then ', onTheirPage('Yes, do it!'), ' and ', onTheirPage('Copy'), '. Discord may ask for your password or a code.')),
-    h('li', h('strong', 'Privileged intents: nothing to do, usually.'),
-      h('span.help', 'The bot has to see who is on your Discord server and what is written there. The launcher switches that on by itself. If it says one is still off, open ', onTheirPage('Bot', 'menu'), ' on Discord’s page and switch on ', onTheirPage('Server Members Intent'), ' and ', onTheirPage('Message Content Intent'), ' under Privileged Gateway Intents.')),
-    h('li', h('strong', 'Paste it here.'),
+  return h('ol.guide', { type: 'A' },
+    guidePart('New Application',
+      guideText('Sign in with your own Discord account. At the top right press ', onTheirPage('New Application'), ', type a name, tick the box and press ', onTheirPage('Create'), '. It is free.'),
+      h('div.row', h('button.primary', { type: 'button', id: 'open-portal', onclick: (event) => act(event, () => call('openLink', 'discordApps')) }, 'Open Discord’s page'))),
+    guidePart('The Bot page: name and pictures',
+      guideText('On the left choose ', onTheirPage('Bot', 'menu'), '. Give the bot its ', h('b', 'Username'), ', an ', h('b', 'Icon'), ' and, if you like, a ', h('b', 'Banner'), '. Then press ', onTheirPage('Save Changes', 'green'), '.')),
+    guidePart('The same page: the token',
+      guideText('Press ', onTheirPage('Reset Token'), ' and ', onTheirPage('Yes, do it!'), '. Discord asks for your password or your two-step code. Then press ', onTheirPage('Copy'), '.'),
+      guideText('The token is shown only once. Keep it somewhere safe, such as a password manager: if it is lost, you have to reset it again.'),
+      h('div.secret', { role: 'note' }, h('strong', 'Never share the token.'),
+        h('p', 'Whoever has it controls your bot, and with it your Discord server: they can delete channels and remove people. Do not send it to anyone, and do not show it in a screenshot, stream or video. If it got out, press Reset Token at once.'))),
+    guidePart('The same page: two switches',
+      guideText('Further down, under ', h('b', 'Privileged Gateway Intents'), ', switch on ', onTheirPage('Server Members Intent', 'menu'), ' and ', onTheirPage('Message Content Intent', 'menu'), ', then ', onTheirPage('Save Changes', 'green'), '. The bot has to see who is on your Discord server and what is written there.')),
+    guidePart('Paste the token here',
       h('div.row',
         h('input', { id: 'token', type: 'password', autocomplete: 'off', placeholder: 'Bot token', value, oninput: (e) => oninput(e.target.value) }),
         h('button', {
@@ -27,5 +36,25 @@ function botSteps(value, oninput) {
             return notice('ok', 'Pasted. Go on.');
           }),
         }, 'Paste')),
-      h('span.help', 'That is all: the launcher switches on what the bot needs. Never show the token to anyone. Whoever has it can do anything on your Discord server. It stays on this computer and is only sent to Discord.')));
+      guideText('It stays on this computer and is only sent to Discord.')));
+}
+
+/** The invite link is made by the launcher; `open(smaller)` opens it in the browser. */
+function inviteBox(open, { button = 'Invite the bot', main = true } = {}) {
+  const smaller = Boolean(app.values.smallerRights);
+  const choice = (value, id, title, text) => h('label.pick',
+    h('input', { id, type: 'radio', name: 'bot-rights', checked: smaller === value, onchange: () => { app.values.smallerRights = value; render(); } }),
+    h('span', h('b', title), h('span.help', ` ${text}`)));
+  return h('div.invite',
+    choice(false, 'rights-admin', 'Administrator (recommended)', 'Everything works, with nothing else to set.'),
+    choice(true, 'rights-smaller', 'A smaller set of rights', 'For a bigger Discord server. The Administrator role for operators does not work then.'),
+    h('div.row', h(main ? 'button.primary' : 'button', { type: 'button', id: 'invite-bot', onclick: (event) => act(event, () => open(smaller)) }, button)),
+    h('p.help', 'Your browser opens: choose your Discord server and press Authorize.'),
+    fold('invite-by-hand', 'Make the link yourself',
+      h('ol.steps',
+        h('li', 'On Discord’s page choose ', onTheirPage('OAuth2', 'menu'), ' on the left and find the URL Generator.'),
+        h('li', 'Under Scopes tick ', onTheirPage('bot', 'menu'), ' and ', onTheirPage('applications.commands', 'menu'), '.'),
+        h('li', 'Under Bot Permissions tick ', onTheirPage('Administrator', 'menu'), '.'),
+        h('li', 'For Integration Type choose ', onTheirPage('Guild Install', 'menu'), '. With User Install, Discord answers "invalid scopes".'),
+        h('li', 'Copy the generated address and open it in your browser.'))));
 }

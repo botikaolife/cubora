@@ -38,8 +38,9 @@ function buildTab() {
   if (server.state !== 'running') return h('div.panel', h('p', server.state === 'stopped' ? 'The bot builds your Discord server, and it is online while your Minecraft server is on.' : 'One moment…'), h('div.row', server.state === 'stopped' && powerButtons()));
   const { guilds, guild, setup } = plan();
   if (!guilds) return h('div.panel', h('p', 'Looking at your Discord server…'));
-  if (!guilds.length) return h('div.panel', h('p', 'The bot is in no Discord server yet.'), h('div.row', h('button.primary', { onclick: (event) => act(event, () => call('openLink', 'invite')) }, 'Invite the bot'), again()));
+  if (!guilds.length) return h('div.panel', h('p', 'The bot is in no Discord server yet.'), inviteBox(openInvite), h('div.row', again()));
   return [
+    !setup?.built && !setup?.working && h('div.panel', h('h2', 'Build your Discord server'), h('p', 'Answer a few questions, look at the preview at the bottom, then press Build it. Nothing is made before that.')),
     guilds.length > 1 && field('Discord server', select({ id: 'plan-guild', value: guild, options: guilds.map((one) => [one.id, one.name]), onchange: (e) => { Object.assign(plan(), { guild: e.target.value, setup: null, away: new Set() }); render(); readPlan(); } })),
     !setup ? h('div.panel', h('p', 'The bot did not answer yet. After the start it needs a moment.'), h('div.row', again()))
       : setup.working ? h('div.panel', h('h2', 'Building your Discord server'), h('p', setup.working), h('progress'), h('p.help', 'This takes a minute or two. Discord limits how fast channels can be made.'))
@@ -65,11 +66,11 @@ function questions({ choices, audiences, sizes, uses, looks }) {
     id: `plan-${key}-${one.key}`, 'aria-pressed': String(choices[key] === one.key), onclick: () => readPlan({ [key]: one.key }),
   }, h('strong', `${one.emoji} ${one.label}`), h('span.help', one.about))));
   return h('div.panel',
-    h('h2', '1. Style'), h('p.help', 'This is how the general channel looks.'),
+    h('h2', 'Style'), h('p.help', 'This is how the general channel looks.'),
     h('div.cards.looks', { role: 'group' }, looks.map((look) => h('button.card', { id: `plan-look-${look.id}`, title: look.name, 'aria-pressed': String(choices.look === look.id), onclick: () => readPlan({ look: look.id }) }, h('strong', look.sample)))),
-    h('h2', '2. Who is it for?'), cards('audience', audiences),
-    h('h2', '3. How many people?'), cards('size', sizes),
-    h('h2', '4. What do you want in it?'),
+    h('h2', 'Who is it for?'), cards('audience', audiences),
+    h('h2', 'How many people?'), cards('size', sizes),
+    h('h2', 'What do you want in it?'),
     uses.map((use) => h('label.line.setting', h('span', `${use.emoji} ${use.label}`, h('span.help', ` ${use.about}`)), toggle({
       id: `plan-use-${use.key}`, checked: choices.uses.includes(use.key), label: use.label,
       onchange: (e) => readPlan({ uses: e.target.checked ? [...choices.uses, use.key] : choices.uses.filter((one) => one !== use.key) }),
@@ -81,7 +82,7 @@ function preview(setup) {
   const line = (item) => h('li', { className: item.type }, h('span', `${item.type === 'text' ? '# ' : item.type === 'voice' ? '🔊 ' : ''}${item.name}`), h(`span.tag.${mark[item.does][1]}`, mark[item.does][0]),
     item.does === 'rename' && h('span.help', ` now ${item.was}`));
   const roles = setup.plan.filter((item) => item.type === 'role');
-  return h('div.panel', h('h2', '5. Check it, then press Build'),
+  return h('div.panel', h('h2', 'Check it, then press Build'),
     h('div.columns', h('ul.tree', setup.plan.filter((item) => item.type !== 'role').map(line)), h('div', h('h3', 'Ranks'), h('ul.tree', roles.map(line)))),
     setup.plan.some((item) => item.does !== 'new') && h('label.line.setting', h('span', 'Rename my old channels too', h('span.help', ' The ones that stay get the new style as well.')),
       toggle({ id: 'plan-names', checked: setup.choices.names === 'new', label: 'Rename my old channels too', onchange: (e) => readPlan({ names: e.target.checked ? 'new' : 'keep' }) })));

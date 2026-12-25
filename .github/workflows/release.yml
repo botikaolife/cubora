@@ -75,7 +75,7 @@ jobs:
           set -euo pipefail
           grep -oh 'releases/latest/download/[^)"]*' README.md INSTALL.md | sed 's#.*/##' | sort -u | while read -r file; do
             case "$file" in
-              cubora.jar|Cubora-Launcher-Windows.exe|Cubora-Launcher-Linux.deb|Cubora-Launcher-Linux.AppImage) ;;
+              cubora.jar|Cubora-Phone.apk|Cubora-Launcher-Windows.exe|Cubora-Launcher-Linux.deb|Cubora-Launcher-Linux.AppImage) ;;
               *) echo "README.md or INSTALL.md links to $file, which this release does not have."; exit 1 ;;
             esac
           done
@@ -120,6 +120,8 @@ jobs:
           {
             echo "# [⬇️ Download for Windows]($FILES/Cubora-Launcher-Windows.exe)"
             echo
+            echo "Android: [the phone remote for your server]($FILES/Cubora-Phone.apk)."
+            echo
             echo "Windows 11 blocks it without a **Run anyway** button? That is Smart App Control: [why, and what you can do]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/docs/LAUNCHER.md#if-smart-app-control-blocks-it)."
             echo
             echo "Linux: [Ubuntu, Debian, Mint]($FILES/Cubora-Launcher-Linux.deb) · [other]($FILES/Cubora-Launcher-Linux.AppImage). Server at a hosting provider: [cubora.jar]($FILES/cubora.jar)."
@@ -139,13 +141,12 @@ jobs:
         run: |
           set -euo pipefail
           # Each file is only there when its build and its try-out passed.
-          ls cubora.jar Cubora-Launcher-Windows.exe Cubora-Launcher-Linux.deb Cubora-Launcher-Linux.AppImage
+          ls cubora.jar Cubora-Phone.apk Cubora-Launcher-Windows.exe Cubora-Launcher-Linux.deb Cubora-Launcher-Linux.AppImage
           # What an installed launcher reads to update itself.
           ls latest.yml latest-linux.yml Cubora-Launcher-Windows.exe.blockmap
           sha256sum cubora.jar > cubora.jar.sha256
           sha256sum Cubora-Launcher-* > launcher-checksums.txt
-          # Only one signed with the project's key can be updated later.
-          if [ -e Cubora-Phone.apk ]; then sha256sum Cubora-Phone.apk > Cubora-Phone.apk.sha256; fi
+          sha256sum Cubora-Phone.apk > Cubora-Phone.apk.sha256
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2

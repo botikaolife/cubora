@@ -187,3 +187,19 @@ test('the settings of a Discord server only take what Cubora listed', () => {
   assert.equal(discordSettings.parseAll(undefined), null);
   assert.deepEqual(discordSettings.answer('Cubora discord failed: No.'), { ok: false, text: 'No.' });
 });
+
+test('a player without a real account id is looked up by name', async () => {
+  const asked = [];
+  net.useFetch(async (url) => {
+    asked.push(String(url));
+    return new Response(null, { status: 204 });
+  });
+  try {
+    assert.equal(await heads.find('Notch', 'b50ad385-829d-3141-a216-7e7d7539ba7f'), null);
+    assert.match(asked[0], /users\/profiles\/minecraft\/Notch$/);
+    assert.equal(await heads.find('.BedrockName', null), null);
+    assert.equal(asked.length, 1);
+  } finally {
+    net.useFetch(fetch);
+  }
+});

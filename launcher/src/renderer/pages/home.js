@@ -3,37 +3,81 @@
 /* The first page of a server: is it on, who plays, what next. */
 
 function homePage() {
-  const { server, paper, bot, features, worlds, waitingWorlds, waiting, backups, busy } = app.state;
+  const { server, paper, bot, worlds, waitingWorlds, waiting, features, backups, busy } = app.state;
   const on = server.state === 'running';
   const todo = homeTodo();
   return h('section.home',
-    h('div.hero', { className: `hero ${server.state}` },
+    h('div.hero', { className: `hero ${stateClass(server)}` },
       h('div', h('h1', app.state.name),
         h('div.badges',
-          h('p.badge.state', h('i.dot'), STATES[server.state]),
+          h('p.badge.state', h('i.dot'), stateName(server)),
           h('p.badge', `Minecraft ${paper.version}`),
-          on && h('p.badge', 'On for ', h('span', { id: 'uptime' }, duration(Date.now() - server.startedAt)))),
-        server.state === 'starting' && !features && h('p.help', 'The first start takes a few minutes.')),
-      h('div.row', powerButtons())),
+          on && server.ready && h('p.badge', 'On for ', h('span', { id: 'uptime' }, duration(Date.now() - server.startedAt))))),
+      h('div.row', powerButtons()),
+      startingPanel()),
     sharedHint(),
     waitingWorlds.length > 0 && server.state === 'stopped' && h('p.hint', `${waitingWorlds.length === 1 ? 'One world is' : `${waitingWorlds.length} worlds are`} made at the next start, and a lobby where players choose between them. This can take some minutes.`),
     waiting > waitingWorlds.length && features && server.state === 'stopped' && h('p.hint', `${waiting - waitingWorlds.length} ${waiting - waitingWorlds.length === 1 ? 'change is' : 'changes are'} waiting for the next start.`),
-    todo.length > 0 && h('div.panel.lines.todo', { id: 'todo' }, h('h2', 'Worth doing now'), todo.map(([text, label, run]) => h('div.line', h('span', text), h('button.small', { onclick: run }, label)))),
+    lastLinesPanel(),
     statsPanel(),
+    howToJoinPanel(),
+    todo.length > 0 && h('div.panel.lines.todo', { id: 'todo' }, h('h2', 'Worth doing now'), todo.map(([text, label, run]) => h('div.line', h('span', text), h('button.small', { onclick: run }, label)))),
     h('div.columns',
       h('div.panel', h('h2', 'Who is playing'),
         server.players.length ? h('ul.plain', server.players.map(onlinePlayer))
-          : h('p.help', on ? 'Nobody is on right now.' : 'The server is off.')),
-      h('div.stack', friendsPanel(), addressPanel())),
-    on && loadPanel(),
-    h('div.columns',
+          : h('p.help', on ? 'Nobody is on right now.' : server.state === 'stopped' ? 'The server is off.' : 'Nobody can join yet.')),
       worlds && h('div.panel', h('h2', 'Worlds'), h('ul.plain', worlds.list.filter((one) => !one.removed).map((one) => h('li',
         h('button.link', { onclick: () => { app.values.world = one.id; go('worlds'); } }, one.name), on && h('span.help', one.online === 1 ? ' 1 player' : ` ${one.online} players`))))),
       backupPanel(backups, busy, server),
       h('div.panel', h('h2', 'Discord bot'),
         h('p.help', !bot ? 'Not connected.' : on ? `${bot.name} is set up and runs with the server.` : `${bot.name} is set up. It is online while the server is.`),
         h('button.link', { onclick: () => go('discord') }, bot ? 'Discord settings' : 'Connect a bot'))),
+    on && loadPanel(),
     widgetPanel());
+}
+
+/** While it starts: what is happening, how long it takes, and that nobody can join yet. */
+function startingPanel() {
+  const { server, waitingWorlds } = app.state;
+  if (server.state !== 'starting' && (server.state !== 'running' || server.ready)) return null;
+  const building = server.first || waitingWorlds.length > 0;
+  return h('div.coming', { id: 'coming', role: 'status' },
+    h('p', h('strong', building ? 'Your worlds are still being built. Nobody can join yet.' : 'Starting. Nobody can join yet.')),
+    h('progress', { max: 100, value: startedSoFar() }),
+    h('p.help', h('span', { id: 'coming-left' }, startLeft()), h('span', ' You get a message when players can join.')));
+}
+
+function startLeft() {
+  const { startedAt, expectedMs } = app.state.server;
+  const left = startedAt + expectedMs - Date.now();
+  return left > 0 ? `Ready in ${roughly(left)}.` : 'It takes a little longer than usual.';
+}
+
+/** Never full before it is ready: the time is a guess. */
+const startedSoFar = () => Math.min(95, Math.round(((Date.now() - app.state.server.startedAt) / (app.state.server.expectedMs || 1)) * 100));
+
+setInterval(() => {
+  if (!$('coming-left')) return;
+  $('coming-left').textContent = t(startLeft());
+  $('coming').querySelector('progress').value = startedSoFar();
+}, 1000);
+
+const LAST_LINES = 10;
+
+/** The end of the console, for a quick look. Remembered on this computer whether it is unfolded. */
+function lastLinesPanel() {
+  const open = localStorage.getItem('last-lines') === 'open';
+  return h('div.panel.last-lines',
+    h('div.line', h('button.expand', { id: 'last-lines', 'aria-expanded': String(open), onclick: () => { localStorage.setItem('last-lines', open ? 'closed' : 'open'); render(); } }, h('strong', 'Console'),
+      !open && h('span.help', { id: 'last-line' }, raw(app.lines.at(-1) || ''))),
+    h('button.link', { onclick: () => go('console') }, 'Open the console')),
+    open && (app.lines.length ? h('div.log', { id: 'last-log' }, app.lines.slice(-LAST_LINES).map(logLine)) : h('p.help', 'What the server says shows here.')));
+}
+
+function drawLastLines() {
+  if (app.page !== 'home') return;
+  $('last-log')?.replaceChildren(...app.lines.slice(-LAST_LINES).map(logLine));
+  if ($('last-line')) $('last-line').textContent = app.lines.at(-1) || '';
 }
 
 const BACKUP_DAYS = 3;
@@ -64,15 +108,28 @@ function backupPanel(backups, busy, server) {
     } }, 'Back up now'), h('button.link', { onclick: () => go('backups') }, 'All backups')));
 }
 
-/** The addresses that work without the internet, and why every server here shows the same one. */
-function addressPanel() {
-  const { addresses, servers } = app.state;
+/** Everything somebody needs to join, each with a button to copy it. */
+function howToJoinPanel() {
+  const { addresses, servers, friends, bedrock, paper, settings, server } = app.state;
   const port = addresses.port === 25565 ? '' : `:${addresses.port}`;
-  const row = (name, address) => h('div.line', h('span', name), copyable(address));
-  return h('div.panel', { id: 'addresses' }, h('h2', 'IP address at home'),
-    row('On this computer', `localhost${port}`),
-    addresses.lan.map((address) => row('On the same Wi-Fi', `${address}${port}`)),
-    servers.length > 1 && h('p.help', `All your servers show the same numbers, because the address belongs to this computer. They differ by the port, the number after the colon (none means 25565). This server uses port ${addresses.port}. Two servers that are on at the same time need different ports.`));
+  const lan = addresses.lan[0];
+  const row = (name, note, ...values) => h('div.line.way-in', h('div', h('strong', name), note && h('p.help', note)), h('div.row', values));
+  const settled = ['on', 'waiting'].includes(friends.phase);
+  const phones = bedrock.on && bedrock.online && friends.bedrock.address;
+  return h('div.panel.lines', { id: 'how-to-join' },
+    h('header.line', h('h2', 'How to join'), h('button.link', { onclick: () => go('join') }, 'More about joining')),
+    row('Friends on a computer', 'Java Edition: Multiplayer, Add Server', settled && friends.address ? copyable(friends.address) : h('span.help', friends.phase === 'off' ? 'No address yet' : 'See below')),
+    !settled && h('div.join-status', friendsStatus()),
+    row('Minecraft version', 'Everyone needs this version', copyable(paper.version)),
+    row('Phones, consoles and Windows', phones || bedrock.on ? `Bedrock Edition: Play, Servers, Add Server${phones ? '' : '. Only on your Wi-Fi so far'}` : 'Bedrock Edition. Switched off so far',
+      phones || (bedrock.on && lan) ? [copyable(phones || lan), h('span', 'Port'), copyable(String(bedrock.port))] : null,
+      !phones && h('button.small', { id: 'to-bedrock', onclick: () => { go('join'); $('bedrock')?.scrollIntoView({ block: 'center' }); } }, bedrock.on ? 'Also from elsewhere' : 'Let them join')),
+    row('You, on this computer', 'Java Edition, also without internet', copyable(`localhost${port}`)),
+    lan && row('Others on your Wi-Fi', 'A little faster than the address for friends', copyable(`${lan}${port}`)),
+    settled && settings['white-list'] !== 'true' && h('p.help', 'Anyone who knows the address can join. ', h('button.link', { onclick: () => go('players') }, 'Let in only people you allow')),
+    settings['white-list'] === 'true' && h('p.help', 'Only people you allow can join. ', h('button.link', { onclick: () => go('players') }, 'Allow your friends')),
+    server.state === 'stopped' && h('p.help', 'All of them work once the server is on.'),
+    servers.length > 1 && port && h('p.help', `The number after the colon is the port. Each of your servers has its own; this one uses ${addresses.port}.`));
 }
 
 function onlinePlayer(player) {

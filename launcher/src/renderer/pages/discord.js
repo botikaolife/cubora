@@ -9,6 +9,7 @@ function discordPage() {
       h('div.panel', h('p', 'The bot connects your server with your Discord: chat in both directions, moderation, tickets, giveaways and more. It is online while the server is on.'),
         botSteps(app.values.token || '', (token) => { app.values.token = token; }),
         h('div.row', h('button.primary', {
+          id: 'connect-bot',
           onclick: (event) => act(event, async () => {
             const result = await call('connectBot', app.values.token);
             app.values.token = '';
@@ -22,7 +23,7 @@ function discordPage() {
         }, 'Connect'))));
   }
   const tab = app.values.botTab || 'bot';
-  const tabs = { bot: 'Bot', build: 'Build the server', settings: 'Settings', write: 'Write as the bot', looks: 'Name and pictures' };
+  const tabs = { bot: 'Start here', build: 'Build the server', settings: 'Settings', looks: 'Name and pictures', write: 'Send a message' };
   return h('section', head('Discord bot'),
     h('div.row.tabs', { role: 'tablist', 'aria-label': 'Discord bot' }, Object.entries(tabs).map(([id, name]) => h('button', { id: `bot-tab-${id}`, role: 'tab', 'aria-selected': String(id === tab), onclick: () => openBotTab(id) }, name))),
     { bot: botPanel, build: buildTab, settings: botSettings, write: writeTab, looks: () => botLooks(bot) }[tab]());
@@ -61,37 +62,40 @@ function botPanel() {
   const on = server.state === 'running';
   const guilds = info.guilds || [];
   const invited = guilds.length > 0;
+  const built = Boolean(app.values.plan?.setup?.built);
   const step = (done, ...children) => h('li', { className: done ? 'done' : undefined }, ...children);
-  return h('div.panel', h('h2', bot.name),
-      h('p.help', !on ? 'The bot comes online when you start the server.' : app.state.botOnline ? 'The bot is online and runs inside your server.' : 'The bot runs inside your server.'),
-      h('ol.steps',
-        missing.length > 0 && step(false, 'Switch on what the bot needs on its ', link('botPage', 'Bot page'), '.',
-          h('span.help.bad', `Discord did not let the launcher do it. Still off: ${missing.join(' and ')}. Switch it on, save, then press Check again. The bot can not start without it.`)),
-        step(invited, 'Invite the bot to your Discord server.',
-          h('span.help', invited ? `The bot is in: ${guilds.map((one) => one.name).join(', ')}.` : 'No server yet? In Discord press the + button and make one. After inviting, come back here.'),
-          guilds.some((one) => !one.admin) && h('span.help.bad', 'The bot is not Administrator everywhere. Invite it again, or give its role Administrator, so it can see every channel.'),
-          h('div.row', h(invited ? 'button' : 'button.primary', { onclick: (event) => act(event, () => call('openLink', 'invite')) }, invited ? 'Invite to another server' : 'Invite the bot'))),
-        step(on, 'Start your Minecraft server.', !on && h('div.row', powerButtons())),
-        step(app.values.plan?.setup?.built, 'Let the bot build your Discord server.',
-          h('span.help', 'Channels, voice rooms, ranks, tickets and a tutorial. You do it all here and see everything before it is made. Nothing needs to be typed on Discord.'),
-          on && invited && h('div.row', h('button.primary', { id: 'to-build', onclick: () => openBotTab('build') }, 'Build the server'))),
-        step(bot.tested, 'Send a test message.', testMessage(info))),
-      h('div.row',
-        h('button', {
-          onclick: (event) => act(event, async () => {
-            await readDiscord();
-            if (app.values.discord.checked && !app.values.missing.length) notice('ok', 'Discord accepts the bot, and both intents are on.');
-          }),
-        }, 'Check again'),
-        h('button', {
-          onclick: async (event) => {
-            if (await confirmFirst({ title: 'Disconnect the bot?', text: 'The launcher forgets the token. The bot stays in your Discord, but offline.', yes: 'Disconnect', danger: true })) {
-              app.values.discord = null;
-              act(event, () => call('forgetBot'));
-            }
-          },
-        }, 'Disconnect')));
+  return [h('div.panel', h('h2', bot.name),
+    h('p.help', !on ? 'The bot comes online when you start the server.' : app.state.botOnline ? 'The bot is online and runs inside your server.' : 'The bot runs inside your server.'),
+    h('ol.steps',
+      missing.length > 0 && step(false, 'Switch on what the bot needs on its ', link('botPage', 'Bot page'), '.',
+        h('span.help.bad', `Discord did not let the launcher do it. Still off: ${missing.join(' and ')}. Switch it on, save, then press Check again. The bot can not start without it.`)),
+      step(invited, 'Invite the bot to your Discord server.',
+        h('span.help', invited ? `The bot is in: ${guilds.map((one) => one.name).join(', ')}.` : 'No server yet? In Discord press the + button and make one. After inviting, come back here.'),
+        guilds.some((one) => !one.admin) && h('span.help.bad', 'The bot is not Administrator everywhere. Invite it again, or give its role Administrator, so it can see every channel.'),
+        invited ? fold('invite-again', 'Invite it again, or to another server', inviteBox(openInvite, { main: false })) : inviteBox(openInvite)),
+      step(on, 'Start your Minecraft server.', !on && h('div.row', powerButtons())),
+      step(built, 'Let the bot build your Discord server. This is the big one.',
+        h('span.help', 'Channels, voice rooms, ranks, tickets and a tutorial. You do it all here and see everything before it is made. Nothing needs to be typed on Discord.'),
+        h('div.row', h(built ? 'button' : 'button.primary.big', { id: 'to-build', disabled: !on || !invited, onclick: () => openBotTab('build') }, built ? 'Change the Discord server' : 'Build your Discord server')))),
+    fold('bot-test', 'Check that the bot can write', testMessage(info))),
+  h('div.row',
+    h('button', {
+      onclick: (event) => act(event, async () => {
+        await readDiscord();
+        if (app.values.discord.checked && !app.values.missing.length) notice('ok', 'Discord accepts the bot, and both intents are on.');
+      }),
+    }, 'Check again'),
+    h('button', {
+      onclick: async (event) => {
+        if (await confirmFirst({ title: 'Disconnect the bot?', text: 'The launcher forgets the token. The bot stays in your Discord, but offline.', yes: 'Disconnect', danger: true })) {
+          app.values.discord = null;
+          act(event, () => call('forgetBot'));
+        }
+      },
+    }, 'Disconnect'))];
 }
+
+const openInvite = (smaller) => call('openLink', smaller ? 'inviteSmaller' : 'invite');
 
 /** Asks Discord where the bot is and what is still missing, then draws the page again. */
 async function readDiscord() {
@@ -137,7 +141,8 @@ function testMessage(info) {
 function writeTab() {
   const info = app.values.discord || {};
   if (!info.channels?.length) return h('div.panel', h('p', 'Possible once the bot is in your Discord server.'));
-  return h('div.panel.form', h('h2', 'Write as the bot'),
+  return h('div.panel.form', h('h2', 'Send a message as the bot'),
+    h('p.help', 'For an announcement in the bot’s name. Nothing needs this to work.'),
     field('Channel', h('div.row',
       info.guilds.length > 1 && select({ id: 'write-guild', value: info.guild, options: info.guilds.map((one) => [one.id, one.name]), onchange: (e) => { info.guild = e.target.value; info.channel = null; readDiscord(); } }),
       select({ id: 'write-channel', value: info.channel, options: info.channels.map((one) => [one.id, `# ${one.name}`]), onchange: (e) => { info.channel = e.target.value; } }))),

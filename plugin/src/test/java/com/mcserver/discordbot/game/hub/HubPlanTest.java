@@ -49,7 +49,7 @@ class HubPlanTest {
 
     @Test
     void everyFigureHasAPlaceWithRoomAndAFloor() {
-        assertEquals(12, HubPlan.pads().size());
+        assertEquals(16, HubPlan.pads().size());
         Set<String> places = new HashSet<>();
         Set<String> colours = new HashSet<>();
         for (HubPlan.Pad p : HubPlan.pads()) {

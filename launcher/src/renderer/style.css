@@ -45,6 +45,7 @@ button.small { padding: 3px 11px; font-size: 13px; }
 button.quiet { background: none; border: 0; padding: 0 4px; font-size: 18px; line-height: 1; color: var(--muted); }
 button.link { background: none !important; border: 0; padding: 0; color: var(--grass); text-decoration: underline; text-underline-offset: 3px; text-align: left; }
 button.copy { padding: 5px 11px; background: var(--ground); position: relative; }
+button.copy .copy-word { margin-left: 10px; color: var(--muted); font: 600 12px/1 system-ui, sans-serif; }
 button.copy.copied::after { content: "Copied"; position: absolute; left: 50%; bottom: calc(100% + 5px); translate: -50%; background: var(--text); color: var(--ground); padding: 1px 8px; border-radius: 4px; font-size: 12px; }
 input:not([type]), input[type=text], input[type=number], input[type=password], input[type=search], select, textarea {
   background: var(--ground); border: 1px solid var(--edge); border-radius: 6px; padding: 7px 10px; min-width: 0; width: 100%; max-width: 360px;
@@ -135,6 +136,16 @@ span.head-icon { display: grid; place-items: center; background: var(--raised); 
 nav button.group { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-top: 8px; }
 nav button.group span:first-child::after { content: ""; display: inline-block; margin-left: 8px; border: 4px solid transparent; border-left-color: var(--muted); transform-origin: 25% 50%; }
 nav button.group[aria-expanded=true] span:first-child::after { rotate: 90deg; }
+nav button.group span:first-child::after { transition: rotate .2s; }
+nav button.group.holds[aria-expanded=false] { color: var(--text); background: var(--raised); }
+nav button.group[aria-expanded=true] .count { display: none; }
+/* A part of the menu slides open and shut; what is shut can not be reached with the keyboard either. */
+nav > * { flex: none; }
+.fold-items { display: grid; grid-template-rows: 0fr; visibility: hidden; margin-top: -2px; transition: grid-template-rows .2s ease, visibility .2s; }
+.fold-items > div { display: flex; flex-direction: column; gap: 2px; min-height: 0; overflow: hidden; }
+[aria-expanded=true] + .fold-items { grid-template-rows: 1fr; visibility: visible; margin-top: 0; }
+.fold-items button:focus-visible { outline-offset: -2px; }
+nav button.tour-here { box-shadow: inset 0 0 0 2px var(--grass); color: var(--text); }
 table.load { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 13.5px; }
 table.load th { text-align: left; font-weight: 600; color: var(--muted); }
 table.load th, table.load td { padding: 4px 10px 4px 0; }
@@ -248,7 +259,7 @@ dialog { background: var(--panel); color: var(--text); border: 1px solid var(--e
 dialog::backdrop { background: #000a; }
 dialog p { margin: 10px 0 22px; color: var(--muted); }
 @media (max-width: 960px) { main { padding: 22px; } }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 
 /* the address for friends */
 .friends .copy { padding: 10px 16px; }
@@ -277,8 +288,9 @@ dialog p { margin: 10px 0 22px; color: var(--muted); }
 .panel p.lines { white-space: pre-wrap; margin-top: 6px; }
 dialog p { max-height: 45vh; overflow-y: auto; overflow-wrap: anywhere; }
 
-/* The walk through the settings after setting up */
-.tour { border-left: 3px solid var(--grass); margin-bottom: 20px; }
+/* The tour through the menu */
+.tour { border-left: 3px solid var(--grass); max-width: 860px; margin: 0 auto 16px; }
+.tour ~ section.console { height: calc(100vh - 200px); }
 /* A variant sits under the mode it changes. */
 .variant { margin-left: 2rem; }
 
@@ -291,3 +303,78 @@ dialog p { max-height: 45vh; overflow-y: auto; overflow-wrap: anywhere; }
 .pairing .stack { flex: 1 1 300px; margin: 0; }
 .qr { width: 260px; height: 260px; border-radius: 12px; background: #fff; }
 .panel .invitation { padding-top: 12px; border-top: 1px solid var(--edge); }
+
+/* What is being done, in the middle of the window. Moved aside, it is a small bar at the top. */
+#work.middle { inset: 50% auto auto 50%; translate: -50% -50%; flex-direction: column; align-items: stretch; gap: 10px; width: min(440px, calc(100vw - 40px)); padding: 22px 24px; border: 1px solid var(--edge-strong); border-radius: 10px; box-shadow: 0 12px 40px #000a; text-align: center; }
+#work.middle > p:first-child { font-size: 17px; font-weight: 650; }
+#work.middle progress { flex: none; max-width: none; }
+#work.middle button { align-self: center; }
+#work.middle.aside { inset: 12px auto auto 50%; translate: -50% 0; flex-direction: row; align-items: center; width: auto; max-width: calc(100vw - 260px); padding: 8px 16px; gap: 14px; }
+#work.middle.aside > p:first-child { font-size: 14px; white-space: nowrap; }
+#work.middle.aside progress { width: 120px; }
+.work-line { display: flex; flex-direction: column; gap: 6px; }
+.work-line progress, .coming progress, #far progress { max-width: none; }
+
+/* home: starting, the last lines, how to join */
+.hero { flex-wrap: wrap; }
+.hero > div:first-child { flex: 1; min-width: 240px; }
+.coming { flex: 1 0 100%; display: flex; flex-direction: column; gap: 8px; }
+.last-lines .expand { min-width: 0; }
+.last-lines .expand .help { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.last-lines .line > .link { flex: none; }
+.panel > #last-log { max-height: none; font-size: 12.5px; }
+#last-log > div { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+#how-to-join > .help { padding-top: 9px; margin: 0; }
+.way-in > .row { justify-content: flex-end; }
+.join-status { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; margin: 0 0 12px; background: var(--ground); border-radius: 8px; }
+.join-status + .line { border-top: 1px solid var(--edge); }
+
+/* how friends join */
+.steps-box { background: var(--ground); border-radius: 8px; padding: 14px 18px; }
+.steps-box > * + * { margin-top: 10px; }
+.steps-box h3 { margin: 0; font-size: 15px; }
+.hint.line > button { flex: none; }
+
+/* the list of servers, and getting rid of one */
+.server-card { display: flex; justify-content: space-between; align-items: center; gap: 20px; background: var(--panel); border: 1px solid var(--edge); border-left: 6px solid #4c5956; border-radius: 8px; padding: 18px 20px; }
+.server-card.running { border-left-color: var(--grass); }
+.server-card.starting, .server-card.stopping { border-left-color: var(--amber); }
+.server-card > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.server-card strong { font-size: 18px; }
+.server-card > .row { flex: none; flex-wrap: nowrap; }
+.way { border: 1px solid var(--edge); border-radius: 8px; padding: 14px 16px; margin: 14px 0; }
+.way p { margin: 6px 0 12px; }
+.way.danger { border-color: #8a4034; }
+.way p.path { font-size: 13px; }
+
+/* The survival choice, the Discord guide and its warning, the invite. */
+.types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
+.card[aria-checked=true] { border-color: var(--grass); background: var(--selected); box-shadow: inset 0 0 0 1px var(--grass); }
+.guide { padding-left: 24px; margin: 0; }
+.guide > li { padding: 8px 0 8px 4px; }
+.guide > li::marker { color: var(--muted); font-weight: 700; }
+.guide > li > * + *, .invite > * + * { margin-top: 8px; }
+.guide input { flex: 1; }
+.secret { border: 2px solid var(--red); border-radius: 8px; background: #5a272055; padding: 12px 16px; }
+.secret strong { display: block; color: var(--red); font-size: 17px; }
+.theirs.green { background: #2b7a46; }
+.pick { display: flex; gap: 10px; align-items: baseline; cursor: pointer; }
+.steps li > .invite, .steps li > .fold { margin-top: 8px; }
+.memory { align-items: stretch; }
+.memory .facts { margin-top: 8px; }
+.setup .panel.lines { margin-top: 14px; }
+.setup .panel.lines .line { gap: 20px; }
+.chosen { font-weight: 600; overflow-wrap: anywhere; }
+
+/* Share: who has the server now */
+.hero.turn .stack { gap: 6px; }
+.hero.turn .stack > p, .hero.turn .stack > .row { color: var(--muted); }
+.hero.turn.free { border-top-color: var(--grass); }
+.hero.turn.warn { border-top-color: var(--amber); }
+.hero.turn.busy { border-top-color: #6f9fd8; }
+.hero.turn > .saved { flex: 1 0 100%; }
+.hero.turn > .saved.bad { color: var(--amber); }
+.hero.turn > .choices { flex: 1 0 100%; margin: 0; }
+.hero.turn .choice { background: var(--ground); }
+.fold > .line { padding: 6px 0; }
+.fold > .line > button { flex: none; }

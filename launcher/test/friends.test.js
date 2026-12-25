@@ -43,10 +43,11 @@ const server = http.createServer(async (req, res) => {
   switch (req.url) {
     case '/v1/agents/rundata':
       return answer('success', { agent_id: AGENT, tunnels: site.tunnels.filter((tunnel) => tunnel.origin.details.agent_id === AGENT)
-        .map((tunnel) => ({ id: tunnel.id, display_address: `${tunnel.id}.joinmc.link`, is_disabled: !tunnel.user_enabled })) });
+        .filter((tunnel) => !tunnel.port_allocation_requests).map((tunnel) => ({ id: tunnel.id, display_address: `${tunnel.id}.joinmc.link`, is_disabled: !tunnel.user_enabled })) });
     case '/v1/tunnels/list': return answer('success', { tunnels: site.tunnels });
     case '/v1/tunnels/create':
-      site.tunnels.push({ id: `t${site.tunnels.length}`, tunnel_type: sent.protocol.details, user_enabled: sent.enabled,
+      // Without room, playit.gg makes the tunnel all the same, but it never gets an address.
+      site.tunnels.push({ ...(site.tunnels.length >= site.room && { port_allocation_requests: [{ status: 'AccountPortLimitReached' }], public_allocations: [] }), id: `t${site.made = (site.made ?? -1) + 1}`, tunnel_type: sent.protocol.details, user_enabled: sent.enabled,
         origin: { type: 'agent', details: { agent_id: sent.origin.data.agent_id, config_data: sent.origin.data.config } } });
       return answer('success', { id: site.tunnels.at(-1).id });
     case '/v1/tunnels/config': one.origin.details.config_data = sent.new_config; return answer('success', {});
@@ -77,7 +78,11 @@ async function until(what, check) {
 const phase = (friends, one) => friends.snapshot(one).phase;
 const portOf = (tunnel) => tunnel.origin.details.config_data.fields.find((field) => field.name === 'local_port').value;
 
-beforeEach(() => { Object.assign(site, { tunnels: [], calls: [], approved: false, refuse: null, removed: false }); opened.length = 0; });
+beforeEach(async () => {
+  for (const launcher of launchers.splice(0)) await launcher.friends.close(); // or it goes on asking the emptied website
+  Object.assign(site, { tunnels: [], calls: [], approved: false, refuse: null, removed: false, room: Infinity, made: -1 });
+  opened.length = 0;
+});
 after(async () => {
   for (const launcher of launchers) await launcher.friends.close();
   server.close();
@@ -106,29 +111,90 @@ test('one approval in the browser gives an address, also while the server is off
   assert.equal(phase(friends, a), 'waiting');
 });
 
-test('with two servers on one port, only the one that is on can be reached', async () => {
+test('servers share one address, and it leads to the one that is on', async () => {
   const { launcher, friends, servers: [a, b] } = await launcherWith(['A', 'B']);
   site.approved = true;
   await friends.turnOn(a);
   await until('the first address', () => phase(friends, a) === 'waiting');
   await friends.turnOn(b);
-  await until('the second address', () => phase(friends, b) === 'waiting');
+  await until('the same for the second', () => phase(friends, b) === 'waiting');
   assert.equal(opened.length, 1, 'the browser is needed once');
-  const enabled = () => site.tunnels.map((tunnel) => tunnel.user_enabled);
+  assert.equal(site.tunnels.length, 1);
+  assert.equal(friends.snapshot(b).address, friends.snapshot(a).address);
+  assert.equal(friends.snapshot(a).shared, true);
+  b.port = () => 25570;
   b.server.setState('running');
   await until('B', () => phase(friends, b) === 'on');
-  assert.deepEqual(enabled(), [false, true]);
-  assert.equal(phase(friends, a), 'waiting');
-  friends.turnOff(b);
-  await until('B closed', () => !friends.daemon);
-  a.port = () => 25570;
+  assert.equal(portOf(site.tunnels[0]), '25570');
+  b.server.setState('stopped');
   a.server.setState('running');
   await until('A', () => phase(friends, a) === 'on');
-  assert.deepEqual(enabled(), [true, false]);
-  assert.equal(portOf(site.tunnels[0]), '25570', 'a new port is passed on');
+  assert.equal(portOf(site.tunnels[0]), '25565');
+  launcher.forget(b.id);
+  await new Promise((resolve) => { setTimeout(resolve, 100); });
+  assert.equal(site.tunnels.length, 1, 'the address of A stays');
+});
+
+test('two servers that are on at once get an address each, and only those are open', async () => {
+  const { launcher, friends, servers: [a, b] } = await launcherWith(['A', 'B']);
+  site.approved = true;
+  b.port = () => 25570;
+  await friends.turnOn(a);
+  await friends.turnOn(b);
+  a.server.startedAt = 1;
+  b.server.startedAt = 2;
+  a.server.setState('running');
+  await until('A', () => phase(friends, a) === 'on');
+  const first = friends.snapshot(a).address;
+  b.server.setState('running');
+  await until('B', () => phase(friends, b) === 'on');
+  assert.equal(friends.snapshot(a).address, first, 'the one that was on keeps its address');
+  assert.notEqual(friends.snapshot(b).address, first);
+  assert.deepEqual(site.tunnels.map(portOf), ['25565', '25570']);
+  a.server.setState('stopped');
+  await until('A to be closed', () => site.tunnels[0].user_enabled === false);
+  assert.equal(site.tunnels[1].user_enabled, true);
   b.server.setState('stopped');
   launcher.forget(b.id);
   await until('its address to be deleted', () => site.tunnels.length === 1);
+});
+
+test('an address that was deleted on the website is made again, with the server off and on', async () => {
+  const { friends, servers: [a] } = await launcherWith(['A']);
+  site.approved = true;
+  await friends.turnOn(a);
+  await until('the address', () => phase(friends, a) === 'waiting');
+  site.tunnels = [];
+  friends.checkedAt = 0;
+  friends.check(); // what a page does when it is opened, and the launcher when it starts
+  await until('a new address', () => friends.snapshot(a).address === 't1.joinmc.link');
+  a.server.setState('running');
+  await until('friends can join', () => phase(friends, a) === 'on');
+  site.tunnels = [];
+  await until('another one', () => friends.snapshot(a).address === 't2.joinmc.link' && phase(friends, a) === 'on');
+  await friends.newAddress(a);
+  await until('the one asked for', () => friends.snapshot(a).address === 't3.joinmc.link' && phase(friends, a) === 'on');
+  assert.equal(site.tunnels.length, 1, 'the old one was deleted');
+});
+
+test('a full account is told, stays told, and is over once there is room', async () => {
+  const { friends, servers: [a] } = await launcherWith(['A']);
+  Object.assign(site, { approved: true, room: 2, tunnels: ['old1', 'old2'].map((id) => ({ id, name: id, tunnel_type: 'minecraft-java', user_enabled: true, origin: { type: 'agent', details: { agent_id: 'gone' } },
+    connect_addresses: [{ type: 'auto', value: { address: `${id}.joinmc.link` } }] })) });
+  await friends.turnOn(a);
+  await until('the reason', () => friends.snapshot(a).problem?.limit);
+  assert.match(friends.snapshot(a).problem.text, /room for 4/);
+  await new Promise((resolve) => { setTimeout(resolve, 400); }); // several rounds of the program and of looking again
+  assert.equal(phase(friends, a), 'problem');
+  assert.equal(site.tunnels.length, 2, 'the one without an address was cleaned up');
+  assert.ok(site.calls.filter(([where]) => where === '/v1/tunnels/create').length <= 1, 'not tried again and again');
+  const listed = await friends.tunnels();
+  assert.deepEqual(listed.map((one) => [one.address, one.here, one.servers]), [['old1.joinmc.link', false, []], ['old2.joinmc.link', false, []]]);
+  await friends.deleteTunnel('old1');
+  await until('the address', () => phase(friends, a) === 'waiting');
+
+  await friends.leave();
+  assert.deepEqual(site.tunnels.map((one) => one.id), ['old2'], 'disconnecting leaves nothing of ours behind');
 });
 
 test('a no from playit is told, and tried again', async () => {
@@ -174,8 +240,8 @@ test('with Bedrock players let in, there is a second address, and a no to it doe
   const { friends: other, servers: [b] } = await launcherWith(['B']);
   Object.assign(site, { tunnels: [], refuse: null });
   b.bedrock = a.bedrock;
-  const create = other.addBedrock.bind(other);
-  other.addBedrock = async (...args) => { site.refuse = '/v1/tunnels/create'; try { await create(...args); } finally { site.refuse = null; } };
+  const make = other.make.bind(other);
+  other.make = async (server, kind, ...rest) => { site.refuse = kind === 'nethernet' ? '/v1/tunnels/create' : null; try { await make(server, kind, ...rest); } finally { site.refuse = null; } };
   await other.turnOn(b);
   await until('the Java address', () => phase(other, b) === 'waiting');
   assert.match(other.snapshot(b).bedrock.problem, /make it yourself/);

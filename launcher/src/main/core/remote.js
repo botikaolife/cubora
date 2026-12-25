@@ -17,6 +17,7 @@ const { EventEmitter } = require('node:events');
 const fs = require('node:fs');
 const path = require('node:path');
 const nacl = require('tweetnacl');
+const leftover = require('./leftover');
 const { UserError, download, request } = require('./net');
 const { run, TAR } = require('./run');
 const sources = require('./sources');
@@ -52,16 +53,28 @@ async function ensureProgram(folder, options = {}) {
   return file;
 }
 
-/** Emits "changed". `state` is off, starting, on, or problem; `url` is there while it is on. */
+/**
+ * Emits "changed". `state` is off, starting, on, or problem; `url` is there while it is on. While it starts, `step`
+ * says what is happening ({ name: download|connect|tell, done, total }).
+ */
 class Remote extends EventEmitter {
   /** @param {{ folder: string, key: Uint8Array, seal: Function, program?: Function, tell?: Function, reach?: Function }} options */
   constructor({ folder, key, seal, program = ensureProgram, tell = write, reach = answers }) {
     super();
-    Object.assign(this, { folder, key, seal, program, tell, reach, state: 'off', url: null, problem: null, child: null, tries: 0, told: 0 });
+    Object.assign(this, { folder, key, seal, program, tell, reach, state: 'off', url: null, problem: null, child: null, tries: 0, told: 0, step: null });
   }
 
   become(state, { url = null, problem = null } = {}) {
-    Object.assign(this, { state, url, problem });
+    Object.assign(this, { state, url, problem, step: null });
+    this.emit('changed');
+  }
+
+  /** Told a few times a second at most: every change draws the page again. */
+  at(name, done = 0, total = 0) {
+    const same = this.step?.name === name;
+    this.step = { name, done, total };
+    if (same && done < total && Date.now() - this.toldStep < 250) return;
+    this.toldStep = Date.now();
     this.emit('changed');
   }
 
@@ -71,15 +84,29 @@ class Remote extends EventEmitter {
     this.wanted = new AbortController();
     this.port = port;
     this.tries = 0;
-    this.open(this.wanted.signal);
+    // Switched off and on quickly, the first try must be gone: both would write the same download.
+    const { signal } = this.wanted;
+    this.become('starting');
+    Promise.resolve(this.opening).then(() => { if (!signal.aborted) this.open(signal); });
   }
 
-  async open(signal) {
+  open(signal) {
+    this.opening = this.tryOnce(signal);
+    return this.opening;
+  }
+
+  async tryOnce(signal) {
     this.become('starting', { problem: this.problem });
     try {
-      const file = await this.program(this.folder, { signal });
+      this.at('download');
+      const file = await this.program(this.folder, { signal, onProgress: (done, total) => { if (!signal.aborted) this.at('download', done, total); } });
       if (signal.aborted) return;
+      await leftover.end(this.folder); // one that outlived its launcher
+      if (signal.aborted) return;
+      this.at('connect');
       const url = await this.launch(file, signal);
+      if (signal.aborted) return;
+      this.at('tell');
       await this.announce(url);
       if (signal.aborted) return;
       this.tries = 0;
@@ -110,6 +137,7 @@ class Remote extends EventEmitter {
       fs.writeFileSync(settings, '');
       const child = spawn(file, ['tunnel', '--config', settings, '--no-autoupdate', '--url', `http://127.0.0.1:${this.port}`], { cwd: this.folder, windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
       this.child = child;
+      leftover.remember(this.folder, child.pid, file);
       let said = '';
       const timer = setTimeout(() => reject(new UserError('Cloudflare could not be reached. Check your internet connection.')), START_MS);
       child.stderr.setEncoding('utf8');
@@ -155,7 +183,9 @@ class Remote extends EventEmitter {
   kill() {
     const { child } = this;
     this.child = null;
-    child?.kill();
+    if (!child) return;
+    child.kill();
+    leftover.forget(this.folder);
   }
 
   stop() {

@@ -30,8 +30,11 @@ import java.util.zip.ZipFile;
  */
 public final class LanguageFiles {
 
-    /** What the plugin reads of each language's folder. The launcher's own file is not for it. */
-    static final List<String> PARTS = List.of("minecraft", "discord");
+    /**
+     * What the plugin reads of each language's folder. The launcher's own file is not for it. {@code all} is the one
+     * file a translator can send with everything; a line in the other files wins over it.
+     */
+    static final List<String> PARTS = List.of("all", "minecraft", "discord");
     private static final String ROOT = "translations/";
     private static final Pattern CODE = Pattern.compile("[a-z]{2,3}(_[a-z]{2,4})?");
     private static final String README = """

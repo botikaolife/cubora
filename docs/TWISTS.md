@@ -23,10 +23,10 @@ A Chaos Modes world is an ordinary survival world where something is different. 
 | `one-block` | Only one kind of block is safe to stand on, a new one every two minutes |
 | `random-effect` | Every minute each player gets a random potion effect |
 | `shared-health` | Everyone shares one health bar |
-| `swap` | Death swap: players swap places every 5 minutes (`twists.swap-minutes`). Whoever dies within 30 seconds in the place you came from is your point |
+| `swap` | Death swap: waits until somebody types `/twist start` (or clicks the button in the chat), counts down and needs two players; `/twist stop` ends it (`twists.swap-anyone`, `twists.swap-countdown`). Then players swap places every 5 minutes (`twists.swap-minutes`). Whoever dies within 30 seconds in the place you came from is your point |
 | `letters` | Every minute one letter is drawn. When the countdown ends, every block around the players that does not start with it is gone for 3 seconds |
 | `say-it` | Write the name of a block in the chat, and it is gone around everyone for 8 seconds (once every 20 seconds) |
-| `rising-lava` | A line of heat rises one block every 6 seconds and burns whoever is below it. No block changes |
+| `rising-lava` | A line of heat rises one block every 6 seconds (`twists.lava-seconds`) and burns whoever is below it. No block changes |
 | `grow` | Every 20 blocks you break, you grow. Dying makes you small again. Minecraft 1.20.5 or newer |
 | `our-sounds` | The sounds recorded in the launcher are heard in this world only, and each friend with recordings of their own uses them when hurt, dying, eating or levelling up. Switches the module `sounds` on. Never drawn at random |
 
@@ -44,6 +44,10 @@ Things from a fun world never leave it, and shops can't be switched on there, be
 
 One block in the sky. Break it and the next one is there; after 100 blocks come caves and ores, then snow, desert, jungle, the Nether, the End, and from 1000 everything mixed. Now and then the block is a chest, and creatures appear on it. It is the module `oneblock`. The count is kept in the world, so `/worlds renew oneblock` starts over.
 
+- Who falls into the void is put back on the block with everything they carry (`oneblock.void-rescue`).
+- `oneblock.together` off gives every player a block of their own, 256 blocks from the next one.
+- `oneblock.chests`, `oneblock.creatures` and `oneblock.phase-percent` (50 = twice as fast) change what comes.
+
 ## Manhunt
 
 ```
@@ -54,7 +58,7 @@ One block in the sky. Break it and the next one is there; after 100 blocks come 
 2. Staff type `/manhunt start`. One runner is drawn. `/manhunt start random 2` draws two, `/manhunt start Alex Sam` chooses, and in the menu of `/manhunt` you click who runs.
 3. Everyone starts with empty hands. The hunters stand still for 30 seconds (`manhunt.head-start`).
 4. The hunters' compass points at the nearest runner. If the runner is in another dimension, it points at where they left this one.
-5. The runners win when the dragon dies, the hunters when every runner has died.
+5. The runners win when the dragon dies or when `manhunt.minutes` are over (0 = no limit), the hunters when every runner has died.
 
 Whoever was caught watches the rest. Whoever comes later joins the hunters. A runner who loses the connection has 5 minutes to come back (`manhunt.rejoin-minutes`). A restart ends the round.
 
@@ -76,6 +80,7 @@ What you can count on:
 - Each world has its own object, so fields are the memory of that world. They are gone after a restart.
 - `second()` runs every second, `enter(player)` when someone comes, `leave(player)` when someone goes or the twist ends. **Undo there what you did to the player.**
 - `stage.players()` are those who play right now, `stage.later(ticks, ...)` waits, `stage.hint(player, text)` shows a line above the hotbar.
+- A twist that is a game with rounds implements `Twist.Round`, like `SwapTwist`: `/twist start` and `/twist stop` call it.
 - `Boosts` changes size, speed, reach or gravity, and never writes that to the player's file.
 
 Please keep it kind to the server: no work on many blocks or creatures every tick, and a limit on everything that you spawn or drop. The oldest version is Minecraft 1.20.1; for anything newer use `.needs(...)` as in `GrowTwist`.

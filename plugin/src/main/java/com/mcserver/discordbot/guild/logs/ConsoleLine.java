@@ -17,8 +17,8 @@ final class ConsoleLine {
 
     private ConsoleLine() { }
 
-    static String of(Guild guild, String title, String text) {
-        return "[Discord] " + (guild.getJDA().getGuilds().size() > 1 ? plain(guild.getName(), id -> null) + ": " : "") + title + ": " + plain(text, mention -> name(guild, mention));
+    static String of(Guild guild, String text) {
+        return "[Discord] " + (guild.getJDA().getGuilds().size() > 1 ? plain(guild.getName(), id -> null) + ": " : "") + plain(text, mention -> name(guild, mention));
     }
 
     private static String name(Guild guild, String mention) {

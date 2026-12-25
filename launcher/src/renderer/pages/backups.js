@@ -8,6 +8,7 @@ function backupsPage() {
   return h('section', head('Backups', h('button.primary', {
     id: 'backup', disabled: Boolean(busy), onclick: (event) => act(event, async () => { await call('backup'); notice('ok', 'The backup is done.'); }),
   }, 'Back up now')),
+  h('p', 'A backup is a saved copy of your server: worlds, players and settings. If something goes wrong, such as a ruined building or a broken world, you can go back to it.'),
   h('div.panel.line', h('div', h('strong', 'Back up once a day'), h('p.help', 'When the server starts and the last one is older than a day. The newest five are kept.')),
     toggle({ id: 'daily', checked: dailyBackup, label: 'Back up once a day', onchange: (e) => act(null, () => call('saveSettings', { dailyBackup: e.target.checked })) })),
   h('div.panel', backups.length ? h('ul.people', backups.map((one) => h('li',

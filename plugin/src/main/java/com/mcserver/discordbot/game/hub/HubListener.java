@@ -2,6 +2,7 @@ package com.mcserver.discordbot.game.hub;
 
 import com.mcserver.discordbot.game.mode.ModeWorlds;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -91,7 +92,9 @@ final class HubListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onPlate(PlayerInteractEvent e) {
         Block b = e.getClickedBlock();
-        if (e.getAction() == Action.PHYSICAL && b != null && hub.isPlate(b.getLocation())) hub.plate(e.getPlayer());
+        if (e.getAction() != Action.PHYSICAL || b == null) return;
+        if (hub.isPlate(b.getLocation())) hub.plate(e.getPlayer());
+        else if (b.getType() == Material.HEAVY_WEIGHTED_PRESSURE_PLATE && b.getRelative(0, -1, 0).getType() == Material.EMERALD_BLOCK) hub.launchPad(e.getPlayer());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

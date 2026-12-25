@@ -9,8 +9,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const CODE = /^[a-z]{2,3}(_[a-z]{2,4})?$/;
-/* The launcher also shows texts that come from the plugin, such as what a setting does. Its own file wins. */
-const PARTS = ['minecraft', 'launcher'];
+/*
+ * The launcher also shows texts that come from the plugin, such as what a setting does. Its own file wins. "all" is the
+ * one file a translator can send with every text; the others win over it.
+ */
+const PARTS = ['all', 'minecraft', 'launcher'];
 const LINE = /^\s*("(?:[^"\\]|\\.)*")\s*:\s*("(?:[^"\\]|\\.)*")\s*(#.*)?$/;
 
 /* Installed, the folder lies beside the program's own files; while developing, in the repository. */
@@ -45,7 +48,7 @@ function list(root = folder) {
   try {
     ids = fs.readdirSync(root).filter((id) => id !== 'en' && CODE.test(id) && fs.statSync(path.join(root, id)).isDirectory());
   } catch { /* no folder: English only */ }
-  const others = ids.map((id) => ({ id, name: read(id, 'launcher', root)['@language'] || id }));
+  const others = ids.map((id) => ({ id, name: read(id, 'launcher', root)['@language'] || read(id, 'all', root)['@language'] || id }));
   return [{ id: 'en', name: 'English' }, ...others.sort((a, b) => a.name.localeCompare(b.name))];
 }
 

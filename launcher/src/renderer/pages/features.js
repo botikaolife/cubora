@@ -49,9 +49,16 @@ function featuresPage() {
     }, one.name, h('span.count', `${one.modules.filter(isOn).length}/${one.modules.length}`))),
     h('button', { id: 'category-your-discord', role: 'tab', 'aria-selected': String(onDiscord), onclick: () => { app.values.category = 'your-discord'; render(); } }, 'Your Discord')),
     onDiscord ? [h('p.help', 'Channels, roles, welcome, log, AutoMod and more, for each Discord server. The same settings as on Discord and with /settings in the game.'), discordSettingsTab()] : [
-      !search && h('p.help', category.text),
+      !search && h('div.line', h('p.help', category.text), allOnOff('page', (on) => setCategory(category, on))),
       h('div.modules', shown.map(moduleRow)),
       !shown.length && h('p.help', 'Nothing matches.')]);
+}
+
+async function setCategory(category, on) {
+  if (!on && !(await confirmFirst({ title: `Switch off everything in ${category.name}?`, text: 'What players have is kept for when you switch it on again.', yes: 'All off' }))) return;
+  const done = await act(null, async () => { await call('setFeatures', category.modules.map((module) => module.id), on); return true; });
+  if (done) notice('ok', app.state.server.state === 'running' ? 'Done.' : 'Saved. It applies at the next start.');
+  render();
 }
 
 async function changeFeature(key, value) {

@@ -1,8 +1,8 @@
 'use strict';
 
 /**
- * The skin of a player, for the little head on the Players page. Only Mojang is asked, and only with the
- * account's id. An offline-mode id (version 3) has no skin to look up.
+ * The skin of a player, for the little head on the Players page. Only Mojang is asked, with the account's id, or with
+ * the player's name when the server knows no real account id: an offline-mode id (version 3) has no skin of its own.
  */
 
 const sources = require('./sources');
@@ -11,6 +11,7 @@ const { request } = require('./net');
 const ONLINE_ID = /^[0-9a-f]{12}4[0-9a-f]{19}$/;
 const TEXTURE = /^https?:\/\/textures\.minecraft\.net\/texture\/[0-9a-f]{20,80}$/;
 const MAX_BYTES = 100 * 1024;
+const NAME = /^\w{3,16}$/; // Bedrock names start with a dot and are not Mojang's
 
 /** The skin as a data: URL, or null when there is none. Throws when Mojang can't be asked right now. */
 async function skin(uuid) {
@@ -30,4 +31,14 @@ async function skin(uuid) {
   return `data:image/png;base64,${bytes.toString('base64')}`;
 }
 
-module.exports = { skin };
+/** The skin that goes with a player: by their real id, or else by their name. Null when there is none. */
+async function find(name, uuid) {
+  if (ONLINE_ID.test(String(uuid || '').replace(/-/g, '').toLowerCase())) return skin(uuid);
+  if (!NAME.test(name)) return null;
+  const account = await request(`${sources.mojangName}/${name}`, { signal: AbortSignal.timeout(10_000) });
+  if (account.status === 204 || account.status === 404) return null; // nobody has this name
+  if (!account.ok) throw new Error(`Mojang answered ${account.status}`);
+  return skin((await account.json()).id);
+}
+
+module.exports = { find, skin };

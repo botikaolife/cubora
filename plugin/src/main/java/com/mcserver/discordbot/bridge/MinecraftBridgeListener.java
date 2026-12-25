@@ -43,20 +43,20 @@ public class MinecraftBridgeListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent event) {
         if (!bridge.relays(BridgeEvent.JOIN_QUIT) || event.joinMessage() == null) return;
-        bridge.sendEvent(BridgeFormat.joined(event.getPlayer().getName()));
+        bridge.sendEvent(BridgeFormat.joined(event.getPlayer().getName()), bridge.silent(BridgeEvent.JOIN_QUIT));
     }
 
     /** On a server with password login the join message comes once they are logged in. */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onLoggedIn(LoggedInEvent event) {
-        if (bridge.relays(BridgeEvent.JOIN_QUIT)) bridge.sendEvent(BridgeFormat.joined(event.getPlayer().getName()));
+        if (bridge.relays(BridgeEvent.JOIN_QUIT)) bridge.sendEvent(BridgeFormat.joined(event.getPlayer().getName()), bridge.silent(BridgeEvent.JOIN_QUIT));
     }
 
     // A plugin that blanks the quit message (vanish) is hiding the player, so Discord stays quiet too.
     @EventHandler(priority = EventPriority.MONITOR)
     public void onQuit(PlayerQuitEvent event) {
         if (!bridge.relays(BridgeEvent.JOIN_QUIT) || event.quitMessage() == null) return;
-        bridge.sendEvent(BridgeFormat.left(event.getPlayer().getName()));
+        bridge.sendEvent(BridgeFormat.left(event.getPlayer().getName()), bridge.silent(BridgeEvent.JOIN_QUIT));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

@@ -42,22 +42,27 @@ public final class SkinRender {
         return WORN.containsKey(uuid);
     }
 
+    /*
+     * Every head is asked for with the name too: without Microsoft accounts the UUID is made up, also for someone who is
+     * not on right now or whose name was only typed, and the service knows such a player by name only.
+     */
+
     /** Full-body render, turned slightly to the right. */
-    public static String body(UUID uuid) {
-        return BASE + "/body/" + who(uuid) + "/right";
+    public static String body(UUID uuid, String name) {
+        return BASE + "/body/" + who(uuid, name) + "/right";
     }
 
     /** Flat face icon. {@code size} is clamped to 16-128 pixels. */
-    public static String avatar(UUID uuid, int size) {
-        return BASE + "/avatar/" + who(uuid) + "/" + Math.max(16, Math.min(128, size));
+    public static String avatar(UUID uuid, String name, int size) {
+        return BASE + "/avatar/" + who(uuid, name) + "/" + Math.max(16, Math.min(128, size));
     }
 
-    /** The face for a chat message. On a server without Microsoft accounts the UUID is made up, so the name is used there. */
-    public static String chatFace(UUID uuid, String name) {
-        return uuid.version() == 4 || knows(uuid) ? avatar(uuid, 128) : BASE + "/avatar/" + URLEncoder.encode(name, StandardCharsets.UTF_8) + "/128";
-    }
-
-    private static String who(UUID uuid) {
-        return WORN.getOrDefault(uuid, NAMES.getOrDefault(uuid, uuid.toString()));
+    /** The skin's own id when the server has seen it, else the account, else the name. @param name may be null */
+    private static String who(UUID uuid, String name) {
+        String worn = WORN.get(uuid);
+        if (worn != null) return worn;
+        if (uuid.version() == 4) return uuid.toString();
+        if (name != null && !name.isBlank()) return URLEncoder.encode(name, StandardCharsets.UTF_8);
+        return NAMES.getOrDefault(uuid, uuid.toString());
     }
 }

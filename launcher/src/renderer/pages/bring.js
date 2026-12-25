@@ -53,3 +53,18 @@ function friendPage() {
         h('button', { id: 'use-code', disabled: !values.setupCode?.trim(), onclick: (event) => use(event, () => call('readSetup', values.setupCode)) }, 'Use this code'),
         h('button', { id: 'use-file', onclick: (event) => use(event, () => call('chooseSetup')) }, 'Open a setup file'))));
 }
+
+/** Choosing a world of one's own, for the setup and for "Add a world". `chosen` is what is chosen now, or null. */
+function worldPicker(chosen, onchange) {
+  const pick = (id, text, kind) => h('button', {
+    type: 'button', id, disabled: app.state.receiving, onclick: (event) => act(event, async () => {
+      const world = await call('chooseWorld', kind);
+      if (world) onchange(world);
+    }),
+  }, text);
+  if (app.state.receiving) return h('div.row', h('span', 'Unpacking and looking at it…'), h('button', { type: 'button', onclick: () => call('cancel') }, 'Cancel'));
+  return h('div.row',
+    chosen && h('span.chosen', raw(chosen.name), ' ', `(${[chosen.version && `Minecraft ${chosen.version}`, size(chosen.size)].filter(Boolean).join(', ')})`),
+    pick('world-folder', 'Choose a folder', 'folder'), pick('world-zip', 'Choose a zip', 'file'),
+    chosen && h('button.link', { type: 'button', id: 'world-none', onclick: () => onchange(null) }, 'Use a new world instead'));
+}

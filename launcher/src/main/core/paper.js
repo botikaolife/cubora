@@ -1,5 +1,6 @@
 'use strict';
 
+const fs = require('node:fs');
 const path = require('node:path');
 const sources = require('./sources');
 const { UserError, download, getJson } = require('./net');
@@ -45,12 +46,47 @@ function safeFlags(flags) {
   return (flags || []).filter((flag) => /^-XX:[+-]?[A-Za-z0-9]+(=[A-Za-z0-9]+)?$/.test(flag) && flag !== '-XX:+AlwaysPreTouch');
 }
 
-async function installPaper(version, serverDir, options) {
+/** Folders Paper fills at its first start. It checks each file it finds there by checksum, so a copy is safe. */
+const PREPARED = ['cache', 'libraries', 'versions'];
+
+/**
+ * `cache` is a folder all servers share: a Paper that was downloaded once is not downloaded again. It is checked against
+ * the checksum again each time.
+ */
+async function installPaper(version, serverDir, { cache, ...options }) {
   const [build, info] = await Promise.all([latestBuild(version), getJson(`${sources.paper}/versions/${version}`)]);
   const file = build.downloads['server:default'];
   const jar = path.basename(file.name);
-  await download(file.url, path.join(serverDir, jar), { sha256: file.checksums.sha256, size: file.size, ...options });
+  const target = path.join(serverDir, jar);
+  const check = { sha256: file.checksums.sha256, size: file.size, ...options };
+  if (cache) {
+    await download(file.url, path.join(cache, jar), check);
+    await fs.promises.mkdir(serverDir, { recursive: true });
+    await fs.promises.copyFile(path.join(cache, jar), target);
+    await usePrepared(serverDir, cache, jar).catch(() => {}); // Paper does it itself then
+  } else {
+    await download(file.url, target, check);
+  }
   return { version, build: build.id, jar, ...javaNeeds(info) };
+}
+
+async function usePrepared(serverDir, cache, jar) {
+  const kept = path.join(cache, `${jar}.files`);
+  for (const name of PREPARED) {
+    if (fs.existsSync(path.join(kept, name))) await fs.promises.cp(path.join(kept, name), path.join(serverDir, name), { recursive: true, force: false });
+  }
+}
+
+/** Keeps what Paper made at a start that worked, once for each download. */
+async function keepPrepared(serverDir, cache, jar) {
+  const kept = path.join(cache, `${jar}.files`);
+  if (!fs.existsSync(path.join(cache, jar)) || fs.existsSync(kept)) return;
+  const fresh = `${kept}.new`;
+  await fs.promises.rm(fresh, { recursive: true, force: true });
+  for (const name of PREPARED) {
+    if (fs.existsSync(path.join(serverDir, name))) await fs.promises.cp(path.join(serverDir, name), path.join(fresh, name), { recursive: true });
+  }
+  if (fs.existsSync(fresh)) await fs.promises.rename(fresh, kept);
 }
 
 function javaNeeds(info) {
@@ -61,4 +97,4 @@ async function javaMinimum(version) {
   return javaNeeds(await getJson(`${sources.paper}/versions/${version}`)).javaMinimum;
 }
 
-module.exports = { OLDEST, compareVersions, installPaper, javaMinimum, latestBuild, listVersions, safeFlags, usable };
+module.exports = { OLDEST, compareVersions, installPaper, javaMinimum, keepPrepared, latestBuild, listVersions, safeFlags, usable };

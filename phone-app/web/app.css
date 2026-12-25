@@ -11,7 +11,7 @@ h2 { font-size: 16px; }
 p { color: #a3afaa; }
 section, form, label { display: flex; flex-direction: column; gap: 10px; }
 button, input, .button { width: 100%; min-height: 48px; padding: 8px 14px; border: 1px solid #353f42; border-radius: 10px; font: inherit; color: inherit; background: #283033; }
-.button { display: grid; place-items: center; text-decoration: none; }
+.button { display: grid; place-items: center; flex-shrink: 0; text-decoration: none; }
 input { background: #0c0f10; }
 button:active, .button:active { background: #323c3f; }
 button:disabled { opacity: .6; }
@@ -27,5 +27,9 @@ button:disabled { opacity: .6; }
 .computer .forget { width: auto; color: #a3afaa; }
 .problem { color: #f0b64a; }
 .small { font-size: 14px; }
+a.primary { color: #10200a; }
+dialog { width: min(340px, calc(100% - 36px)); margin: auto; padding: 20px; border: 1px solid #353f42; border-radius: 14px; background: #1d2325; color: inherit; text-align: center; }
+dialog[open] { display: flex; flex-direction: column; gap: 14px; }
+dialog::backdrop { background: rgb(0 0 0 / 60%); }
 .running { overflow: hidden; }
 iframe { display: block; width: 100%; height: 100dvh; border: 0; }

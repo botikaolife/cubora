@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="64" viewBox="0 0 200 64" role="img" aria-label="Cubora on Discord">
+  <rect y="4" width="200" height="60" rx="14" fill="#3c46b0"/>
+  <rect width="200" height="58" rx="14" fill="#5865f2"/>
+  <path d="M24 19q4-2 7-2l1 2q4-1 8 0l1-2q3 0 7 2q6 9 5 20q-5 4-10 5l-2-4q-5 2-10 0l-2 4q-5-1-10-5q-1-11 5-20z" fill="#fff"/><circle cx="30.5" cy="31" r="3.4" fill="#5865f2"/><circle cx="41.5" cy="31" r="3.4" fill="#5865f2"/>
+  <text x="66" y="37" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#fff">Discord</text>
+</svg>

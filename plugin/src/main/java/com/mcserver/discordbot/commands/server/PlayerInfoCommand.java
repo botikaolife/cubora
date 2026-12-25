@@ -113,7 +113,7 @@ public class PlayerInfoCommand implements BotCommand {
 
         EmbedBuilder embed = EmbedUtil.base()
                 .setTitle("🧑 " + BridgeFormat.escapeMarkdown(name))
-                .setThumbnail(com.mcserver.discordbot.linking.SkinRender.avatar(info.uuid(), 128))
+                .setThumbnail(com.mcserver.discordbot.linking.SkinRender.avatar(info.uuid(), "Unknown".equals(name) ? null : name, 128))
                 .addField("Status", info.online() ? "🟢 Online" : "⚫ Offline", true)
                 .addField("Discord", discordId != null ? "<@" + discordId + ">" : "not linked", true)
                 .addField("UUID", "`" + info.uuid() + "`", false)

@@ -26,6 +26,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChunkSnapshot;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.TreeType;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -37,11 +38,14 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.block.BlockFormEvent;
+import org.bukkit.event.block.EntityBlockFormEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityPortalEvent;
 import org.bukkit.event.player.PlayerPortalEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
 import java.time.Instant;
@@ -56,6 +60,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * The {@code islands} module (Skyblock): a void world where a team starts on a small island and builds outwards.
@@ -67,6 +72,7 @@ public final class IslandsModule extends LandGuard implements CommandExecutor, T
     public static final String ADMIN = "cubora.islands.admin";
     public static final String BYPASS = "cubora.islands.bypass";
     private static final int LEVEL_WAIT_SECONDS = 60;
+    private static final int HINT_SECONDS = 120;
 
     private static final class Island {
         final long id;
@@ -121,6 +127,9 @@ public final class IslandsModule extends LandGuard implements CommandExecutor, T
     private final Map<Grid.Cell, Island> byCell = new HashMap<>();
     private final Map<UUID, Island> byMember = new HashMap<>();
     private final Set<UUID> busy = new HashSet<>();
+    /** When players of an island last heard how to get their lava back. */
+    private final Map<Long, Long> hinted = new HashMap<>();
+    private final NamespacedKey helped;
     private IslandRules.Config rules = new IslandRules.Config(Map.of(), Map.of(), List.of());
     private ModeWorlds.Layout layout;
     private boolean loaded;
@@ -140,6 +149,7 @@ public final class IslandsModule extends LandGuard implements CommandExecutor, T
         this.directory = directory;
         this.audit = audit;
         this.jobs = new BlockJobs(plugin);
+        this.helped = new NamespacedKey(plugin, "island_helped");
     }
 
     public void start() {
@@ -218,7 +228,7 @@ public final class IslandsModule extends LandGuard implements CommandExecutor, T
 
     @Override
     protected boolean mayUse(Player player, Location at) {
-        return mayBuild(player, at);
+        return mayBuild(player, at) || loaded && settings.getBoolean("islands.visitors-use") && at(at.getBlockX(), at.getBlockZ()) != null;
     }
 
     @Override
@@ -308,7 +318,7 @@ public final class IslandsModule extends LandGuard implements CommandExecutor, T
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        String sub = args.length == 0 ? "home" : args[0].toLowerCase(Locale.ROOT);
+        String sub = command.getName().equals("skillissue") ? "help-me" : args.length == 0 ? "home" : args[0].toLowerCase(Locale.ROOT);
         if (sub.equals("admin")) {
             admin(sender, args);
             return true;
@@ -330,6 +340,7 @@ public final class IslandsModule extends LandGuard implements CommandExecutor, T
             return true;
         }
         switch (sub) {
+            case "help-me" -> helper(player);
             case "create" -> create(player);
             case "home", "go" -> {
                 Island i = mine(player);
@@ -421,6 +432,10 @@ public final class IslandsModule extends LandGuard implements CommandExecutor, T
             else if (id == -2) Msg.err(player, "You deleted an island not long ago. Wait before starting another, or join a friend's.");
             else {
                 Island i = new Island(new IslandStore.Row(id, uuid, even, false, 0, 0, ""));
+                if (!settings.getBoolean("islands.visitors")) {
+                    i.locked = true;
+                    db.async(() -> store.setLocked(i.id, true));
+                }
                 i.members.put(uuid, player.getName());
                 byCell.put(i.cell, i);
                 byMember.put(uuid, i);
@@ -434,6 +449,60 @@ public final class IslandsModule extends LandGuard implements CommandExecutor, T
                 }));
             }
         });
+    }
+
+    // ---- a broken generator
+
+    /** Lava bucket, ice and sapling for who lost theirs. One wait counts for the player, one for the whole island. */
+    private void helper(Player player) {
+        Island i = mine(player);
+        if (i == null) return;
+        if (!settings.getBoolean("islands.helper")) {
+            Msg.err(player, "That help is switched off here.");
+            return;
+        }
+        Location at = player.getLocation();
+        if (!covers(player.getWorld()) || at(at.getBlockX(), at.getBlockZ()) != i) {
+            Msg.err(player, "Stand on your island first.");
+            return;
+        }
+        long wait = settings.getInt("islands.helper-minutes") * 60;
+        var own = player.getPersistentDataContainer();
+        var world = player.getWorld().getPersistentDataContainer();
+        NamespacedKey island = new NamespacedKey(plugin, helped.getKey() + "_" + i.id);
+        long last = Math.max(own.getOrDefault(helped, PersistentDataType.LONG, 0L), world.getOrDefault(island, PersistentDataType.LONG, 0L));
+        long left = IslandRules.helpWait(last, wait, now());
+        if (left > 0) {
+            Msg.err(player, "Your island had help not long ago. Try again in " + (left + 59) / 60 + " minutes.");
+            return;
+        }
+        List<ItemStack> missing = SkillIssue.missing(player, new Location(player.getWorld(), i.x(), ModeWorlds.GROUND, i.z()));
+        if (missing.isEmpty()) {
+            Msg.info(player, "You still have lava, water and a tree here. Nothing to help with.");
+            return;
+        }
+        own.set(helped, PersistentDataType.LONG, now());
+        world.set(island, PersistentDataType.LONG, now());
+        Inventories.giveOrDrop(player, missing);
+        audit.record(player.getName(), "island-helper", String.valueOf(i.id), String.join(", ", missing.stream().map(s -> s.getType().name().toLowerCase(Locale.ROOT)).toList()));
+        Msg.ok(player, "Skill issue! Here is what you need for a new generator. Keep water and lava one block apart, and don't pour water on the lava bucket's block.");
+    }
+
+    /** Ore from the generator, and a hint for who just lost their lava. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onForm(BlockFormEvent e) {
+        if (e instanceof EntityBlockFormEvent || !covers(e.getBlock().getWorld())) return;
+        Material now = e.getNewState().getType();
+        if (now == Material.COBBLESTONE && settings.getBoolean("islands.ores")) {
+            String ore = IslandRules.ore(ThreadLocalRandom.current().nextInt(1000));
+            if (ore != null) e.getNewState().setType(Material.valueOf(ore));
+        }
+        Island i = now == Material.OBSIDIAN && settings.getBoolean("islands.helper") ? at(e.getBlock().getX(), e.getBlock().getZ()) : null;
+        if (i == null || now() - hinted.getOrDefault(i.id, 0L) < HINT_SECONDS) return;
+        hinted.put(i.id, now());
+        for (Player p : e.getBlock().getWorld().getPlayers()) {
+            if (i.members.containsKey(p.getUniqueId()) && p.getLocation().distanceSquared(e.getBlock().getLocation()) < 32 * 32) Msg.info(p, "Water turned your lava into obsidian. Was it your last? /skillissue helps you out.");
+        }
     }
 
     /** Puts a player on the island everyone shares. */

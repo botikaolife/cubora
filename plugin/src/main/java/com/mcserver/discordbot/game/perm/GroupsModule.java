@@ -14,6 +14,11 @@ import com.mcserver.discordbot.game.util.Names;
 import com.mcserver.discordbot.game.util.PlayerDirectory;
 import com.mcserver.discordbot.game.util.Tasks;
 import com.mcserver.discordbot.settings.SettingsService;
+import io.papermc.paper.chat.ChatRenderer;
+import io.papermc.paper.event.player.AsyncChatEvent;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -64,6 +69,9 @@ public final class GroupsModule implements CommandExecutor, TabCompleter, Listen
     /** Each player's permissions hang under one permission with this name and their id, so they change in one go. */
     private static final String HOLDER = "cuboragroup.";
     private static final int MAX_TEXT = 48;
+    /** The group of the player named in {@code groups.owner}. It is only for show: it starts without permissions. */
+    static final String OWNER_GROUP = "owner";
+    private static final String OWNER_PREFIX = "&c[Owner] ";
     private static final Set<String> STAFF = Set.of("list", "info", "members", "player", "history", "check", "give", "take", "menu");
     private static final Set<String> OWNER = Set.of("create", "delete", "set", "parent", "perm");
 
@@ -83,6 +91,8 @@ public final class GroupsModule implements CommandExecutor, TabCompleter, Listen
     private final Confirm confirm = new Confirm();
     private final Map<UUID, Grant> grants = new HashMap<>();
     private final Map<UUID, Look> looks = new ConcurrentHashMap<>();
+    /** Owners whose line in the player list carries the label, with the label. */
+    private final Map<UUID, String> badges = new HashMap<>();
     private GroupBook book = new GroupBook();
     private BukkitTask sweeper;
     private boolean aside;
@@ -111,6 +121,11 @@ public final class GroupsModule implements CommandExecutor, TabCompleter, Listen
     public void stop() {
         if (sweeper != null) sweeper.cancel();
         sweeper = null;
+        for (UUID u : List.copyOf(badges.keySet())) {
+            Player p = Bukkit.getPlayer(u);
+            if (p != null) unbadge(p);
+        }
+        badges.clear();
         for (UUID u : List.copyOf(grants.keySet())) {
             Player p = drop(u);
             if (p != null && p.isOnline()) p.updateCommands();
@@ -143,6 +158,81 @@ public final class GroupsModule implements CommandExecutor, TabCompleter, Listen
             apply(p);
             Msg.info(p, "Your time in the group " + m.group() + " is over.");
         }
+        // Again each time: the setting may have just changed, and other features write the player list too.
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            crown(p);
+            badge(p);
+        }
+    }
+
+    // ---- the owner
+
+    private boolean isOwner(String name) {
+        return isOwner(settings.get("groups.owner"), name);
+    }
+
+    static boolean isOwner(String setting, String name) {
+        return setting != null && !setting.isBlank() && setting.strip().equalsIgnoreCase(name);
+    }
+
+    /** Puts the player named in {@code groups.owner} into the owner group, which is made the first time. */
+    private void crown(Player p) {
+        if (aside || !isOwner(p.getName()) || book.member(p.getUniqueId(), OWNER_GROUP) != null) return;
+        GroupBook.Group g = book.group(OWNER_GROUP);
+        if (g == null) {
+            g = new GroupBook.Group(OWNER_GROUP, GroupBook.MAX_WEIGHT);
+            g.prefix = OWNER_PREFIX;
+            book.add(g);
+            save(g);
+        }
+        long now = now();
+        GroupBook.Member m = new GroupBook.Member(p.getUniqueId(), p.getName(), OWNER_GROUP, "Cubora", "runs the server", now, 0);
+        book.put(m);
+        db.async(() -> store.put(m, "GIVE", "Cubora", now));
+        audit.record("Cubora", "group.give", p.getName(), OWNER_GROUP + " forever: groups.owner");
+        apply(p);
+        Msg.ok(p, "You run this server, so you have the Owner rank now.");
+    }
+
+    /** The owner's prefix as it is shown, or null for everyone else. Any thread. */
+    private Component label(UUID u) {
+        Look look = look(u);
+        return OWNER_GROUP.equals(look.group) && !look.prefix.isBlank()
+                ? LegacyComponentSerializer.legacySection().deserialize(SocialRules.colour(look.prefix)) : null;
+    }
+
+    private static String plain(Component text) {
+        return PlainTextComponentSerializer.plainText().serialize(text);
+    }
+
+    /** In the player list, in front of whatever name is there. */
+    private void badge(Player p) {
+        Component label = label(p.getUniqueId());
+        String mark = label == null ? "" : plain(label).strip();
+        String before = badges.get(p.getUniqueId());
+        if (before != null && !before.equals(mark)) unbadge(p);
+        if (mark.isEmpty() || plain(p.playerListName()).contains(mark)) return;
+        p.playerListName(label.append(Component.empty().append(p.playerListName())));
+        badges.put(p.getUniqueId(), mark);
+    }
+
+    private void unbadge(Player p) {
+        String mark = badges.remove(p.getUniqueId());
+        if (mark != null && plain(p.playerListName()).startsWith(mark))
+            p.playerListName(LegacyComponentSerializer.legacySection().deserialize(p.getDisplayName()));
+    }
+
+    /** In chat too, also where Minecraft's own chat format is used. Not twice where the format names the prefix. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onChat(AsyncChatEvent e) {
+        Component label = label(e.getPlayer().getUniqueId());
+        if (label == null) return;
+        String mark = plain(label).strip();
+        ChatRenderer before = e.renderer();
+        e.renderer((source, displayName, message, viewer) -> {
+            Component line = before.render(source, displayName, message, viewer);
+            return plain(line).contains(mark) ? line : label.append(line);
+        });
     }
 
     private void applyAll() {
@@ -221,6 +311,10 @@ public final class GroupsModule implements CommandExecutor, TabCompleter, Listen
         Player p = e.getPlayer();
         apply(p); // the world is known for sure now
         if (aside) return;
+        crown(p);
+        Tasks.sync(plugin, () -> {
+            if (sweeper != null && p.isOnline()) badge(p);
+        });
         long now = now();
         long notice = settings.getInt("groups.notice-days") * 86_400;
         for (GroupBook.Member m : book.of(p.getUniqueId())) {
@@ -238,6 +332,7 @@ public final class GroupsModule implements CommandExecutor, TabCompleter, Listen
     public void onQuit(PlayerQuitEvent e) {
         // Later, so that whoever else handles this still sees their permissions.
         UUID u = e.getPlayer().getUniqueId();
+        badges.remove(u);
         Tasks.sync(plugin, () -> {
             if (Bukkit.getPlayer(u) != null) return;
             drop(u);
@@ -362,6 +457,10 @@ public final class GroupsModule implements CommandExecutor, TabCompleter, Listen
     }
 
     private boolean mayTouch(CommandSender sender, GroupBook.Group g) {
+        if (g.name.equals(OWNER_GROUP) && !sender.hasPermission(ADMIN)) {
+            Msg.err(sender, "You don't have permission to do that.");
+            return false;
+        }
         List<GroupBook.Rule> all = new ArrayList<>();
         for (GroupBook.Group c : book.chain(g)) {
             all.addAll(c.rules());
@@ -495,6 +594,8 @@ public final class GroupsModule implements CommandExecutor, TabCompleter, Listen
         }
         if (!mayTouch(by, g)) return;
         book.take(who.uuid(), g.name);
+        // Or it would be given right back.
+        if (g.name.equals(OWNER_GROUP) && isOwner(who.name())) settings.reset("groups.owner");
         long now = now();
         String why = reason.length() > 100 ? reason.substring(0, 100) : reason;
         db.async(() -> store.take(before, "TAKE", by.getName(), why, now));
@@ -503,6 +604,7 @@ public final class GroupsModule implements CommandExecutor, TabCompleter, Listen
         Player p = Bukkit.getPlayer(who.uuid());
         if (p == null) return;
         apply(p);
+        badge(p);
         if (p != by && !aside) Msg.info(p, "You are no longer in the group " + g.name + ".");
     }
 

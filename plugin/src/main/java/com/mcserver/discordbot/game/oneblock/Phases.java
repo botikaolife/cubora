@@ -54,6 +54,16 @@ final class Phases {
 
     private Phases() { }
 
+    /** How far along a block is that was broken so often, when every phase takes {@code percent} of its usual time. */
+    static int scaled(int broken, int percent) {
+        return (int) Math.min(Integer.MAX_VALUE, broken * 100L / percent);
+    }
+
+    /** How often a block has to be broken until a phase begins, the reverse of {@link #scaled}. */
+    static int breaks(Phase phase, int percent) {
+        return (int) ((phase.from() * (long) percent + 99) / 100);
+    }
+
     static Phase at(int broken) {
         Phase now = ALL.get(0);
         for (Phase p : ALL) if (broken >= p.from()) now = p;

@@ -49,6 +49,8 @@ On a school or work computer, ask whoever looks after it.
 
 Extra worlds are made at the first start, which then takes some minutes.
 
+**The Owner rank:** with **Ranks** switched on (the `groups` feature), the player who runs the server is shown as `[Owner]` in the player list and in chat. It only shows who you are; what you may do comes from being operator. The server knows you by `/settings set groups.owner <your name>`, which you can also type yourself in the console, without the `/`. `/group take <name> owner` takes it away again.
+
 The menu has **Home** on top, then three parts that fold open and closed: **Game** (Worlds, Features, Plugins), **Friends** (Players, How friends join, Share, Discord bot) and **Server** (Console, Backups, Server settings with the updates). The starter kit opens from the Features page.
 
 While the server is on, **What each world costs** on the home page shows for every world the players, loaded chunks, creatures and items, and who has the most around them. The percentages are an estimate, as Minecraft does not measure worlds or players.
@@ -119,8 +121,8 @@ This page gives the open server to others, in three ways.
 
 - Only one computer runs the server at a time. The launcher fetches the newest world before a start and gives yours back after a stop, also when you close the launcher.
 - While a friend runs it, you see who, and the address to join at if they have one from **Get an address**. The address belongs to a computer, so it changes with whoever runs the server.
-- If a computer goes off without giving the world back, the others can go on after 15 minutes, with the last world that was shared. **Share it now** shares the world while you play.
-- If two computers did run it at once, the launcher notices. Nobody's world is overwritten: the one that does not fit stays on its own computer.
+- If a computer goes off without giving the world back, the others can go on after 15 minutes, with the last world that was shared. The world is also saved for the others every 30 minutes while someone plays.
+- If two computers did run it at once, the launcher notices. Nobody's world is overwritten: you choose which one stays, and the other is kept.
 - Only do this with people you trust. Whoever runs the server has all of its files. The bot token does not travel, so the bot is online while you run the server.
 - The world is one file in the Google Drive of the one who invited. It holds the two newest worlds, so it needs room for both.
 
@@ -163,7 +165,7 @@ Your phone as a remote for your servers. The server still runs on the computer, 
 1. In the menu choose **Server**, **Phone control**, and switch it on. If Windows asks whether the launcher may use the network, allow it for private networks.
 2. To use it outside your home too, switch on **From anywhere** and wait for **Ready**.
 3. Press **Pair a phone** and scan the code with the camera of the phone. Without From anywhere the phone has to be on the same Wi-Fi.
-4. In the menu of the browser choose **Add to Home Screen** (on an iPhone it is under Share). It then opens like an app. For Android there is also a real app, `Cubora-Phone.apk`, on the [releases page](https://github.com/botikaolife/cubora/releases); scan the code, then tap **Open in the Cubora app**. It needs From anywhere. iPhones only allow apps from Apple's store, so there it is the home screen.
+4. In the menu of the browser choose **Add to Home Screen** (on an iPhone it is under Share). It then opens like an app. For Android there is also a real app: [download `Cubora-Phone.apk`](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Phone.apk), open the file and allow your browser to install apps when Android asks (the page you reach with the code has the same button, **Get the Android app**). Then scan the code and tap **I have the app: open in it**. The app needs From anywhere. It does not update by itself: tap **Look for an update** on its first page. iPhones only allow apps from Apple's store, so there it is the home screen.
 
 What is on the phone:
 

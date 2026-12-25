@@ -139,6 +139,52 @@ public class SetupRunner {
         if (!address.isEmpty()) ServerAddress.announce(guild, service, made(guild), address, before.isEmpty());
     }
 
+    /** Writes the present address and version where members look, without announcing anything. */
+    void refresh(Guild guild) {
+        try {
+            showAddress(guild);
+        } catch (RuntimeException e) {
+            warn.accept("Could not show the address in " + guild.getName() + ": " + e.getMessage());
+        }
+    }
+
+    /**
+     * Takes over a Discord server that Cubora built for another Minecraft server: the channels and roles that are there
+     * become the ones of this server. Nothing is made, renamed or deleted here.
+     *
+     * @return false when this server does not look like one Cubora built
+     */
+    boolean adopt(Guild guild) {
+        ServerMatch.Snapshot now = ServerBuilder.snapshot(guild);
+        Map<String, String> info = Adoption.infoChannels(guild);
+        if (info.isEmpty() && !Adoption.looksBuilt(library, now, Adoption.ownChannels(guild))) return false;
+        String guildId = guild.getId();
+        if (!guard.tryStart(guildId)) return true;
+        worker.execute(() -> {
+            try {
+                Adoption.Found found = Adoption.match(library, now);
+                info.forEach((key, id) -> service.storeInfoChannel(guildId, key, id));
+                service.remember(guildId, found.choices(), found.result());
+                Look look = library.look(found.choices().look());
+                service.configure(guild, found.plan(), found.result(), false, look == null ? "" : look.welcome(), Set.of());
+                audit.record(guildId, guild.getSelfMember().getId(), "setup.adopt", found.plan().theme().id(), found.result().ids().size() + " parts taken over");
+                warn.accept("Cubora had already built " + guild.getName() + ". Its " + found.result().ids().size() + " channels and roles are used again.");
+                // The old address is only known from the channel name; what the launcher says now is newer.
+                String old = Adoption.address(guild, info.get(SetupService.ADDRESS_CHANNEL));
+                if (!old.isEmpty() && service.address(guildId).isEmpty()) service.storeAddress(guildId, old, true);
+                Adoption.findMessages(guild, service, found.result().ids().get("how-to-join"), () -> {
+                    refresh(guild);
+                    if (launcherAddress != null) addressFromLauncher(guild, launcherAddress);
+                });
+            } catch (RuntimeException e) {
+                warn.accept("Could not take over " + guild.getName() + ": " + e);
+            } finally {
+                guard.finish(guildId);
+            }
+        });
+        return true;
+    }
+
     private void showAddress(Guild guild) {
         content.refreshJoin(guild, made(guild), color(guild));
         ServerAddress.show(guild, service, service.address(guild.getId()));

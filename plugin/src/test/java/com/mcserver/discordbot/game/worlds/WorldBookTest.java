@@ -141,4 +141,14 @@ class WorldBookTest {
             assertEquals(at, store.kept(p, "survival").place(), "an unknown place does not replace a known one");
         }
     }
+
+    @Test
+    void moneyHasNoPlaceInTheLobby() {
+        WorldBook b = new WorldBook(m -> List.of());
+        b.put(new WorldBook.Entry("survival", "Survival", WorldKind.SURVIVAL, "world", false));
+        for (String module : List.of("economy", "bank", "auction", "bounties", "shop")) {
+            assertTrue(b.off("cubora_hub", module), module);
+            assertFalse(b.off("world", module), module);
+        }
+    }
 }

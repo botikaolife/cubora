@@ -80,7 +80,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
     private static final List<String> NPC = List.of("list", "create", "move", "look", "name", "about", "action", "delete");
     private static final Map<String, String> CHAT = Map.ofEntries(Map.entry("lime", "§a"), Map.entry("light_blue", "§b"), Map.entry("cyan", "§3"), Map.entry("yellow", "§e"),
             Map.entry("orange", "§6"), Map.entry("red", "§c"), Map.entry("magenta", "§d"), Map.entry("purple", "§5"), Map.entry("blue", "§9"), Map.entry("pink", "§d"),
-            Map.entry("white", "§f"), Map.entry("green", "§2"));
+            Map.entry("white", "§f"), Map.entry("green", "§2"), Map.entry("brown", "§6"), Map.entry("light_gray", "§f"), Map.entry("gray", "§b"), Map.entry("black", "§d"));
 
     /** A game mode the hub can add a figure for by itself. {@code module} is null when it is always there. */
     private record Mode(String id, String module, String action, String look, String icon, String name, String about) { }
@@ -108,6 +108,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
     private final Set<UUID> editing = new HashSet<>();
     private final List<BukkitTask> tasks = new ArrayList<>();
     private WorldsModule worlds;
+    private Runnable closing = () -> { };
     private SavedLocation hub;
     private SavedLocation plate;
     private boolean built;
@@ -145,7 +146,8 @@ public final class HubModule implements CommandExecutor, TabCompleter {
                 new Mode("islands", "islands", "command island", "turtle", "OAK_SAPLING", "Islands", "Your own island in the sky"),
                 new Mode("plots", "plots", "command plot home", "sheep", "BRICKS", "Plots", "Build in creative mode"),
                 new Mode("mines", "mines", "command mine", "donkey", "IRON_PICKAXE", "Mines", "Dig, sell and rank up"),
-                new Mode("factions", "factions", "command faction", "horse", "SHIELD", "Factions", "Land, power and allies"));
+                new Mode("factions", "factions", "command faction", "horse", "SHIELD", "Factions", "Land, power and allies"),
+                new Mode("sheep", "sheep", "command sheep join", "sheep", "WHITE_WOOL", "Hide among the sheep", "Look like a sheep and don't get found"));
     }
 
     private static Mode mode(String id) {
@@ -156,6 +158,11 @@ public final class HubModule implements CommandExecutor, TabCompleter {
     /** The worlds players can choose from: who is in them and how to get there. */
     public void worlds(WorldsModule worlds) {
         this.worlds = worlds;
+    }
+
+    /** @param before called when the hub begins to be built */
+    public void closing(Runnable before) {
+        closing = before;
     }
 
     public boolean ready() {
@@ -273,6 +280,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
         // Not at once: the modules the figures lead to may still be starting.
         tasks.add(Bukkit.getScheduler().runTaskTimer(plugin, this::second, 40, 20));
         if (old) build(Bukkit.getConsoleSender(), true);
+        else if (built && !String.valueOf(HubPlan.ADDED).equals(store.get("plan-added"))) add();
     }
 
     /** The lobby is built anew when Cubora has a better plan for it. What stood there before is copied first. */
@@ -292,6 +300,19 @@ public final class HubModule implements CommandExecutor, TabCompleter {
             throw new IllegalStateException("the old lobby could not be copied before building the new one: " + e.getMessage());
         }
         plugin.getLogger().info("The lobby gets its new look. A copy of the old one is in " + goal + ".");
+    }
+
+    /** Small things that came to the plan later: only where they go, so nothing else the owner built is touched. */
+    private void add() {
+        java.util.concurrent.CompletableFuture.supplyAsync(HubPlan::make).whenComplete((plan, error) -> Tasks.sync(plugin, () -> {
+            World world = Bukkit.getWorld(ModeWorlds.hub());
+            if (plan == null || world == null || tasks.isEmpty()) return;
+            for (int[] at : HubPlan.added()) {
+                String name = plan.at(at[0], at[1], at[2]);
+                world.getBlockAt(at[0], at[1], at[2]).setBlockData(name == null ? Material.AIR.createBlockData() : block(name), false);
+            }
+            db.async(() -> store.put("plan-added", String.valueOf(HubPlan.ADDED)));
+        }));
     }
 
     /** True while the player is on the endless parkour. */
@@ -355,6 +376,10 @@ public final class HubModule implements CommandExecutor, TabCompleter {
         if (!inMatch.test(p) && once(p)) startParkour(p);
     }
 
+    void launchPad(Player p) {
+        if (settings.getBoolean("hub.launch-pads") && safe(p) && !p.isFlying() && !parkour.running(p.getUniqueId()) && once(p)) HubPerks.launch(p);
+    }
+
     void click(Player p, String key) {
         HubNpc n = npcs.get(key);
         if (n != null && !LoginModule.waiting(p) && !inMatch.test(p) && once(p)) act(p, n);
@@ -375,6 +400,10 @@ public final class HubModule implements CommandExecutor, TabCompleter {
 
     void joined(Player p) {
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (p.isOnline() && p.isDead()) { // left while dead: once they are alive again
+                joined(p);
+                return;
+            }
             Location to = hub == null || building ? null : hub.toLocation();
             if (!p.isOnline() || to == null || p.isDead() || busy.apply(p) != null || inMatch.test(p)) return;
             boolean here = p.getWorld().getName().equals(ModeWorlds.hub()) && atHub(p.getLocation());
@@ -541,7 +570,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
             if (action.kind() == HubAction.Kind.GAMES && !anyGame() || action.kind() == HubAction.Kind.GAME && arenas.openFor(GameKind.find(action.value())).isEmpty()) continue;
             int pad = 0;
             while (taken.contains(pad)) pad++;
-            if (pad >= pads.size()) return; // "All games" still leads to the rest
+            if (pad >= pads.size()) break; // the compass still leads to the rest
             taken.add(pad);
             keep(new HubNpc(m.id(), m.look(), action, CHAT.get(pads.get(pad).colour()) + "§l" + Msg.tr(null, m.name()), m.about(), pad(pad), pad, false));
         }
@@ -628,7 +657,13 @@ public final class HubModule implements CommandExecutor, TabCompleter {
             case GAME -> p.performCommand("arena join " + n.action().value());
             case GAMES -> p.performCommand("arena menu");
             case PARKOUR -> startParkour(p);
-            case COMMAND -> p.performCommand(n.action().value());
+            case COMMAND -> {
+                // Commands of a mode that is played in some of the worlds don't work in the lobby: go there first.
+                Mode m = mode(n.id());
+                String there = m == null || !WorldsModule.perWorld(m.id()) || m.id().equals("sheep") ? null : worlds.where(m.module());
+                if (there != null) worlds.go(p, there);
+                else p.performCommand(n.action().value());
+            }
         }
     }
 
@@ -844,6 +879,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
             return;
         }
         building = true;
+        closing.run();
         parkour.stop();
         figures.clear();
         Msg.info(by, "Building the hub. This takes about a minute; the server keeps running.");
@@ -945,6 +981,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
             store.put(PARKOUR, Places.write(plateNow));
             store.put("built", "1");
             store.put("plan", String.valueOf(HubPlan.VERSION));
+            store.put("plan-added", String.valueOf(HubPlan.ADDED));
         });
         log(by, first ? "build" : "rebuild", world.getName());
         Msg.ok(by, "The hub is ready. Every game mode that is switched on gets a figure by itself.");

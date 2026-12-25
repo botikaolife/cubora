@@ -61,6 +61,9 @@ public final class SettingsOnDiscord implements CrossCommand, SlashCapable, Auto
     static final Set<String> GUARDED = Set.of("remote", "ranksync", "modsync", "discordmoney", "accounts", "discordsettings", "groups", "luckperms",
             "security", "privacy", "mydata", "staff", "customcommands", "automation", "autocast", "menus", "bundles", "api", "vault", "joinguard", "datamove", "backups", "login");
 
+    /** Single settings like that, in features that are otherwise free: the console channel shows the whole server console. */
+    static final Set<String> GUARDED_SETTINGS = Set.of("bridge.console");
+
     /** Discord's limits for a menu: how many lines, and how long each text in it. */
     private static final int PER_MENU = 25;
     private static final int TEXT = 100;
@@ -133,7 +136,7 @@ public final class SettingsOnDiscord implements CrossCommand, SlashCapable, Auto
         String where = args[1];
         if (args[0].equals("option")) {
             SettingDefinition def = admin().definition(picked);
-            if (def != null && def.type() != SettingType.BOOLEAN && !GUARDED.contains(def.moduleId())) {
+            if (def != null && def.type() != SettingType.BOOLEAN && !GUARDED.contains(def.moduleId()) && !GUARDED_SETTINGS.contains(picked)) {
                 event.replyModal(form(def)).queue(ok -> { }, err -> { });
                 return;
             }
@@ -189,6 +192,7 @@ public final class SettingsOnDiscord implements CrossCommand, SlashCapable, Auto
     private Screen change(IReplyCallback event, String module, String key, String value) {
         SettingDefinition def = admin().definition(key);
         if (def == null || !def.moduleId().equals(module)) return root("❌ That setting is gone.");
+        if (GUARDED_SETTINGS.contains(key)) return feature(module, "🔒 This setting can only be changed in the launcher or in Minecraft.");
         if (GUARDED.contains(module)) return feature(module, "🔒 " + FeatureList.of(admin().module(module)).name() + " can only be changed in the launcher or in Minecraft.");
         String actor = ctx.actorName(event.getUser());
         ModuleManager.Result result = value == null ? admin().adjust(key, 0, false, actor) : value.isEmpty() ? admin().reset(key, actor) : admin().set(key, value, actor);

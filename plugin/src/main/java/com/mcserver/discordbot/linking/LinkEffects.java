@@ -38,8 +38,8 @@ public class LinkEffects {
                 .setTitle("✅ Account Linked")
                 .setDescription("Your Discord account is now connected to **" + minecraftName + "**.");
         if (skinRender) {
-            embed.setImage(SkinRender.body(uuid))
-                    .setThumbnail(SkinRender.avatar(uuid, 64))
+            embed.setImage(SkinRender.body(uuid, minecraftName))
+                    .setThumbnail(SkinRender.avatar(uuid, minecraftName, 64))
                     .setFooter("Discord doesn't let bots change another account's avatar, so here's your skin instead.");
         }
         return embed.build();

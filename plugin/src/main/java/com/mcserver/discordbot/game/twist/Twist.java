@@ -40,6 +40,16 @@ public abstract class Twist implements Listener {
         }
     }
 
+    /** A twist that is a game with rounds: it waits until somebody types {@code /twist start}. */
+    interface Round {
+
+        /** Begins a round. Null when it does, or the reason why not. */
+        String begin(String by);
+
+        /** Ends the round. Null when it did, or the reason why not. */
+        String end(String by);
+    }
+
     /** The world and who is in it. Set before anything else is called. */
     protected Stage stage;
 

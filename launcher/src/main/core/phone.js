@@ -71,7 +71,7 @@ function files() {
  */
 const ALLOWED = new Set([
   'start', 'stop', 'restart', 'kill', 'command', 'player', 'head', 'stats', 'worldLoad',
-  'saveSettings', 'setFeature', 'readSettings', 'passwordCode', 'setPasswordLogin',
+  'saveSettings', 'setFeature', 'setFeatures', 'setSurvivalType', 'readSettings', 'passwordCode', 'setPasswordLogin',
   'world', 'readWorld', 'setRule', 'readWorlds', 'createWorld', 'dropWaitingWorld', 'setInWorld', 'worldTask', 'renewWorld', 'plainWorld', 'villageLobby', 'startOver',
   'readDiscordSettings', 'setOnDiscord', 'readKit', 'changeKit',
   'backup', 'restoreBackup', 'deleteBackup', 'checkUpdates', 'updatePaper', 'updatePlugin',
@@ -79,6 +79,8 @@ const ALLOWED = new Set([
   'setResourcePack', 'requireResourcePack', 'removeResourcePack',
 ]);
 const OWN = {
+  // Without the last argument of the computer's own: a phone does not name folders of the computer.
+  createWorld: (server, kind, name, twists, features) => server.createWorld(String(kind), String(name), (twists || []).map(String), (features || []).map(String)),
   pressButton: (server, id) => server.pressButton(String(id)),
   saveDeck: (server, buttons) => server.saveDeck(buttons),
   toPlayer: (server, action, name, other) => server.toPlayer(String(action), String(name), String(other ?? '')),
@@ -204,7 +206,7 @@ class PhoneControl extends EventEmitter {
     const serverName = (id) => (id ? this.launcher.installed().find((one) => one.id === id)?.store.data.name ?? 'A server that is gone' : null);
     return {
       on, url, address, addresses: this.addresses(), problem: this.problem,
-      far: { on: far, state: this.remote?.state || 'off', problem: this.remote?.problem || null },
+      far: { on: far, state: this.remote?.state || 'off', problem: this.remote?.problem || null, step: this.remote?.step || null },
       phones: phones.map(({ id, name, added, seen, role = 'all', server = null }) => ({ id, name, added, seen, role, only: serverName(server) })),
       pairing: pairing ? { until: this.pairing.until, outside, code: picture(pairing) } : null,
       invites: this.invites().map(({ id, until, role, server, secret }) => ({ id, until, role, only: serverName(server), link: this.farLink(secret), code: picture(this.farLink(secret)) })),

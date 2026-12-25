@@ -31,6 +31,23 @@ async function searchPlugins(event) {
   render();
 }
 
+/** Where a plugin file can be dropped or chosen; also on the Developer page. */
+function pluginDrop() {
+  const add = async (files) => {
+    if (files?.length && await trusted()) addPlugins(files);
+  };
+  return h('div.panel.drop', {
+    ondragover: (e) => { e.preventDefault(); e.currentTarget.classList.add('over'); },
+    ondragleave: (e) => e.currentTarget.classList.remove('over'),
+    ondrop: (e) => {
+      e.preventDefault();
+      e.currentTarget.classList.remove('over');
+      add([...e.dataTransfer.files].map((file) => window.cubora.pathOf(file)).filter(Boolean));
+    },
+  }, h('h2', 'Add your own plugin'), h('p.help', 'Drag a .jar file into this box, or choose it.'),
+    h('div.row', h('button.primary.big', { id: 'plugin-add', disabled: Boolean(app.state.busy), onclick: async (event) => add(await act(event, () => call('choosePlugins'))) }, 'Choose a plugin file')));
+}
+
 function pluginsPage() {
   const { server, busy } = app.state;
   const off = server.state === 'stopped' && !busy;
@@ -49,25 +66,10 @@ function pluginsPage() {
         if (await confirmFirst({ title: `Remove ${one.name}?`, text: 'Its file is deleted. Its settings and data stay in the plugins folder.', yes: 'Remove', danger: true })) change({ currentTarget: target }, 'removePlugin', one.file);
       } }, 'Remove'),
       toggle({ id: `plugin-${one.file}`, checked: one.on, label: one.name, disabled: !off, onchange: (e) => change(null, 'togglePlugin', one.file, e.target.checked) })));
-  const dropped = async (event) => {
-    event.preventDefault();
-    event.currentTarget.classList.remove('over');
-    const files = [...event.dataTransfer.files].map((file) => window.cubora.pathOf(file)).filter(Boolean);
-    if (files.length && await trusted()) addPlugins(files);
-  };
-  const add = async (event) => {
-    const files = await act(event, () => call('choosePlugins'));
-    if (files?.length && await trusted()) addPlugins(files);
-  };
   return h('section', head('Plugins', !app.phone && h('button', { id: 'plugins-folder', onclick: (event) => act(event, () => call('openFolder', 'plugins')) }, 'Open folder')),
   server.state !== 'stopped' && h('p.hint', 'New plugins are loaded after a restart. Stop the server to remove or switch off one.'),
   !app.phone && h('p', 'Your server can run any Paper, Spigot or Bukkit plugin next to Cubora. Add your own file, or find one below.'),
-  !app.phone && h('div.panel.drop', {
-    ondragover: (e) => { e.preventDefault(); e.currentTarget.classList.add('over'); },
-    ondragleave: (e) => e.currentTarget.classList.remove('over'),
-    ondrop: dropped,
-  }, h('h2', 'Add your own plugin'), h('p.help', 'Drag a .jar file into this box, or choose it.'),
-    h('div.row', h('button.primary.big', { id: 'plugin-add', disabled: Boolean(busy), onclick: add }, 'Choose a plugin file'))),
+  !app.phone && pluginDrop(),
   h('div.panel', h('h2', 'Find more on Modrinth'),
     h('p.help', 'A free library. Only plugins that list your Minecraft version are shown. What you type is sent to modrinth.com. ', link('modrinth', 'Open the website')),
     h('form.row', { onsubmit: (e) => { e.preventDefault(); searchPlugins(null); } },

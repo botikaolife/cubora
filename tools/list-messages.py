@@ -8,6 +8,7 @@ import glob
 import json
 import os
 import re
+import runpy
 
 ROOT = "plugin/src/main/"
 # What the Discord bot shows: the arguments of these calls, and every sentence in the files that talk to Discord.
@@ -173,6 +174,7 @@ def write(name, found):
 def main():
     write("minecraft", minecraft())
     write("discord", discord())
+    runpy.run_path("tools/join-texts.py", run_name="__main__")
 
 
 if __name__ == "__main__":

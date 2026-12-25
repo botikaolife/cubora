@@ -141,12 +141,22 @@ public final class HubPerks implements Listener {
         if (!e.isFlying() || !lent(p) || !walks(p)) return;
         e.setCancelled(true);
         p.setAllowFlight(false); // until they stand again
-        if (!here.test(p)) return;
+        if (!here.test(p) || jumping.test(p)) return;
         Vector way = p.getLocation().getDirection().setY(0);
         if (way.lengthSquared() > 0.001) way.normalize().multiply(1.1);
         p.setVelocity(way.setY(0.85));
         p.getWorld().spawnParticle(Particle.CLOUD, p.getLocation(), 12, 0.3, 0.1, 0.3, 0.02);
         p.getWorld().playSound(p.getLocation(), "minecraft:entity.bat.takeoff", 0.5f, 1.3f);
+    }
+
+    /** Thrown by a launch pad: far through the air, where the player looks. */
+    static void launch(Player p) {
+        Vector way = p.getLocation().getDirection().setY(0);
+        if (way.lengthSquared() > 0.001) way.normalize().multiply(2.6);
+        p.setFallDistance(0);
+        p.setVelocity(way.setY(1.2));
+        p.getWorld().spawnParticle(Particle.CLOUD, p.getLocation(), 25, 0.3, 0.1, 0.3, 0.1);
+        p.getWorld().playSound(p.getLocation(), "minecraft:entity.firework_rocket.large_blast", 0.8f, 1f);
     }
 
     // ---- speed

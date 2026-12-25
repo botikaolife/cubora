@@ -133,7 +133,7 @@ public class StatsCommand implements BotCommand, SlashCapable {
     private MessageEmbed buildEmbed(Player player, UUID uuid, String label) {
         EmbedBuilder embed = EmbedUtil.base()
                 .setTitle("📊 Stats — " + label)
-                .setThumbnail(com.mcserver.discordbot.linking.SkinRender.avatar(uuid, 128));
+                .setThumbnail(com.mcserver.discordbot.linking.SkinRender.avatar(uuid, player.getName(), 128));
 
         long playTicks = safeStat(player, Statistic.PLAY_ONE_MINUTE);
         long hours = playTicks / 20 / 3600;

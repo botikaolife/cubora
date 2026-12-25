@@ -89,8 +89,8 @@ function accountsPanel() {
     render();
   };
   return h('div.panel.form', { id: 'accounts' }, h('h2', 'Accounts and passwords'),
-    h('label.line', h('span', 'Check Minecraft accounts (online mode)', h('span.help.block', 'Minecraft makes sure that everyone is who they say. Leave it on if all of you can join that way.')),
-      toggle({ id: 'online-mode', checked, label: 'Check Minecraft accounts', onchange: (e) => setChecked(e.target.checked) })),
+    h('label.line', h('span', 'Only Microsoft accounts (online mode)', h('span.help.block', 'Minecraft checks that everyone is who they say. Off: players without a Microsoft account can join too.')),
+      toggle({ id: 'online-mode', checked, label: 'Only Microsoft accounts', onchange: (e) => setChecked(e.target.checked) })),
     !checked && !passwords && h('p.hint.warn', 'Anyone can join under anyone’s name, also under an operator’s, and use their things. ',
       h('button.link', { id: 'use-passwords', onclick: () => setPasswords(true) }, 'Switch on password login')),
     (!checked || passwords) && h('label.line', h('span', 'Password login', h('span.help.block', checked
@@ -142,13 +142,7 @@ function settingsPage() {
   !app.phone && h('div.panel', h('h2', 'Files'), h('p.help', root), h('p.help', 'Add plugins on the ', h('button.link', { onclick: () => go('plugins') }, 'Plugins page'), '.'),
     h('div.row', h('button', { onclick: (event) => act(event, () => call('openFolder', 'server')) }, 'Open server folder'),
       h('button', { onclick: (event) => act(event, () => call('openFolder', 'plugins')) }, 'Open plugins folder'))),
-  !app.phone && h('div.panel.line', h('div', h('strong', 'Take this server off the list'), h('p.help', 'Its folder with the worlds and backups stays on your computer.')),
-    h('button', {
-      id: 'forget', disabled: server.state !== 'stopped' || Boolean(busy), title: server.state === 'stopped' ? '' : 'Stop the server first',
-      onclick: async (event) => {
-        if (!(await confirmFirst({ title: `Take ${name} off the list?`, text: `Nothing is deleted. To use it again later, bring it in from ${root}. A connected Discord bot has to be connected again.`, yes: 'Take off the list', danger: true }))) return;
-        if (await act(event, async () => { await call('forget', id); return true; })) go(startPage());
-      },
-    }, 'Take off')),
+  !app.phone && h('div.panel.line', h('div', h('strong', 'Remove this server'), h('p.help', 'Only from the list, or with all its files. You choose in the next step.')),
+    h('button', { id: 'forget', disabled: server.state !== 'stopped' || Boolean(busy), title: server.state === 'stopped' ? '' : 'Stop the server first', onclick: (event) => removeServer({ id, name }, event) }, 'Remove')),
   updatesPanels());
 }

@@ -24,11 +24,16 @@ const DEFAULTS = {
   pendingSettings: {}, // Cubora settings changed while the server was off
   pendingWorlds: [], // { type, name } to make at the next start
   pendingGames: false, // the lobby still gets its minigame arenas
+  pendingImports: [], // { id, from } worlds the user brought, waiting for their place
+  owner: null, // the Minecraft name of who set the server up
   pendingCloseMain: false, // set up without Survival: the first world is closed once the others are made
   pendingProfile: null,
   online: false, // friends can reach it over the internet, through playit
   tunnel: null, // { id, address } at playit; the address stays the same
   bedrockTunnel: null, // the same for phones and consoles
+  bedrockStale: false, // the settings copied from playit.gg belong to a Bedrock address that is gone
+  pendingBedrock: null, // { on, files } phones and consoles, switched while the server was on
+  startMs: null, // how long it took until players could join, the last time
   features: null, // what Cubora last said about its modules
   worlds: null, // what Cubora last said about its worlds
   pendingInWorlds: [], // { id, set } switches and rules of single worlds, for once those are made
@@ -80,6 +85,29 @@ class Store {
   remove(id) {
     this.data.servers = this.data.servers.filter((server) => server.id !== id);
     this.save();
+  }
+
+  /** Servers the user took off the list. All that is known about them stays, for when they come back. */
+  hidden() {
+    return this.data.hidden || [];
+  }
+
+  hide(id) {
+    const server = this.data.servers.find((one) => one.id === id);
+    if (server) this.data.hidden = [...this.hidden().filter((one) => one.id !== id), server];
+    this.remove(id);
+  }
+
+  dropHidden(id) {
+    this.data.hidden = this.hidden().filter((one) => one.id !== id);
+    this.save();
+  }
+
+  unhide(id) {
+    const server = { ...structuredClone(DEFAULTS), ...this.hidden().find((one) => one.id === id) };
+    this.data.servers.push(server);
+    this.dropHidden(id);
+    return new ServerRecord(this, server);
   }
 }
 

@@ -10,9 +10,11 @@ const discord = require('./discord');
 const drive = require('./drive');
 const hosts = require('./hosts');
 const importing = require('./importing');
+const ownWorld = require('./own-world');
 const paper = require('./paper');
 const themes = require('./themes');
 const languages = require('./languages');
+const remove = require('./remove');
 const places = require('./places');
 const setups = require('./setups');
 const turns = require('./turns');
@@ -32,6 +34,9 @@ const sharedFrom = (place) => `shared ${JSON.stringify(place)}`;
  * What concerns one server is in GameServer. Emits "state" (the snapshot), "line" (console of the open server),
  * "lines" (another server was opened), "progress" ({ step, done, total } or null) and "notice" ({ kind, text }).
  */
+/** Keys for saying something to the players while the game is in front; none until chosen. */
+const LIVE_KEYS = ['', 'F8', 'F9', 'CommandOrControl+Alt+L'];
+
 class Launcher extends EventEmitter {
   /**
    * @param {{ dataDir: string, version: string, bundledPlugin: string, protect: (text: string) => string,
@@ -61,10 +66,14 @@ class Launcher extends EventEmitter {
   }
 
   adopt(record) {
-    const server = new GameServer(record, { ...this.options, google: this.google, portUser: (port) => this.portUser(port, server) });
+    const server = new GameServer(record, { ...this.options, google: this.google, portUser: (port) => this.portUser(port, server), bedrockSettings: () => this.bedrockSettings(server) });
     this.servers.set(server.id, server);
     server.on('state', () => this.changed());
     server.server.on('state', () => this.friends.sync());
+    server.on('ready', () => this.emit('ready', { name: server.store.data.name, took: server.store.data.startMs }));
+    server.on('bedrock', () => {
+      for (const one of this.installed()) if (one !== server && one.server.state === 'stopped') one.borrowBedrock();
+    });
     server.on('line', (line) => server === this.opened && this.emit('line', line));
     server.on('record', (id) => server === this.opened && this.emit('record', id));
     server.on('progress', (progress) => server === (this.installing || this.opened) && this.emit('progress', progress));
@@ -76,6 +85,16 @@ class Launcher extends EventEmitter {
 
   installed() {
     return [...this.servers.values()].filter((server) => server.store.data.installed);
+  }
+
+  /** The settings from playit.gg that were copied for another server count for this one too, with the same address. */
+  bedrockSettings(asking) {
+    for (const one of this.installed()) {
+      const { bedrockTunnel } = one.store.data;
+      const settings = one !== asking && bedrockTunnel && one.bedrock().online && one.bedrockOnline();
+      if (settings) return { settings, tunnel: bedrockTunnel };
+    }
+    return null;
   }
 
   /** The name of another server that is on and uses this port. */
@@ -117,12 +136,14 @@ class Launcher extends EventEmitter {
       languages: this.languages,
       platform: process.platform,
       memory: memoryLimits(),
+      lastOwner: this.installed().map((one) => one.store.data.owner).find(Boolean) || '',
       hosts,
       categories: categories.list,
       worldKinds: worlds.KINDS,
       worldExtras: worlds.EXTRAS,
       twists: worlds.TWISTS,
       servers: this.installed().map((server) => server.summary()),
+      removed: this.store.hidden().map((one) => ({ id: one.id, name: one.name, minecraft: one.paper?.version, root: one.root, there: fs.existsSync(one.root || '') })),
       installing: Boolean(this.installing),
       receiving: Boolean(this.receiving),
       google: { offered: this.google.offered, account: this.google.account, name: this.google.name, waiting: Boolean(this.google.waiting) },
@@ -147,11 +168,15 @@ class Launcher extends EventEmitter {
   preferences() {
     const saved = this.store.data.app || {};
     const language = this.languages.some((one) => one.id === saved.language) ? saved.language : null; // null: not chosen yet
-    return { theme: themes.theme(saved.theme).id, language };
+    return { theme: themes.theme(saved.theme).id, language, tray: saved.tray === true, liveKey: LIVE_KEYS.includes(saved.liveKey) ? saved.liveKey : '' };
   }
 
   setPreferences(changes) {
     const next = this.preferences();
+    if (changes?.liveKey !== undefined) {
+      if (!LIVE_KEYS.includes(changes.liveKey)) throw new UserError('Unknown setting.');
+      next.liveKey = changes.liveKey;
+    }
     if (changes?.theme !== undefined) {
       if (!themes.THEMES.some((one) => one.id === changes.theme)) throw new UserError('Unknown theme.');
       next.theme = changes.theme;
@@ -160,6 +185,7 @@ class Launcher extends EventEmitter {
       if (!this.languages.some((one) => one.id === changes.language)) throw new UserError('Unknown language.');
       next.language = changes.language;
     }
+    if (changes?.tray !== undefined) next.tray = changes.tray === true;
     this.store.data.app = next;
     this.store.save();
     this.changed();
@@ -181,14 +207,70 @@ class Launcher extends EventEmitter {
     this.changed();
   }
 
-  /** Takes a server off the list. Its folder stays. */
-  forget(id) {
-    const server = this.servers.get(id);
+  /** A server that may leave the list: it is off, and nobody waits for it. */
+  idle(id) {
+    const server = this.installed().find((one) => one.id === id);
     if (!server) throw new UserError('Unknown server.');
     if (server.server.state !== 'stopped' || server.busy) throw new UserError('Stop the server first.');
     if (server.store.data.shared?.nonce) throw new UserError('Give the server back first, so that your friends can go on. See the Share page.');
+    return server;
+  }
+
+  /** Takes a server off the list. Its folder stays, and so does what the launcher knows, see bringBack(). */
+  forget(id) {
+    const server = this.idle(id);
+    this.takeOff(server);
+    this.store.hide(id);
+    if (this.opened === server) this.open(null);
+    else this.changed();
+  }
+
+  /** Its address goes too: a free playit.gg account has room for only a few. */
+  takeOff(server) {
     this.friends.drop(server);
-    this.servers.delete(id);
+    server.store.set({ online: false, tunnel: null, bedrockTunnel: null, bedrockStale: server.store.data.bedrockStale || Boolean(server.store.data.bedrockTunnel) });
+    this.servers.delete(server.id);
+  }
+
+  bringBack(id) {
+    const known = this.store.hidden().find((one) => one.id === id);
+    if (!known) throw new UserError('Unknown server.');
+    if (!fs.existsSync(path.join(known.root, 'server'))) throw new UserError(`The folder ${known.root} is not there any more. If it was moved, choose Add a server, then Bring in a server you have.`);
+    if (this.installed().some((one) => one.store.data.root === known.root)) throw new UserError('Another server of yours is in this folder now.');
+    this.adopt(this.store.unhide(id));
+    this.changed();
+  }
+
+  /** For one whose folder is gone. */
+  dropRemoved(id) {
+    this.store.dropHidden(id);
+    this.changed();
+  }
+
+  /** Every folder that has to stay when this server is deleted. */
+  others(server) {
+    const { data } = server.store;
+    const rest = [...this.store.data.servers, ...this.store.hidden()].filter((one) => one.id !== server.id);
+    return [this.options.dataDir, data.from, data.shared?.place?.folder, ...rest.flatMap((one) => [one.root && path.join(one.root, 'server'), one.root && path.join(one.root, 'backups'), one.shared?.place?.folder])];
+  }
+
+  /** What deleting would free, in bytes. Throws when it would be refused anyway. */
+  async sizeOnDisk(id) {
+    const server = this.idle(id);
+    const sizes = await Promise.all(remove.parts(server.store.data, this.others(server), os.homedir()).map(remove.sizeOf));
+    return { bytes: sizes.reduce((sum, one) => sum + one, 0), root: server.store.data.root, backups: server.snapshot().backups.length };
+  }
+
+  /** Deletes a server with its worlds and backups. `word` is what the user typed to confirm. */
+  async deleteServer(id, word) {
+    const server = this.idle(id);
+    if (String(word).trim().toLowerCase() !== remove.WORD) throw new UserError(`Type ${remove.WORD} to confirm.`);
+    if (server.store.data.shared) throw new UserError('Stop sharing this server first. See the Share page.');
+    const { root } = server.store.data;
+    const folders = remove.parts(server.store.data, this.others(server), os.homedir());
+    // Nothing may start it, or begin a backup, while it goes.
+    await server.job('delete', () => remove.erase(folders, root));
+    this.takeOff(server);
     this.store.remove(id);
     if (this.opened === server) this.open(null);
     else this.changed();
@@ -243,6 +325,23 @@ class Launcher extends EventEmitter {
     } catch (error) {
       await this.clearIncoming();
       throw error;
+    } finally {
+      this.receiving = null;
+      this.emit('progress', null);
+      this.changed();
+    }
+  }
+
+  /** A world of the user's own, from a zip or tar.gz. It waits in a folder of its own until it is copied. */
+  async unpackWorld(file) {
+    if (this.installing || this.receiving) throw new UserError('Wait until the current task is finished.');
+    this.receiving = new AbortController();
+    this.changed();
+    try {
+      const incoming = path.join(this.options.dataDir, 'incoming-world');
+      await fs.promises.rm(incoming, { recursive: true, force: true });
+      await archive.unpack(file, incoming, { signal: this.receiving.signal, onProgress: (done, total) => this.emit('progress', { step: 'unpack', done, total }) });
+      return await ownWorld.inspect(incoming);
     } finally {
       this.receiving = null;
       this.emit('progress', null);
@@ -315,6 +414,11 @@ class Launcher extends EventEmitter {
     }
   }
 
+  /** Turns that were cut off when the launcher or the computer was ended are given back now. */
+  async recoverShared() {
+    await Promise.all(this.installed().map((server) => server.recoverShared()));
+  }
+
   /** For what only the one who shared the server can do: letting people in and out. */
   sharedPlace(server = this.current) {
     const { place } = server.store.data.shared || {};
@@ -337,9 +441,9 @@ class Launcher extends EventEmitter {
   }
 
   /** Where the bot of the setup is invited to a Discord server. */
-  setupInvite() {
+  setupInvite(smaller) {
     if (!this.setupBot) throw new UserError('Check the token first.');
-    return discord.inviteUrl(this.setupBot.bot.id);
+    return discord.inviteUrl(this.setupBot.bot.id, smaller);
   }
 
   dropSetupBot() {
@@ -366,6 +470,7 @@ class Launcher extends EventEmitter {
       if (state) await server.join(plan, { ...options.shared, state, ours });
       else await server.install(plan, { bot: this.setupBot, ours });
       this.setupBot = null;
+      await fs.promises.rm(path.join(this.options.dataDir, 'incoming-world'), { recursive: true, force: true }).catch(() => {});
     } catch (error) {
       // Nothing was placed yet, so there is nothing to go on with later.
       if (!server.store.data.root) {

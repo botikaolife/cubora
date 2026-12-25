@@ -14,7 +14,6 @@ final class RisingTwist extends Twist {
 
     static final Info INFO = Info.of("rising-lava", "The lava rises", "Heat climbs from below and burns everyone under its line. Keep building up!", "LAVA_BUCKET", RisingTwist::new);
 
-    private static final int SECONDS_PER_BLOCK = 6;
     private static final int START_BELOW = 20;
     private static final int RISE = 80;
     private static final double DAMAGE = 2;
@@ -33,7 +32,7 @@ final class RisingTwist extends Twist {
             line = bottom;
             stage.tell("The lava " + again + " from height " + bottom + ".");
         }
-        if (++clock % SECONDS_PER_BLOCK == 0) line++;
+        if (++clock % Math.max(1, stage.number("lava-seconds")) == 0) line++;
         for (Player p : players) {
             int above = p.getLocation().getBlockY() - line;
             stage.hint(p, (above <= 3 ? "§c" : "§6") + "Lava at height " + line + " · you are at " + p.getLocation().getBlockY());

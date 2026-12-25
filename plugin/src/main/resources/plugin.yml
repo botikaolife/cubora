@@ -514,6 +514,10 @@ commands:
     usage: "/island [create | home | invite <player> | upgrade | challenges | top | help]"
     aliases: [is]
     permission: cubora.islands
+  skillissue:
+    description: "Lava, ice and a sapling for who broke their skyblock generator"
+    usage: "/skillissue"
+    permission: cubora.islands
   mine:
     description: "List mines and go to one"
     usage: "/mine [list | <name>]"
@@ -586,7 +590,7 @@ commands:
     permission: cubora.worlds
   twist:
     description: "The funny twist of a world, such as tiny players or random drops; staff choose it here"
-    usage: "/twist [list | set <twist|random|off> [world] | roll [world]]"
+    usage: "/twist [list | start | stop | set <twist|random|off> [world] | roll [world]]"
     aliases: [twists]
     permission: cubora.twist
   manhunt:

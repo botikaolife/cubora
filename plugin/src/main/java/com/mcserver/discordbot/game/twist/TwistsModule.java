@@ -225,6 +225,19 @@ public final class TwistsModule implements Listener, CommandExecutor, TabComplet
             for (Twist.Info t : Twists.ALL) Msg.info(sender, "§f" + t.id() + "§7: " + t.about() + (t.works() ? "" : " §8(" + t.since() + "+)"));
             return true;
         }
+        if (sub.equals("start") || sub.equals("stop")) {
+            String world = staff && args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : worldFor(sender);
+            Show round = shows.values().stream().filter(s -> s.on && s.ground.id().equals(world) && s.twist instanceof Twist.Round).findFirst().orElse(null);
+            if (!staff && !settings.getBoolean("twists.swap-anyone")) Msg.err(sender, "Only staff can start and stop this.");
+            else if (round == null) Msg.err(sender, "There is no Death Swap in this world.");
+            else {
+                Twist.Round game = (Twist.Round) round.twist;
+                String no = sub.equals("start") ? game.begin(sender.getName()) : game.end(sender.getName());
+                if (no != null) Msg.err(sender, no);
+                else if (!(sender instanceof Player)) Msg.ok(sender, sub.equals("start") ? "Death Swap begins." : "Death Swap is over.");
+            }
+            return true;
+        }
         if (sub.equals("add") || sub.equals("remove")) {
             String world = args.length > 2 ? args[2].toLowerCase(Locale.ROOT) : worldFor(sender);
             Twist.Info twist = args.length > 1 ? Twists.find(args[1]) : null;
@@ -254,7 +267,7 @@ public final class TwistsModule implements Listener, CommandExecutor, TabComplet
         if (sender instanceof Player p && staff && worldFor(p) != null) menu(p, worldFor(p));
         else if (shows.isEmpty()) Msg.info(sender, "No world has a twist right now.");
         for (Show s : shows.values()) Msg.info(sender, "§f" + s.ground.name() + "§7: " + s.info.name() + ". " + s.info.about());
-        if (staff) Msg.info(sender, "Staff: /twist add|remove <twist> [world] | set <random|off> [world] | roll [world] | list. /worlds create fun makes a world for it.");
+        if (staff) Msg.info(sender, "Staff: /twist start|stop | add|remove <twist> [world] | set <random|off> [world] | roll [world] | list. /worlds create fun makes a world for it.");
         return true;
     }
 
@@ -389,8 +402,8 @@ public final class TwistsModule implements Listener, CommandExecutor, TabComplet
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if (!sender.hasPermission(ADMIN)) return args.length == 1 ? Lookup.matching(List.of("list"), args) : List.of();
-        if (args.length == 1) return Lookup.matching(List.of("list", "add", "remove", "set", "roll"), args);
+        if (!sender.hasPermission(ADMIN)) return args.length == 1 ? Lookup.matching(List.of("list", "start", "stop"), args) : List.of();
+        if (args.length == 1) return Lookup.matching(List.of("list", "start", "stop", "add", "remove", "set", "roll"), args);
         if (args.length == 2 && (args[0].equalsIgnoreCase("add") || args[0].equalsIgnoreCase("remove"))) return Lookup.matching(Twists.here().stream().map(Twist.Info::id).toList(), args);
         if (args.length == 2 && args[0].equalsIgnoreCase("set")) return Lookup.matching(Twists.choicesHere(), args);
         if (args.length == 3 && !args[0].equalsIgnoreCase("roll") && !args[0].equalsIgnoreCase("list") || args.length == 2 && args[0].equalsIgnoreCase("roll")) return Lookup.matching(worlds.ids(), args);

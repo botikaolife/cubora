@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, nativeTheme, net, powerSaveBlocker, safeStorage, session, shell, systemPreferences } = require('electron');
+const { app, BrowserWindow, Menu, Notification, Tray, clipboard, dialog, globalShortcut, ipcMain, nativeTheme, net, powerSaveBlocker, safeStorage, session, shell, systemPreferences, nativeImage } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -11,6 +11,8 @@ const oldName = require('./core/old-name');
 const { theme } = require('./core/themes');
 const { translator } = require('../renderer/words');
 const setups = require('./core/setups');
+const ownWorld = require('./core/own-world');
+const paper = require('./core/paper');
 const sounds = require('./core/sounds');
 const selfUpdate = require('./core/self-update');
 const places = require('./core/places');
@@ -34,6 +36,8 @@ const LINKS = {
   licence: 'https://github.com/botikaolife/cubora/blob/main/NOTICE.md',
   problems: 'https://github.com/botikaolife/cubora/issues',
   releases: 'https://github.com/botikaolife/cubora/releases',
+  addons: 'https://github.com/botikaolife/cubora/blob/main/docs/ADDONS.md',
+  addonExample: 'https://github.com/botikaolife/cubora/tree/main/examples/addon',
   apiDocs: 'https://github.com/botikaolife/cubora/blob/main/docs/API.md',
   codeMap: 'https://github.com/botikaolife/cubora/blob/main/docs/CODE_MAP.md',
   firstTasks: 'https://github.com/botikaolife/cubora/blob/main/docs/FIRST_TASKS.md',
@@ -41,6 +45,7 @@ const LINKS = {
   discordApps: 'https://discord.com/developers/applications',
   playit: 'https://playit.gg',
   playitTunnels: 'https://playit.gg/account/tunnels',
+  playitAbout: 'https://playit.gg/support/',
   playitComputers: 'https://playit.gg/account/agents',
   modrinth: 'https://modrinth.com/plugins',
   ...Object.fromEntries(hosts.map((host) => [`host-${host.id}`, host.url])),
@@ -51,6 +56,7 @@ let updating = false;
 let launcher = null;
 let blocker = null;
 let desktopWidget = null;
+let tray = null;
 let phone = null;
 let lines = [];
 
@@ -119,13 +125,17 @@ const forServer = {
   botProfile: (server) => server.botProfile(),
   readKit: (server) => server.readKit(),
   changeKit: (server, change, value, amount) => server.changeKit(String(change), value, amount),
-  createWorld: (server, kind, name, twists, features) => server.createWorld(String(kind), String(name), Array.isArray(twists) ? twists.map(String) : [], Array.isArray(features) ? features.map(String) : []),
+  createWorld: (server, kind, name, twists, features, from) => server.createWorld(String(kind), String(name), Array.isArray(twists) ? twists.map(String) : [], Array.isArray(features) ? features.map(String) : [], from ? String(from) : null),
+  setSurvivalType: (server, type) => server.setSurvivalType(String(type)),
+  setFeatures: (server, ids, on) => server.setFeatures(Array.isArray(ids) ? ids.map(String) : [], on === true),
   dropWaitingWorld: (server, id) => server.dropWaitingWorld(String(id)),
   setInWorld: (server, id, key, value) => server.setInWorld(String(id), String(key), value),
   copySetup: (server) => clipboard.writeText(setups.toCode(server.setup())),
   share: (server, folder, me) => server.share({ kind: 'folder', folder: String(folder) }, me),
   lookAtShared: (server) => server.turns.look(),
   shareNow: (server) => server.shareNow(),
+  useTheirs: (server) => server.useTheirs(),
+  setAutoSave: (server, on) => server.turns.mine && server.turns.set({ autoSave: on === true }),
   leaveShared: (server) => server.turns.leave(),
   worldTask: (server, task, id, name) => server.worldTask(String(task), String(id), name),
   renewWorld: (server, id, same) => server.renewWorld(String(id), same === true),
@@ -150,6 +160,8 @@ const forServer = {
   setBedrock: (server, on) => server.setBedrock(on === true),
   connectBedrock: (server, text) => server.connectBedrock(String(text)),
   getAddress: (server) => launcher.friends.turnOn(server),
+  newAddress: (server, bedrock) => launcher.friends.newAddress(server, bedrock === true),
+  pasteBedrock: async (server) => server.connectBedrock(await clipboard.readText()),
   dropAddress: (server) => launcher.friends.turnOff(server),
   stats: (server) => server.stats(),
   worldLoad: (server) => server.worldLoad(),
@@ -169,6 +181,7 @@ const forServer = {
   readTake: (server, file) => server.readTake(String(file)),
   giveSounds: (server) => server.giveSounds(),
   playForAll: (server, id) => server.playForAll(String(id)),
+  sayLive: (server, samples) => server.sayLive(samples),
 };
 
 const actions = {
@@ -178,6 +191,10 @@ const actions = {
   lines: () => launcher.opened?.server.lines || [],
   open: (id) => launcher.open(id === null ? null : String(id)),
   forget: (id) => launcher.forget(String(id)),
+  bringBack: (id) => launcher.bringBack(String(id)),
+  dropRemoved: (id) => launcher.dropRemoved(String(id)),
+  sizeOnDisk: (id) => launcher.sizeOnDisk(String(id)),
+  deleteServer: (id, word) => launcher.deleteServer(String(id), String(word ?? '')),
   portClash: () => launcher.portClash(),
   stopServer: (id) => launcher.stopServer(String(id)),
   words: () => launcher.words(),
@@ -185,6 +202,11 @@ const actions = {
     const saved = launcher.setPreferences(changes);
     applyTheme(saved.theme);
     useLanguage();
+    applyTray();
+    if (changes?.liveKey !== undefined && !applyLiveKey()) {
+      launcher.setPreferences({ liveKey: '' });
+      throw new UserError('These keys are taken by another program. Choose other ones.');
+    }
     return saved;
   },
   versions: () => launcher.versions(),
@@ -192,6 +214,11 @@ const actions = {
   pasteToken: async () => discord.pastedToken(await clipboard.readText()),
   prepareBot: (token) => launcher.prepareBot(token),
   dropSetupBot: () => launcher.dropSetupBot(),
+  checkAddress: () => launcher.friends.check(),
+  playitTunnels: () => launcher.friends.tunnels(),
+  deleteTunnel: (id) => launcher.friends.deleteTunnel(String(id)),
+  autostart: () => autostart(),
+  setAutostart: (on) => autostart(on === true),
   cancelPlayit: () => launcher.friends.cancelClaim(),
   leavePlayit: () => launcher.friends.leave(),
   install: (options) => launcher.install(options),
@@ -283,6 +310,16 @@ const actions = {
   shareWith: (email) => launcher.shareWith(email),
   sharedPeople: () => launcher.people(),
   uninvite: (id) => launcher.uninvite(String(id)),
+  async chooseWorld(kind) {
+    const file = kind === 'file';
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, {
+      title: t('Your world'), properties: [file ? 'openFile' : 'openDirectory'],
+      ...(file && { filters: [{ name: 'World', extensions: ['zip', 'gz', 'tgz'] }] }),
+    });
+    if (canceled) return null;
+    return file ? launcher.unpackWorld(filePaths[0]) : ownWorld.inspect(filePaths[0]);
+  },
+  javaFor: (version) => paper.javaMinimum(String(version)),
   async chooseBuild() {
     const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: t('A building'), properties: ['openFile'], filters: [{ name: 'Building', extensions: ['schem', 'nbt'] }] });
     return canceled ? null : filePaths[0];
@@ -326,12 +363,15 @@ const actions = {
     if (problem) throw new UserError(problem);
   },
   copy: (text) => clipboard.writeText(String(text).slice(0, 500)),
-  inviteSetupBot: () => shell.openExternal(launcher.setupInvite()),
+  copyReport: () => clipboard.writeText(launcher.current.report()),
+  inviteSetupBot: (smaller) => shell.openExternal(launcher.setupInvite(smaller === true)),
   openLink(name) {
     const bot = launcher.opened?.store.data.bot?.id;
     const url = name === 'invite' ? launcher.current.invite()
+      : name === 'inviteSmaller' ? launcher.current.invite(true)
       : name === 'botPage' && /^\d+$/.test(bot || '') ? `https://discord.com/developers/applications/${bot}/bot`
         : name === 'playitClaim' ? launcher.friends.claim?.url
+          : name === 'playitBedrock' ? bedrockPage()
           : name === 'playitSave' ? launcher.friends.loginLink()
             : Object.hasOwn(LINKS, name) ? LINKS[name] : null;
     if (!url) throw new UserError('Unknown page.');
@@ -355,6 +395,62 @@ function useLanguage() {
   t = translator(launcher.words());
 }
 
+/** The page of this server's own Bedrock address, where its settings are copied. */
+function bedrockPage() {
+  const id = launcher.current.store.data.bedrockTunnel?.id;
+  return /^[\w-]+$/.test(id || '') ? `${LINKS.playitTunnels}/${id}` : LINKS.playitTunnels;
+}
+
+/** The shortcut for saying something live, also while the game is in front. False when it could not be had. */
+function applyLiveKey() {
+  globalShortcut.unregisterAll();
+  const key = launcher.preferences().liveKey;
+  return !key || globalShortcut.register(key, () => send('live-key'));
+}
+
+/** An icon next to the clock, for as long as the launcher may go on without its window. */
+function applyTray() {
+  const wanted = launcher.preferences().tray;
+  if (!wanted) {
+    tray?.destroy();
+    tray = null;
+    if (window && !window.isVisible()) showWindow(); // or there would be no way back to it
+    return;
+  }
+  if (!tray) {
+    const image = nativeImage.createFromPath(path.join(__dirname, '..', 'renderer', 'icon.png'));
+    tray = new Tray(image.resize({ width: process.platform === 'win32' ? 16 : 22 }));
+    tray.on('click', showWindow);
+  }
+  tray.setToolTip(trayText());
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: t('Open Cubora'), click: showWindow },
+    { label: t('Stop the servers and close'), click: () => askToQuit() },
+  ]));
+}
+
+function trayText() {
+  const names = launcher.running().map((one) => one.store.data.name);
+  return names.length ? `Cubora: ${names.join(', ')}`.slice(0, 120) : 'Cubora';
+}
+
+/** Opening with the computer, in the tray. Only for an installed copy on a system that has a simple switch for it. */
+function autostart(on) {
+  const possible = app.isPackaged && process.platform === 'win32' && !process.windowsStore;
+  if (!possible) return { possible, on: false };
+  const args = ['--hidden'];
+  if (on !== undefined) app.setLoginItemSettings({ openAtLogin: on, args });
+  return { possible, on: app.getLoginItemSettings({ args }).openAtLogin };
+}
+
+/** Outside the window, because whoever waits for a server does something else meanwhile. */
+function tellReady({ name }) {
+  if (!Notification.isSupported() || window?.isFocused()) return;
+  const message = new Notification({ title: t('The server is ready'), body: t(`${name} is on. Players can join now.`) });
+  message.on('click', showWindow);
+  message.show();
+}
+
 /** The window frame, its own dialogs and the background follow the launcher's theme. */
 function applyTheme(id) {
   nativeTheme.themeSource = id === 'light' ? 'light' : 'dark';
@@ -364,6 +460,7 @@ function applyTheme(id) {
 function connect() {
   launcher.on('state', (state) => {
     send('state', state);
+    if (tray) tray.setToolTip(trayText());
     const on = launcher.running().length > 0;
     // Friends would be thrown out when the computer falls asleep. The screen may still turn off.
     if (on && blocker === null) blocker = powerSaveBlocker.start('prevent-app-suspension');
@@ -372,6 +469,7 @@ function connect() {
       blocker = null;
     }
   });
+  launcher.on('ready', tellReady);
   launcher.on('line', (line) => {
     if (!lines.length) setTimeout(() => { if (lines.length) send('lines', lines); lines = []; }, 80);
     lines.push(line);
@@ -394,7 +492,7 @@ function connect() {
   });
 }
 
-function createWindow() {
+function createWindow(hidden) {
   window = new BrowserWindow({
     width: 1180,
     height: 780,
@@ -403,12 +501,19 @@ function createWindow() {
     backgroundColor: '#14181a',
     title: 'Cubora Launcher',
     icon: path.join(__dirname, '..', 'renderer', 'icon.png'),
+    show: !hidden,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
   });
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   window.webContents.on('will-navigate', (event) => event.preventDefault());
   window.on('close', (event) => {
-    if (quitting || (!launcher.running().length && !launcher.busy())) return;
+    if (quitting) return;
+    if (tray) {
+      event.preventDefault();
+      window.hide();
+      return;
+    }
+    if (!launcher.running().length && !launcher.busy()) return;
     event.preventDefault();
     askToQuit();
   });
@@ -422,6 +527,7 @@ function createWindow() {
 function showWindow() {
   if (!window) return;
   if (window.isMinimized()) window.restore();
+  window.show();
   window.focus();
 }
 
@@ -429,21 +535,35 @@ let asking = false;
 let quitting = false;
 async function askToQuit() {
   if (asking) return;
-  asking = true;
   const running = launcher.running().length;
+  if (!running && !launcher.busy()) {
+    await quit();
+    return;
+  }
+  asking = true;
+  showWindow();
+  const inTray = running > 0 && !tray; // the third way, offered to those who do not know it yet
   const { response } = await dialog.showMessageBox(window, {
     type: 'question',
     title: 'Cubora',
     message: t(running > 1 ? `Stop all ${running} servers and close?` : running ? 'Stop the server and close?' : 'A task is still running. Close anyway?'),
     detail: t(running
-      ? 'A server only runs while the launcher is open. Everyone who is playing will be disconnected. The worlds are saved first. To keep playing, minimise the window instead.'
+      ? 'A server only runs while the launcher is open. Everyone who is playing will be disconnected. The worlds are saved first. In the tray, the launcher goes on without its window; its icon is next to the clock.'
       : 'You can start the task again later.'),
-    buttons: [running ? 'Stop and close' : 'Close', 'Keep open'].map((text) => t(text)),
+    buttons: [running ? 'Stop and close' : 'Close', 'Keep open', ...(inTray ? ['Keep running in the tray'] : [])].map((text) => t(text)),
     defaultId: 1,
     cancelId: 1,
   });
   asking = false;
-  if (response !== 0) return;
+  if (response === 2) {
+    launcher.setPreferences({ tray: true });
+    applyTray();
+    window?.hide();
+  }
+  if (response === 0) await quit();
+}
+
+async function quit() {
   quitting = true;
   await phone.stop();
   await launcher.close();
@@ -454,9 +574,10 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', showWindow);
+  app.on('activate', showWindow); // the Dock of a Mac
   app.on('window-all-closed', () => app.quit());
   app.on('before-quit', (event) => {
-    if (launcher && !quitting && launcher.running().length) {
+    if (launcher && !quitting && (launcher.running().length || tray)) {
       event.preventDefault();
       askToQuit();
     }
@@ -466,6 +587,7 @@ if (!app.requestSingleInstanceLock()) {
     session.defaultSession.setSpellCheckerLanguages([]);
     session.defaultSession.setSpellCheckerEnabled(false);
     session.defaultSession.setPermissionRequestHandler((contents, permission, callback, details) => mayUse(contents, permission, details).then(callback, () => callback(false)));
+    if (process.platform === 'win32' && app.isPackaged && !process.windowsStore) app.setAppUserModelId('io.github.botikaolife.cubora'); // or Windows shows no notifications
     network.useFetch((url, options) => net.fetch(url, options));
     // macOS needs a menu for copy and paste to work; the others look tidier without one.
     if (process.platform === 'darwin') Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]));
@@ -477,9 +599,13 @@ if (!app.requestSingleInstanceLock()) {
       canUpdate: selfUpdate.possible({ packaged: app.isPackaged, platform: process.platform, env: process.env, windowsStore: process.windowsStore === true, resources }),
     });
     connect();
-    createWindow();
+    createWindow(process.argv.includes('--hidden') && launcher.preferences().tray);
     applyTheme(launcher.preferences().theme);
     useLanguage();
+    applyTray();
+    applyLiveKey();
+    launcher.recoverShared();
+    launcher.friends.check(); // the addresses may have been deleted on the website meanwhile
     desktopWidget = new Widget({ launcher, showLauncher: showWindow, changed: (info) => send('widget', info) });
     desktopWidget.apply();
     phone = new PhoneControl({ launcher, actions: forServer, links: LINKS, folder: path.join(app.getPath('userData'), 'cloudflared'), protect, reveal });

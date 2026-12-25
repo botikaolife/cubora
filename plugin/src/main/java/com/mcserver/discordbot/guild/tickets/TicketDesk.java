@@ -88,7 +88,7 @@ public class TicketDesk implements Interactions.Handler {
             reply.accept(verdict.error());
             return;
         }
-        openChannel(guild, author, topic, verdict.text(), reply);
+        openChannel(guild, author, topic, TicketForm.escape(verdict.text()), reply);
     }
 
     /** Opens the channel for text that is already checked (a reason, or the answers of a form). */
@@ -146,19 +146,22 @@ public class TicketDesk implements Interactions.Handler {
         return ActionRow.of(buttons);
     }
 
-    /** The modal a panel button opens: the server's questions. */
+    /** The form a ticket opens with: what the topic asks. */
     Modal form(Guild guild, String topic) {
-        List<String> questions = TicketForm.questions(config.list(guild.getId(), FORM));
-        Modal.Builder modal = Modal.create(Interactions.id(KEY, "form", topicIndex(guild, topic)), "Open a ticket: " + cut(topic, 25));
-        for (int i = 0; i < questions.size(); i++) {
-            modal.addComponents(Label.of(questions.get(i), TextInput.create("q" + i, i == 0 ? TextInputStyle.PARAGRAPH : TextInputStyle.SHORT)
-                    .setRequired(i == 0).setMaxLength(i == 0 ? 1000 : 300).build()));
+        List<TicketForm.Field> fields = TicketForm.fields(topic, config.list(guild.getId(), FORM));
+        List<String> topics = TicketForm.topics(config.list(guild.getId(), TOPICS));
+        Modal.Builder modal = Modal.create(Interactions.id(KEY, "form", topics.indexOf(topic)), "Open a ticket: " + cut(topic, 25));
+        for (int i = 0; i < fields.size(); i++) {
+            TicketForm.Field field = fields.get(i);
+            modal.addComponents(Label.of(field.label(), TextInput.create("q" + i, field.paragraph() ? TextInputStyle.PARAGRAPH : TextInputStyle.SHORT)
+                    .setRequired(field.required()).setMaxLength(field.max()).build()));
         }
         return modal.build();
     }
 
-    private int topicIndex(Guild guild, String topic) {
-        return Math.max(0, TicketForm.topics(config.list(guild.getId(), TOPICS)).indexOf(topic));
+    /** The form for {@code /ticket open} without a reason, or null where the tickets module is off and no form can be answered. */
+    public Modal quickForm(Guild guild) {
+        return guild != null && deskOn(guild) ? form(guild, TicketForm.DEFAULT_TOPIC) : null;
     }
 
     private static String cut(String text, int max) {
@@ -195,8 +198,9 @@ public class TicketDesk implements Interactions.Handler {
         if (guild == null || member == null || args.length < 2 || !"form".equals(args[0])) return;
         List<String> topics = TicketForm.topics(config.list(guild.getId(), TOPICS));
         int index = parseInt(args[1]);
-        String topic = index >= 0 && index < topics.size() ? topics.get(index) : topics.get(0);
-        List<String> questions = TicketForm.questions(config.list(guild.getId(), FORM));
+        // -1 is /ticket open, whose topic is in no panel.
+        String topic = index >= 0 && index < topics.size() ? topics.get(index) : TicketForm.DEFAULT_TOPIC;
+        List<String> questions = TicketForm.fields(topic, config.list(guild.getId(), FORM)).stream().map(TicketForm.Field::label).toList();
         List<String> answers = new ArrayList<>();
         for (int i = 0; i < questions.size(); i++) {
             var value = event.getValue("q" + i);

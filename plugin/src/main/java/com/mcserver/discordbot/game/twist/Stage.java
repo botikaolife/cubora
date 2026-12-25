@@ -1,7 +1,13 @@
 package com.mcserver.discordbot.game.twist;
 
+import com.mcserver.discordbot.game.group.Clickable;
 import com.mcserver.discordbot.game.util.Msg;
 import com.mcserver.discordbot.settings.SettingsService;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -10,6 +16,7 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -77,7 +84,23 @@ public final class Stage {
 
     /** A short line above the hotbar, gone after two seconds. */
     public void hint(Player p, String text) {
-        p.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(Msg.tr(p, text)));
+        p.sendActionBar(line(p, text));
+    }
+
+    /** Big letters in the middle of the screen for a second. */
+    void title(Player p, String text, String below) {
+        p.showTitle(Title.title(line(p, text), line(p, below), Title.Times.times(Duration.ZERO, Duration.ofMillis(1100), Duration.ofMillis(300))));
+        p.playSound(p.getLocation(), "minecraft:block.note_block.pling", 0.7f, 1f);
+    }
+
+    /** A sentence in the chat with something to click after it. */
+    void button(Player p, String text, String label, String command) {
+        if (Clickable.mustType(p)) Msg.info(p, text + " " + command);
+        else p.sendMessage(line(p, "§7" + text).append(Component.text(" ")).append(line(p, "§a§l" + label).clickEvent(ClickEvent.runCommand(command)).hoverEvent(HoverEvent.showText(Component.text(command)))));
+    }
+
+    private static Component line(Player p, String text) {
+        return LegacyComponentSerializer.legacySection().deserialize(Msg.tr(p, text));
     }
 
     public int chance(int below) {

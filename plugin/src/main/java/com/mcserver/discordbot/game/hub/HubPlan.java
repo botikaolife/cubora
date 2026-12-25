@@ -51,6 +51,15 @@ public final class HubPlan {
 
     private static final String[] COLOURS = {"lime", "light_blue", "cyan", "yellow", "orange", "red", "magenta", "purple", "blue", "pink", "white", "green"};
 
+    /** One for each figure; the first twelve are those of the stalls. */
+    private static final String[] PADS = {"lime", "light_blue", "cyan", "yellow", "orange", "red", "magenta", "purple", "blue", "pink", "white", "green", "brown", "light_gray", "gray", "black"};
+    /** Goes up when something small is added that hubs which stand already get too, see {@link #added}. */
+    public static final int ADDED = 1;
+    /** How many figures had a place before {@link #ADDED} was 1. */
+    private static final int OLD_PADS = 12;
+    /** Plates that throw players: x, floor, z. Two on the terrace, two on the road through the village. */
+    private static final int[][] LAUNCH = {{-3, GROUND + TERRACE, 71}, {3, GROUND + TERRACE, 71}, {0, GROUND, 20}, {0, GROUND, -19}};
+
     /** Something at a place, looking one way. */
     private record Site(int x, int z, Front front) {
         Frame frame(HubCanvas c, int up) {
@@ -108,6 +117,7 @@ public final class HubPlan {
         ruin();
         lumber();
         lamps();
+        launchPads();
         forest();
         plants();
         border();
@@ -122,13 +132,34 @@ public final class HubPlan {
     /** Places for the game modes, side by side around the arrival. The middle ones come first, one left, one right. */
     public static List<Pad> pads() {
         List<Pad> out = new ArrayList<>();
-        for (int i = 0; i < COLOURS.length; i++) {
+        for (int i = 0; i < PADS.length; i++) {
             double angle = Math.toRadians((FIRST + i / 2 * STEP) * (i % 2 == 0 ? -1 : 1));
             double x = Math.sin(angle) * RING;
             double z = -Math.cos(angle) * RING;
-            out.add(new Pad(Math.floor(x) + 0.5, PARKOUR_Y + 0.5, ARRIVAL_Z + Math.floor(z) + 0.5, (float) Math.toDegrees(Math.atan2(x, -z)), COLOURS[i]));
+            out.add(new Pad(Math.floor(x) + 0.5, PARKOUR_Y + 0.5, ARRIVAL_Z + Math.floor(z) + 0.5, (float) Math.toDegrees(Math.atan2(x, -z)), PADS[i]));
         }
         return out;
+    }
+
+    /** The places of what came to the plan after its version 2, as x, y, z. */
+    public static List<int[]> added() {
+        List<int[]> out = new ArrayList<>();
+        for (Pad p : pads().subList(OLD_PADS, PADS.length)) {
+            int x = (int) Math.floor(p.x());
+            int z = (int) Math.floor(p.z());
+            for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) if (Math.abs(a) + Math.abs(b) < 2) out.add(new int[] {x + a, PARKOUR_Y - 1, z + b});
+            out.add(new int[] {x, PARKOUR_Y, z});
+        }
+        for (int[] l : LAUNCH) for (int up = 0; up <= 1; up++) out.add(new int[] {l[0], l[1] + up, l[2]});
+        return out;
+    }
+
+    private void launchPads() {
+        for (int[] l : LAUNCH) {
+            c.set(l[0], l[1], l[2], "emerald_block");
+            c.set(l[0], l[1] + 1, l[2], "heavy_weighted_pressure_plate");
+            keep(l[0], l[2]);
+        }
     }
 
     /** The block of the plan at a place, or null for air. */

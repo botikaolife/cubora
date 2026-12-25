@@ -27,6 +27,22 @@ function updateLauncherButton(text) {
   }, text);
 }
 
+/** Asked with the button, so the answer belongs where the user looks. */
+async function checkForUpdates(event) {
+  const tell = typeof sayInTheMiddle === 'function' ? sayInTheMiddle : (text) => notice('ok', text); // the phone has no middle
+  app.checking = true;
+  drawWork();
+  const done = await act(event, async () => { await call('checkUpdates'); return true; });
+  app.checking = false;
+  drawWork();
+  if (!done) return;
+  app.state = await call('state');
+  const { updates } = app.state;
+  const news = [updates.launcher && `the launcher ${updates.launcher.version}`, updates.plugin && `Cubora ${updates.plugin}`, updates.build && `Paper build ${updates.build}`].filter(Boolean);
+  tell(news.length ? `New: ${news.join(', ')}.` : 'Everything is up to date.');
+  render();
+}
+
 function updatesPanels() {
   const { updates, paper, plugin, version, server, busy, autoUpdate, canUpdate } = app.state;
   const off = server.state === 'stopped' && !busy;
@@ -39,7 +55,7 @@ function updatesPanels() {
   }, text);
   const newer = updates?.minecraft.filter((one) => !updates.early.includes(one)) || [];
   const chosen = newer.includes(app.values.upgrade) ? app.values.upgrade : newer[0];
-  return [h('header.head', h('h2', 'Updates'), h('button', { id: 'check', disabled: Boolean(busy), onclick: (event) => act(event, () => call('checkUpdates')) }, 'Check now')),
+  return [h('header.head', h('h2', 'Updates'), h('button', { id: 'check', disabled: Boolean(busy), onclick: checkForUpdates }, 'Check now')),
     !off && h('p.hint', 'Stop the server to install updates.'),
     h('div.panel.line', h('div', h('h2', 'Update Minecraft by itself'),
       h('p.help', 'When a newer Minecraft has a finished Paper, it is installed at the next start, after a backup. Everyone then needs the new version to join, your other plugins must support it, and the world can only go back from a backup.')),

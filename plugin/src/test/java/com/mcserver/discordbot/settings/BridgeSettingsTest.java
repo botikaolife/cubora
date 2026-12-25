@@ -18,6 +18,7 @@ class BridgeSettingsTest {
             assertEquals("true", def.defaultValue());
             assertEquals(e.legacyPath(), def.legacyPath());
         }
-        assertEquals(BridgeEvent.values().length + 1, r.settingsOf(BridgeEvent.MODULE).size());
+        // Plus the two switches for silent messages and the console channel, and the one that was there.
+        assertEquals(BridgeEvent.values().length + 4, r.settingsOf(BridgeEvent.MODULE).size());
     }
 }

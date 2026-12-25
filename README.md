@@ -4,17 +4,25 @@
 
 # Cubora - Launch your Minecraft server within minutes
 
+**by Botikaó**
+
 **Everything is open source. Let's revive peak Minecraft.**
 
-Start your own server on your own computer, send your friends one address, and run it all from your phone. Play plain survival, or a world where everyone is ten times smaller.
+Your own Minecraft server on your own computer: one address for your friends, and your phone as the remote. Friends on phones and Windows (Bedrock edition) can join, and so can players without a Microsoft account. Play plain survival, or a world where everyone is ten times smaller.
 
 <a href="https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Windows.exe"><img src="docs/images/download-windows.svg" width="420" alt="Download Cubora for Windows"></a>
 
-One click downloads the `.exe`. Windows warns about it: press **More info**, then **Run anyway**.
+<a href="https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Phone.apk"><img src="docs/images/download-android.svg" width="420" alt="Download the Cubora server manager for Android"></a>
+
+**Windows:** one click downloads the `.exe`. Windows warns about it: press **More info**, then **Run anyway**.
 
 ⚠️ **No "Run anyway" button?** Then it is **Smart App Control** in Windows 11, which blocks Cubora because the file has no paid signature yet.<br>
 For now it has to be **off** to run Cubora. That lowers the protection of your whole PC, so [read this first](docs/LAUNCHER.md#if-smart-app-control-blocks-it).<br>
 There is no signed version yet.
+
+**Android:** open the downloaded file and allow your browser to install apps when Android asks. The app controls a server that runs on your computer.
+
+**You need:** Windows 10 or newer (64-bit) or Linux, 8 GB of memory and about 2 GB of free disk. Friends need Minecraft (Java or Bedrock). The Android app needs Android 8 or newer.
 
 [Linux and other downloads](#download)
 
@@ -22,9 +30,13 @@ There is no signed version yet.
 [![Paper 1.20.1+](https://img.shields.io/badge/Paper-1.20.1%20and%20newer-6cc24a)](docs/COMPATIBILITY.md)
 [![Licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-6cc24a)](NOTICE.md)
 
-[Features](#what-is-in-it) · [Guide](docs/LAUNCHER.md) · [Report a problem](https://github.com/botikaolife/cubora/issues) · [Help build it](#help-build-it)
+[Features](#what-is-in-it) · [Guide](docs/LAUNCHER.md) · [Translate](#help-translate-it-takes-one-file) · [Report a problem](https://github.com/botikaolife/cubora/issues) · [Help build it](#help-build-it)
 
-Follow Cubora: [Discord](https://discord.gg/YEbB3juR5r) · [YouTube](https://www.youtube.com/@getcubora) · [TikTok](https://www.tiktok.com/@getcubora) · [Instagram](https://www.instagram.com/getcubora/)
+<sub>Social</sub><br>
+<a href="https://discord.gg/YEbB3juR5r"><img src="docs/images/discord.svg" width="190" alt="Cubora on Discord"></a>
+<a href="https://www.youtube.com/@getcubora"><img src="docs/images/youtube.svg" width="190" alt="Cubora on YouTube"></a>
+<a href="https://www.tiktok.com/@getcubora"><img src="docs/images/tiktok.svg" width="190" alt="Cubora on TikTok"></a>
+<a href="https://www.instagram.com/getcubora/"><img src="docs/images/instagram.svg" width="190" alt="Cubora on Instagram"></a>
 
 </div>
 
@@ -36,21 +48,29 @@ One download sets up everything and starts the server. It begins as normal Minec
 
 ![Phone control: the server's status and actions, the players, the world's time, weather and rules, and performance graphs](docs/images/phone.png)
 
-Scan a code and your phone controls the server on your computer, at home or from anywhere.
+Your server stays on your computer. The phone only controls it, like a remote.
+
+1. **On the computer,** open **Phone control** in the launcher and switch it on. To use it away from home, switch on **From anywhere** too.
+2. **Press Pair a phone** and scan the code with the camera of your phone.
+3. **Tap Connect.** It works in the browser (add it to the home screen), and on Android also [as an app](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Phone.apk), which needs From anywhere.
+
+What you can do from there:
 
 - **Start, stop, restart and back up** with one tap, and see who is on.
 - **Players, worlds, weather, rules** and nearly every setting of the launcher.
 - **Performance** over the last two hours: speed, processor, memory, players.
 - **Your own actions:** one button that does up to ten things in a row.
 - **Invite a friend** who can fix the server when you can't, with only the rights you give.
-- **iPhone and Android:** as a page on the home screen, or as an app on Android. Everything is encrypted between the phone and your computer ([how it works](docs/LAUNCHER.md#phone-control)).
+- **iPhone and Android.** Everything is encrypted between the phone and your computer ([how it works](docs/LAUNCHER.md#phone-control)).
 
 The computer has to be on, with the launcher open.
 
 ## Why Cubora
 
 - **No command line, no config files.** The launcher gets Java, Paper and the plugin, and runs the server.
-- **One address for your friends,** without touching your router. Players on phones and Windows (Bedrock edition) can join too.
+- **One address for your friends,** without touching your router.
+- **Bedrock players** on phones and Windows can join too.
+- **Players without a Microsoft account** can join if you switch online mode off. Then anyone can use any name, so Cubora offers password login ([what to know](docs/LAUNCHER.md#online-mode-and-password-login)).
 - **Chaos Modes and Manhunt,** like in the viral shorts: tiny players, random drops, rising lava, one health bar for everyone.
 - **Several game modes on one server:** Survival, Lifesteal, Skyblock, One Block, creative plots and minigames, each in its own world, with a lobby.
 - **A Discord bot that lives inside the server.** One shared chat, and it builds your Discord server for you.
@@ -68,11 +88,9 @@ The computer has to be on, with the launcher open.
 
 **At a hosting provider, or on a Paper server you already have:** you only need the plugin, [**download it here**](https://github.com/botikaolife/cubora/releases/latest/download/cubora.jar).
 
-**On your phone:** nothing to download, scan the code in the launcher under **Server**, **Phone control**. Who prefers an Android app finds `Cubora-Phone.apk` on the [release page](https://github.com/botikaolife/cubora/releases/latest).
+**On your phone:** scanning the code in the launcher needs no download. Android users can also [**download the app**](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Phone.apk).
 
 > **This is a beta.** The Minecraft side was played with scripted test players, not with a big group of real ones. Of the Discord features only building the Discord server was tried on a real one. Phone control was tried over the internet with an Android emulator, not yet on many real phones. Try it on a new server first, keep backups, and [tell us](https://github.com/botikaolife/cubora/issues) what breaks.
-
-You need Windows 10 or newer (64-bit) or Linux, 8 GB of memory, about 2 GB of free disk, and Minecraft: Java Edition for everyone who joins.
 
 ## Start in five minutes
 
@@ -155,7 +173,7 @@ Mix several in one world, or let chance draw a new one every 20 minutes ([guide]
 - **Several servers,** and friends who take turns running the same one
 - **A desktop widget** that shows who is on, and themes to choose from
 - **Updates itself,** and downloads only what changed
-- **Ready to translate** into any language ([how](docs/TRANSLATING.md))
+- **Ready to translate** into any language ([it takes one file](docs/TRANSLATING.md))
 
 ### Safe and in your hands
 
@@ -169,6 +187,10 @@ Mix several in one world, or let chance draw a new one every 20 minutes ([guide]
 - **Works with** Vault, PlaceholderAPI, LuckPerms, WorldEdit, WorldGuard and Geyser. None is required. See [`docs/INTEGRATIONS.md`](docs/INTEGRATIONS.md).
 - **Coming from EssentialsX?** `/datamove` takes over homes, warps and money.
 - **Your data stays with you,** in a file on your server. [`SECURITY.md`](SECURITY.md) lists everything that leaves it.
+
+## Help translate, it takes one file
+
+Download [one file with every English text](translations/en/all.yml), let Claude or another AI translate it into your language, check it and upload it in your browser. [The easy guide](docs/TRANSLATING.md) has the prompt to copy. No programming.
 
 ## Help build it
 

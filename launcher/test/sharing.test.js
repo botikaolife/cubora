@@ -50,6 +50,7 @@ async function play(launcher, text) {
   await take(quick(launcher));
   fs.writeFileSync(world(launcher), text);
   launcher.current.turns.touch();
+  launcher.current.turns.set({ played: true });
 }
 
 // The game files are there already in this test, everything else is real.
@@ -134,7 +135,9 @@ test('friends run one server in turns, and only one at a time', async () => {
   assert.equal(read(anna.current.store.serverDir, 'eula.txt').includes('eula=true'), true);
   assert.equal(read(anna.current.store.serverDir, 'plugins/Cubora/backups/old.zip'), 'big', 'what does not travel stays here');
   assert.ok(fs.existsSync(path.join(anna.current.store.serverDir, PAPER.jar)));
-  assert.deepEqual(fs.readdirSync(anna.current.store.data.root), ['server'], 'nothing is left beside it');
+  assert.deepEqual(fs.readdirSync(anna.current.store.data.root).sort(), ['backups', 'server']);
+  assert.equal(read(anna.current.store.backupDir, 'last-turn/world/region/r.0.0.mca'), 'Anna built', 'what a download replaces is kept until the next one');
+  assert.equal(anna.snapshot().backups.length, 0);
   await anna.current.turns.release();
   assert.deepEqual(fs.readdirSync(place.folder).sort(), ['cubora-shared.json', 'world-2.zip', 'world-3.zip']);
   anna.current.turns.leave();
@@ -161,6 +164,12 @@ test('nobody loses a world when two computers did run it', async () => {
   await anna.current.handBack();
   assert.match(anna.notices.at(-1), /went on with this server/);
   assert.equal(read(world(anna)), 'Anna built');
+  await anna.current.turns.look();
+  assert.equal(anna.snapshot().shared.conflict, true);
+  await assert.rejects(take(quick(anna)), /two versions/, 'nobody decides that for her');
+  assert.equal(JSON.parse(read(file)).holder, null, 'and Béla can go on meanwhile');
+  await anna.current.useTheirs();
+  assert.deepEqual([anna.snapshot().shared.conflict, anna.snapshot().shared.holding], [false, false]);
   await take(quick(anna));
   assert.equal(read(world(anna)), 'built once');
   const aside = fs.readdirSync(anna.current.store.data.root).find((name) => name.includes('before-restore'));
@@ -265,7 +274,7 @@ function fakeGoogle() {
     const file = files.get(id);
     if (rest === '/permissions') { log.invited.push([JSON.parse(body), url.searchParams.get('emailMessage')]); return json({}); }
     if (rest === '/revisions') {
-      if (!revision) return json({ revisions: [...file.revisions.keys()].map((one) => ({ id: one })) });
+      if (!revision) return json({ revisions: [...file.revisions.keys()].map((one) => ({ id: one, modifiedTime: new Date(Number(one.slice(3)) * 1000).toISOString() })) });
       if (method === 'DELETE') { file.revisions.delete(revision); return json(null, 204); }
       return new Response(file.revisions.get(revision));
     }
@@ -281,10 +290,14 @@ function fakeGoogle() {
       if (have.length < Number(range.split('/')[1])) return json(null, 308, have.length ? { range: `bytes=0-${have.length - 1}` } : {});
       const headRevisionId = `rev${++log.lastRevision}`;
       file.revisions.set(headRevisionId, have);
-      return json({ headRevisionId });
+      if (log.breakNext) { log.breakNext = false; return json({ headRevisionId, sha256Checksum: 'f'.repeat(64) }); }
+      return json({ headRevisionId, sha256Checksum: crypto.createHash('sha256').update(have).digest('hex') });
     }
     if (url.searchParams.get('uploadType') === 'resumable') { sessions.set(id, []); return json({}, 200, { location: `${url.origin}/files/${id}?session=1` }); }
+    if (log.expired) { log.expired = false; return json({}, 401); }
+    if (log.busy) { log.busy--; return json({}, 503); }
     if (method === 'PATCH') Object.assign(file, JSON.parse(body));
+    if (method === 'PATCH' && log.loseAnswer) { log.loseAnswer = false; throw new Error('connection lost'); }
     if (method === 'DELETE') { files.delete(id); return json(null, 204); }
     return json({ description: file.description, trashed: false });
   });
@@ -335,7 +348,9 @@ test('on Google Drive an email address is all it takes for a friend to go on wit
   await take(quick(anna));
   assert.equal(read(world(anna)), 'Béla built');
   await anna.current.handBack();
-  assert.equal([...google.files.values()][0].revisions.size, 2, 'old worlds do not fill the Drive');
+  await play(anna, 'more');
+  await anna.current.handBack();
+  assert.equal([...google.files.values()][0].revisions.size, 2, 'old worlds do not fill the Drive, and the one before stays');
 
   assert.throws(() => bela.sharedPlace(), /Only the one who shared/);
   await assert.rejects(anna.signOut(), /still needs/);
@@ -351,4 +366,154 @@ test('a server that could not be sent leaves nothing on Google Drive', async () 
   anna.current.turns.send = async () => { throw new Error('disk full'); };
   await assert.rejects(anna.shareWith('bela@example.com'), /disk full/);
   assert.deepEqual([google.files.size, google.log.invited.length, anna.snapshot().shared], [0, 0, null]);
+});
+
+/** Two friends with one server on the stand-in for Google Drive. */
+async function sharedPair() {
+  const google = fakeGoogle();
+  google.log.flaky = 0;
+  const anna = person('A', { google: google.browser('anna') });
+  const bela = person('B', { server: false, google: google.browser('bela') });
+  await anna.shareWith('bela@example.com');
+  await join(bela, (await bela.joinOnGoogle()).place, 'Béla');
+  quick(anna);
+  quick(bela);
+  const state = () => JSON.parse([...google.files.values()][0].description);
+  return { google, anna, bela, state };
+}
+const running = (launcher, on = true) => launcher.current.server.setState(on ? 'running' : 'stopped');
+/** The parts of a running game that a save needs. */
+function pretendGame(launcher) {
+  const server = launcher.current;
+  const said = [];
+  server.afterStart = async () => {};
+  server.waitForReady = async () => {};
+  server.saveOff = async () => { said.push('off'); };
+  server.saveOn = () => { said.push('on'); };
+  running(launcher);
+  return said;
+}
+
+test('a save in the middle of a game gives friends the world, and the turn stays', async () => {
+  const { anna, bela, state } = await sharedPair();
+  await play(anna, 'first hour');
+  const said = pretendGame(anna);
+  const { turns } = anna.current;
+  turns.maybeSave();
+  assert.equal(turns.saving, null, 'not right after the start');
+  turns.nextSave = 0;
+  turns.maybeSave();
+  assert.equal(turns.saving, null, 'nobody played');
+  turns.active = true;
+  turns.set({ autoSave: false });
+  turns.maybeSave();
+  assert.equal(turns.saving, null, 'switched off');
+  turns.set({ autoSave: true });
+  turns.maybeSave();
+  assert.ok(anna.snapshot().shared.saving);
+  await turns.savingWork;
+  assert.deepEqual([state().turn, state().holder.name, anna.snapshot().shared.holding, anna.current.busy], [2, 'anna', true, null]);
+  assert.ok(said.indexOf('off') < said.indexOf('on'), 'the game may write again');
+  assert.ok(turns.nextSave > Date.now() + 20 * 60_000);
+  await assert.rejects(take(bela.current), /anna is running/);
+
+  // Stopped while the next one is on its way: that one ends, and the whole world follows.
+  fs.writeFileSync(world(anna), 'second hour');
+  const save = turns.saveMeanwhile();
+  running(anna, false);
+  await save;
+  await anna.current.handBack();
+  assert.equal(state().holder, null);
+  await take(bela.current);
+  assert.equal(read(world(bela)), 'second hour');
+});
+
+test('a turn that was cut off is given back at the next start of the launcher', async () => {
+  const { anna, bela, state } = await sharedPair();
+  await play(anna, 'before the power went out');
+  anna.current.turns.rest();
+  const probe = require('node:net').createServer().listen(0);
+  await new Promise((resolve) => { probe.once('listening', resolve); });
+  const { port } = probe.address();
+  anna.current.writeProperties({ 'server-port': String(port) });
+  await anna.recoverShared();
+  assert.match(anna.snapshot().shared.problem, /still runs without it/, 'the game may still write its world');
+  await assert.rejects(anna.current.shareNow(), /still runs without it/);
+  assert.equal(state().turn, 1);
+  await new Promise((resolve) => { probe.close(resolve); });
+  await anna.recoverShared();
+  assert.deepEqual([state().turn, state().holder, anna.snapshot().shared.holding], [2, null, false]);
+  await take(bela.current);
+  assert.equal(read(world(bela)), 'before the power went out');
+});
+
+test('a world that did not arrive whole never takes the place of the last good one', async () => {
+  const { google, anna, bela, state } = await sharedPair();
+  const before = state().world.ref;
+  await play(anna, 'broken on its way');
+  google.log.breakNext = true;
+  await anna.current.handBack();
+  assert.match(anna.notices.at(-1), /not saved for your friends yet.*one piece/);
+  assert.equal(state().world.ref, before);
+  assert.ok([...google.files.values()][0].revisions.has(before));
+  assert.equal(anna.snapshot().shared.holding, true, 'so Béla does not go on with an old world by accident');
+  assert.ok(anna.current.retry);
+  await anna.current.handBack(1);
+  await take(bela.current);
+  assert.equal(read(world(bela)), 'broken on its way');
+});
+
+test('when only the answer of Google got lost, the world still counts as given back', async () => {
+  const { google, anna, state } = await sharedPair();
+  await play(anna, 'arrived');
+  const write = anna.google.call.bind(anna.google);
+  anna.google.call = (url, options) => {
+    if (options?.json?.description && !JSON.parse(options.json.description).holder) google.log.loseAnswer = true;
+    return write(url, options);
+  };
+  await anna.current.handBack();
+  assert.equal(state().turn, 2);
+  assert.equal(anna.snapshot().shared.holding, true);
+  await anna.current.handBack(1);
+  assert.deepEqual([state().turn, anna.snapshot().shared.holding, anna.snapshot().shared.changed], [2, false, false]);
+  assert.ok(!anna.notices.some((text) => /went on with/.test(text)));
+});
+
+test('a turn that never got the newest world can not put an old one in its place', async () => {
+  const { anna, bela, state } = await sharedPair();
+  await play(anna, 'newest');
+  await anna.current.handBack();
+  const { turns } = bela.current;
+  turns.fetch = async () => { throw new Error('connection lost'); };
+  const release = turns.release.bind(turns);
+  turns.release = async () => {}; // no connection for that either
+  await assert.rejects(take(bela.current), /connection lost/);
+  turns.release = release;
+  assert.equal(bela.snapshot().shared.holding, true);
+  await bela.current.handBack();
+  assert.deepEqual([state().turn, state().world.by, state().holder], [2, 'anna', null]);
+});
+
+test('changed settings alone are no conflict, and a shared place that is gone can be left', async () => {
+  const { google, anna, bela } = await sharedPair();
+  await take(anna.current);
+  await anna.current.handBack();
+  await take(bela.current);
+  await bela.current.handBack();
+  anna.current.writeProperties({ motd: 'New' });
+  await anna.current.turns.look();
+  assert.deepEqual([anna.snapshot().shared.behind, anna.snapshot().shared.conflict], [true, false]);
+  await take(anna.current);
+  google.files.clear();
+  await assert.rejects(anna.current.shareNow());
+  await anna.current.turns.leave();
+  assert.equal(anna.snapshot().shared, null);
+});
+
+test('a moment of trouble at Google is waited out', async () => {
+  const { google, anna } = await sharedPair();
+  google.log.expired = true;
+  google.log.busy = 1;
+  await anna.current.turns.look();
+  assert.equal(anna.snapshot().shared.problem, null);
 });

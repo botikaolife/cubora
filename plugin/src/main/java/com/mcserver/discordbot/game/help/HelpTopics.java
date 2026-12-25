@@ -76,7 +76,7 @@ public final class HelpTopics {
                     of("hearts", "hearts"),
                     of("hardcore", "lives"),
                     of("plots", "plot"),
-                    of("islands", "island"),
+                    of("islands", "island", "skillissue"),
                     of("mines", "mine", "rankup", "prestige"),
                     of("factions", "faction"),
                     of("roleplay", "character", "ooc", "emote", "roll"))),

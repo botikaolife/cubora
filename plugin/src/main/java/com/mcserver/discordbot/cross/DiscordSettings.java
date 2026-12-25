@@ -83,6 +83,7 @@ public final class DiscordSettings {
                 String stored;
                 if (key.equals(ChatBridge.SETTING_KEY)) stored = bridge.channelIn(guild);
                 else if (key.startsWith(GuildOptions.FEED)) stored = routes.get(key);
+                else if (global(key)) stored = ctx.game.settings().get(key);
                 else stored = store.get(guildId, key);
                 out.put(key, GuildOptions.shown(o, stored));
             }
@@ -132,7 +133,9 @@ public final class DiscordSettings {
             }
         }
         if (key.equals(SetupService.ADDRESS_KEY)) return setup.address(guild, value, actor(guild, player));
-        write(guild, o, value);
+        if (!global(key)) write(guild, o, value);
+        else if (value.isEmpty()) ctx.game.settings().reset(key);
+        else ctx.game.settings().set(key, value, actor);
         String what = o.type() == GuildOptions.Type.TEXT ? "changed" : value.isEmpty() ? "default" : value;
         ctx.discordAudit.record(guildId, actor(guild, player), "settings", key, what + " (" + actor + ", outside Discord)");
         ctx.game.audit().record(actor, "discord.set", key, what);
@@ -189,6 +192,11 @@ public final class DiscordSettings {
             case CHANNEL, CATEGORY, ROLE, CHANNELS, ROLES -> true;
             default -> false;
         };
+    }
+
+    /** A setting of the whole server that is shown with the Discord ones too. */
+    private boolean global(String key) {
+        return ctx.game.settings().registry().setting(key) != null;
     }
 
     private void write(Guild guild, GuildOptions.Option o, String value) {

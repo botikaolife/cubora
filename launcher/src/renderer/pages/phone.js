@@ -40,14 +40,19 @@ function phonePage() {
         : h('li', 'If the phone says that the launcher does not answer after a restart of your router, pair it again: this computer may have a new address.'))));
 }
 
-const FAR = { off: '', starting: 'Getting ready. The first time a small program is downloaded.', on: 'Ready.', problem: 'It is tried again by itself.' };
+/* What happens after the switch is turned: [text, where the bar begins, how much of it this part is]. */
+const FAR_STEPS = { download: ['Downloading a small program of Cloudflare. Only the first time.', 0, 60], connect: ['Connecting to Cloudflare.', 60, 25], tell: ['Telling your phones where this computer is.', 85, 10] };
 
 function farPanel({ far }, change) {
+  const { name = 'download', done = 0, total = 0 } = far.step || {};
+  const [text, from, share] = FAR_STEPS[name];
   return h('div.panel', { id: 'far' }, h('label.line', h('span', h('strong', 'From anywhere'),
-    h('span.help.block', 'Also when the phone is not on your Wi-Fi, and for friends who help you. It goes through Cloudflare, free and without an account. Everything is locked between the phone and this computer, so nobody on the way can read it.')),
+    h('span.help.block', 'Your phone then also works away from home, for example on mobile data, and friends can help you from theirs. The way goes through Cloudflare, free and without an account. Only your phones can read what is sent.')),
   toggle({ id: 'phone-far', checked: far.on, label: 'From anywhere', onchange: (e) => change(null, 'setPhoneFar', e.target.checked) })),
-  far.on && far.problem && far.state !== 'on' && h('p.problem', { role: 'alert' }, far.problem),
-  far.on && FAR[far.state] && h('p.help', { id: 'far-state' }, FAR[far.state]));
+  far.on && far.state === 'starting' && [h('p', { id: 'far-state', role: 'status' }, text), h('progress', { max: 100, value: from + share * (total ? done / total : 0) }),
+    h('p.help', total && name === 'download' ? `${size(done)} of ${size(total)}` : 'This usually takes less than a minute.')],
+  far.on && far.state === 'on' && h('p.good', { id: 'far-state', role: 'status' }, 'Ready. Paired phones find this computer from everywhere.'),
+  far.on && far.state === 'problem' && [h('p.problem', { role: 'alert' }, far.problem), h('p.help', { id: 'far-state' }, 'It is tried again by itself.')]);
 }
 
 function helpPanel(info, change) {

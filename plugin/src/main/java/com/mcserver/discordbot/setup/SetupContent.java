@@ -38,7 +38,7 @@ final class SetupContent {
     static final List<String> PARTS = List.of("welcome", "rules", "how-to-join", "tutorial", "help", "tickets", "staff-chat");
 
     /** Where the how-to-join message is, as {@code channel/message}: it changes with the server address. */
-    private static final String JOIN_MESSAGE = "setup.join-message";
+    static final String JOIN_MESSAGE = "setup.join-message";
 
     /** @param version the Minecraft version people need. @param website where Cubora can be downloaded */
     record Facts(String version, String website) { }

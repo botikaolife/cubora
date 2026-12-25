@@ -21,4 +21,9 @@ public final class BridgeSwitches {
     public boolean relays(BridgeEvent event) {
         return moduleOn() && setting.test(event.key());
     }
+
+    /** Sent without a sound or a pop-up. Only the server notices and joins and leaves can be. */
+    public boolean silent(BridgeEvent event) {
+        return (event == BridgeEvent.SERVER || event == BridgeEvent.JOIN_QUIT) && setting.test(event.key() + "-silent");
+    }
 }

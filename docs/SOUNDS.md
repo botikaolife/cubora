@@ -16,6 +16,8 @@ A **Microphone** list chooses which one records. **Hear it in the game first** p
 
 Type `/sounds record` in the game, or for one sound such as `/sounds record pig`, and the launcher comes to the front with its Sounds page and plays that sound in the game first (your own recording, once you replaced it). This needs `cubora.sounds` (operators) and works only on the computer where the launcher runs the server. A plugin cannot open a window on anyone else's computer: friends who play from their own PC have no recording window. They can send you an audio file for **Use a file**, or record on your computer.
 
+**Say something live:** while the server runs, **Record and play** on the Sounds page records you and plays it to everyone at once. A shortcut for it can be switched on there; it is off at first. Players see the loading screen for a few seconds, because Minecraft fetches the sound first.
+
 ## How it works for players
 
 Minecraft asks at joining whether to download the server's resource pack. Whoever presses **Yes** hears the sounds, only on this server. Whoever pressed No is not asked again: in the server list, choose the server, press **Edit** and set **Server Resource Packs** to **Enabled**. With `sounds.required` nobody can play without them.

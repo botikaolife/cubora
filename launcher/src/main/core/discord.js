@@ -22,6 +22,13 @@ function missingIntents(flags) {
 // The other side of it: whoever gets the token can do anything on that Discord server.
 const PERMISSIONS = 8n;
 
+/**
+ * Without Administrator: every right Cubora's own features ask for, one bit each (discord.com/developers, Permissions).
+ * The Administrator role for operators can't be given this way.
+ */
+const SMALLER = [0, 1, 2, 4, 5, 6, 7, 10, 11, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24, 27, 28, 29, 30, 33, 34, 35, 38, 40]
+  .reduce((sum, bit) => sum | (1n << BigInt(bit)), 0n);
+
 /** Asks Discord whose token this is. The token goes to Discord only. */
 async function check(raw) {
   const token = String(raw || '').trim().replace(/^Bot /i, '').replace(/^["']|["']$/g, '');
@@ -46,9 +53,10 @@ async function check(raw) {
   return { token, bot: { id: String(app.id), name: String(app.bot?.username || app.name) }, missing };
 }
 
-function inviteUrl(id) {
+/** `integration_type=0` is Guild Install: added to a server. A User Install can't take the scope "bot". */
+function inviteUrl(id, smaller = false) {
   if (!/^\d{15,22}$/.test(id)) throw new UserError('Connect the bot first.');
-  return `https://discord.com/oauth2/authorize?client_id=${id}&scope=bot+applications.commands&permissions=${PERMISSIONS}`;
+  return `https://discord.com/oauth2/authorize?client_id=${id}&scope=bot+applications.commands&permissions=${smaller ? SMALLER : PERMISSIONS}&integration_type=0`;
 }
 
 // ---- after the bot is connected: where it is, a test message, its name and pictures ---------------
@@ -156,4 +164,4 @@ async function saveProfile(token, { name, avatar, banner } = {}) {
   return { name: String(user.username) };
 }
 
-module.exports = { PERMISSIONS, check, inviteUrl, servers, channels, sendTest, write, profile, pastedToken, picture, saveProfile };
+module.exports = { PERMISSIONS, SMALLER, check, inviteUrl, servers, channels, sendTest, write, profile, pastedToken, picture, saveProfile };

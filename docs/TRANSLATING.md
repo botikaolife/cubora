@@ -1,37 +1,46 @@
-# Translate Cubora
+# Help translate, it takes one file
 
-Cubora comes in English. Every language is one folder in [`translations/`](../translations), and adding a language is adding a folder. Nobody has to touch the code.
+Cubora comes in English. **Every English text is in one file**, and an AI such as Claude can translate it for you. You need no programming, only a web browser and a free account on [github.com](https://github.com/signup).
 
-| File | What it translates | Lines |
-|---|---|---|
-| `launcher.yml` | The desktop launcher and its widget | about 1,500 |
-| `minecraft.yml` | What players and staff read in the game | about 3,000 |
-| `discord.yml` | What the bot writes on Discord | about 2,600 |
+## The easy way
 
-**You don't have to do it all.** A line you leave as `""` stays in English. A few hundred lines are a good first pull request, and the next person can continue.
+**1. Download the file:** open [`translations/en/all.yml`](../translations/en/all.yml) and click **Download raw file** (the arrow that points down, above the text).
 
-## Translate with only a web browser
+**2. Give it to Claude or another AI.** Attach the file and paste this. Put your language where it says `LANGUAGE`:
 
-You need a free account on [github.com](https://github.com/signup). Nothing to install.
+```text
+Translate this file for Cubora, a Minecraft server program, into LANGUAGE.
 
-1. **Say which language you take**, so two people don't do the same one: open a ticket on the [Cubora Discord](https://discord.gg/YEbB3juR5r).
-2. **Find your language code**: `hu` Hungarian, `de` German, `es` Spanish, `fr` French, `pl` Polish, `pt_br` Brazilian Portuguese. Use small letters.
-3. **Make your copy of the project**: open [github.com/botikaolife/cubora](https://github.com/botikaolife/cubora), click **Fork** (top right), then **Create fork**.
-4. **Copy the English list**: open [`translations/en/launcher.yml`](../translations/en/launcher.yml) and click the **Copy raw file** button (two squares, above the text).
-5. **Make your file**: go back to your fork (`github.com/YOUR-NAME/cubora`). Click **Add file**, then **Create new file**. In the name box type `translations/hu/launcher.yml`, with your code instead of `hu`. Paste.
-6. **Translate** the right side of the lines. Write your language's own name in the first one:
-   ```yaml
-   "@language": "Magyar"
-   "Continue": "Tovább"
-   "Stop {1}": "{1} leállítása"
-   "Start": ""
-   ```
-7. **Save**: click **Commit changes…**, then **Commit changes** again.
-8. **Send it to us**: at the top of your fork click **Contribute**, then **Open pull request**, then **Create pull request**. Write which language it is. A pull request is a request to take your changes into the project; we read it and add it.
+Every line is "English text": "". Write the translation between the second pair of quotes.
+Rules:
+- Never change the left side. Copy it exactly, also the spaces and marks in it.
+- Keep {1}, {2} and the other {...} parts. You may move them inside the sentence.
+- Keep commands such as /home, words in <angle brackets> and [square brackets], colour codes such as &a and §7,
+  \n, \" and emoji as they are.
+- On the line "@language" write the name of LANGUAGE in LANGUAGE itself.
+- Use short, everyday words, and speak to the player informally, as a game does.
+- If you are not sure what a text means, leave "". It then stays English.
+- Keep the order of the lines and leave none out.
 
-To continue later, open your file in your fork, click the pencil, save, and it joins the same pull request while it is still open. `minecraft.yml` and `discord.yml` go into the same folder in the same way.
+The file is long. Do 300 lines at a time, give them to me as one code block, and wait until I say "next".
+```
 
-Big files can be slow in the browser. You can also **Download raw file**, translate it in any plain text editor (not Word), and put it back with **Add file**, **Upload files** inside your `translations/hu` folder. Save it as UTF-8.
+**The file is long (about 7,000 lines), so it takes several parts.** Say "next" until it is done and paste each block under the one before in a plain text editor such as Notepad (not Word). You don't have to finish: the launcher's texts come first, then the game's, then Discord's, and whatever is missing or `""` stays English.
+
+**3. Check it.** Read through it, or ask a friend who speaks the language. Check that the first line has your language's name, that nothing on the left changed, and that `{1}` and commands are still there. Save it as `all.yml`, as UTF-8.
+
+**4. Upload it:**
+
+1. Make a folder on your computer named with your language code and put `all.yml` in it. Codes: `hu` Hungarian, `de` German, `es` Spanish, `fr` French, `pl` Polish, `pt_br` Brazilian Portuguese. Small letters.
+2. Open [github.com/botikaolife/cubora](https://github.com/botikaolife/cubora), click **Fork** (top right), then **Create fork**.
+3. In your copy open the `translations` folder, click **Add file**, then **Upload files**, and drag your folder (such as `hu`) onto the page.
+4. Click **Commit changes**.
+
+**5. Open the pull request** (a request to take your file into the project): at the top of your copy click **Contribute**, then **Open pull request**, then **Create pull request**. Write which language it is, and whether an AI helped and how well you checked it.
+
+That is all. Tell us on the [Cubora Discord](https://discord.gg/YEbB3juR5r) which language you take, so two people don't do the same one.
+
+To add more later, open your `translations/hu/all.yml` on GitHub, click the pencil, and save.
 
 ## Rules
 
@@ -39,7 +48,24 @@ Big files can be slow in the browser. You can also **Download raw file**, transl
 - Keep `{1}`, `{2}` and so on. They become names and numbers. You may move them.
 - Keep commands such as `/home`, and `&a` colour codes.
 - A quote inside a text is written `\"`, and a new line `\n`.
-- Only translate into a language you speak well.
+- Only translate into a language you speak well enough to check it.
+
+## Three smaller files instead
+
+The same texts also come as three files. A language folder may use these, `all.yml`, or both; a line in one of these wins over the same line in `all.yml`.
+
+| File | What it translates | Lines |
+|---|---|---|
+| `launcher.yml` | The desktop launcher and its widget | about 1,700 |
+| `minecraft.yml` | What players and staff read in the game | about 3,000 |
+| `discord.yml` | What the bot writes on Discord | about 2,600 |
+
+```yaml
+"@language": "Magyar"
+"Continue": "Tovább"
+"Stop {1}": "{1} leállítása"
+"Start": ""
+```
 
 ## See it
 
@@ -62,4 +88,4 @@ What players write is never translated.
 
 ## For developers
 
-The text itself is the key, so code is written in English as usual. After changing texts run `python3 tools/list-messages.py` (plugin and bot) and `npm run texts` in `launcher/` (launcher). The launcher translates everything that goes through `h()`; use `raw()` for names and console lines. The bot's texts are translated as they are sent (`DiscordWords`).
+The text itself is the key, so code is written in English as usual. After changing texts run `npm run texts` in `launcher/` (launcher), then `python3 tools/list-messages.py` (plugin, bot and `en/all.yml`; `python3 tools/join-texts.py` writes `all.yml` alone). A test fails when `all.yml` is behind the three lists. The launcher translates everything that goes through `h()`; use `raw()` for names and console lines. The bot's texts are translated as they are sent (`DiscordWords`).
