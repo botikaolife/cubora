@@ -179,7 +179,7 @@ public class ChatBridge {
         for (TextChannel c : admit()) {
             Runnable plain = () -> post(c, BridgeFormat.chat(playerName, message), sent);
             if (playerHeads) {
-                webhook(c).send(c, playerName, SkinRender.chatFace(playerId, playerName), BridgeFormat.message(message), sent, plain, this::warnOnce);
+                webhook(c).send(c, playerName, SkinRender.avatar(playerId, playerName, 128), BridgeFormat.message(message), sent, plain, this::warnOnce);
             } else {
                 plain.run();
             }

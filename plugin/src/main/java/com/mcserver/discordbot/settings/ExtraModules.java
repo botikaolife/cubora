@@ -13,6 +13,7 @@ public final class ExtraModules {
     static void register(ModuleRegistry r) {
         module(r, "groups", "Permission groups", "Groups with permissions, also for a limited time: /group. Not needed with LuckPerms.");
         integer(r, "groups.notice-days", 3, 0, 365, "Players hear at joining that a group ends within this many days (0 = on the last day only).");
+        r.define(SettingDefinition.string("groups.owner", "groups", "", 20, null, "The player who runs the server. They get the Owner rank, shown before their name. Empty = nobody."));
 
         module(r, "chestshops", "Chest shops", "Players sell and buy items from a chest with a sign: /chestshop.");
         integer(r, "chestshops.max-per-player", 10, 1, 10_000, "Shops one player may have.");

@@ -131,7 +131,7 @@ public final class PlayerCommand implements CrossCommand, SlashCapable {
     private EmbedBuilder card(CrossContext.Person p, boolean balance) {
         Live live = live(p);
         StatsStore.PlayerStats stats = ctx.running("stats") ? ctx.game.stats().find(p.uuid()) : null;
-        EmbedBuilder e = EmbedUtil.base().setTitle(BridgeFormat.escapeMarkdown(p.name())).setThumbnail(SkinRender.avatar(p.uuid(), 64));
+        EmbedBuilder e = EmbedUtil.base().setTitle(BridgeFormat.escapeMarkdown(p.name())).setThumbnail(SkinRender.avatar(p.uuid(), p.name(), 64));
         String status = !live.answered() ? "unknown (the server didn't answer)" : live.online() ? "🟢 online"
                 : stats == null ? "offline" : "offline, last seen <t:" + stats.lastSeen() + ":R>";
         e.addField("Status", status, true);
