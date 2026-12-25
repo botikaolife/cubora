@@ -94,6 +94,14 @@ function state(serverDir, minecraft) {
   };
 }
 
+/** What was copied from playit.gg into this server, for another one that shares the address. */
+function online(serverDir) {
+  const config = readConfig(serverDir);
+  const token = get(config, ['bedrock', 'signaling', 'nxs', 'token']);
+  if (!token) return null;
+  return { token, endpoint: get(config, ['bedrock', 'signaling', 'nxs', 'endpoint']) || 'https://nethernet.playit.gg', mediaPort: Number(get(config, ['bedrock', 'webrtc-port'])) || MEDIA_PORT };
+}
+
 // ---- settings ------------------------------------------------------------------------------------------
 
 /** Takes what counts from the text that playit.gg offers under "Configuration help", and nothing else. */
@@ -106,7 +114,7 @@ function parsePasted(text) {
   const token = value('token');
   const endpoint = value('endpoint') || 'https://nethernet.playit.gg';
   if (!/^[A-Za-z0-9._~+/=:-]{8,4096}$/.test(token)) {
-    throw new UserError('There is no token in this text. On playit.gg open your Bedrock (NetherNet) address, press Configuration help, choose Geyser and Copy, then paste all of it here.');
+    throw new UserError('This is not the text from playit.gg. There, press Configuration help, choose Geyser, press Copy, and come back here.');
   }
   if (!ENDPOINT.test(endpoint)) throw new UserError('These settings do not come from playit.gg.');
   const port = Number(value('webrtc-port'));
@@ -167,4 +175,4 @@ async function fetchAll(minecraft, folder, options) {
   return [geyserFile, floodgateFile, ...bridges];
 }
 
-module.exports = { CONFIG, MEDIA_PORT, NAMES, PORT, configure, fetchAll, get, parsePasted, set, state, withoutToken };
+module.exports = { CONFIG, MEDIA_PORT, NAMES, PORT, configure, fetchAll, get, online, parsePasted, set, state, withoutToken };

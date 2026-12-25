@@ -22,17 +22,25 @@ const PROGRAMS = {
   darwin: { file: 'playit-macos-universal.tar.gz', sha256: '14191c18c754abd67c5ab3cfa25215f8a1c0d847c9e6cfdb6ff65cc97d557e01', inside: 'playit-macos-universal/playitd' },
 };
 
+const FULL = 'Your playit.gg account is full. A free account has room for 4 addresses, and old ones count too. Delete one you do not need.';
 const TEXTS = {
   RequiresVerifiedAccount: 'playit.gg wants you to confirm your email address first. Open the mail they sent you, then try again.',
   EmailMustBeVerified: 'playit.gg wants you to confirm your email address first. Open the mail they sent you, then try again.',
   GuestAccountNotAllowed: 'playit.gg does not do this for guests. Make a free account there first.',
-  AccountTunnelLimitReached: 'Your playit.gg account has no room for another address. Delete one you do not need there.',
-  AccountUnassignedTunnelLimitReached: 'Your playit.gg account has no room for another address. Delete one you do not need there.',
-  RequiresPlayitPremium: 'Your playit.gg account has no room for another free address. Delete one you do not need there.',
+  AccountTunnelLimitReached: FULL,
+  AccountUnassignedTunnelLimitReached: FULL,
+  AccountPortLimitReached: FULL,
+  RequiresPlayitPremium: FULL,
+  RanOutOfPorts: 'playit.gg has no free address right now. The launcher tries again by itself.',
+  NoPortsAvailableOnIp: 'playit.gg has no free address right now. The launcher tries again by itself.',
+  TunnelNotFound: 'This address is not at playit.gg any more. The launcher makes a new one.',
   AgentVersionTooOld: 'playit.gg needs a newer version of its program. Update the launcher.',
 };
 // The computer was removed from the account, or the account is gone.
 const SIGNED_OUT = ['InvalidAgentKey', 'NoLongerValid', 'AccountDoesNotExist', 'AuthRequired'];
+
+/** The account has no room for one more. */
+const isLimit = (code) => /LimitReached$|^RequiresPlayitPremium$/.test(code || '');
 
 /** An answer of playit.gg that is a no. `code` is its own name for the reason. */
 class PlayitError extends UserError {
@@ -152,4 +160,4 @@ class Daemon extends EventEmitter {
   }
 }
 
-module.exports = { Daemon, VERSION, api, ensureProgram };
+module.exports = { Daemon, PlayitError, VERSION, api, ensureProgram, isLimit };

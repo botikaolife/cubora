@@ -113,10 +113,10 @@ test('every theme has its file, and the launcher remembers the chosen one', () =
   }
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cubora-prefs-'));
   const launcher = new Launcher({ dataDir, version: '1.0.0' });
-  assert.deepEqual(launcher.preferences(), { theme: 'dark', language: null });
+  assert.deepEqual(launcher.preferences(), { theme: 'dark', language: null, tray: false });
   assert.throws(() => launcher.setPreferences({ theme: '../x' }), /Unknown theme/);
   launcher.setPreferences({ theme: 'black' });
-  assert.deepEqual(new Launcher({ dataDir, version: '1.0.0' }).preferences(), { theme: 'black', language: null });
+  assert.deepEqual(new Launcher({ dataDir, version: '1.0.0' }).preferences(), { theme: 'black', language: null, tray: false });
 });
 
 test('the suggested memory grows with the players', () => {

@@ -121,6 +121,15 @@ function storeFlags(fromStore = process.windowsStore) {
  * (something to redraw), "line" (console), "progress" ({ step, done, total } or null) and "notice"
  * ({ kind: ok|warn|error, text }).
  */
+/** What Cubora prints once nobody is turned away any more. From the start of the line, so that chat can't say it. */
+const READY = /^\[[\d:]+ INFO\]: (?:\[Cubora\] )?Cubora is ready: players can join\.$/;
+/** How long to wait for that line: with the Cubora this launcher brought, and with one that may not know it. */
+const READY_WAIT = { ours: 5 * 60_000, other: 15_000 };
+/** A guess until the launcher has seen this server start. */
+const FIRST_START_MS = 3 * 60_000;
+const START_MS = 60_000;
+const WORLD_MS = 45_000;
+
 /** How often the launcher asks whether the lobby is finished. */
 const LOBBY_LOOK = 10_000;
 /** The largest file with a building, in bytes. */
@@ -130,10 +139,11 @@ class GameServer extends EventEmitter {
   /**
    * @param {object} store its record in the launcher's memory
    * @param {{ dataDir: string, version: string, bundledPlugin: string, protect: (text: string) => string,
-   *   reveal: (text: string) => string, portUser: (port: number) => string | null, google?: object }} app
+   *   reveal: (text: string) => string, portUser: (port: number) => string | null, google?: object, bedrockSettings?: () => object | null }} app
    */
-  constructor(store, { dataDir, version, bundledPlugin, protect, reveal, portUser = () => null, google = null }) {
+  constructor(store, { dataDir, version, bundledPlugin, protect, reveal, portUser = () => null, google = null, bedrockSettings = () => null }) {
     super();
+    this.bedrockSettings = bedrockSettings;
     this.store = store;
     this.dataDir = dataDir;
     this.version = version;
@@ -154,7 +164,12 @@ class GameServer extends EventEmitter {
         this.botOnline = false;
         this.toldAddress = null;
         this.bedrockReady = false;
+        this.bedrockRestart = false;
+        this.saidReady = false;
+        this.ready = false;
       }
+      if (state === 'stopping') this.ready = false;
+      if (state === 'starting') this.expectedMs = this.guessStart();
       if (state === 'running') this.tellAddress();
       if (state === 'starting') this.soundsGiven = sounds.stamp(this.store.serverDir);
       this.changed();
@@ -163,6 +178,10 @@ class GameServer extends EventEmitter {
     this.server.on('record', (id) => this.emit('record', id));
     this.botOnline = false; // the running plugin has said that its bot is in a Discord server
     this.server.on('line', (line) => {
+      if (!this.saidReady && READY.test(line)) {
+        this.saidReady = true;
+        this.emit('said-ready');
+      }
       if (!this.botOnline && BOT_ONLINE.test(line)) {
         this.botOnline = true;
         this.tellAddress();
@@ -175,7 +194,7 @@ class GameServer extends EventEmitter {
       this.emit('line', line);
     });
     this.server.on('state', (state) => {
-      if (state === 'running') this.afterStart().catch((error) => this.complain(error));
+      if (state === 'running') this.afterStart().catch((error) => this.complain(error)).then(() => this.waitForReady());
     });
     this.server.on('exit', (result) => this.afterExit(result));
   }
@@ -203,7 +222,7 @@ class GameServer extends EventEmitter {
     const { data } = this.store;
     return {
       id: data.id, name: data.name, root: data.root, minecraft: data.paper?.version, state: this.server.state,
-      players: this.server.players.size, busy: this.busy,
+      ready: Boolean(this.ready), players: this.server.players.size, busy: this.busy,
     };
   }
 
@@ -219,13 +238,16 @@ class GameServer extends EventEmitter {
       server: {
         state: this.server.state,
         stuck: this.server.stuck,
+        ready: Boolean(this.ready), // players can really join
+        expectedMs: this.expectedMs || null, // from the start until then
+        first: !data.features,
         startedAt: this.server.startedAt,
         players: [...this.server.players.values()],
       },
       updates: this.updates,
       paper: { version: data.paper.version, build: data.paper.build },
       plugin: data.plugin,
-      bedrock: { ...this.bedrock(), ready: Boolean(this.bedrockReady) },
+      bedrock: { ...this.bedrock(), ready: Boolean(this.bedrockReady), coming: Boolean(this.bedrockComing), waiting: data.pendingBedrock ? data.pendingBedrock.on : null, stale: data.bedrockStale, restart: Boolean(this.bedrockRestart) },
       settings: Object.fromEntries(Object.entries(SERVER_SETTINGS).map(([key, rule]) => [key, values[key] ?? rule.default]).filter(([, value]) => value !== undefined)),
       autoUpdate: data.autoUpdate,
       resourcePack: values['resource-pack'] ? { url: values['resource-pack'], required: values['require-resource-pack'] === 'true' } : null,
@@ -787,6 +809,8 @@ class GameServer extends EventEmitter {
         await this.makeBackup('automatic').catch((error) => this.complain(error));
       }
     }
+    await this.applyBedrock().catch((error) => this.complain(error)); // the others can still play
+    this.borrowBedrock();
     const env = { ...process.env };
     delete env.CUBORA_TOKEN;
     const token = this.token();
@@ -825,7 +849,6 @@ class GameServer extends EventEmitter {
   async afterStart() {
     const { data } = this.store;
     const { pendingProfile, pendingSettings, pendingCommands } = data;
-    this.notice('ok', 'The server is on.');
     if (pendingProfile) {
       // The first line only shows the plan; Cubora applies what it showed last.
       await this.server.ask([`profiles apply ${pendingProfile}`, `profiles apply ${pendingProfile} confirm`], () => false, { firstMs: 3000 });
@@ -846,6 +869,44 @@ class GameServer extends EventEmitter {
       return now !== pendingSettings[key];
     });
     if (missed.length) this.notice('warn', `Cubora did not accept: ${missed.join(', ')}. The console says why.`);
+  }
+
+  /** How long until players can join, from the last time or else a guess. */
+  guessStart() {
+    const { startMs, features: known, pendingWorlds, pendingGames } = this.store.data;
+    this.plainStart = Boolean(known) && !pendingWorlds.length && !pendingGames;
+    return (startMs || (known ? START_MS : FIRST_START_MS)) + (pendingWorlds.length + (pendingGames ? 1 : 0)) * WORLD_MS;
+  }
+
+  /**
+   * Paper says "Done" while Cubora may still turn players away. So the server counts as ready when Cubora says so and
+   * the launcher's own work after the start is done. An older Cubora says nothing; then a short wait has to do.
+   */
+  async waitForReady() {
+    const { startedAt } = this.server;
+    const same = () => this.server.state === 'running' && this.server.startedAt === startedAt;
+    if (!same()) return;
+    if (!this.saidReady) {
+      await new Promise((resolve) => {
+        const timer = setTimeout(finish, this.readyWait ?? (this.store.data.plugin?.version === this.version ? READY_WAIT.ours : READY_WAIT.other));
+        const server = this;
+        function finish() {
+          clearTimeout(timer);
+          server.off('said-ready', finish);
+          server.server.off('exit', finish);
+          resolve();
+        }
+        this.once('said-ready', finish);
+        this.server.once('exit', finish);
+      });
+    }
+    if (!same()) return;
+    this.ready = true;
+    // One that made worlds or waited for the line in vain says nothing about the next start.
+    if (this.plainStart && this.saidReady) this.store.set({ startMs: Date.now() - startedAt });
+    this.notice('ok', 'The server is ready. Players can join now.');
+    this.emit('ready');
+    this.changed();
   }
 
   /** One after the other. What fails is told and not tried again; what a stop interrupted is. */
@@ -1020,49 +1081,99 @@ class GameServer extends EventEmitter {
 
   bedrock() {
     if (!this.store.data.installed) return { on: false, online: false, port: bedrock.PORT, mediaPort: bedrock.MEDIA_PORT };
-    return bedrock.state(this.store.serverDir, this.store.data.paper.version);
+    const now = bedrock.state(this.store.serverDir, this.store.data.paper.version);
+    return { ...now, online: now.online && !this.store.data.bedrockStale };
   }
 
-  /** One switch: the two programs, their settings and Cubora's part. Switching off keeps every file and setting. */
+  bedrockOnline() {
+    return bedrock.online(this.store.serverDir);
+  }
+
+  /**
+   * One switch: the two programs, their settings and Cubora's part. Switching off keeps every file and setting. A server
+   * that is on holds its plugins, so then the download is done now and the rest at the next start.
+   */
   async setBedrock(on) {
     this.needInstalled();
-    this.needOff();
-    const version = this.store.data.paper.version;
-    if (!on) {
-      for (const one of plugins.list(this.pluginDir(), version)) {
-        if (one.on && bedrock.NAMES.includes(one.name)) await plugins.setOn(this.pluginDir(), version, one.file, false);
-      }
-      this.turns.touch();
+    if (on === this.bedrock().on) { // taken back before the restart
+      if (this.store.data.pendingBedrock) this.store.set({ pendingBedrock: null });
       this.changed();
       return;
     }
-    await this.job('plugin', async (options) => {
-      const folder = path.join(this.dataDir, 'download', `bedrock-${this.id}`);
-      try {
-        const files = await bedrock.fetchAll(version, folder, options('addon'));
-        // All or nothing was downloaded by now. Plugins that are on already, like an own ViaVersion, are replaced.
-        for (const file of files) await plugins.add(this.pluginDir(), file, { minecraft: version, running: false });
-      } finally {
-        await fs.promises.rm(folder, { recursive: true, force: true });
-      }
-      if (!bedrock.state(this.store.serverDir, version).online) bedrock.configure(this.store.serverDir);
-      // Without this, players from Bedrock can not chat.
-      this.writeProperties({ 'enforce-secure-profile': 'false' });
-      const key = 'bedrock.enabled';
-      if (!this.store.data.features) this.store.set({ pendingSettings: { ...this.store.data.pendingSettings, [key]: 'on' } });
-      else if (features.find(this.store.data.features, key)) await this.setFeature(key, true);
-      this.turns.touch();
-    });
+    if (!on) {
+      if (this.server.state === 'stopped') await this.bedrockOff();
+      else this.store.set({ pendingBedrock: { on: false } });
+      this.changed();
+      return;
+    }
+    this.bedrockComing = true;
+    try {
+      await this.job('bedrock', async (options) => {
+        const files = await bedrock.fetchAll(this.store.data.paper.version, this.bedrockFolder(), options('addon'));
+        this.store.set({ pendingBedrock: { on: true, files } });
+        if (this.server.state === 'stopped') await this.applyBedrock();
+      });
+    } finally {
+      this.bedrockComing = false;
+      if (!this.store.data.pendingBedrock) await fs.promises.rm(this.bedrockFolder(), { recursive: true, force: true });
+      this.changed();
+    }
+  }
+
+  bedrockFolder() {
+    return path.join(this.dataDir, 'download', `bedrock-${this.id}`);
+  }
+
+  async bedrockOff() {
+    const version = this.store.data.paper.version;
+    for (const one of plugins.list(this.pluginDir(), version)) {
+      if (one.on && bedrock.NAMES.includes(one.name)) await plugins.setOn(this.pluginDir(), version, one.file, false);
+    }
+    this.turns.touch();
+  }
+
+  /** Does what was waiting, while the server is off. */
+  async applyBedrock() {
+    const { pendingBedrock } = this.store.data;
+    if (!pendingBedrock) return;
+    this.store.set({ pendingBedrock: null }); // what fails is told once
+    if (!pendingBedrock.on) {
+      await this.bedrockOff();
+      return;
+    }
+    if (!pendingBedrock.files.every((file) => fs.existsSync(file))) throw new UserError('The programs for phones and consoles are gone. Switch it on again.');
+    // All of them are here. Plugins that are on already, like an own ViaVersion, are replaced.
+    for (const file of pendingBedrock.files) await plugins.add(this.pluginDir(), file, { minecraft: this.store.data.paper.version, running: false });
+    await fs.promises.rm(this.bedrockFolder(), { recursive: true, force: true });
+    if (!bedrock.state(this.store.serverDir, this.store.data.paper.version).online) bedrock.configure(this.store.serverDir);
+    // Without this, players from Bedrock can not chat.
+    this.writeProperties({ 'enforce-secure-profile': 'false' });
+    // Cubora takes it at the next start, like every change made while the server is off.
+    const { features: known, pendingSettings } = this.store.data;
+    if (!known || features.find(known, 'bedrock.enabled')) this.store.set({ pendingSettings: { ...pendingSettings, 'bedrock.enabled': 'on' } });
+    this.borrowBedrock();
+    this.turns.touch();
+  }
+
+  /** Takes over what was copied from playit.gg for another server here, because they share the address. */
+  borrowBedrock() {
+    if (!this.store.data.installed || !this.bedrock().on || this.bedrock().online) return;
+    const from = this.bedrockSettings();
+    if (!from) return;
+    bedrock.configure(this.store.serverDir, from.settings);
+    this.store.set({ bedrockStale: false, bedrockTunnel: { ...from.tunnel } });
     this.changed();
   }
 
-  /** The text copied from playit.gg, which opens the server to Bedrock players from everywhere. */
+  /** The text copied from playit.gg, which opens the server to Bedrock players from everywhere. Geyser reads it when it starts. */
   connectBedrock(text) {
     this.needInstalled();
-    this.needOff();
     if (!this.bedrock().on) throw new UserError('Let phones and consoles join first.');
     bedrock.configure(this.store.serverDir, bedrock.parsePasted(text));
+    this.store.set({ bedrockStale: false });
+    this.bedrockRestart = this.server.state !== 'stopped';
     this.turns.touch();
+    this.emit('bedrock');
     this.changed();
   }
 

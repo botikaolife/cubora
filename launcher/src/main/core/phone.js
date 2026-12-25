@@ -204,7 +204,7 @@ class PhoneControl extends EventEmitter {
     const serverName = (id) => (id ? this.launcher.installed().find((one) => one.id === id)?.store.data.name ?? 'A server that is gone' : null);
     return {
       on, url, address, addresses: this.addresses(), problem: this.problem,
-      far: { on: far, state: this.remote?.state || 'off', problem: this.remote?.problem || null },
+      far: { on: far, state: this.remote?.state || 'off', problem: this.remote?.problem || null, step: this.remote?.step || null },
       phones: phones.map(({ id, name, added, seen, role = 'all', server = null }) => ({ id, name, added, seen, role, only: serverName(server) })),
       pairing: pairing ? { until: this.pairing.until, outside, code: picture(pairing) } : null,
       invites: this.invites().map(({ id, until, role, server, secret }) => ({ id, until, role, only: serverName(server), link: this.farLink(secret), code: picture(this.farLink(secret)) })),
