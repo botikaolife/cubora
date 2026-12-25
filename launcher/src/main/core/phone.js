@@ -524,7 +524,7 @@ function forHelper(state) {
   const seen = Object.fromEntries(HELPER_SEES.filter((key) => key in state).map((key) => [key, state[key]]));
   if (!state.open) return seen;
   return {
-    ...seen, deckSteps: [],
+    ...seen, deckSteps: [], waitingSettings: {},
     settings: { 'max-players': state.settings['max-players'], difficulty: state.settings.difficulty },
     friends: { phase: state.friends?.phase, address: state.friends?.address }, addresses: { lan: [], port: 0 },
     features: state.features?.filter((one) => ['troll', 'worlds'].includes(one.id)),

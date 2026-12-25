@@ -22,9 +22,9 @@ const sources = require('./sources');
 
 const VERSION = '2026.12.2';
 const PROGRAMS = {
-  'win32-x64': { file: 'cloudflared-windows-amd64.exe', sha256: '@win32-x64@' },
-  'linux-x64': { file: 'cloudflared-linux-amd64', sha256: '@linux-x64@' },
-  'linux-arm64': { file: 'cloudflared-linux-arm64', sha256: '@linux-arm64@' },
+  'win32-x64': { file: 'cloudflared-windows-amd64.exe', sha256: '6957105acaf646bd45a85f651057bde93738a7124dc41d6324f8abfe530a7264' },
+  'linux-x64': { file: 'cloudflared-linux-amd64', sha256: '758796d8fdea3c095a6899865e50a7a80b99d12d63a6e0e881ac14dcb1da51c2' },
+  'linux-arm64': { file: 'cloudflared-linux-arm64', sha256: '4dcab96c353485a9b7f3919c2762f2875560553469460c821a696b6f16e2d947' },
   'darwin-x64': { file: 'cloudflared-darwin-amd64.tgz', sha256: '@darwin-x64@', inside: 'cloudflared' },
   'darwin-arm64': { file: 'cloudflared-darwin-arm64.tgz', sha256: '@darwin-arm64@', inside: 'cloudflared' },
 };

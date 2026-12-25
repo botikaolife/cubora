@@ -23,10 +23,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for f in windows-amd64.exe linux-amd64 linux-arm64 darwin-amd64.tgz darwin-arm64.tgz; do
-            curl -sSfL -o /tmp/c "https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-$f"; echo "SUM $f $(sha256sum /tmp/c | cut -d' ' -f1)"
+          curl -sSf https://api.github.com/repos/cloudflare/cloudflared/releases/tags/2026.12.2 | jq -r '.assets[]|select(.name|test("darwin"))|"SUM \(.name) \(.digest) \(.updated_at) \(.uploader.login)"'
+          for a in amd64 arm64; do
+            curl -sSfL -o c.tgz "https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-darwin-$a.tgz"; tar -tvzf c.tgz; tar -xzf c.tgz; echo "SUM inner $a $(sha256sum cloudflared)"; strings cloudflared | grep -m3 "Developer ID"
           done
-          curl -sSf https://api.github.com/repos/cloudflare/cloudflared/releases/tags/2026.12.2 | jq -r .body
   plugin:
     runs-on: ubuntu-latest
     steps:

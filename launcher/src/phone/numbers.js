@@ -109,7 +109,7 @@ function chart({ id, name, points, top, unit, note, steps }) {
   for (const kind of ['pointerup', 'pointerleave', 'pointercancel']) svg.addEventListener(kind, end);
   panel.append(h('div.plot', svg, h('span.top', raw(unit(top))), h('span.bottom', raw(unit(0)))),
     h('div.line.ends', h('span', raw(clock(first))), h('span', 'now')),
-    h('p.help', `Lowest ${unit(Math.min(...values))}, highest ${unit(Math.max(...values))}.`), note && h('p.help', note));
+    h('p.help', `Lowest ${unit(Math.min(...values))}, highest ${unit(Math.max(...values))}.`), h('p.help', note || ''));
   return panel;
 }
 
