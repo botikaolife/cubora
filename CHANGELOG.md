@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## [1.0.0-beta.7] - 2026-12-25
+
+Take turns running the same server with friends, now with a Google sign-in. Still a **beta**: keep backups.
+
+### Updating from beta 6
+- Let the launcher update itself on the Launcher page. Your servers stay as they are.
+
+### Added
+- **Share with Google:** on the Share page, sign in once and invite a friend by email. The newest world then comes before a start and goes back after a stop by itself, on both computers. Cubora sees only the files it made or that you chose for it in your Google Drive.
+- A small website with the privacy policy and terms: https://botikaolife.github.io/cubora/
+
 ## [1.0.0-beta.6] - 2026-12-25
 
 Everything from the first long try of beta 5: an easier setup, joining that works the first time, and a better lobby and Discord bot. Still a **beta**: keep backups.
