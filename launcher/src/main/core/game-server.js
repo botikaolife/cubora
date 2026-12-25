@@ -764,6 +764,8 @@ class GameServer extends EventEmitter {
     const pending = theirs ? setups.toPending(theirs) : { pendingWorlds, pendingSettings, pendingInWorlds: [], pendingGames: Boolean(games) };
     // Password login only makes sense where Minecraft does not check accounts itself.
     if (settings['online-mode'] === 'false' && passwordLogin === true) pending.pendingSettings['login.enabled'] = 'on';
+    // Whoever makes the server is shown as its owner where ranks are on.
+    if (player) pending.pendingSettings['groups.owner'] = player;
     // Without Survival the first world is closed, once there is another world to arrive in.
     pending.pendingCloseMain = !theirs && !from && closeMain === true && pendingWorlds.length > 0;
     if (from && version && !/^\d+(\.\d+)+$/.test(version)) throw new UserError('Choose a Minecraft version.');

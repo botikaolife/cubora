@@ -124,7 +124,7 @@ test('the setup becomes work for the first start, from plain vanilla', () => {
   const server = launcher.adopt(launcher.store.add({}));
   const options = { root: temporary(), version: '1.21.11', name: 'My §aserver', maxPlayers: 5, difficulty: 'easy', whitelist: true, memoryMb: 2048, eula: true };
   const plan = server.plan({ ...options, owner: 'Alma', features: ['shop', 'nonsense'], games: true, worlds: [{ kind: 'skyblock' }, { kind: 'survival', name: 'Survival' }] });
-  assert.deepEqual(Object.keys(plan.pendingSettings), ['economy.enabled', 'shop.enabled', 'arenas.enabled']);
+  assert.deepEqual(Object.keys(plan.pendingSettings), ['economy.enabled', 'shop.enabled', 'arenas.enabled', 'groups.owner']);
   assert.deepEqual(plan.pendingWorlds.map((one) => one.id), ['skyblock', 'survival_2']);
   assert.equal(plan.settings.motd, 'My server');
   assert.deepEqual(server.plan({ ...options, worlds: [{ kind: 'lifesteal' }, { kind: 'hardcore' }] }).pendingWorlds.map((one) => one.id), ['lifesteal', 'hardcore']);

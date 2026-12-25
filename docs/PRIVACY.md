@@ -15,7 +15,7 @@ Only when a feature needs it. Like any website, they see your internet address.
 | papermc.io, adoptium.net (azul.com when it is down) | Downloading the Minecraft server and Java |
 | github.com | Updates, and the programs of playit and Cloudflare |
 | modrinth.com | Searching and downloading plugins |
-| Mojang | Player names, skins and signing in to your server |
+| Mojang | Player names, skins and signing in to your server. The launcher also asks for the skin of a name you type |
 | discord.com | Your own bot, if you connect one. It passes chat and events between your server and your Discord. The launcher also gets the bot's pictures from cdn.discordapp.com |
 | mc-heads.net | Pictures of player heads on Discord. Discord loads them from a link with the skin, id or name of the player; your computer does not |
 | Cloudflare (trycloudflare.com) and ntfy.sh | Phone control, only while From anywhere is on. Both see addresses and that something is sent; the content is encrypted |

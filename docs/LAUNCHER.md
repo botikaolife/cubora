@@ -121,8 +121,8 @@ This page gives the open server to others, in three ways.
 
 - Only one computer runs the server at a time. The launcher fetches the newest world before a start and gives yours back after a stop, also when you close the launcher.
 - While a friend runs it, you see who, and the address to join at if they have one from **Get an address**. The address belongs to a computer, so it changes with whoever runs the server.
-- If a computer goes off without giving the world back, the others can go on after 15 minutes, with the last world that was shared. **Share it now** shares the world while you play.
-- If two computers did run it at once, the launcher notices. Nobody's world is overwritten: the one that does not fit stays on its own computer.
+- If a computer goes off without giving the world back, the others can go on after 15 minutes, with the last world that was shared. The world is also saved for the others every 30 minutes while someone plays.
+- If two computers did run it at once, the launcher notices. Nobody's world is overwritten: you choose which one stays, and the other is kept.
 - Only do this with people you trust. Whoever runs the server has all of its files. The bot token does not travel, so the bot is online while you run the server.
 - The world is one file in the Google Drive of the one who invited. It holds the two newest worlds, so it needs room for both.
 

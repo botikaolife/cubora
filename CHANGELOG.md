@@ -2,6 +2,44 @@
 
 ## Unreleased
 
+### Added
+- Launcher: **a tour** of the pages, with Back, Next and Skip. It continues where you stopped and can be started again on the Launcher page.
+- Setup: a **Server basics** step with Microsoft accounts, password login, phones and consoles, and how much memory the server gets, with an estimate of how many players that is enough for.
+- Setup: plain survival can be **Normal, Hardcore or Lifesteal**, and changed later. **Bring your own world**, also later under Add a world. **All on** and **All off** for features.
+- Home shows the last console lines and **how to join**: address, version, phones and consoles, and `localhost`, each with a copy button.
+- **Remove a server from the list** and bring it back later, or **delete it** with its files, after showing its size and asking you to type `delete`.
+- A message when players can join, and the time left for downloads and starts. The launcher can keep running in the tray.
+- Sounds: **Record and play** says something to everyone on the server at once.
+- Developer page: problem report without secrets, restart, versions, add a plugin, links for addons.
+- Lobby: **launch pads**, speed 0 to 3, and figures for up to 16 game modes that appear by themselves.
+- Skyblock: `/skillissue` gives lava, ice and a sapling when a generator went wrong. Settings for visitors and an ore generator.
+- One Block: an own block for each player or one together. Manhunt: a time limit.
+- Discord: a **console channel** (off, staff only or everyone; read only, addresses and passwords removed) and a live status message.
+- Tickets open with a form. A player report asks for the name, the reason and proof.
+- The one who makes the server gets an [Owner] rank where ranks are on (`groups.owner`).
+- The Android app can look for an update.
+- A translation can be **one file**, see docs/TRANSLATING.md.
+
+### Changed
+- The menu's groups start closed and slide open. The Discord bot is under Game.
+- The Discord bot guide follows the pages of Discord, warns about the token, and the launcher makes the invite link.
+- The Discord log is short, plain lines. Deletions and operator changes are red. Online, offline, join and leave messages are silent.
+- The side panel has its own title, colour and lines, and shows no money in the lobby.
+- Death Swap starts with `/twist start` or its button, counts down and needs two players.
+- Explosions are off in creative worlds and plots until you switch them on.
+- Servers share one address for friends. Paper is downloaded once for all servers.
+- Share: shows who has the server and when it was last saved. Worlds are also saved while you play and after a crash, and if two people played separately you choose which world stays.
+
+### Fixed
+- The first join no longer throws players out: they are asked to wait until the worlds are built, and then arrive in the lobby.
+- The address for friends no longer stays at "being made", also after it was deleted on playit.gg. A full playit.gg account is explained and can be cleared.
+- Phones and consoles no longer jumps back to off while it downloads, and can be switched while the server runs.
+- One Block no longer drops you into the void. Falling brings you back.
+- "Open in the app" on a phone without the app downloads it instead of saying "item not found".
+- A new server with the same bot takes over the Discord server that Cubora built before, and its status no longer stays offline.
+- Players' heads show the skin of their name, also without Microsoft accounts.
+- The Sounds page no longer breaks when players are online.
+
 ## [1.0.0-beta.5] - 2026-12-25
 
 Your phone becomes the remote for your server. Still a **beta**: keep backups. [Everything Cubora can do](https://github.com/botikaolife/cubora#what-is-in-it) is on the front page.
