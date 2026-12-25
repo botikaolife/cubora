@@ -47,7 +47,9 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new Files());
         web.setOnApplyWindowInsetsListener(this::besideBars);
         setContentView(web);
-        web.loadUrl(address(getIntent()));
+        // Made again by Android, or opened from the recent apps: the invitation in there was dealt with long ago.
+        boolean again = state != null || (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        web.loadUrl(again ? PAGE : address(getIntent()));
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::back);
     }
 

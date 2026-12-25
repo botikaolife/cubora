@@ -65,7 +65,7 @@ async function tryApp(apk, link) {
     shot('failed');
     const lines = (...from) => adb('logcat', '-d', ...from).toString().split('\n');
     console.log(lines('-b', 'crash').slice(-60).join('\n'));
-    console.log(lines().filter((line) => /botikaolife|chromium|cr_|WebView/.test(line)).slice(-80).join('\n'));
+    console.log(lines().filter((line) => /botikaolife|chromium|cr_|WebView/.test(line) && !/nativeloader/.test(line)).slice(-80).join('\n'));
     throw error;
   }
 }
@@ -92,7 +92,7 @@ async function main() {
       try {
         kept = await computer.pair(secret, 'Test phone');
       } catch (error) {
-        if (i > 12) throw error;
+        if (i > 3) throw error;
         await sleep(5000); // a new address takes a moment to be known everywhere
       }
     }

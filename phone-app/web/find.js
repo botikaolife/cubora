@@ -99,11 +99,16 @@ class Computer {
   /** With the secret of an invitation. Resolves with what is to be kept. */
   async pair(secret, name) {
     const key = lock.newKey();
-    let text;
-    try {
-      text = await this.post('/pair', { box: lock.seal({ key: lock.toBase(key), name }, lock.fromUrl(secret)) });
-    } catch (error) {
-      throw error.kind === 'gone' ? new Error('This invitation does not work any more. Ask for a new one.') : new Error('The launcher does not answer. It has to be open on the computer, with From anywhere switched on.');
+    const body = { box: lock.seal({ key: lock.toBase(key), name }, lock.fromUrl(secret)) };
+    let text = null;
+    for (let tries = 1; text === null; tries++) {
+      try {
+        text = await this.post('/pair', body);
+      } catch (error) {
+        if (error.kind === 'gone') throw new Error('This invitation does not work any more. Ask for a new one.');
+        if (tries >= 6) throw new Error('The launcher does not answer. It has to be open on the computer, with From anywhere switched on.');
+        await new Promise((resolve) => { setTimeout(resolve, 5000); }); // a new address takes a moment to be known everywhere
+      }
     }
     const answer = lock.open(text, key);
     if (!answer?.id) throw new Error('Connecting did not work. Ask for a new invitation.');

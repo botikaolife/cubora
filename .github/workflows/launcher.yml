@@ -200,7 +200,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: google_apis
+          target: default # Google's services restart after the first boot and take the app with them
           arch: x86_64
           script: node launcher/tools/try-remote.js Cubora-Phone.apk
       - uses: actions/upload-artifact@v4
