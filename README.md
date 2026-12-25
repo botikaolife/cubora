@@ -84,7 +84,7 @@ The computer has to be on, with the launcher open.
 
 | Windows | Mac | Linux |
 |---|---|---|
-| [**Download for Windows**](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Windows.exe) | [**Apple chip (M1 or newer)**](https://github.com/botikaolife/cubora/releases/download/v1.0.0-beta.6/Cubora-Launcher-macOS-arm64.dmg) · [**Intel**](https://github.com/botikaolife/cubora/releases/download/v1.0.0-beta.6/Cubora-Launcher-macOS-x64.dmg) | [**Ubuntu, Debian, Mint**](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Linux.deb) · [**Other**](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Linux.AppImage) |
+| [**Download for Windows**](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Windows.exe) | [**Apple chip (M1 or newer)**](https://github.com/botikaolife/cubora/releases/download/v1.0.0-beta.7/Cubora-Launcher-macOS-arm64.dmg) · [**Intel**](https://github.com/botikaolife/cubora/releases/download/v1.0.0-beta.7/Cubora-Launcher-macOS-x64.dmg) | [**Ubuntu, Debian, Mint**](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Linux.deb) · [**Other**](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Linux.AppImage) |
 
 **At a hosting provider, or on a Paper server you already have:** you only need the plugin, [**download it here**](https://github.com/botikaolife/cubora/releases/latest/download/cubora.jar).
 
