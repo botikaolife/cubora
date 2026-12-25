@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
@@ -43,7 +44,8 @@ public class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
-        settings.setUserAgentString(settings.getUserAgentString() + " CuboraApp/1");
+        // The version, so that the page can look for a newer one.
+        settings.setUserAgentString(settings.getUserAgentString() + " CuboraApp/" + version());
         web.setWebViewClient(new Files());
         web.setOnApplyWindowInsetsListener(this::besideBars);
         setContentView(web);
@@ -51,6 +53,14 @@ public class MainActivity extends Activity {
         boolean again = state != null || (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
         web.loadUrl(again ? PAGE : address(getIntent()));
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::back);
+    }
+
+    private String version() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException never) {
+            return "0";
+        }
     }
 
     /** An invitation that was opened with the app. The page asks before it does anything. */

@@ -11,6 +11,10 @@ const inApp = /CuboraApp\//.test(navigator.userAgent);
 const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const installed = inApp || navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const INVITATION = /#pair=([\w-]{43})\.([\w-]{43})/;
+const APK = 'https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Phone.apk';
+const LATEST = 'https://api.github.com/repos/botikaolife/cubora/releases/latest';
+const android = /Android/.test(navigator.userAgent) && !inApp;
+const version = /CuboraApp\/([\w.-]+)/.exec(navigator.userAgent)?.[1] || '';
 
 const $ = (id) => document.getElementById(id);
 function h(tag, props = {}, ...children) {
@@ -78,7 +82,65 @@ function home(problem) {
         wrong.hidden = false;
       } }, paste, h('button.primary', {}, 'Connect'))),
     wrong,
-    !installed && installHint());
+    android && getApp(),
+    !installed && installHint(),
+    inApp && h('button', { id: 'update', onclick: () => lookForUpdate() }, 'Look for an update'));
+}
+
+/** The download, for someone who does not have the app yet. */
+function getApp() {
+  return h('section', {}, h('a.button', { id: 'get-app', href: APK }, 'Get the Android app'),
+    h('p.small', {}, 'Open the downloaded file. The first time, Android asks you to allow your browser to install apps: allow it, then tap Install.'));
+}
+
+/* ---- updates of the Android app ---- */
+
+/** Whether version a is newer than b, such as 1.0.0 over 1.0.0-beta.5 over 1.0.0-beta.4. */
+function newer(a, b) {
+  const parts = (text) => {
+    const [main, ...early] = text.replace(/^v/, '').split('-');
+    return [main.split('.').map(Number), early.join('-').split(/[.-]/).filter(Boolean)];
+  };
+  const [[mainA, earlyA], [mainB, earlyB]] = [parts(a), parts(b)];
+  for (let i = 0; i < 3; i++) if ((mainA[i] || 0) !== (mainB[i] || 0)) return (mainA[i] || 0) > (mainB[i] || 0);
+  if (!earlyA.length || !earlyB.length) return !earlyA.length && earlyB.length > 0;
+  for (let i = 0; i < Math.max(earlyA.length, earlyB.length); i++) {
+    if (earlyA[i] === earlyB[i]) continue;
+    if (earlyA[i] === undefined || earlyB[i] === undefined) return earlyB[i] === undefined;
+    const [x, y] = [Number(earlyA[i]), Number(earlyB[i])];
+    return Number.isNaN(x) || Number.isNaN(y) ? earlyA[i] > earlyB[i] : x > y;
+  }
+  return false;
+}
+
+/** The answer comes in a box in the middle. */
+async function lookForUpdate() {
+  const title = h('h2', {}, 'Looking for an update…');
+  const text = h('p');
+  const download = h('a.button.primary', { href: APK, hidden: true }, 'Download the update');
+  const close = h('button', { onclick: () => box.remove() }, 'Close');
+  const box = h('dialog', {}, title, text, download, close);
+  document.body.append(box);
+  box.showModal();
+  box.addEventListener('close', () => box.remove());
+  try {
+    const response = await fetch(LATEST, { cache: 'no-store', signal: AbortSignal.timeout(15_000) });
+    if (!response.ok) throw new Error();
+    const release = await response.json();
+    const latest = String(release.tag_name).replace(/^v/, '');
+    const known = /^\d+\.\d+\.\d+/.test(version);
+    if (!release.assets.some((one) => one.name === 'Cubora-Phone.apk') || (known && !newer(latest, version))) {
+      title.textContent = 'You have the newest app';
+      text.textContent = 'Nothing to do.';
+    } else {
+      title.textContent = 'A new version is ready';
+      text.textContent = `Version ${latest}${known ? `, you have ${version}` : ''}. Download it, open the file and tap Update. Your computers stay.`;
+      download.hidden = false;
+    }
+  } catch {
+    title.textContent = 'Could not look just now';
+    text.textContent = 'Check that the phone is online, and try again in a few minutes.';
+  }
 }
 
 function installHint() {
@@ -125,8 +187,10 @@ function invitation(secret, beacon) {
   show(h('header', {}, logo(), h('h1', {}, 'Control a Cubora server')),
     h('p', {}, 'You were invited to control a Minecraft server from this phone. Only accept this from someone you know.'),
     h('label', {}, h('span', {}, 'Your name, so that they know who this is'), name), connect,
-    /Android/.test(navigator.userAgent) && !inApp && h('a.button', { id: 'in-app', href: `intent://pair/${secret}.${beacon}#Intent;scheme=cubora;package=${APP};end` }, 'Open in the Cubora app'),
-    wrong, h('button.quiet', { onclick: () => home() }, 'Cancel'));
+    wrong,
+    // Without the fallback, a phone without the app is sent to the Play Store, which does not have it.
+    android && [getApp(), h('a.button', { id: 'in-app', href: `intent://pair/${secret}.${beacon}#Intent;scheme=cubora;package=${APP};S.browser_fallback_url=${encodeURIComponent(APK)};end` }, 'I have the app: open in it')],
+    h('button.quiet', { onclick: () => home() }, 'Cancel'));
 }
 
 /* ---- running the page of a launcher ---- */

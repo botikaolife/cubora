@@ -163,7 +163,7 @@ Your phone as a remote for your servers. The server still runs on the computer, 
 1. In the menu choose **Server**, **Phone control**, and switch it on. If Windows asks whether the launcher may use the network, allow it for private networks.
 2. To use it outside your home too, switch on **From anywhere** and wait for **Ready**.
 3. Press **Pair a phone** and scan the code with the camera of the phone. Without From anywhere the phone has to be on the same Wi-Fi.
-4. In the menu of the browser choose **Add to Home Screen** (on an iPhone it is under Share). It then opens like an app. For Android there is also a real app, `Cubora-Phone.apk`, on the [releases page](https://github.com/botikaolife/cubora/releases); scan the code, then tap **Open in the Cubora app**. It needs From anywhere. iPhones only allow apps from Apple's store, so there it is the home screen.
+4. In the menu of the browser choose **Add to Home Screen** (on an iPhone it is under Share). It then opens like an app. For Android there is also a real app: [download `Cubora-Phone.apk`](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Phone.apk), open the file and allow your browser to install apps when Android asks (the page you reach with the code has the same button, **Get the Android app**). Then scan the code and tap **I have the app: open in it**. The app needs From anywhere. It does not update by itself: tap **Look for an update** on its first page. iPhones only allow apps from Apple's store, so there it is the home screen.
 
 What is on the phone:
 
