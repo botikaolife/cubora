@@ -62,6 +62,7 @@ async function tryApp(apk, link) {
     console.log('The Android app connected, and was still connected after it was opened again');
   } catch (error) {
     shot('failed');
+    console.log(adb('logcat', '-d', '-t', '4000').toString().split('\n').filter((line) => /AndroidRuntime|DEBUG|cubora|chromium|cr_|lowmemory|ActivityManager: (Kill|Process)/i.test(line)).slice(-120).join('\n'));
     throw error;
   }
 }
