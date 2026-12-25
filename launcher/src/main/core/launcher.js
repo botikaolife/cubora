@@ -458,6 +458,7 @@ class Launcher extends EventEmitter {
       if (state) await server.join(plan, { ...options.shared, state, ours });
       else await server.install(plan, { bot: this.setupBot, ours });
       this.setupBot = null;
+      await fs.promises.rm(path.join(this.options.dataDir, 'incoming-world'), { recursive: true, force: true }).catch(() => {});
     } catch (error) {
       // Nothing was placed yet, so there is nothing to go on with later.
       if (!server.store.data.root) {

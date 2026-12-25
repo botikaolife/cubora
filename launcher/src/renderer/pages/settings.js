@@ -89,8 +89,8 @@ function accountsPanel() {
     render();
   };
   return h('div.panel.form', { id: 'accounts' }, h('h2', 'Accounts and passwords'),
-    h('label.line', h('span', 'Check Minecraft accounts (online mode)', h('span.help.block', 'Minecraft makes sure that everyone is who they say. Leave it on if all of you can join that way.')),
-      toggle({ id: 'online-mode', checked, label: 'Check Minecraft accounts', onchange: (e) => setChecked(e.target.checked) })),
+    h('label.line', h('span', 'Only Microsoft accounts (online mode)', h('span.help.block', 'Minecraft checks that everyone is who they say. Off: players without a Microsoft account can join too.')),
+      toggle({ id: 'online-mode', checked, label: 'Only Microsoft accounts', onchange: (e) => setChecked(e.target.checked) })),
     !checked && !passwords && h('p.hint.warn', 'Anyone can join under anyone’s name, also under an operator’s, and use their things. ',
       h('button.link', { id: 'use-passwords', onclick: () => setPasswords(true) }, 'Switch on password login')),
     (!checked || passwords) && h('label.line', h('span', 'Password login', h('span.help.block', checked

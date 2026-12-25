@@ -67,6 +67,7 @@ An Electron app in plain JavaScript, without a build step. It only talks to the 
 | `src/main/core/discord-settings.js` | The settings of a Discord server, and the console format of `/settings discord` (see `SETTINGS.md`) |
 | `src/renderer/pages/discord*.js`, `bot-steps.js` | The Discord bot page: making a bot, building the server, settings, writing as the bot |
 | `src/main/core/importing.js`, `nbt.js` | Recognises and copies a server made elsewhere |
+| `src/main/core/own-world.js` | A world the user brings: reads it, makes it the first world, or puts it in the place of a world Cubora has just made (while the server is off) |
 | `src/main/core/friends.js`, `playit.js` | The address for friends. `playit.js` talks to playit.gg and its program (version and checksums are at the top); `friends.js` decides which server's address is open; servers share one address unless two are on at once. `tools/try-playit.js` checks both against the real thing, without an account |
 | `src/main/core/remove.js` | Deleting a server's own folders, and every reason to refuse. Tests in `test/remove.test.js` |
 | `src/main/core/leftover.js` | Ends a helper program that an earlier launcher left running |

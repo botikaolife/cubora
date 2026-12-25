@@ -20,6 +20,7 @@ function worldsPage() {
       id: 'world-lobby', role: 'tab', 'aria-selected': String(inLobby), onclick: () => { app.values.world = 'lobby'; render(); },
     }, 'Lobby')),
     worlds?.lobby === 'building' && h('p.hint', 'The lobby is still being built. This takes about a minute.'),
+    !worlds && plainTypePanel(),
     server.state !== 'running'
       ? h('div.panel', h('p', server.state === 'stopped' ? 'Start the server to change its worlds.' : 'One moment…'), h('div.row', server.state === 'stopped' && powerButtons()), server.state === 'stopped' && !worlds && startOverRow())
       : inLobby ? lobbyPanel(worlds) : world ? worldPanels(world) : [plainWorldPanels(), !app.phone && h('div.panel', h('h2', 'Own sounds'), h('p.help', 'Be the pig: record the sounds of the game yourselves.'), soundsButton())],
@@ -33,6 +34,31 @@ function skyPanel(id) {
   return h('div.columns',
     h('div.panel', h('h2', 'Time of day'), h('div.row', press('morning', 'Morning'), press('noon', 'Noon'), press('evening', 'Evening'), press('night', 'Night'))),
     h('div.panel', h('h2', 'Weather'), h('div.row', press('clear', 'Clear'), press('rain', 'Rain'), press('thunder', 'Thunder'))));
+}
+
+/** Normal, Lifesteal or Hardcore for a server with one world; also while it is off. */
+function plainTypePanel() {
+  const { features, waitingSettings } = app.state;
+  const modules = ['hearts', 'hardcore'].map((id) => features?.find((one) => one.id === id));
+  if (modules.some((one) => !one)) return null;
+  const [hearts, hardcore] = modules.map(isOn);
+  const waiting = Object.keys(waitingSettings).some((key) => key === 'hearts.enabled' || key === 'hardcore.enabled');
+  return h('div.panel', survivalTypes('type', hearts ? 'lifesteal' : hardcore ? 'hardcore' : 'normal', (type) => act(null, () => call('setSurvivalType', type)).then(() => render())),
+    waiting && h('p.help', 'It changes at the next start.'));
+}
+
+/** The same choice for one of several survival worlds. The other one goes off first: a world has one of the two. */
+function worldType(world) {
+  const [hearts, hardcore] = ['hearts', 'hardcore'].map((id) => world.features.find((one) => one.id === id));
+  if (world.kind !== 'survival' || !hearts || !hardcore || hearts.locked || hardcore.locked) return null;
+  return h('div.panel', survivalTypes('type', hearts.on ? 'lifesteal' : hardcore.on ? 'hardcore' : 'normal', async (type) => {
+    await act(null, async () => {
+      if (hearts.on) await call('setInWorld', world.id, 'hearts', false);
+      if (hardcore.on) await call('setInWorld', world.id, 'hardcore', false);
+      if (type !== 'normal') await call('setInWorld', world.id, type === 'lifesteal' ? 'hearts' : 'hardcore', true);
+    });
+    render();
+  }));
 }
 
 /** A server with one plain world: the buttons and switches Minecraft has itself. */
@@ -79,11 +105,11 @@ function worldPanels(world) {
   const parts = [['features', 'Features'], ['rules', 'Rules'], ...(twist ? [['twists', 'Funny twists']] : []), ['sky', 'Time and weather'], ['map', 'Map and name']];
   const part = parts.some(([id]) => id === app.values.worldPart) ? app.values.worldPart : 'features';
   const content = {
-    features: () => h('div.panel.lines', h('h2', `Features in ${world.name}`),
+    features: () => [worldType(world), h('div.panel.lines', h('h2', `Features in ${world.name}`),
       h('p.help', 'These switches only change this world. How a feature works is set for the whole server on the Features page.'),
       h('input', { id: 'world-search', type: 'search', placeholder: 'Search features', value: app.values.worldSearch || '', oninput: (e) => { app.values.worldSearch = e.target.value; render(); } }),
       features.map((one) => h('div.line', h('div', h('strong', one.name), h('p.help', one.locked ? 'Does not fit this kind of world.' : one.text)),
-        toggle({ id: `in-world-${one.id}`, checked: one.on, disabled: one.locked, label: `${one.name} in ${world.name}`, onchange: (e) => set(one.id, e.target.checked) })))),
+        toggle({ id: `in-world-${one.id}`, checked: one.on, disabled: one.locked, label: `${one.name} in ${world.name}`, onchange: (e) => set(one.id, e.target.checked) }))))],
     rules: () => h('div.panel.lines', h('h2', `Rules in ${world.name}`), world.rules.filter((rule) => rule.id !== 'twist').map((rule) => h('div.line', h('div', h('strong', rule.name), h('p.help', rule.about)), control(rule)))),
     twists: () => twistPanel(world, set),
     sky: () => skyPanel(world.id),
@@ -205,13 +231,19 @@ function addWorldPanel(adding) {
   // A running Cubora says itself what it can make; plain words for it come from the launcher.
   const kinds = (worlds ? worlds.kinds.map((kind) => ({ id: kind.id, name: kind.name, text: kind.about, ...worldKinds.find((one) => one.id === kind.id), exists: kind.exists })) : worldKinds)
     .filter((kind) => kind.many || (!kind.exists && !waitingWorlds.some((one) => one.kind === kind.id)));
-  const kind = kinds.find((one) => one.id === adding.kind) || kinds[0];
+  // A world of one's own becomes a survival world with the user's map in it.
+  const own = !app.phone && adding.kind === 'own';
+  const kind = own ? { id: 'survival', name: adding.world?.name || 'My world', text: 'A world you already have, as a folder or a zip. The original is not touched.' }
+    : kinds.find((one) => one.id === adding.kind) || kinds[0];
   const extras = app.state.worldExtras.filter((one) => !one.not.includes(kind.id));
   return h('form.panel.form', {
     onsubmit: async (event) => {
       event.preventDefault();
-      const answer = await act({ currentTarget: $('make-world') }, () => call('createWorld', kind.id, $('new-world-name').value,
-        kind.id === 'fun' ? adding.twists || [] : [], (adding.features || []).filter((id) => extras.some((one) => one.id === id))));
+      const name = $('new-world-name').value;
+      if (own && !adding.world) return notice('warn', 'Choose your world first.');
+      if (own && server.state === 'running' && !(await confirmFirst({ title: 'Add your world now?', text: 'The server starts again to load it. Everyone who is on is disconnected for a moment.', yes: 'Add it' }))) return;
+      const answer = await act({ currentTarget: $('make-world') }, () => call('createWorld', kind.id, name,
+        kind.id === 'fun' ? adding.twists || [] : [], (adding.features || []).filter((id) => extras.some((one) => one.id === id)), own ? adding.world.folder : null));
       if (!answer) return;
       app.values.addWorld = null;
       notice('ok', answer);
@@ -219,7 +251,9 @@ function addWorldPanel(adding) {
     },
   }, h('h2', 'Add a world'),
   !worlds && !waitingWorlds.length && h('p', 'With a second world your server also gets a lobby: a village where players arrive and choose where to go.'),
-  field('Kind', select({ id: 'new-world-kind', value: kind.id, options: kinds.map((one) => [one.id, one.name]), onchange: (e) => { app.values.addWorld = { kind: e.target.value }; render(); } }), kind.text),
+  field('Kind', select({ id: 'new-world-kind', value: own ? 'own' : kind.id, options: [...kinds.map((one) => [one.id, one.name]), ...(app.phone ? [] : [['own', 'My own world (folder or zip)']])],
+    onchange: (e) => { app.values.addWorld = { kind: e.target.value }; render(); } }), kind.text),
+  own && h('div.field', h('span.label', 'Your world'), worldPicker(adding.world, (world) => { adding.world = world; render(); })),
   field('Name', h('input', { id: 'new-world-name', maxLength: 32, value: adding.name ?? kind.name, oninput: (e) => { adding.name = e.target.value; } })),
   kind.id === 'fun' && h('div.lines', h('h3', 'What is different there?'), h('p.help', 'Tick what you like. With nothing ticked, a new one is drawn by chance from time to time.'),
     app.state.twists.map((one) => tickLine(`new-twist-${one.id}`, one.name, one.text, Boolean(adding.twists?.includes(one.id)), (e) => {

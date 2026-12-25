@@ -124,6 +124,7 @@ const forServer = {
   readKit: (server) => server.readKit(),
   changeKit: (server, change, value, amount) => server.changeKit(String(change), value, amount),
   createWorld: (server, kind, name, twists, features, from) => server.createWorld(String(kind), String(name), Array.isArray(twists) ? twists.map(String) : [], Array.isArray(features) ? features.map(String) : [], from ? String(from) : null),
+  setSurvivalType: (server, type) => server.setSurvivalType(String(type)),
   setFeatures: (server, ids, on) => server.setFeatures(Array.isArray(ids) ? ids.map(String) : [], on === true),
   dropWaitingWorld: (server, id) => server.dropWaitingWorld(String(id)),
   setInWorld: (server, id, key, value) => server.setInWorld(String(id), String(key), value),

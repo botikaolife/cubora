@@ -1381,6 +1381,24 @@ class GameServer extends EventEmitter {
     this.changed();
   }
 
+  /** Normal, Lifesteal or Hardcore for a server with one world. The one that goes is switched off first. */
+  async setSurvivalType(type) {
+    this.needInstalled();
+    const wanted = { normal: null, lifesteal: 'hearts', hardcore: 'hardcore' };
+    if (!Object.hasOwn(wanted, type)) throw new UserError('Unknown setting.');
+    const changes = ['hearts', 'hardcore'].filter((id) => features.find(this.store.data.features, `${id}.enabled`))
+      .map((id) => [`${id}.enabled`, id === wanted[type] ? 'on' : 'off'])
+      .sort(([, a], [, b]) => a.localeCompare(b)); // "off" before "on"
+    if (this.server.state !== 'running') {
+      const rest = Object.entries(this.store.data.pendingSettings).filter(([key]) => !changes.some(([one]) => one === key));
+      this.store.set({ pendingSettings: Object.fromEntries([...rest, ...changes]) });
+      this.changed();
+      return;
+    }
+    await this.server.ask(changes.map(([key, value]) => `settings set ${key} ${value}`), () => false, { firstMs: 1500 });
+    await this.readFeatures();
+  }
+
   /** "All on" and "All off": many switches in one go, with what they need first. */
   async setFeatures(ids, on) {
     this.needInstalled();

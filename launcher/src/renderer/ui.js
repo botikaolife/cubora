@@ -203,24 +203,56 @@ function askWhich({ title, text, choices }) {
   });
 }
 
+/** Plain survival comes in three kinds; the last two are switches of Cubora. */
+const SURVIVAL_TYPES = [['normal', 'Normal', 'Survival as you know it.'], ['lifesteal', 'Lifesteal', 'Every kill takes a heart.'], ['hardcore', 'Hardcore', 'Three lives, then you only watch.']];
+
+function survivalTypes(name, value, onchange) {
+  return h('div.field', h('span.label', 'What kind of survival?'),
+    h('div.types', { role: 'radiogroup', 'aria-label': 'What kind of survival?' }, SURVIVAL_TYPES.map(([id, title, text]) => h('button.card', {
+      type: 'button', id: `${name}-${id}`, role: 'radio', 'aria-checked': String(value === id), onclick: () => value !== id && onchange(id),
+    }, h('strong', title), h('span.help', text)))),
+    h('span.help', 'You can change this later.'));
+}
+
+const allOnOff = (name, set) => h('div.row.end', h('button.small', { type: 'button', id: `${name}-all-on`, onclick: () => set(true) }, 'All on'),
+  h('button.small', { type: 'button', id: `${name}-all-off`, onclick: () => set(false) }, 'All off'));
+
 /** What the measurements suggest for this many players at once. */
 function memoryFor(players) {
   return app.state.memory.table.find((row) => row.players === null || (Number(players) || 1) <= row.players);
 }
 
-function memoryAdvice(players) {
+/**
+ * The slider for the memory, what this computer can spare, what is recommended and about how many can play with it.
+ * `software` says what runs the server, for the details.
+ */
+function memoryField(value, change, players, { version = app.state.paper?.version, java = app.state.paper?.java } = {}) {
   const { memory } = app.state;
+  const { total, system, server } = memory.share;
   const row = memoryFor(players);
-  const total = Math.round(memory.total / 512) * 512;
   const many = row.players === null ? 'more than 20 players' : `up to ${row.players} players at once`;
-  return `We suggest ${gigabytes(row.mb)} for ${many}. More does not make a small server faster. This computer has ${gigabytes(total)}; Minecraft itself, if you play on it too, needs about 4 GB.`;
-}
-
-function memoryField(value, change, players) {
-  const { memory } = app.state;
+  const about = (mb) => `With ${gigabytes(mb)}, about ${memory.estimates.find(([from]) => mb >= from)[1]} players can play at once. A rough guess.`;
   const output = h('output', gigabytes(value));
-  return field('Memory for the server', h('div.row',
-    h('input', { id: 'memory', type: 'range', min: memory.min, max: memory.max, step: 512, value,
-      oninput: (e) => { change(Number(e.target.value)); output.textContent = t(gigabytes(Number(e.target.value))); } }), output),
-  memoryAdvice(players));
+  const estimate = h('span', { id: 'memory-estimate' }, about(value));
+  const tooMuch = h('p.hint.warn', { id: 'memory-warning', hidden: value <= server * 1024 }, 'That leaves little for the rest of the computer, which may get slow.');
+  const slider = h('input', { id: 'memory', type: 'range', min: memory.min, max: memory.max, step: 512, value,
+    oninput: (e) => {
+      const mb = Number(e.target.value);
+      change(mb);
+      output.textContent = t(gigabytes(mb));
+      estimate.textContent = t(about(mb));
+      tooMuch.hidden = mb <= server * 1024;
+    } });
+  const who = app.state.platform === 'win32' ? 'Windows' : 'Your computer';
+  return h('div.field.memory', h('span.label', 'Memory for the server'),
+    h('span.help', `This computer has ${total} GB. ${who} and Minecraft need about ${system} GB, and a little should stay free, so up to ${server} GB can go to the server.`),
+    h('div.row', slider, output),
+    h('span.help', estimate, ' ', `Recommended: ${gigabytes(row.mb)} for ${many}.`),
+    tooMuch,
+    h('details.fold', { open: Boolean(app.values.memoryDetails), ontoggle: (event) => { app.values.memoryDetails = event.currentTarget.open; } }, h('summary', 'Details'),
+      h('div.facts',
+        h('span.help', 'Server software'), h('code', version ? `Paper, Minecraft ${version}` : 'Paper'),
+        h('span.help', 'Java'), h('code', java ? `Java ${java} or newer` : 'Chosen to fit this version'),
+        h('span.help', 'Recommended memory'), h('code', memory.table.map((one) => `${one.players === null ? 'more' : `up to ${one.players}`}: ${gigabytes(one.mb)}`).join(', '))),
+      h('p.help', 'More memory than that does not make a small server faster.')));
 }

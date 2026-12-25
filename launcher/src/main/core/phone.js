@@ -71,7 +71,7 @@ function files() {
  */
 const ALLOWED = new Set([
   'start', 'stop', 'restart', 'kill', 'command', 'player', 'head', 'stats', 'worldLoad',
-  'saveSettings', 'setFeature', 'readSettings', 'passwordCode', 'setPasswordLogin',
+  'saveSettings', 'setFeature', 'setFeatures', 'setSurvivalType', 'readSettings', 'passwordCode', 'setPasswordLogin',
   'world', 'readWorld', 'setRule', 'readWorlds', 'createWorld', 'dropWaitingWorld', 'setInWorld', 'worldTask', 'renewWorld', 'plainWorld', 'villageLobby', 'startOver',
   'readDiscordSettings', 'setOnDiscord', 'readKit', 'changeKit',
   'backup', 'restoreBackup', 'deleteBackup', 'checkUpdates', 'updatePaper', 'updatePlugin',
@@ -79,6 +79,8 @@ const ALLOWED = new Set([
   'setResourcePack', 'requireResourcePack', 'removeResourcePack',
 ]);
 const OWN = {
+  // Without the last argument of the computer's own: a phone does not name folders of the computer.
+  createWorld: (server, kind, name, twists, features) => server.createWorld(String(kind), String(name), (twists || []).map(String), (features || []).map(String)),
   pressButton: (server, id) => server.pressButton(String(id)),
   saveDeck: (server, buttons) => server.saveDeck(buttons),
   toPlayer: (server, action, name, other) => server.toPlayer(String(action), String(name), String(other ?? '')),

@@ -7,7 +7,7 @@
     {"id":"parties","name":"Parties","text":"Play together in a small group with its own chat: /party."},
     {"id":"stats","name":"Statistics","text":"Play time, kills and more: /stats."}
   ]},
-  {"id":"gifts","name":"Free rewards","text":"Kits, a daily reward, quests and crates: what players get for free. Do you want to give things away?","highlight":true, "features": [
+  {"id":"gifts","name":"Free rewards","text":"Kits, a daily reward, quests and crates: what players get for free.", "features": [
     {"id":"kits","name":"Starter kits","text":"A set of items for new players, or to claim now and then: /kit."},
     {"id":"rewards","name":"Daily reward","text":"Money for coming back every day: /daily.","needs":["economy"]},
     {"id":"quests","name":"Daily quests","text":"A few new tasks every day: /quests.","needs":["economy"]},
