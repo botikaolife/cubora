@@ -45,6 +45,11 @@ public final class SoundsModule implements Listener, CommandExecutor, TabComplet
     private boolean on;
     private boolean told;
 
+    /** Who hears the live sound as soon as their game has loaded it, and until when that still makes sense. */
+    private final java.util.Map<UUID, Long> awaiting = new java.util.HashMap<>();
+    private static final long LIVE_WAIT_MS = 60_000;
+    private static final String LIVE = "cubora:live";
+
     /** Server worlds that have the twist "our sounds". With none, the sounds are heard everywhere. */
     private java.util.function.Supplier<java.util.Set<String>> only = java.util.Set::of;
     /** Who was given the pack. */
@@ -89,6 +94,7 @@ public final class SoundsModule implements Listener, CommandExecutor, TabComplet
         on = false;
         if (watch != null) watch.cancel();
         given.clear();
+        awaiting.clear();
         closeDoor();
         if (pack != null) for (Player p : Bukkit.getOnlinePlayers()) ServerCompat.removePack(p, ID);
         pack = null;
@@ -152,8 +158,37 @@ public final class SoundsModule implements Listener, CommandExecutor, TabComplet
         given.remove(event.getPlayer().getUniqueId());
     }
 
+    /**
+     * Sends the changed pack and plays the sound said live in it. Who has to load the pack first hears it once that is
+     * done. {@code then} hears the answer for the launcher.
+     */
+    private void live(Consumer<String> then) {
+        SoundPack before = pack;
+        load(problem -> {
+            if (problem != null || pack == null) {
+                then.accept("Cubora sounds failed: " + (problem != null ? problem : "there is nothing to play"));
+                return;
+            }
+            boolean changed = before == null || !pack.path().equals(before.path());
+            int count = 0;
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                if (!given.contains(p.getUniqueId())) continue;
+                if (changed) awaiting.put(p.getUniqueId(), System.currentTimeMillis() + LIVE_WAIT_MS);
+                else p.playSound(p.getLocation(), LIVE, 1f, 1f);
+                count++;
+            }
+            then.accept("Cubora sounds done: " + count);
+        });
+    }
+
     @EventHandler
     public void onStatus(PlayerResourcePackStatusEvent event) {
+        if (event.getStatus() == PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED && ServerCompat.isPack(event, ID)) {
+            Long until = awaiting.remove(event.getPlayer().getUniqueId());
+            if (until != null && System.currentTimeMillis() < until) {
+                event.getPlayer().playSound(event.getPlayer().getLocation(), LIVE, 1f, 1f);
+            }
+        }
         if (told || pack == null || event.getStatus() != PlayerResourcePackStatusEvent.Status.FAILED_DOWNLOAD || !ServerCompat.isPack(event, ID)) return;
         told = true;
         plugin.getLogger().warning("The game of " + event.getPlayer().getName() + " could not download the server's sounds. Behind a proxy such as Velocity, "
@@ -178,6 +213,8 @@ public final class SoundsModule implements Listener, CommandExecutor, TabComplet
         } else if (args[0].equalsIgnoreCase("reload")) {
             // The launcher reads these two lines, so they stay as they are in every language.
             load(problem -> sender.sendMessage(problem == null ? "Cubora sounds done: " + (pack == null ? "none" : pack.kilobytes() + " KB") : "Cubora sounds failed: " + problem));
+        } else if (args[0].equalsIgnoreCase("live")) {
+            live(sender::sendMessage); // the launcher's "say something now"; it reads the answer
         } else {
             Msg.info(sender, "Usage: /sounds [record|reload]");
         }

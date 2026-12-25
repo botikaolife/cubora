@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, Menu, Notification, Tray, clipboard, dialog, ipcMain, nativeTheme, net, powerSaveBlocker, safeStorage, session, shell, systemPreferences, nativeImage } = require('electron');
+const { app, BrowserWindow, Menu, Notification, Tray, clipboard, dialog, globalShortcut, ipcMain, nativeTheme, net, powerSaveBlocker, safeStorage, session, shell, systemPreferences, nativeImage } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -36,6 +36,8 @@ const LINKS = {
   licence: 'https://github.com/botikaolife/cubora/blob/main/NOTICE.md',
   problems: 'https://github.com/botikaolife/cubora/issues',
   releases: 'https://github.com/botikaolife/cubora/releases',
+  addons: 'https://github.com/botikaolife/cubora/blob/main/docs/ADDONS.md',
+  addonExample: 'https://github.com/botikaolife/cubora/tree/main/examples/addon',
   apiDocs: 'https://github.com/botikaolife/cubora/blob/main/docs/API.md',
   codeMap: 'https://github.com/botikaolife/cubora/blob/main/docs/CODE_MAP.md',
   firstTasks: 'https://github.com/botikaolife/cubora/blob/main/docs/FIRST_TASKS.md',
@@ -177,6 +179,7 @@ const forServer = {
   readTake: (server, file) => server.readTake(String(file)),
   giveSounds: (server) => server.giveSounds(),
   playForAll: (server, id) => server.playForAll(String(id)),
+  sayLive: (server, samples) => server.sayLive(samples),
 };
 
 const actions = {
@@ -198,6 +201,10 @@ const actions = {
     applyTheme(saved.theme);
     useLanguage();
     applyTray();
+    if (changes?.liveKey !== undefined && !applyLiveKey()) {
+      launcher.setPreferences({ liveKey: '' });
+      throw new UserError('These keys are taken by another program. Choose other ones.');
+    }
     return saved;
   },
   versions: () => launcher.versions(),
@@ -354,6 +361,7 @@ const actions = {
     if (problem) throw new UserError(problem);
   },
   copy: (text) => clipboard.writeText(String(text).slice(0, 500)),
+  copyReport: () => clipboard.writeText(launcher.current.report()),
   inviteSetupBot: (smaller) => shell.openExternal(launcher.setupInvite(smaller === true)),
   openLink(name) {
     const bot = launcher.opened?.store.data.bot?.id;
@@ -389,6 +397,13 @@ function useLanguage() {
 function bedrockPage() {
   const id = launcher.current.store.data.bedrockTunnel?.id;
   return /^[\w-]+$/.test(id || '') ? `${LINKS.playitTunnels}/${id}` : LINKS.playitTunnels;
+}
+
+/** The shortcut for saying something live, also while the game is in front. False when it could not be had. */
+function applyLiveKey() {
+  globalShortcut.unregisterAll();
+  const key = launcher.preferences().liveKey;
+  return !key || globalShortcut.register(key, () => send('live-key'));
 }
 
 /** An icon next to the clock, for as long as the launcher may go on without its window. */
@@ -586,6 +601,7 @@ if (!app.requestSingleInstanceLock()) {
     applyTheme(launcher.preferences().theme);
     useLanguage();
     applyTray();
+    applyLiveKey();
     launcher.friends.check(); // the addresses may have been deleted on the website meanwhile
     desktopWidget = new Widget({ launcher, showLauncher: showWindow, changed: (info) => send('widget', info) });
     desktopWidget.apply();

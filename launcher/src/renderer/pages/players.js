@@ -22,6 +22,22 @@ function playerHead(name) {
   return canvas;
 }
 
+/** The face of the name being typed, once the typing pauses, so that a wrong spelling shows. */
+function typedHead() {
+  const seen = app.values.friendSeen;
+  return seen && seen === app.values.friend?.trim() && playerHead(seen);
+}
+
+function friendTyped(value) {
+  app.values.friend = value;
+  clearTimeout(app.typingTimer);
+  app.typingTimer = setTimeout(() => {
+    const name = value.trim();
+    app.values.friendSeen = /^\w{3,16}$/.test(name) ? name : '';
+    if (app.page === 'players') render();
+  }, 700);
+}
+
 /** The code stays here until it is closed: it is shown only once. */
 function showCode(name, code) {
   const dialog = $('dialog');
@@ -82,17 +98,17 @@ function playersPage() {
     const input = $('friend');
     act(null, async () => {
       const answer = await call('player', 'allow', input.value.trim());
-      app.values.friend = '';
+      app.values.friend = app.values.friendSeen = '';
       $('friend').value = '';
       notice('ok', server.state === 'running' ? 'Added.' : answer);
     });
   };
   const ordered = [...everyone].sort((a, b) => online.has(b.toLowerCase()) - online.has(a.toLowerCase()));
-  return h('section', head('Players'),
+  return h('section', head('Players', !app.phone && server.state === 'running' && server.players.length > 0 && h('button', { id: 'open-shout', onclick: () => go('sounds') }, 'Say something to them')),
     h('div.panel', h('div.line', h('div', h('h2', 'Only people I allow can join'), h('p.help', closed ? 'Operators can always join.' : 'Off: anyone who knows the address can join, whatever the switches below say.')),
       toggle({ id: 'whitelist-on', checked: closed, label: 'Only allowed people can join',
         onchange: (event) => act(null, () => call('saveSettings', { 'white-list': event.target.checked })) })),
-    h('form.row', { onsubmit: add }, h('input', { id: 'friend', placeholder: "A friend's Minecraft name", maxLength: 17, value: app.values.friend || '', oninput: (e) => { app.values.friend = e.target.value; } }), h('button', 'Add'))),
+    h('form.row', { onsubmit: add }, typedHead(), h('input', { id: 'friend', placeholder: "A friend's Minecraft name", maxLength: 17, value: app.values.friend || '', oninput: (e) => friendTyped(e.target.value) }), h('button', 'Add'))),
     passwords && h('p.hint', 'Everyone logs in with their own password. Operators need a code for their first one, and so does who forgot theirs: ', h('b', 'Password code'), server.state === 'running' ? '.' : ', once the server is on.'),
     h('div.panel', ordered.length ? h('ul.people', ordered.map(row)) : h('p.help', 'Nobody yet. Add your friends by their Minecraft name.')));
 }

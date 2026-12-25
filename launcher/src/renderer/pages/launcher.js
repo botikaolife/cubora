@@ -29,6 +29,8 @@ function launcherPage() {
         id: `theme-${one.id}`, type: 'button', role: 'radio', 'aria-checked': String(one.id === preferences.theme), onclick: () => set({ theme: one.id }),
       }, h('strong', one.name), h('span', one.about))))),
     trayPanel(preferences.tray, set),
+    app.state.open && h('div.panel.line', h('div', h('strong', 'Tour'), h('p.help', 'A short walk through the menu, page by page.')),
+      h('button', { id: 'tour-again', onclick: () => startTour() }, 'Show the tour again')),
     canUpdate && h('div.panel.line', h('div', h('strong', 'Update the launcher'), h('p.help', 'Gets only what changed, then closes and opens again. Your servers stay as they are.')),
       updateLauncherButton('Look for an update')),
     h('div.panel', h('h2', 'Licence'),

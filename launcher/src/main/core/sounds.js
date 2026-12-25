@@ -16,6 +16,8 @@ const oldName = require('./old-name');
 const { UserError } = require('./net');
 
 const folderOf = (serverDir) => path.join(oldName.dataFolder(serverDir), 'sounds');
+/* A sound said live to the players. It is in the pack until the next start, and is not one of the recordings. */
+const liveFile = (serverDir) => path.join(folderOf(serverDir), 'live.ogg');
 const RATE = 44100;
 const MAX_SECONDS = 10;
 const MAX_TAKES = 10;
@@ -145,11 +147,25 @@ function voiceEvents(all) {
   return out;
 }
 
+async function setLive(serverDir, samples) {
+  const data = await encode(prepare(samples));
+  await fs.promises.mkdir(folderOf(serverDir), { recursive: true });
+  await fs.promises.writeFile(liveFile(serverDir), data);
+  await build(serverDir);
+}
+
+async function dropLive(serverDir) {
+  if (!fs.existsSync(liveFile(serverDir))) return;
+  await fs.promises.rm(liveFile(serverDir), { force: true });
+  await build(serverDir);
+}
+
 /** Writes the pack anew. The same recordings always give the same file, so nobody downloads it twice. */
 async function build(serverDir) {
   const target = path.join(folderOf(serverDir), 'pack.zip');
   const all = takes(serverDir);
-  if (!all.length) {
+  const live = fs.existsSync(liveFile(serverDir));
+  if (!all.length && !live) {
     await fs.promises.rm(target, { force: true });
     return;
   }
@@ -157,7 +173,9 @@ async function build(serverDir) {
   const options = { mtime: new Date(2020, 0, 1) };
   zip.addBuffer(Buffer.from(JSON.stringify(META)), 'pack.mcmeta', options);
   zip.addBuffer(Buffer.from(JSON.stringify(events(all))), 'assets/minecraft/sounds.json', options);
-  if (all.some((take) => take.voice)) zip.addBuffer(Buffer.from(JSON.stringify(voiceEvents(all))), 'assets/cubora/sounds.json', options);
+  const own = { ...voiceEvents(all), ...(live && { live: { sounds: ['cubora:live'] } }) };
+  if (Object.keys(own).length) zip.addBuffer(Buffer.from(JSON.stringify(own)), 'assets/cubora/sounds.json', options);
+  if (live) zip.addBuffer(await fs.promises.readFile(liveFile(serverDir)), 'assets/cubora/sounds/live.ogg', { ...options, compress: false });
   for (const { file } of all) {
     zip.addBuffer(await fs.promises.readFile(path.join(folderOf(serverDir), 'takes', file)), `assets/cubora/sounds/${file}`, { ...options, compress: false });
   }
@@ -178,4 +196,4 @@ function answer(line) {
   return { ok: result === 'done', text };
 }
 
-module.exports = { RATE, VOICED, add, answer, build, encode, events, find, isAnswer, list, prepare, remove, stamp, takeFile, takes, voiceEvents };
+module.exports = { RATE, VOICED, add, answer, build, dropLive, encode, events, find, isAnswer, list, prepare, remove, setLive, stamp, takeFile, takes, voiceEvents };

@@ -3,7 +3,7 @@
 /* Setting up a server on this computer: a new one, a copy of one the user already has, or something from a friend. */
 
 const newDraft = () => ({
-  step: 0, survivalType: 'normal', world: null, onlineMode: true, passwords: true, bedrock: false, java: null, javaFor: null, found: null, setup: null, shared: null, me: '', name: 'My server', several: null, survival: true, kinds: {}, games: false, moderation: null, tour: true, features: new Set(), openCategory: null, root: null, rootFor: null, version: null,
+  step: 0, survivalType: 'normal', world: null, onlineMode: true, passwords: true, bedrock: false, java: null, javaFor: null, found: null, setup: null, shared: null, me: '', name: 'My server', several: null, survival: true, kinds: {}, games: false, moderation: null, features: new Set(), openCategory: null, root: null, rootFor: null, version: null,
   maxPlayers: 10, difficulty: 'normal', whitelist: true, owner: '', memoryMb: null, token: '', bot: null, eula: false, versions: null, versionsError: null,
 });
 let draft = newDraft();
@@ -395,8 +395,6 @@ function finishStep() {
     (draft.found || draft.shared) && memoryBlock(),
     h('label.agree', h('input', { id: 'eula', type: 'checkbox', checked: draft.eula, onchange: (e) => change({ eula: e.target.checked }) }),
       h('span', 'I have read the ', link('eula', 'Minecraft End User License Agreement'), ' and agree to it. Mojang requires this from everyone who runs a server.')),
-    h('label.agree', h('input', { id: 'tour', type: 'checkbox', checked: draft.tour, onchange: (e) => change({ tour: e.target.checked }) }),
-      h('span', 'Afterwards, walk me through all the settings (recommended).')),
     h('p.small', 'Downloads Paper (papermc.io) and, if needed, Java (adoptium.net or azul.com).'));
 }
 
@@ -449,10 +447,9 @@ async function install(event) {
   };
   if (!(await act(event, async () => { await call('install', options); app.state = await call('state'); return true; }))) return;
   Object.assign(app, { values: {}, heads: {}, history: [], historyAt: 0 });
-  const { tour } = draft;
   draft = newDraft();
-  if (tour) startTour();
-  else go('home');
+  if (app.state.servers.length === 1) offerTour(); // once, after the first server
+  go('home');
   notice('ok', 'Everything is installed. Press Start.');
 }
 

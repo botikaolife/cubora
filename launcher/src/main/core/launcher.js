@@ -34,6 +34,9 @@ const sharedFrom = (place) => `shared ${JSON.stringify(place)}`;
  * What concerns one server is in GameServer. Emits "state" (the snapshot), "line" (console of the open server),
  * "lines" (another server was opened), "progress" ({ step, done, total } or null) and "notice" ({ kind, text }).
  */
+/** Keys for saying something to the players while the game is in front; none until chosen. */
+const LIVE_KEYS = ['', 'F8', 'F9', 'CommandOrControl+Alt+L'];
+
 class Launcher extends EventEmitter {
   /**
    * @param {{ dataDir: string, version: string, bundledPlugin: string, protect: (text: string) => string,
@@ -165,11 +168,15 @@ class Launcher extends EventEmitter {
   preferences() {
     const saved = this.store.data.app || {};
     const language = this.languages.some((one) => one.id === saved.language) ? saved.language : null; // null: not chosen yet
-    return { theme: themes.theme(saved.theme).id, language, tray: saved.tray === true };
+    return { theme: themes.theme(saved.theme).id, language, tray: saved.tray === true, liveKey: LIVE_KEYS.includes(saved.liveKey) ? saved.liveKey : '' };
   }
 
   setPreferences(changes) {
     const next = this.preferences();
+    if (changes?.liveKey !== undefined) {
+      if (!LIVE_KEYS.includes(changes.liveKey)) throw new UserError('Unknown setting.');
+      next.liveKey = changes.liveKey;
+    }
     if (changes?.theme !== undefined) {
       if (!themes.THEMES.some((one) => one.id === changes.theme)) throw new UserError('Unknown theme.');
       next.theme = changes.theme;

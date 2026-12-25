@@ -13,6 +13,7 @@ const discord = require('./discord');
 const discordSettings = require('./discord-settings');
 const features = require('./features');
 const heads = require('./heads');
+const report = require('./report');
 const importing = require('./importing');
 const load = require('./load');
 const memoryTable = require('./memory-table');
@@ -327,15 +328,14 @@ class GameServer extends EventEmitter {
   async head(name) {
     this.needInstalled();
     const key = String(name).toLowerCase();
-    const entry = ['usercache.json', 'whitelist.json', 'ops.json', 'banned-players.json']
-      .flatMap((file) => this.entries(file)).find((one) => one.name.toLowerCase() === key);
-    if (!entry?.uuid) return null;
-    if (!this.heads.has(entry.uuid)) {
-      const found = heads.skin(entry.uuid);
-      this.heads.set(entry.uuid, found);
-      found.catch(() => this.heads.delete(entry.uuid)); // asked again another time
+    if (!this.heads.has(key)) {
+      const entry = ['usercache.json', 'whitelist.json', 'ops.json', 'banned-players.json']
+        .flatMap((file) => this.entries(file)).find((one) => one.name.toLowerCase() === key);
+      const found = heads.find(String(name), entry?.uuid);
+      this.heads.set(key, found);
+      found.catch(() => this.heads.delete(key)); // asked again another time
     }
-    return this.heads.get(entry.uuid).catch(() => null);
+    return this.heads.get(key).catch(() => null);
   }
 
   // ---- starter kit ---------------------------------------------------------------------------------
@@ -858,6 +858,7 @@ class GameServer extends EventEmitter {
     this.needOff();
     const { data } = this.store;
     await this.job('start', async (options) => {
+      await sounds.dropLive(this.store.serverDir); // said live once, not for those who join next time
       const port = this.port();
       const other = this.portUser(port);
       if (other) throw new UserError(`${other} is already on, and both use port ${port}. Stop it first, or give one of them another port under Server settings.`);
@@ -1835,6 +1836,27 @@ class GameServer extends EventEmitter {
     return 'Sent. Players hear them in a moment.';
   }
 
+  /** Something said into the microphone, heard by everyone at once: their game loads it, then plays it. */
+  async sayLive(samples) {
+    this.needInstalled();
+    if (this.server.state !== 'running') throw new UserError('Start the server first.');
+    if (!this.server.players.size) throw new UserError('Nobody is on the server to hear it.');
+    const module = this.soundsModule();
+    if (!module) throw new UserError('The Cubora of this server is too old for own sounds. Update it under Server settings, Updates and start the server once.');
+    if (module.status === 'off') await this.setFeature('sounds.enabled', true);
+    await sounds.setLive(this.store.serverDir, samples);
+    const now = sounds.stamp(this.store.serverDir);
+    const [line] = await this.server.ask(['sounds live'], sounds.isAnswer, { idleMs: 50 });
+    if (!line) throw new UserError('Cubora did not answer. Update it under Server settings, Updates, then restart the server.');
+    const { ok, text } = sounds.answer(line);
+    if (!ok) throw new UserError(`The sounds could not be sent: ${text}`);
+    this.soundsGiven = now;
+    this.changed();
+    const heard = Number(text) || 0;
+    if (!heard) throw new UserError('Nobody heard it. Players have to say Yes to the sounds of this server, and be in a world that has them.');
+    return `Sent to ${heard} ${heard === 1 ? 'player' : 'players'}. It plays once their game has loaded it.`;
+  }
+
   playForAll(id) {
     this.needInstalled();
     this.server.command(`execute as @a at @s run playsound minecraft:${sounds.find(id).events[0]} master @s`);
@@ -1873,14 +1895,31 @@ class GameServer extends EventEmitter {
       'Paper build': String(data.paper.build),
       'Cubora plugin': `${data.plugin.version} (sha256 ${data.plugin.sha256.slice(0, 12)})`,
       Launcher: this.version,
-      Java: data.javaPath || 'not downloaded yet',
+      Java: data.javaPath ? report.javaVersion(data.javaPath) || 'unknown' : 'not downloaded yet',
       'Java needed': String(data.paper.javaMinimum),
+      'Java file': data.javaPath || 'not downloaded yet',
       'Java arguments': this.arguments().join(' '),
       'Process id': this.server.pid ? String(this.server.pid) : 'the server is off',
       Port: String(this.port()),
       System: `${os.type()} ${os.release()} ${process.arch}, ${os.availableParallelism()} processor threads, ${Math.round(os.totalmem() / 1024 ** 3)} GB memory`,
       Folder: this.store.serverDir,
     };
+  }
+
+  /** The text for someone who helps with a problem, with everything private taken out. */
+  report() {
+    const info = this.developerInfo();
+    delete info['Java arguments'];
+    delete info['Process id'];
+    const { data } = this.store;
+    let installed = [];
+    try {
+      installed = this.plugins().map((one) => `${one.name} ${one.version || ''}${one.on ? '' : ' (off)'}`);
+    } catch { /* a report without the list still helps */ }
+    const secrets = [this.token(), data.tunnel?.address, data.bedrockTunnel?.address,
+      properties.read(this.file('server.properties'))['rcon.password']];
+    const lines = this.server.lines.length ? this.server.lines : report.lastLog(this.store.serverDir);
+    return report.build({ info, plugins: installed, features: (data.features || []).filter((one) => one.status !== 'off').map((one) => one.id), lines, secrets });
   }
 
   // ---- updates -------------------------------------------------------------------------------------

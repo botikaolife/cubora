@@ -23,7 +23,7 @@ const PAGES = {
   players: { draw: playersPage, name: 'Players', group: 'friends' },
   join: { draw: joinPage, name: 'How friends join', group: 'friends', open: () => { checkAddress(); readTunnels(); } },
   share: { draw: sharePage, name: 'Share', group: 'friends', open: () => { readShared(); readPeople(); readSyncedFolders(); } },
-  discord: { draw: discordPage, name: 'Discord bot', group: 'friends', open: openDiscordPage },
+  discord: { draw: discordPage, name: 'Discord bot', group: 'game', open: openDiscordPage },
   console: { draw: consolePage, name: 'Console', group: 'server' },
   backups: { draw: backupsPage, name: 'Backups', group: 'server' },
   settings: { draw: settingsPage, name: 'Server settings', group: 'server', open: () => !app.state.updates && !app.state.busy && act(null, () => call('checkUpdates')) },
@@ -36,14 +36,18 @@ const PAGES = {
 /** The folding parts of the menu, in this order. */
 const MENU_PARTS = { game: 'Game', friends: 'Friends', server: 'Server' };
 
-/** Which parts are unfolded, remembered on this computer. */
+/** Which parts are unfolded, remembered on this computer. All are closed until someone opens them. */
 const unfolded = new Set(JSON.parse(localStorage.getItem('unfolded') || '[]'));
 
-function foldMenu(group) {
-  if (!unfolded.delete(group)) unfolded.add(group);
+/** Changes the menu where it stands, without drawing it again, so that the part can slide. */
+function foldMenu(group, open = !unfolded.has(group)) {
+  if (open) unfolded.add(group);
+  else unfolded.delete(group);
   localStorage.setItem('unfolded', JSON.stringify([...unfolded]));
-  drawNav();
-  $(`nav-group-${group}`).focus();
+  const items = $(`nav-items-${group}`);
+  if (!items) return;
+  $(`nav-group-${group}`).setAttribute('aria-expanded', String(open));
+  items.inert = !open;
 }
 
 /** Where someone without an open server belongs. */
@@ -61,7 +65,7 @@ function go(page) {
 /** Opens one server, or the list of them with null. */
 async function openServer(id, event = null) {
   if (!(await act(event, async () => { await call('open', id); app.state = await call('state'); return true; }))) return;
-  Object.assign(app, { values: {}, heads: {}, history: [], historyAt: 0, tour: null });
+  Object.assign(app, { values: {}, heads: {}, history: [], historyAt: 0 });
   go(startPage());
 }
 
@@ -73,17 +77,20 @@ function drawNav() {
   const others = servers.filter((one) => one.id !== app.state.open && one.state !== 'stopped').length;
   const here = PAGES[app.page].under || app.page;
   const count = () => server.players.length > 0 && h('span.count', String(server.players.length));
-  const item = ([id, page]) => h('button', {
+  const stop = tourStop();
+  const item = ([id, page]) => h(id === stop ? 'button.tour-here' : 'button', {
     id: `nav-${id}`, 'aria-current': id === here ? 'page' : undefined, onclick: () => go(id),
   }, page.name, id === 'players' && count());
   const listed = Object.entries(PAGES).filter(([, page]) => page.name && !page.under);
   const part = ([group, title]) => {
-    // The part with the page that shows is always open.
-    const open = unfolded.has(group) || PAGES[here].group === group;
-    return [h('button.group', { id: `nav-group-${group}`, 'aria-expanded': String(open), onclick: () => foldMenu(group) },
-      h('span', title), !open && group === 'friends' && count()),
-    open && listed.filter(([, page]) => page.group === group).map(item)];
+    const open = unfolded.has(group);
+    // A closed part still shows that the page, or the tour's next stop, is inside it.
+    const holds = PAGES[here].group === group;
+    return [h(holds ? 'button.group.holds' : 'button.group', { id: `nav-group-${group}`, 'aria-expanded': String(open), 'aria-controls': `nav-items-${group}`, onclick: () => foldMenu(group) },
+      h('span', title), group === 'friends' && count()),
+    h('div.fold-items', { id: `nav-items-${group}`, inert: !open }, h('div', listed.filter(([, page]) => page.group === group).map(item)))];
   };
+  const focused = nav.contains(document.activeElement) ? document.activeElement.id : null;
   nav.replaceChildren(...[
     h('div.brand', h('img', { src: 'logo.svg', alt: '' }), h('span', 'Cubora')),
     h('button.switcher', { id: 'nav-servers', title: 'Choose or add a server', onclick: () => openServer(null) },
@@ -93,6 +100,7 @@ function drawNav() {
     item(['launcher', PAGES.launcher]),
     h('p.state', { className: `state ${stateClass(server)}` }, h('i.dot'), stateName(server)),
   ].flat(3).filter(Boolean));
+  if (focused) $(focused)?.focus({ preventScroll: true });
 }
 
 /** Draws everything again. Focus, cursor and scroll position stay, unless it is a new page. */
@@ -164,6 +172,7 @@ window.cubora.on('phone', (info) => {
   if (app.page === 'phone') render();
 });
 window.cubora.on('record', (id) => { if (app.state?.sounds) recordAsked(id); });
+window.cubora.on('live-key', () => { if (app.state?.sounds) liveKeyPressed(); });
 window.cubora.on('lines', addLines);
 window.cubora.on('reset', (lines) => {
   app.lines = lines;

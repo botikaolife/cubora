@@ -104,3 +104,14 @@ test('typing /sounds record in the game asks for the recording page, and chat ca
   server.handle('[12:00:01 INFO]: <Alex> [Cubora] Cubora sounds record: Alex entity.cow');
   assert.deepEqual(asked, ['entity.pig']);
 });
+
+test('what is said live is in the pack until the next start, apart from the recordings', async () => {
+  const server = fs.mkdtempSync(path.join(os.tmpdir(), 'cubora-live-'));
+  const pack = path.join(server, 'plugins', 'Cubora', 'sounds', 'pack.zip');
+  await sounds.setLive(server, recording());
+  assert.ok(fs.existsSync(pack));
+  assert.equal(sounds.stamp(server), '', 'it is not a recording');
+  assert.ok(fs.readFileSync(pack).includes('assets/cubora/sounds/live.ogg'));
+  await sounds.dropLive(server);
+  assert.ok(!fs.existsSync(pack));
+});

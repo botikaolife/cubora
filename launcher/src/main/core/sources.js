@@ -8,6 +8,7 @@ module.exports = {
   javaSpare: 'https://api.azul.com/metadata/v1/zulu/packages',
   discord: 'https://discord.com/api/v10',
   discordPictures: 'https://cdn.discordapp.com',
+  mojangName: 'https://api.mojang.com/users/profiles/minecraft',
   mojangProfile: 'https://sessionserver.mojang.com/session/minecraft/profile',
   playitApi: 'https://api.playit.gg',
   playitProgram: 'https://github.com/playit-cloud/playit-agent/releases/download',

@@ -5,9 +5,11 @@
 const SOUND_RATE = 44100;
 const RECORD_SECONDS = 10;
 const MAX_SOUND_FILE = 30 * 1024 * 1024;
+/* The shortcuts main.js takes. */
+const SHORTCUTS = [['', 'Off'], ['F8', 'F8'], ['F9', 'F9'], ['CommandOrControl+Alt+L', 'Ctrl + Alt + L']];
 
 /* phase: idle, asking (for the microphone), recording, working, ready (samples can be heard and kept) */
-const studio = { phase: 'idle', id: null, samples: null, stop: null, playing: null };
+const studio = { phase: 'idle', id: null, samples: null, stop: null, playing: null, live: false, anywhere: false };
 
 const allSounds = () => app.state.sounds.list.flatMap((group) => group.sounds);
 /* Whose recordings the page shows: '' for what the game itself plays, or a friend's name in small letters. */
@@ -74,7 +76,54 @@ const MICROPHONE_PROBLEMS = {
   NotReadableError: 'The microphone can not be opened. Another program may be using it.',
 };
 
-async function record() {
+/** A beep, for whoever looks at the game and not at this window. */
+function beep(frequency) {
+  const context = new AudioContext();
+  const tone = context.createOscillator();
+  const volume = context.createGain();
+  volume.gain.value = 0.15;
+  tone.frequency.value = frequency;
+  tone.connect(volume).connect(context.destination);
+  tone.onended = () => context.close();
+  tone.start();
+  tone.stop(context.currentTime + 0.15);
+}
+
+/**
+ * Records and sends it to the players at once. `anywhere` is the shortcut pressed while playing: then the recording
+ * goes on although this page does not show.
+ */
+function shout(anywhere = false) {
+  studio.anywhere = anywhere;
+  return record(true);
+}
+
+/** The shortcut: once to start, once more to send. */
+function liveKeyPressed() {
+  if (studio.phase === 'recording') {
+    if (studio.live) studio.stop();
+    return;
+  }
+  if (studio.phase !== 'idle' && studio.phase !== 'ready') return;
+  const { server } = app.state;
+  if (server.state === 'running' && server.players.length) shout(true);
+  else {
+    beep(220);
+    notice('warn', server.state === 'running' ? 'Nobody is on the server to hear it.' : 'Start the server first.');
+  }
+}
+
+async function sendLive(bytes) {
+  setStudio({ phase: 'working' });
+  const text = await act(null, async () => call('sayLive', await toSamples(bytes)));
+  setStudio({ phase: 'idle', samples: null, live: false });
+  if (text) notice('ok', text);
+  else beep(220);
+}
+
+async function record(live) {
+  const forPlayers = live === true; // the Record button passes its click
+  studio.live = forPlayers;
   hush();
   setStudio({ phase: 'asking', samples: null });
   let stream;
@@ -85,7 +134,7 @@ async function record() {
     await findMicrophones(); // their names are only told once the microphone may be used
   } catch (error) {
     notice('error', MICROPHONE_PROBLEMS[error.name] || `The microphone does not work: ${error.message}`);
-    setStudio({ phase: 'idle' });
+    setStudio({ phase: 'idle', live: false });
     return;
   }
   const recorder = new MediaRecorder(stream);
@@ -98,7 +147,7 @@ async function record() {
   let wanted = true;
   // Leaving the page ends the recording: the microphone must never stay on unnoticed.
   const watch = setInterval(() => {
-    if (app.page !== 'sounds') wanted = false;
+    if (app.page !== 'sounds' && !(forPlayers && studio.anywhere)) wanted = false;
     if (!wanted || Date.now() - started > RECORD_SECONDS * 1000) { recorder.stop(); return; }
     analyser.getFloatTimeDomainData(wave);
     if ($('sound-level')) $('sound-level').value = Math.max(...wave.map(Math.abs));
@@ -109,10 +158,13 @@ async function record() {
     clearInterval(watch);
     meter.close();
     for (const track of stream.getTracks()) track.stop();
-    if (wanted) takeSound(await new Blob(parts).arrayBuffer());
-    else setStudio({ phase: 'idle' });
+    if (forPlayers) beep(440);
+    if (!wanted) setStudio({ phase: 'idle', live: false });
+    else if (forPlayers) sendLive(await new Blob(parts).arrayBuffer());
+    else takeSound(await new Blob(parts).arrayBuffer());
   };
   recorder.start();
+  if (forPlayers) beep(880);
   setStudio({ phase: 'recording', stop: () => { if (recorder.state === 'recording') recorder.stop(); } });
 }
 
@@ -126,6 +178,7 @@ function recordAsked(id) {
   hush();
   app.values.voice = '';
   const known = allSounds().some((sound) => sound.id === id);
+  if (studio.live) return; // something is being said to the players
   if (studio.phase !== 'recording') Object.assign(studio, { id: known ? id : null, phase: 'idle', samples: null });
   go('sounds');
   // The game's own sound first, so that whoever records knows what to copy.
@@ -153,9 +206,10 @@ function chooseSound(id) {
 function studioPanel(sound) {
   const { phase, samples } = studio;
   const number = takesOf(sound.id).length;
-  const busy = phase === 'asking' || phase === 'working';
+  const busy = studio.live || phase === 'asking' || phase === 'working';
+  const recording = phase === 'recording' && !studio.live;
   let controls;
-  if (phase === 'recording') {
+  if (recording) {
     controls = [
       h('div.row', h('meter', { id: 'sound-level', min: 0, max: 1, value: 0, 'aria-label': 'Loudness' }), h('span.help', { id: 'sound-time' }, `0 of ${RECORD_SECONDS} seconds`)),
       h('div.row', h('button.danger.big', { id: 'sound-stop', onclick: () => studio.stop() }, 'Stop recording')),
@@ -173,7 +227,7 @@ function studioPanel(sound) {
       h('button.big', { id: 'sound-drop', onclick: () => chooseSound(sound.id) }, 'Throw away'));
   } else {
     controls = h('div.row',
-      h('button.primary.big', { id: 'sound-record', disabled: busy, onclick: record }, phase === 'asking' ? 'Waiting for the microphone' : phase === 'working' ? 'One moment' : 'Record'),
+      h('button.primary.big', { id: 'sound-record', disabled: busy, onclick: record }, !studio.live && phase === 'asking' ? 'Waiting for the microphone' : !studio.live && phase === 'working' ? 'One moment' : 'Record'),
       h('button.big', { id: 'sound-file', disabled: busy, onclick: () => $('sound-pick').click() }, 'Use a file'),
       h('button.big', { id: 'sound-next', disabled: busy, onclick: () => chooseSound(nextSound()) }, 'Another one'),
       h('input', { id: 'sound-pick', type: 'file', accept: 'audio/*,.ogg,.mp3,.wav,.m4a', hidden: true, onchange: useSoundFile }));
@@ -182,13 +236,34 @@ function studioPanel(sound) {
     h('h2', sound.name),
     h('p.lead', sound.hint),
     controls,
-    phase !== 'recording' && h('div.row',
+    !recording && h('div.row',
       h('label.help', { for: 'sound-mic' }, 'Microphone'),
       select({ id: 'sound-mic', value: app.values.mic || '', options: [['', 'The usual one'], ...(studio.mics || [])], onchange: (e) => { app.values.mic = e.target.value; } }),
       app.state.server.state === 'running' && app.state.server.players.length > 0
         && h('button.small', { id: 'sound-original', title: 'Everyone in the game hears it once', onclick: (event) => act(event, () => call('playForAll', sound.id)) }, 'Hear it in the game first')),
     h('p.help', phase === 'ready' ? 'The silence at both ends is cut off, and it is as loud as the other sounds of the game.'
       : number ? `There ${number === 1 ? 'is one recording' : `are ${number} recordings`} already. The game picks one by chance each time.` : 'Up to 10 seconds. Short sounds work best.'));
+}
+
+/** Say something to the players right now. */
+function livePanel() {
+  const { server } = app.state;
+  const heard = server.state === 'running' && server.players.length > 0;
+  const { phase, live } = studio;
+  let button;
+  if (live && phase === 'recording') button = h('button.danger.big', { id: 'shout-stop', onclick: () => studio.stop() }, 'Stop and play it');
+  else {
+    button = h('button.primary.big', { id: 'shout', disabled: !heard || live || !(phase === 'idle' || phase === 'ready'), onclick: () => shout() },
+      !live ? 'Record and play' : phase === 'asking' ? 'Waiting for the microphone' : 'Sending');
+  }
+  return h('div.panel', { id: 'live' }, h('h2', 'Say something to everyone, now'),
+    h('p.help', 'Record up to 10 seconds and every player hears it. Their game loads it first, which shows a loading screen for a few seconds. For a sound without waiting, record it below once, send it, and use Play in game.'),
+    h('div.row', button, live && phase === 'recording' && h('meter', { id: 'sound-level', min: 0, max: 1, value: 0, 'aria-label': 'Loudness' }),
+      live && phase === 'recording' && h('span.help', { id: 'sound-time' }, `0 of ${RECORD_SECONDS} seconds`)),
+    !heard && h('p.help', 'This needs the server on, with someone playing.'),
+    h('div.row', h('label.help', { for: 'live-key' }, 'Shortcut while you play'),
+      select({ id: 'live-key', value: app.state.app.liveKey, options: SHORTCUTS, onchange: (e) => act(null, () => call('setPreferences', { liveKey: e.target.value })).then(() => render()) })),
+    h('p.help', 'Press it once to record and again to send; a beep tells you. It works while Minecraft is in front, as long as this app is open.'));
 }
 
 function soundsPage() {
@@ -217,11 +292,12 @@ function soundsPage() {
         h('button.small', { id: `sound-choose-${sound.id}`, disabled: !still, onclick: () => { chooseSound(sound.id); $('page').scrollTop = 0; } }, own.length ? 'Add another' : 'Record')));
   };
   // Friends who are on now, and those who have recordings already.
-  const friends = [...new Set([...app.state.sounds.takes.map((take) => take.voice), ...server.players.map((name) => name.toLowerCase())])].filter(Boolean).sort();
+  const friends = [...new Set([...app.state.sounds.takes.map((take) => take.voice), ...server.players.map((player) => player.name.toLowerCase())])].filter(Boolean).sort();
   if (voice() && !friends.includes(voice())) friends.push(voice());
   const whose = (name) => { app.values.voice = name; chooseSound(null); render(); };
   return h('section', head('Own sounds', h('button', { id: 'sounds-back', onclick: () => go('worlds') }, 'Back to Worlds')),
     h('p.lead', 'Be the pig. What you record here is heard in the game: in the worlds with the twist “Our own sounds”, or everywhere when no world has it.'),
+    livePanel(),
     h('div.panel.lines', h('h2', 'Whose sounds?'),
       h('div.row',
         select({ id: 'sound-voice', value: voice(), options: [['', 'The game’s: pigs, doors, creepers…'], ...friends.map((name) => [name, `${name}’s own voice`])], onchange: (e) => whose(e.target.value) }),

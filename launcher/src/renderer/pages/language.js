@@ -14,7 +14,7 @@ function languageChoices() {
 function translateNote() {
   return h('div.translate',
     h('p', 'Is your language missing, or is something said badly? Translate Cubora into your own language and send it to us. You only need a web browser.'),
-    h('div.row', link('translating', 'How to translate'), link('community', 'Ask for a language on our Discord'), link('project', 'The project on GitHub')));
+    h('div.row', link('translating', 'Help translate Cubora'), link('community', 'Ask for a language on our Discord'), link('project', 'The project on GitHub')));
 }
 
 function languagePage() {
