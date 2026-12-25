@@ -11,6 +11,8 @@ const oldName = require('./core/old-name');
 const { theme } = require('./core/themes');
 const { translator } = require('../renderer/words');
 const setups = require('./core/setups');
+const ownWorld = require('./core/own-world');
+const paper = require('./core/paper');
 const sounds = require('./core/sounds');
 const selfUpdate = require('./core/self-update');
 const places = require('./core/places');
@@ -121,7 +123,8 @@ const forServer = {
   botProfile: (server) => server.botProfile(),
   readKit: (server) => server.readKit(),
   changeKit: (server, change, value, amount) => server.changeKit(String(change), value, amount),
-  createWorld: (server, kind, name, twists, features) => server.createWorld(String(kind), String(name), Array.isArray(twists) ? twists.map(String) : [], Array.isArray(features) ? features.map(String) : []),
+  createWorld: (server, kind, name, twists, features, from) => server.createWorld(String(kind), String(name), Array.isArray(twists) ? twists.map(String) : [], Array.isArray(features) ? features.map(String) : [], from ? String(from) : null),
+  setFeatures: (server, ids, on) => server.setFeatures(Array.isArray(ids) ? ids.map(String) : [], on === true),
   dropWaitingWorld: (server, id) => server.dropWaitingWorld(String(id)),
   setInWorld: (server, id, key, value) => server.setInWorld(String(id), String(key), value),
   copySetup: (server) => clipboard.writeText(setups.toCode(server.setup())),
@@ -297,6 +300,16 @@ const actions = {
   shareWith: (email) => launcher.shareWith(email),
   sharedPeople: () => launcher.people(),
   uninvite: (id) => launcher.uninvite(String(id)),
+  async chooseWorld(kind) {
+    const file = kind === 'file';
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, {
+      title: t('Your world'), properties: [file ? 'openFile' : 'openDirectory'],
+      ...(file && { filters: [{ name: 'World', extensions: ['zip', 'gz', 'tgz'] }] }),
+    });
+    if (canceled) return null;
+    return file ? launcher.unpackWorld(filePaths[0]) : ownWorld.inspect(filePaths[0]);
+  },
+  javaFor: (version) => paper.javaMinimum(String(version)),
   async chooseBuild() {
     const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: t('A building'), properties: ['openFile'], filters: [{ name: 'Building', extensions: ['schem', 'nbt'] }] });
     return canceled ? null : filePaths[0];
@@ -340,10 +353,11 @@ const actions = {
     if (problem) throw new UserError(problem);
   },
   copy: (text) => clipboard.writeText(String(text).slice(0, 500)),
-  inviteSetupBot: () => shell.openExternal(launcher.setupInvite()),
+  inviteSetupBot: (smaller) => shell.openExternal(launcher.setupInvite(smaller === true)),
   openLink(name) {
     const bot = launcher.opened?.store.data.bot?.id;
     const url = name === 'invite' ? launcher.current.invite()
+      : name === 'inviteSmaller' ? launcher.current.invite(true)
       : name === 'botPage' && /^\d+$/.test(bot || '') ? `https://discord.com/developers/applications/${bot}/bot`
         : name === 'playitClaim' ? launcher.friends.claim?.url
           : name === 'playitBedrock' ? bedrockPage()

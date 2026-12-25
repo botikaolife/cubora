@@ -10,6 +10,7 @@ const discord = require('./discord');
 const drive = require('./drive');
 const hosts = require('./hosts');
 const importing = require('./importing');
+const ownWorld = require('./own-world');
 const paper = require('./paper');
 const themes = require('./themes');
 const languages = require('./languages');
@@ -132,6 +133,7 @@ class Launcher extends EventEmitter {
       languages: this.languages,
       platform: process.platform,
       memory: memoryLimits(),
+      lastOwner: this.installed().map((one) => one.store.data.owner).find(Boolean) || '',
       hosts,
       categories: categories.list,
       worldKinds: worlds.KINDS,
@@ -323,6 +325,23 @@ class Launcher extends EventEmitter {
     }
   }
 
+  /** A world of the user's own, from a zip or tar.gz. It waits in a folder of its own until it is copied. */
+  async unpackWorld(file) {
+    if (this.installing || this.receiving) throw new UserError('Wait until the current task is finished.');
+    this.receiving = new AbortController();
+    this.changed();
+    try {
+      const incoming = path.join(this.options.dataDir, 'incoming-world');
+      await fs.promises.rm(incoming, { recursive: true, force: true });
+      await archive.unpack(file, incoming, { signal: this.receiving.signal, onProgress: (done, total) => this.emit('progress', { step: 'unpack', done, total }) });
+      return await ownWorld.inspect(incoming);
+    } finally {
+      this.receiving = null;
+      this.emit('progress', null);
+      this.changed();
+    }
+  }
+
   /** An installation that was interrupted may still need what was unpacked. */
   async clearIncoming() {
     if ([...this.servers.values()].some(({ store: { data } }) => !data.installed && data.from?.startsWith(this.incoming))) return;
@@ -410,9 +429,9 @@ class Launcher extends EventEmitter {
   }
 
   /** Where the bot of the setup is invited to a Discord server. */
-  setupInvite() {
+  setupInvite(smaller) {
     if (!this.setupBot) throw new UserError('Check the token first.');
-    return discord.inviteUrl(this.setupBot.bot.id);
+    return discord.inviteUrl(this.setupBot.bot.id, smaller);
   }
 
   dropSetupBot() {

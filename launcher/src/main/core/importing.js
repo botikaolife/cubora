@@ -120,4 +120,4 @@ async function copy(from, serverDir, { onProgress = () => {}, signal } = {}) {
   }
 }
 
-module.exports = { checkTarget, copy, files, inspect };
+module.exports = { checkTarget, copy, files, inspect, worldVersion };

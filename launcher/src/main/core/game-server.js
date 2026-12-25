@@ -18,6 +18,7 @@ const load = require('./load');
 const memoryTable = require('./memory-table');
 const kit = require('./kit');
 const modrinth = require('./modrinth');
+const ownWorld = require('./own-world');
 const paper = require('./paper');
 const plugins = require('./plugins');
 const properties = require('./properties');
@@ -86,9 +87,12 @@ function memoryLimits() {
   const total = Math.floor(os.totalmem() / 1024 / 1024);
   const max = Math.max(2 * GB, Math.floor((total - 2 * GB) / 512) * 512);
   // Infinity does not survive the way to the window.
-  const table = memoryTable.TABLE.map(({ players, mb }) => ({ players: Number.isFinite(players) ? players : null, mb: Math.min(max, mb) }));
-  const capacity = memoryTable.capacity(total, os.availableParallelism());
-  return { total, min: GB, max, suggested: Math.min(max, memoryTable.recommended(10)), table, capacity };
+  const share = memoryTable.share(total);
+  const most = Math.min(max, share.server * GB);
+  const table = memoryTable.TABLE.map(({ players, mb }) => ({ players: Number.isFinite(players) ? players : null, mb: Math.min(most, mb) }));
+  const threads = os.availableParallelism();
+  const capacity = memoryTable.capacity(total, threads);
+  return { total, min: GB, max, suggested: Math.min(most, memoryTable.recommended(10)), table, capacity, share, estimates: memoryTable.estimates(threads) };
 }
 
 /** The text of a server list line as a plain name: without colour codes. */
@@ -245,7 +249,7 @@ class GameServer extends EventEmitter {
         players: [...this.server.players.values()],
       },
       updates: this.updates,
-      paper: { version: data.paper.version, build: data.paper.build },
+      paper: { version: data.paper.version, build: data.paper.build, java: data.paper.javaMinimum },
       plugin: data.plugin,
       bedrock: { ...this.bedrock(), ready: Boolean(this.bedrockReady), coming: Boolean(this.bedrockComing), waiting: data.pendingBedrock ? data.pendingBedrock.on : null, stale: data.bedrockStale, restart: Boolean(this.bedrockRestart) },
       settings: Object.fromEntries(Object.entries(SERVER_SETTINGS).map(([key, rule]) => [key, values[key] ?? rule.default]).filter(([, value]) => value !== undefined)),
@@ -482,23 +486,70 @@ class GameServer extends EventEmitter {
   }
 
   /** Makes a world now, or at the next start when the server is off. The first one brings the lobby. */
-  async createWorld(kind, name, twists, features) {
+  async createWorld(kind, name, twists, features, from = null) {
     this.needInstalled();
-    const wanted = worlds.check({ kind, name, twists, features });
+    // A world of one's own takes the place of an ordinary one that Cubora makes first.
+    const wanted = worlds.check({ kind: from ? 'survival' : kind, name, twists, features });
     const taken = [...worlds.RESERVED, ...this.store.data.pendingWorlds.map((one) => one.id), ...(this.store.data.worlds?.list || []).map((one) => one.id)];
     if (taken.includes(wanted.id)) throw new UserError('There is already a world with this name. Choose another one.');
+    if (from) await this.job('world', (options) => this.stageWorld(from, wanted.id, options('copy')));
     if (this.server.state === 'stopped') {
       this.store.set({ pendingWorlds: [...this.store.data.pendingWorlds, wanted] });
       this.changed();
       return 'The world is made at the next start.';
     }
-    return this.job('world', async () => {
+    const made = await this.job('world', async () => {
       await this.switchWorldsOn();
       const text = await this.makeWorld(wanted);
       await this.readFeatures();
       await this.readWorlds();
       return text;
     });
+    if (!from) return made;
+    await this.restart(); // the map can only be put in while the server is off
+    if (this.pendingImports().some((one) => one.id === wanted.id)) throw new UserError('The world was made, but your map is not in it yet. Restart the server to try again.');
+    return 'Your world is in. The server started again to load it.';
+  }
+
+  /** Keeps a copy of the chosen world next to the server, until its place is ready. */
+  async stageWorld(from, id, options) {
+    const world = await ownWorld.inspect(from);
+    this.checkWorldVersion(world.version, this.store.data.paper.version);
+    const staged = path.join(this.store.data.root, 'imports', id);
+    await fs.promises.rm(staged, { recursive: true, force: true });
+    await ownWorld.copy(world.folder, path.join(staged, 'world'), options);
+    this.store.set({ pendingImports: [...this.pendingImports().filter((one) => one.id !== id), { id, from: staged }] });
+  }
+
+  pendingImports() {
+    return this.store.data.pendingImports || [];
+  }
+
+  checkWorldVersion(world, server) {
+    if (world && paper.compareVersions(server, world) < 0) {
+      throw new UserError(`This world was last played with Minecraft ${world}, and this server runs ${server}. A world can not go back to an older version.`);
+    }
+  }
+
+  level() {
+    return properties.read(this.file('server.properties'))['level-name'] || 'world';
+  }
+
+  /** Whether a brought world has its place now and only waits for the server to be off. */
+  importsReady() {
+    // After a failure it waits for a restart by hand, or the server would restart for ever.
+    return !this.importFailed && this.pendingImports().some((one) => ownWorld.places(this.store.serverDir, this.level(), one.id));
+  }
+
+  /** While the server is off: puts brought worlds into the worlds that were made for them. */
+  async applyImports() {
+    for (const { id, from } of this.pendingImports()) {
+      const aside = this.file('old-worlds', `replaced-${id}`);
+      if (!(await ownWorld.swapIn(path.join(from, 'world'), this.store.serverDir, this.level(), id, aside))) continue;
+      this.store.set({ pendingImports: this.pendingImports().filter((one) => one.id !== id) });
+      await fs.promises.rm(from, { recursive: true, force: true });
+      this.turns.touch();
+    }
   }
 
   async switchWorldsOn() {
@@ -525,6 +576,12 @@ class GameServer extends EventEmitter {
 
   dropWaitingWorld(id) {
     this.needInstalled();
+    const staged = this.pendingImports().find((one) => one.id === id);
+    // Once it is made, its map may still wait; only a world that was never made takes its copy with it.
+    if (staged && !ownWorld.places(this.store.serverDir, this.level(), id)) {
+      fs.rmSync(staged.from, { recursive: true, force: true });
+      this.store.set({ pendingImports: this.pendingImports().filter((one) => one.id !== id) });
+    }
     this.store.set({ pendingWorlds: this.store.data.pendingWorlds.filter((one) => one.id !== id) });
     this.changed();
   }
@@ -685,7 +742,7 @@ class GameServer extends EventEmitter {
   // ---- setup ---------------------------------------------------------------------------------------
 
   /** Checks what the setup asked for, before anything is written. */
-  plan({ root, version, name, worlds: wanted, features: chosen, games, memoryMb, maxPlayers, difficulty, whitelist, owner, eula, from, setup, moderation, closeMain }) {
+  plan({ root, version, name, worlds: wanted, features: chosen, games, memoryMb, maxPlayers, difficulty, whitelist, owner, eula, from, setup, moderation, closeMain, onlineMode, passwordLogin, bedrock: phones, world }) {
     if (eula !== true) throw new UserError('Minecraft servers can only run once you agree to the Minecraft EULA.');
     if (typeof root !== 'string' || !path.isAbsolute(root)) throw new UserError('Choose a folder for the server.');
     const player = String(owner || '').trim();
@@ -695,17 +752,22 @@ class GameServer extends EventEmitter {
     const theirs = setup && !from ? setups.check(setup) : null;
     const settings = from ? {} : this.checkSettings({ ...theirs?.server, motd: label, 'max-players': maxPlayers, difficulty, 'white-list': whitelist });
     if (!from) Object.assign(settings, { 'enforce-whitelist': settings['white-list'], 'server-port': '25565' });
+    if (!from && onlineMode === false) settings['online-mode'] = 'false';
+    if (world && (from || !path.isAbsolute(String(world)))) throw new UserError('Choose the folder of your world.');
     const pendingWorlds = worlds.checkAll(wanted || []);
     const extras = [...(chosen || []), ...(games ? ['arenas'] : []), ...(moderation === true ? MODERATION : [])];
     const pendingSettings = Object.fromEntries(categories.withNeeds(extras).map((id) => [`${id}.enabled`, 'on']));
     // What the bot does is on from the start, so "no moderation" has to switch its part off.
     if (moderation === false) for (const id of BOT_MODERATION) pendingSettings[`${id}.enabled`] = 'off';
     const pending = theirs ? setups.toPending(theirs) : { pendingWorlds, pendingSettings, pendingInWorlds: [], pendingGames: Boolean(games) };
+    // Password login only makes sense where Minecraft does not check accounts itself.
+    if (settings['online-mode'] === 'false' && passwordLogin === true) pending.pendingSettings['login.enabled'] = 'on';
     // Without Survival the first world is closed, once there is another world to arrive in.
     pending.pendingCloseMain = !theirs && !from && closeMain === true && pendingWorlds.length > 0;
     if (from && version && !/^\d+(\.\d+)+$/.test(version)) throw new UserError('Choose a Minecraft version.');
     return {
       root, version, from: from || null, name: label, settings, memoryMb: this.checkMemory(memoryMb), ...pending,
+      owner: player || null, bedrock: phones === true && !from, world: world || null,
       pendingCommands: player ? [`whitelist add ${player}`, `op ${player}`] : [],
     };
   }
@@ -729,10 +791,13 @@ class GameServer extends EventEmitter {
         throw new UserError('The launcher may not write to this folder. Choose another one.', { cause: error });
       }
       this.store.set({ root, from, name: plan.name });
+      const own = plan.world ? await ownWorld.inspect(plan.world) : null;
+      if (own) this.checkWorldVersion(own.version, version);
       if (found) await importing.copy(from, serverDir, options('copy'));
+      if (own) await ownWorld.copy(own.folder, path.join(serverDir, 'world'), options('copy'));
       const minimum = await paper.javaMinimum(version);
       const javaPath = await ensureJava(minimum, path.join(this.dataDir, 'java'), options('java'));
-      const installed = await paper.installPaper(version, serverDir, options('paper'));
+      const installed = await this.installPaper(version, options('paper'), serverDir);
       this.emit('progress', { step: 'plugin', done: 0, total: 0 });
       const plugin = await this.placeBundledPlugin();
       // The address and port a hosting provider gave do not exist on this computer.
@@ -740,12 +805,28 @@ class GameServer extends EventEmitter {
       await this.acceptEula();
       if (bot) this.keepToken(bot);
       this.store.set({
-        installed: true, paper: installed, plugin, javaPath, memoryMb: plan.memoryMb,
+        installed: true, paper: installed, plugin, javaPath, memoryMb: plan.memoryMb, owner: plan.owner,
         // Cubora's own choices stay when the server already had it.
         pendingProfile: found?.hasCubora ? null : VANILLA,
         pendingSettings: plan.pendingSettings, pendingWorlds: plan.pendingWorlds, pendingInWorlds: plan.pendingInWorlds, pendingCommands: plan.pendingCommands, pendingGames: plan.pendingGames, pendingCloseMain: plan.pendingCloseMain,
       });
+      if (plan.bedrock) {
+        // The server is installed either way; phones can be switched on later on the Home page.
+        try {
+          const files = await bedrock.fetchAll(version, this.bedrockFolder(), options('addon'));
+          this.store.set({ pendingBedrock: { on: true, files } });
+          await this.applyBedrock();
+        } catch (error) {
+          if (options('addon').signal.aborted) return;
+          this.complain(new UserError(`The server is installed, but phones and consoles are not switched on yet. ${error.message}`));
+        }
+      }
     });
+  }
+
+  /** Paper from the launcher's own store of downloads, which all servers share. */
+  installPaper(version, options, serverDir = this.store.serverDir) {
+    return paper.installPaper(version, serverDir, { ...options, cache: path.join(this.dataDir, 'cache', 'paper') });
   }
 
   acceptEula() {
@@ -799,7 +880,7 @@ class GameServer extends EventEmitter {
     // Both are quick when nothing is missing, and repair the server when something was deleted.
     const javaPath = await ensureJava(this.store.data.paper.javaMinimum, path.join(this.dataDir, 'java'), options('java'));
     if (javaPath !== data.javaPath) this.store.set({ javaPath });
-    if (!fs.existsSync(this.file(data.paper.jar))) this.store.set({ paper: await paper.installPaper(data.paper.version, this.store.serverDir, options('paper')) });
+    if (!fs.existsSync(this.file(data.paper.jar))) this.store.set({ paper: await this.installPaper(data.paper.version, options('paper')) });
     if (!fs.existsSync(this.file('plugins', 'cubora.jar')) || fs.existsSync(this.file(oldName.JAR))) this.store.set({ plugin: await this.placeBundledPlugin() });
     if (data.dailyBackup && this.hasWorld()) {
       const last = backups.list(this.store.backupDir).find((one) => one.kind === 'automatic');
@@ -809,6 +890,7 @@ class GameServer extends EventEmitter {
         await this.makeBackup('automatic').catch((error) => this.complain(error));
       }
     }
+    await this.applyImports().then(() => { this.importFailed = false; }, (error) => { this.importFailed = true; this.complain(error); });
     await this.applyBedrock().catch((error) => this.complain(error)); // the others can still play
     this.borrowBedrock();
     const env = { ...process.env };
@@ -883,6 +965,11 @@ class GameServer extends EventEmitter {
    * the launcher's own work after the start is done. An older Cubora says nothing; then a short wait has to do.
    */
   async waitForReady() {
+    if (this.server.state === 'running' && !this.busy && this.importsReady()) {
+      this.notice('ok', 'The server starts once more, to load your world.');
+      await this.restart().catch((error) => this.complain(error));
+      return;
+    }
     const { startedAt } = this.server;
     const same = () => this.server.state === 'running' && this.server.startedAt === startedAt;
     if (!same()) return;
@@ -902,6 +989,8 @@ class GameServer extends EventEmitter {
     }
     if (!same()) return;
     this.ready = true;
+    // What Paper unpacked and patched for this version saves the next server that work.
+    paper.keepPrepared(this.store.serverDir, path.join(this.dataDir, 'cache', 'paper'), this.store.data.paper.jar).catch(() => {});
     // One that made worlds or waited for the line in vain says nothing about the next start.
     if (this.plainStart && this.saidReady) this.store.set({ startMs: Date.now() - startedAt });
     this.notice('ok', 'The server is ready. Players can join now.');
@@ -1267,6 +1356,12 @@ class GameServer extends EventEmitter {
     if (autoUpdate !== undefined) own.autoUpdate = Boolean(autoUpdate);
     if ('white-list' in checked) checked['enforce-whitelist'] = checked['white-list'];
     if ('motd' in checked) own.name = cleanLabel(checked.motd) || this.store.data.name;
+    const { owner } = this.store.data;
+    const mode = properties.read(this.file('server.properties'))['online-mode'] || 'true';
+    if (owner && 'online-mode' in checked && checked['online-mode'] !== mode && this.people().operators.some((one) => one.toLowerCase() === owner.toLowerCase())) {
+      const again = [`whitelist add ${owner}`, `op ${owner}`];
+      own.pendingCommands = [...this.store.data.pendingCommands.filter((one) => !again.includes(one)), ...again];
+    }
     if (Object.keys(checked).length) this.writeProperties(checked);
     this.store.set(own);
     if (this.server.state === 'running') {
@@ -1284,6 +1379,24 @@ class GameServer extends EventEmitter {
     if (!fresh.length) return;
     this.store.set({ features: id ? features.merge(this.store.data.features, fresh) : fresh });
     this.changed();
+  }
+
+  /** "All on" and "All off": many switches in one go, with what they need first. */
+  async setFeatures(ids, on) {
+    this.needInstalled();
+    const known = (id) => features.find(this.store.data.features, `${id}.enabled`);
+    // Logging in and phones are decisions of their own, which change who can join.
+    const asked = ids.filter((id) => !['login', 'bedrock'].includes(id) && known(id));
+    const list = (on ? categories.withNeeds(asked).filter(known) : asked);
+    if (!list.length) return;
+    const value = on ? 'on' : 'off';
+    if (this.server.state !== 'running') {
+      this.store.set({ pendingSettings: { ...this.store.data.pendingSettings, ...Object.fromEntries(list.map((id) => [`${id}.enabled`, value])) } });
+      this.changed();
+      return;
+    }
+    await this.server.ask(list.map((id) => `settings set ${id}.enabled ${value}`), () => false, { firstMs: 1500 });
+    await this.readFeatures();
   }
 
   /** Changes a module switch or setting of Cubora: now when the server is on, otherwise at its next start. */
@@ -1391,8 +1504,8 @@ class GameServer extends EventEmitter {
     this.changed();
   }
 
-  invite() {
-    return discord.inviteUrl(this.store.data.bot?.id);
+  invite(smaller) {
+    return discord.inviteUrl(this.store.data.bot?.id, smaller);
   }
 
   // ---- backups -------------------------------------------------------------------------------------
@@ -1500,7 +1613,7 @@ class GameServer extends EventEmitter {
     let installed = data.paper;
     if (installed?.version !== world.minecraft) {
       const javaPath = await ensureJava(await paper.javaMinimum(world.minecraft), path.join(this.dataDir, 'java'), options('java'));
-      installed = await paper.installPaper(world.minecraft, this.store.serverDir, options('paper'));
+      installed = await this.installPaper(world.minecraft, options('paper'));
       this.store.set({ javaPath });
     }
     const aside = await backups.swapIn(this.store.serverDir, (fresh) => archive.unpack(file, fresh, options('unpack')));
@@ -1535,7 +1648,7 @@ class GameServer extends EventEmitter {
       // Fetched first: without it the old world would have no server to run on.
       const { data } = this.store;
       const before = data.paper.version;
-      const installed = chosen.paper === before ? data.paper : await paper.installPaper(chosen.paper, this.store.serverDir, options('paper'));
+      const installed = chosen.paper === before ? data.paper : await this.installPaper(chosen.paper, options('paper'));
       const aside = await backups.restore(this.store.serverDir, this.store.backupDir, id);
       this.store.set({ paper: installed, plugin: chosen.plugin || data.plugin });
       this.turns.touch();
@@ -1788,7 +1901,7 @@ class GameServer extends EventEmitter {
     const old = this.store.data.paper.jar;
     const minimum = await paper.javaMinimum(version);
     const javaPath = await ensureJava(minimum, path.join(this.dataDir, 'java'), options('java'));
-    const installed = await paper.installPaper(version, this.store.serverDir, options('paper'));
+    const installed = await this.installPaper(version, options('paper'));
     this.store.set({ paper: installed, javaPath });
     if (old !== installed.jar) await fs.promises.rm(this.file(old), { force: true });
     this.turns.touch();
