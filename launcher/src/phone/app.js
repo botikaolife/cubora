@@ -4,7 +4,7 @@
 
 const app = { phone: true, state: null, page: 'deck', lines: [], progress: null, values: {}, history: [], historyAt: 0, server: undefined, tag: null, notice: null, trouble: null };
 
-const TABS = { deck: ['server', 'Server'], people: ['users', 'Players'], world: ['globe', 'World'], numbers: ['activity', 'Performance'], more: ['ellipsis', 'More'] };
+const TABS = { deck: ['house', 'Home'], people: ['users', 'Players'], world: ['globe', 'World'], numbers: ['activity', 'Performance'], more: ['ellipsis', 'More'] };
 
 /* What is not a tab is one of the launcher's pages, opened from the tab named under "under". */
 const PAGES = {

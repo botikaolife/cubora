@@ -167,7 +167,7 @@ Your phone as a remote for your servers. The server still runs on the computer, 
 
 What is on the phone:
 
-- **Server:** start, stop, backup, and actions of your own. **Edit** adds one or changes one: time or weather, a text in the chat or on every screen, items, effects, sounds, the server itself, waiting, or any command, up to ten in a row. All phones share the actions of a server.
+- **Home:** how the server is, start, stop, backup, and actions of your own. **Edit** adds one or changes one: time or weather, a text in the chat or on every screen, items, effects, sounds, the server itself, waiting, or any command, up to ten in a row. All phones share the actions of a server.
 - **Players:** tap a name to teleport, heal, feed, change the game mode, kick or ban. Pranks are there when their feature is on.
 - **World:** time, weather, difficulty and rules, for each world.
 - **Performance:** speed (20 ticks a second is full speed), processor, memory and players over the last two hours, and which world costs the most. Hold a finger on a line to read a moment. The launcher measures only while a phone is paired.
