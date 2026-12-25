@@ -27,3 +27,5 @@
 | [decisions/](decisions/) | Architecture decisions |
 
 To build, see [`../CONTRIBUTING.md`](../CONTRIBUTING.md). To install, see [`../INSTALL.md`](../INSTALL.md).
+
+Cubora by Botikaó (botikaolife) and contributors. [Licence and credit](../NOTICE.md).

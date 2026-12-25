@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="64" viewBox="0 0 200 64" role="img" aria-label="Cubora on TikTok">
+  <rect y="4" width="200" height="60" rx="14" fill="#000000"/>
+  <rect width="200" height="58" rx="14" fill="#111215"/>
+  <g transform="translate(-10 0)"><path d="M39 15h6q1 7 9 8v6q-5 0-9-3v11a10 10 0 1 1-10-10h2v6h-2a4 4 0 1 0 4 4z" fill="#25f4ee" transform="translate(-2 -1.500)"/><path d="M39 15h6q1 7 9 8v6q-5 0-9-3v11a10 10 0 1 1-10-10h2v6h-2a4 4 0 1 0 4 4z" fill="#fe2c55" transform="translate(2 1.500)"/><path d="M39 15h6q1 7 9 8v6q-5 0-9-3v11a10 10 0 1 1-10-10h2v6h-2a4 4 0 1 0 4 4z" fill="#fff"/></g>
+  <text x="66" y="37" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#fff">TikTok</text>
+</svg>
