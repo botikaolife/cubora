@@ -27,6 +27,7 @@ const PAGES = {
   console: { draw: consolePage, name: 'Console', group: 'server' },
   backups: { draw: backupsPage, name: 'Backups', group: 'server' },
   settings: { draw: settingsPage, name: 'Server settings', group: 'server', open: () => !app.state.updates && !app.state.busy && act(null, () => call('checkUpdates')) },
+  phone: { draw: phonePage, name: 'Phone control', group: 'server', open: readPhone },
   developer: { draw: developerPage, name: 'Developer', group: 'server', open: readDeveloper },
   // Also there without an open server.
   launcher: { draw: launcherPage, name: 'Launcher', anywhere: true },
@@ -170,6 +171,10 @@ window.cubora.on('state', (state) => {
 window.cubora.on('widget', (info) => {
   app.values.widget = info;
   if (app.page === 'home') render();
+});
+window.cubora.on('phone', (info) => {
+  app.values.phone = info;
+  if (app.page === 'phone') render();
 });
 window.cubora.on('record', (id) => { if (app.state?.sounds) recordAsked(id); });
 window.cubora.on('lines', addLines);

@@ -156,6 +156,44 @@ On Windows it belongs to the desktop: it is above your wallpaper, also a moving 
 
 Version 1.0.0-beta.2 had widget wallpapers instead, which took the place of your own. The launcher removes them; choose your own wallpaper again if you used one.
 
+## Phone control
+
+Your phone as a remote for your servers. The server still runs on the computer, which has to be on, with the launcher open.
+
+1. In the menu choose **Server**, **Phone control**, and switch it on. If Windows asks whether the launcher may use the network, allow it for private networks.
+2. To use it outside your home too, switch on **From anywhere** and wait for **Ready**.
+3. Press **Pair a phone** and scan the code with the camera of the phone. Without From anywhere the phone has to be on the same Wi-Fi.
+4. In the menu of the browser choose **Add to Home Screen** (on an iPhone it is under Share). It then opens like an app. For Android there is also a real app, `Cubora-Phone.apk`, on the [releases page](https://github.com/botikaolife/cubora/releases); scan the code, then tap **Open in the Cubora app**. It needs From anywhere. iPhones only allow apps from Apple's store, so there it is the home screen.
+
+What is on the phone:
+
+- **Home:** how the server is, start, stop, backup, and actions of your own. **Edit** adds one or changes one: time or weather, a text in the chat or on every screen, items, effects, sounds, the server itself, waiting, or any command, up to ten in a row. All phones share the actions of a server.
+- **Players:** tap a name to teleport, heal, feed, change the game mode, kick or ban. Pranks are there when their feature is on.
+- **World:** time, weather, difficulty and rules, for each world.
+- **Performance:** speed (20 ticks a second is full speed), processor, memory and players over the last two hours, and which world costs the most. Hold a finger on a line to read a moment. The launcher measures only while a phone is paired.
+- **More:** the pages of the launcher in a form that fits the phone.
+- **Only on the computer:** setting up a server, connecting or removing the bot, building the Discord server, sharing, an address from playit.gg, inviting people, and everything that needs a file from the computer.
+- Messages about who joins, or that the server went off, come while the page is open. A closed page can't notify you.
+
+### Inviting a friend
+
+With From anywhere on, **Make an invitation link** gives you a link for one person and one server. It works once, for a day, and you can take it back. Two kinds:
+
+- **Help:** start, stop, backup, your actions, players (teleport, heal, game mode, kick), worlds and performance. No typed commands, operators, bans, plugins, settings or console, and they see no addresses of your home.
+- **Everything with this server:** all you can do on your own phone, but only for this server. That includes commands and plugins, and a plugin can do anything on your computer. Only for someone you trust fully.
+
+It works the other way round too: when the server runs at a friend, they invite you, and both computers are in your app under **My computers**. Remove a phone on the same page at any time.
+
+### How it stays safe
+
+- Only a phone with a code or an invitation gets in, and each works once. Every message between the phone and the launcher is encrypted with a key only those two have, and works only once. What an invited person may do is checked on the computer.
+- **From anywhere** downloads [cloudflared](https://github.com/cloudflare/cloudflared), Cloudflare's open source program, and opens a [quick tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/). Your router stays closed and your address is not shown to the phone. The tunnel's address is new at every start, so the launcher leaves it, encrypted, on [ntfy.sh](https://ntfy.sh), where your phones find it. Both services see that something is sent and from which addresses, but not what. Both are free and promise nothing: now and then it can be away for a while. At home it still works without them if you pair the phone while From anywhere is off.
+- The page itself is a small one on GitHub Pages, or in the Android app. It keeps the keys, and runs what each launcher shows in a closed box, so that the computer of a friend can't reach the keys of yours.
+- On an iPhone the key is part of the address on the home screen, so don't send that address to anyone.
+- At home, without From anywhere, the page comes without https, because browsers accept no certificate for an address at home. Use that only in a network you trust, not in a café or school. Do not open its port in your router.
+
+If the phone says that the launcher does not answer: is the computer on and awake, and the launcher open? Without From anywhere: is the phone on the same Wi-Fi, not on mobile data or a guest network? Your router may have given the computer a new address; then pair the phone again.
+
 ## Good to know
 
 - The server and the bot are on while the launcher is open. Closing it saves and stops the server. The computer does not fall asleep while the server runs.
@@ -166,7 +204,7 @@ Version 1.0.0-beta.2 had widget wallpapers instead, which took the place of your
 - The key for your playit.gg account is in the launcher's own folder, in a file only your user can read. The playit program runs only while a server with an address is on, or while an address is being made.
 - On the **Sounds** page you record sounds of the game yourself, see [SOUNDS.md](SOUNDS.md).
 - A backup holds worlds, plugins and settings. Restoring keeps what was there in a folder beside the server. Backups are on the same disk, so copy important ones elsewhere.
-- The launcher sends no statistics. It contacts papermc.io (Paper), adoptium.net (Java; azul.com when it is down), discord.com (your bot), playit.gg (only after you asked for an address), github.com (updates and playit's program), Google (only after you sign in there) and Mojang (the faces on the Players page, asked by account id), when it needs something there. Paper itself also contacts Mojang.
+- The launcher sends no statistics. It contacts papermc.io (Paper), adoptium.net (Java; azul.com when it is down), discord.com (your bot), playit.gg (only after you asked for an address), Cloudflare and ntfy.sh (only while From anywhere is on), github.com (updates and playit's program), Google (only after you sign in there) and Mojang (the faces on the Players page, asked by account id), when it needs something there. Paper itself also contacts Mojang.
 
 ## When something does not work
 

@@ -6,7 +6,7 @@
 
 **Everything is open source. Let's revive peak Minecraft.**
 
-Start your own server on your own computer, send your friends one address, and turn it into anything from plain survival to a world where everyone is ten times smaller.
+Start your own server on your own computer, send your friends one address, and run it all from your phone. Play plain survival, or a world where everyone is ten times smaller.
 
 <a href="https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Launcher-Windows.exe"><img src="docs/images/download-windows.svg" width="420" alt="Download Cubora for Windows"></a>
 
@@ -30,23 +30,33 @@ Follow Cubora: [Discord](https://discord.gg/YEbB3juR5r) · [YouTube](https://www
 
 ![The hub village that Cubora builds: houses with market stalls around a big oak](docs/images/hub-village.jpg)
 
-One download sets up everything and starts the server. It begins as normal Minecraft, and then you switch on the fun:
+One download sets up everything and starts the server. It begins as normal Minecraft, and then you switch on what you like.
 
-- **Fun worlds.** Tiny or giant players, random drops, a floor of lava: 15 twists to pick from, or let chance decide.
-- **Manhunt.** Hunters against runners, with a compass that points the way.
-- **Your own sounds.** Record an oink, and every pig on the server sounds like you.
-- **A lobby with game modes.** Skyblock, Lifesteal, creative plots and team minigames on one server, each in its own world.
-- **Troll your friends.** Fake lag, a fake ban, chickens out of nowhere. Nothing gets broken.
-- **A Discord bot that lives inside the server.** One shared chat, and it builds your Discord server for you, in six themes.
-- **Your server on your desktop.** A widget that sits above your wallpaper, also a live one.
+## Your phone is the remote
+
+![Phone control: the server's status and actions, the players, the world's time, weather and rules, and performance graphs](docs/images/phone.png)
+
+Scan a code and your phone controls the server on your computer, at home or from anywhere.
+
+- **Start, stop, restart and back up** with one tap, and see who is on.
+- **Players, worlds, weather, rules** and nearly every setting of the launcher.
+- **Performance** over the last two hours: speed, processor, memory, players.
+- **Your own actions:** one button that does up to ten things in a row.
+- **Invite a friend** who can fix the server when you can't, with only the rights you give.
+- **iPhone and Android:** as a page on the home screen, or as an app on Android. Everything is encrypted between the phone and your computer ([how it works](docs/LAUNCHER.md#phone-control)).
+
+The computer has to be on, with the launcher open.
+
+## Why Cubora
+
+- **No command line, no config files.** The launcher gets Java, Paper and the plugin, and runs the server.
+- **One address for your friends,** without touching your router. Players on phones and Windows (Bedrock edition) can join too.
+- **Chaos Modes and Manhunt,** like in the viral shorts: tiny players, random drops, rising lava, one health bar for everyone.
+- **Several game modes on one server:** Survival, Lifesteal, Skyblock, One Block, creative plots and minigames, each in its own world, with a lobby.
+- **A Discord bot that lives inside the server.** One shared chat, and it builds your Discord server for you.
 - **Take turns.** Friends can run the same world on their own computers, one after another.
-
-And the everyday things work without a command line:
-
-- **Runs on your own computer.** The launcher gets Java, Paper and the plugin, and starts the server. No command line and no config files.
-- **Manage it with buttons.** Who may join, operators, time of day, weather and a few game rules.
-- **More than 100 features, each with a switch.** Turn on homes, shops, clans or minigames, and leave off what you don't want. Turning one off keeps its data.
-- **Free and open source.** No account, no premium version, no statistics.
+- **More than 100 features, each with a switch.** Turning one off keeps its data.
+- **Free and open source.** No premium version, no statistics.
 
 ## Download
 
@@ -58,7 +68,9 @@ And the everyday things work without a command line:
 
 **At a hosting provider, or on a Paper server you already have:** you only need the plugin, [**download it here**](https://github.com/botikaolife/cubora/releases/latest/download/cubora.jar).
 
-> **This is a beta.** The Discord features have automatic tests but have not been tried with a real bot yet, and the Minecraft side was played with scripted test players. Try it on a new server first, keep backups, and [tell us](https://github.com/botikaolife/cubora/issues) what breaks.
+**On your phone:** nothing to download, scan the code in the launcher under **Server**, **Phone control**. Who prefers an Android app finds `Cubora-Phone.apk` on the [release page](https://github.com/botikaolife/cubora/releases/latest).
+
+> **This is a beta.** The Minecraft side was played with scripted test players, not with a big group of real ones. Of the Discord features only building the Discord server was tried on a real one. Phone control was tried over the internet with an Android emulator, not yet on many real phones. Try it on a new server first, keep backups, and [tell us](https://github.com/botikaolife/cubora/issues) what breaks.
 
 You need Windows 10 or newer (64-bit) or Linux, 8 GB of memory, about 2 GB of free disk, and Minecraft: Java Edition for everyone who joins.
 
@@ -89,20 +101,20 @@ The page **How friends join** in the launcher shows how others reach your server
 
 Everything below is in the download, free, and has its own switch. [The full list](docs/FEATURE_CATALOG.md) says what each feature does and which command it has.
 
-### 🎬 Chaos Modes, like in the viral shorts
+### Chaos Modes, like in the viral shorts
 
 | | |
 |---|---|
-| **Your size** | 10 times smaller, tiny with tiny legs, 10 times bigger, creatures of all sizes |
-| **Your blocks** | Every block drops a random item, or a whole stack, or has a creature inside |
-| **The ground** | The floor is lava, or only one kind of block is safe to stand on |
-| **Your friends** | One health bar for everyone, or all swap places every five minutes |
-| **Surprises** | Growing gravity, a random potion effect every minute, creatures that explode |
+| **Your size** | 10 times smaller, tiny with tiny legs, 10 times bigger |
+| **Your blocks** | Every block drops a random item, or a whole stack |
+| **The ground** | The floor is lava, the lava rises, or only one kind of block is safe to stand on |
+| **Your friends** | One health bar for everyone, or Death swap, where all change places every five minutes |
+| **Surprises** | A random potion effect every minute, only one letter allowed, say it and it's gone, grow as you mine |
 | **Manhunt** | One runs to beat the dragon, the others hunt with a compass |
 
 Mix several in one world, or let chance draw a new one every 20 minutes ([guide](docs/TWISTS.md)).
 
-### 😂 Fun with friends
+### Fun with friends
 
 - **Pranks:** fake lag, a fake ban, chicken rain, explosions that aren't, scary sounds, songs only they hear, a spinning view, things that vanish and come back
 - **Your own sounds:** record your oink, ouch or munching, and the game plays it ([guide](docs/SOUNDS.md))
@@ -110,14 +122,14 @@ Mix several in one world, or let chance draw a new one every 20 minutes ([guide]
 - **Minigames:** duels, free-for-all, sumo, spleef, TNT run, parkour, hide-and-seek, team fights, team deathmatch, capture the flag
 - **Events:** tournaments, treasure hunts and world bosses
 
-### 🌍 Game modes and worlds
+### Game modes and worlds
 
 - **Several worlds on one server,** each with its own rules, features and items ([guide](docs/WORLDS.md))
-- **Game modes:** Survival, Lifesteal, Hardcore, Skyblock, Creative, building plots, Prison mines, Factions, Roleplay
+- **Game modes:** Survival, Lifesteal, Hardcore, Skyblock, One Block, Creative, building plots, Prison mines, Factions, Roleplay
 - **A lobby:** a ready-built village with figures that take you to each game mode, and an endless parkour. Or bring your own build
 - **Ready-made server types** that switch on what fits together, or your own mix
 
-### 💬 Discord and Minecraft, connected
+### Discord and Minecraft, connected
 
 - **One shared chat** between the game and a Discord channel
 - **Linked accounts, shared ranks and shared bans:** what you are on one side, you are on the other
@@ -125,24 +137,27 @@ Mix several in one world, or let chance draw a new one every 20 minutes ([guide]
 - **Tickets, giveaways, role menus, levels, suggestions, applications, own voice rooms, welcome pictures, moderation and logs**
 - **Run the server from Discord:** who is on, settings, kicks, warnings about lag and backups
 
-### ⛏️ Everyday play
+### Everyday play
 
 - **Getting around:** homes, warps, teleport to friends, random teleport, spawn
-- **Together:** friends, parties, clans, private messages, mail
+- **Together:** friends, parties, teams, private messages, mail
 - **Ranks** such as VIP or Helper, with colours in chat and rights of their own
 - **Money:** shops, chest shops, auctions, trading, jobs, a bank, bounties
 - **Goals:** daily quests and rewards, achievements, seasons, crates, statistics
 - **Items:** starter kits, a double ender chest and workstation commands
 
-### 🚀 The launcher
+### The launcher
 
 - **A server in a few clicks:** it gets Java, Paper and the plugin, or takes over a server you have
 - **One address for your friends** through playit.gg, without touching your router
 - **Everything with buttons:** players, worlds, features, time, weather, memory, updates, backups
+- **Phone control** from anywhere, with invitations for friends
 - **Several servers,** and friends who take turns running the same one
 - **A desktop widget** that shows who is on, and themes to choose from
+- **Updates itself,** and downloads only what changed
+- **Ready to translate** into any language ([how](docs/TRANSLATING.md))
 
-### 🛡️ Safe and in your hands
+### Safe and in your hands
 
 - **Protection:** land claims, block history with undo, spawn protection, chat filter, whitelist, password login for servers with online mode off
 - **For your helpers:** reports, warnings, mutes, appeals, maintenance mode, an activity log

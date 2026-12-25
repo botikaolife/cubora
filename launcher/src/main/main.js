@@ -15,6 +15,7 @@ const sounds = require('./core/sounds');
 const selfUpdate = require('./core/self-update');
 const places = require('./core/places');
 const { Launcher } = require('./core/launcher');
+const { PhoneControl } = require('./core/phone');
 const { Widget } = require('./widget-window');
 const { UserError } = network;
 
@@ -50,6 +51,7 @@ let updating = false;
 let launcher = null;
 let blocker = null;
 let desktopWidget = null;
+let phone = null;
 let lines = [];
 
 function send(event, value) {
@@ -208,6 +210,7 @@ const actions = {
       await selfUpdate.install(autoUpdater, (done, total) => send('progress', { step: 'launcher', done, total }));
       stopFirst(); // one may have been started during the download
       quitting = true;
+      await phone.stop();
       await launcher.close();
       autoUpdater.quitAndInstall(true, true);
     } finally {
@@ -217,6 +220,16 @@ const actions = {
   cancel: () => launcher.cancelInstall(),
   widget: () => desktopWidget.info(),
   setWidget: (changes) => desktopWidget.change(changes || {}),
+
+  phone: () => phone.info(),
+  setPhone: (on) => phone.set(on === true),
+  pairPhone: () => phone.pair(),
+  stopPairing: () => phone.stopPairing(),
+  removePhone: (id) => phone.remove(String(id)),
+  setPhoneFar: (on) => phone.setFar(on === true),
+  invitePhone: (server, role) => phone.invite(String(server), String(role)),
+  dropPhoneInvite: (id) => phone.dropInvite(String(id)),
+  usePhoneAddress: (address) => phone.useAddress(String(address)),
 
   /** Lets the user point at the server they already have, and tells what is in it. */
   async chooseServer() {
@@ -432,6 +445,7 @@ async function askToQuit() {
   asking = false;
   if (response !== 0) return;
   quitting = true;
+  await phone.stop();
   await launcher.close();
   app.quit();
 }
@@ -468,5 +482,8 @@ if (!app.requestSingleInstanceLock()) {
     useLanguage();
     desktopWidget = new Widget({ launcher, showLauncher: showWindow, changed: (info) => send('widget', info) });
     desktopWidget.apply();
+    phone = new PhoneControl({ launcher, actions: forServer, links: LINKS, folder: path.join(app.getPath('userData'), 'cloudflared'), protect, reveal });
+    phone.on('changed', (info) => send('phone', info));
+    phone.start().then(() => send('phone', phone.info()));
   });
 }

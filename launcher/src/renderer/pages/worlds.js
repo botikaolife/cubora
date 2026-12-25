@@ -22,7 +22,7 @@ function worldsPage() {
     worlds?.lobby === 'building' && h('p.hint', 'The lobby is still being built. This takes about a minute.'),
     server.state !== 'running'
       ? h('div.panel', h('p', server.state === 'stopped' ? 'Start the server to change its worlds.' : 'One moment…'), h('div.row', server.state === 'stopped' && powerButtons()), server.state === 'stopped' && !worlds && startOverRow())
-      : inLobby ? lobbyPanel(worlds) : world ? worldPanels(world) : [plainWorldPanels(), h('div.panel', h('h2', 'Own sounds'), h('p.help', 'Be the pig: record the sounds of the game yourselves.'), soundsButton())],
+      : inLobby ? lobbyPanel(worlds) : world ? worldPanels(world) : [plainWorldPanels(), !app.phone && h('div.panel', h('h2', 'Own sounds'), h('p.help', 'Be the pig: record the sounds of the game yourselves.'), soundsButton())],
     removedWorldsPanel());
 }
 
@@ -92,9 +92,9 @@ function worldPanels(world) {
         h('div.row',
           world.renew && h('button', { id: 'new-map', onclick: (event) => renewWorld(event, world, false) }, world.kind === 'skyblock' ? 'New islands for everyone' : 'New map'),
           world.renew && world.kind !== 'skyblock' && h('button', { id: 'same-map', onclick: (event) => renewWorld(event, world, true) }, 'Same map from the start'),
-          world.build && h('button', { id: 'build-spawn', onclick: (event) => bringBuild(event, world.id, `Build it at the spawn of ${world.name}?`, 'Everything that stands in its place at the spawn is replaced. Make a backup on the Backups page first if you are not sure.') }, 'Upload a spawn'),
+          world.build && !app.phone && h('button', { id: 'build-spawn', onclick: (event) => bringBuild(event, world.id, `Build it at the spawn of ${world.name}?`, 'Everything that stands in its place at the spawn is replaced. Make a backup on the Backups page first if you are not sure.') }, 'Upload a spawn'),
           world.plain && h('button', { id: 'plain-world', onclick: (event) => plainWorld(event, world) }, 'Make it plain Minecraft')),
-        h('p.help', 'A spawn is a .schem file (from WorldEdit or a website with buildings) or a .nbt file from a structure block.')),
+        !app.phone && h('p.help', 'A spawn is a .schem file (from WorldEdit or a website with buildings) or a .nbt file from a structure block.')),
       (!world.main || othersOpen) && h('div.panel', h('h2', 'This world'), h('div.row',
         !world.main && h('input', { id: 'world-name', maxLength: 32, value: app.values.worldName ?? world.name, 'aria-label': 'Name of the world', oninput: (e) => { app.values.worldName = e.target.value; } }),
         !world.main && h('button', { id: 'rename-world', onclick: (event) => worldTask(event, 'rename', world.id, $('world-name').value) }, 'Rename'),
@@ -137,6 +137,7 @@ async function bringBuild({ currentTarget }, id, title, text) {
 }
 
 function lobbyPanel(worlds) {
+  if (app.phone) return h('div.panel', h('h2', 'Lobby'), h('p.help', 'You can bring a lobby of your own on the computer.'), worlds.ownLobby && h('div.row', h('button', { id: 'village-lobby', onclick: (event) => afterWorld(event, 'villageLobby') }, 'Back to the village')));
   return h('div.panel', h('h2', 'Lobby'),
     h('p.help', worlds.ownLobby ? 'Players arrive in the lobby you uploaded.' : 'Players arrive in the village. You can also use a lobby of your own, from a .schem or .nbt file.'),
     h('div.row', h('button', { id: 'build-lobby', onclick: (event) => bringBuild(event, 'lobby', 'Use this as the lobby?', 'Players arrive in it from now on, with the figures in front of them. The village stays, and you can go back to it here.') }, 'Upload a lobby'),
@@ -189,7 +190,7 @@ function twistPanel(world, set) {
     soundsButton());
 }
 
-const soundsButton = () => h('div.row', h('button', { id: 'open-sounds', onclick: () => go('sounds') }, 'Record our own sounds'));
+const soundsButton = () => !app.phone && h('div.row', h('button', { id: 'open-sounds', onclick: () => go('sounds') }, 'Record our own sounds'));
 
 async function worldTask(event, task, id, name) {
   const answer = await act(event, () => call('worldTask', task, id, name));

@@ -88,6 +88,16 @@ async function main() {
       console.log('The widget is on the desktop');
     }
 
+    const phone = await page.call('setPhone', true);
+    if (phone.problem || !phone.url) throw new Error(`Phone control is not on: ${phone.problem}`);
+    const remote = `http://127.0.0.1:${new URL(phone.url).port}`;
+    for (const file of ['/', '/nacl.js', '/ui.js', '/phone/app.js']) {
+      const answer = await fetch(remote + file);
+      if (!answer.ok || !(await answer.text())) throw new Error(`The phone does not get ${file}`);
+    }
+    await page.call('setPhone', false);
+    console.log('The page for phones is handed out');
+
     const root = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'cubora-')), 'My server'); // a space, as many users have
     await page.call('install', { root, version: MINECRAFT, name: 'Test', features: ['homes'], worlds: [{ kind: 'lifesteal' }], memoryMb: 2048, maxPlayers: 5, difficulty: 'easy', whitelist: true, owner: '', eula: true });
     console.log(`Paper ${MINECRAFT}, Java and Cubora installed`);

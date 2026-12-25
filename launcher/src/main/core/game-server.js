@@ -8,6 +8,7 @@ const archive = require('./archive');
 const backups = require('./backups');
 const bedrock = require('./bedrock');
 const categories = require('./categories');
+const deck = require('./deck');
 const discord = require('./discord');
 const discordSettings = require('./discord-settings');
 const features = require('./features');
@@ -42,6 +43,9 @@ const LOGIN_ANSWER = /^Cubora login (?:code for \S+: ([A-Z0-9]+)|failed: (.*))$/
 // What the plugin writes once its bot is on a Discord server. Anchored, so chat can not fake it.
 const BEDROCK_READY = /\[Geyser-Spigot\] Registered with the external signaling service/;
 const BOT_ONLINE = /^\[[^\]]*INFO\]: \[Cubora\] (Bot is in [1-9]\d* server|Registered \d+ slash commands in )/;
+/* What a command answered. Not what players write or do, and not what came from other threads of the server. */
+const CONSOLE_ANSWER = /^\[[\d:]+ INFO\]: (?:System chat: )?(?:\[Cubora\] )?(?!<|\[|\S+\[\/|\S+ (?:lost connection|joined the game|left the game))(.+)$/;
+const ANSWER_MS = 600; // how long to wait for it
 const VANILLA = 'vanilla'; // the profile of Cubora that switches every extra off
 
 // What each command does to the lists. Used to show what waits for the next start.
@@ -954,6 +958,62 @@ class GameServer extends EventEmitter {
 
   command(line) {
     this.server.command(line);
+  }
+
+  // ---- the buttons of the phone --------------------------------------------------------------------
+
+  /** Types commands and tells what the server said to them, as a short text. The console shows it too. */
+  async say(commands) {
+    if (this.server.state !== 'running') throw new UserError('Start the server first.');
+    const heard = new Set();
+    const hear = (line) => {
+      const text = CONSOLE_ANSWER.exec(line)?.[1];
+      if (text && heard.size < 2) heard.add(text);
+    };
+    this.server.on('line', hear);
+    try {
+      for (const command of commands) this.server.command(command);
+      await new Promise((resolve) => { setTimeout(resolve, ANSWER_MS); });
+    } finally {
+      this.server.off('line', hear);
+    }
+    return [...heard].join(' · ') || 'Done.';
+  }
+
+  deck() {
+    return this.store.data.deck || deck.DEFAULTS;
+  }
+
+  saveDeck(buttons) {
+    this.needInstalled();
+    this.store.set({ deck: buttons === null ? null : deck.check(buttons) });
+    this.changed();
+  }
+
+  /** Does what a button says, one step after the other. Stops at the first one that fails. */
+  async pressButton(id) {
+    this.needInstalled();
+    const button = this.deck().find((one) => one.id === id);
+    if (!button) throw new UserError('This button is not there any more.');
+    let answer = 'Done.';
+    for (const { do: kind, value } of deck.check([button])[0].steps) {
+      if (kind === 'wait') await new Promise((resolve) => { setTimeout(resolve, value * 1000); });
+      else if (kind === 'sky') this.worldAction(value);
+      else if (kind === 'server') await { start: () => this.start(), stop: () => this.stop(), restart: () => this.restart(), backup: () => this.backup() }[value]();
+      else answer = await this.say(deck.COMMANDS[kind](value));
+    }
+    return answer;
+  }
+
+  toPlayer(action, name, other) {
+    this.needInstalled();
+    return this.say(deck.toPlayer(action, name, other));
+  }
+
+  /** A round of Manhunt with one runner drawn by chance, from whoever is in its world or on the list. */
+  manhunt(on) {
+    this.needInstalled();
+    return this.say([on ? 'manhunt start random 1' : 'manhunt stop']);
   }
 
   // ---- phones and consoles -------------------------------------------------------------------------

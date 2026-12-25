@@ -26,5 +26,5 @@ function backupsPage() {
           if (await confirmFirst({ title: 'Delete this backup?', text: when(one.created), yes: 'Delete', danger: true })) act(event, () => call('deleteBackup', one.id));
         },
       }, 'Delete'))))) : h('p.help', 'There is no backup yet.')),
-  h('p.small', h('button.link', { onclick: (event) => act(event, () => call('openFolder', 'backups')) }, 'Open the backup folder'), '. Copy important backups to another drive too.'));
+  !app.phone && h('p.small', h('button.link', { onclick: (event) => act(event, () => call('openFolder', 'backups')) }, 'Open the backup folder'), '. Copy important backups to another drive too.'));
 }

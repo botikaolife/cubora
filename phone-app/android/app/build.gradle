@@ -1,0 +1,33 @@
+// A frame around the page in ../../web, without any library. See ../../README.md.
+plugins { id 'com.android.application' version '8.13.0' }
+
+android {
+    namespace 'io.github.botikaolife.cubora'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'io.github.botikaolife.cubora'
+        minSdk 26
+        targetSdk 35
+        versionCode((findProperty('appNumber') ?: '1') as int)
+        versionName findProperty('appVersion') ?: 'trial'
+    }
+    signingConfigs {
+        release {
+            if (System.getenv('PHONE_KEYSTORE_FILE')) {
+                storeFile file(System.getenv('PHONE_KEYSTORE_FILE'))
+                storePassword System.getenv('PHONE_KEYSTORE_PASSWORD')
+                keyAlias 'cubora'
+                keyPassword System.getenv('PHONE_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release { signingConfig signingConfigs.release }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    // Newer versions than the ones above are no reason to stop a build.
+    lint { disable 'OldTargetApi', 'GradleDependency', 'AndroidGradlePluginVersion' }
+}

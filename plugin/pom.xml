@@ -6,7 +6,7 @@
 
     <groupId>com.mcserver</groupId>
     <artifactId>cubora</artifactId>
-    <version>1.0.0-beta.4</version>
+    <version>1.0.0-beta.5</version>
     <name>Cubora</name>
     <packaging>jar</packaging>
 
@@ -17,7 +17,7 @@
         <jda.version>6.7.0</jda.version>
         <sqlite.version>3.45.3.0</sqlite.version>
         <!-- The same source gives the same jar, byte for byte. Change it with each release. -->
-        <project.build.outputTimestamp>2026-12-24T00:00:00Z</project.build.outputTimestamp>
+        <project.build.outputTimestamp>2026-12-25T00:00:00Z</project.build.outputTimestamp>
     </properties>
 
     <repositories>

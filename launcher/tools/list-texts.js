@@ -87,7 +87,7 @@ function english() {
     else if (node && typeof node === 'object') for (const [key, value] of Object.entries(node)) typeof value === 'string' ? SHOWN_KEYS.has(key) && found.add(value) : data(value);
   };
   data(JSON.parse(fs.readFileSync(path.join(src, 'main', 'core', 'feature-categories.json'), 'utf8')));
-  for (const file of ['index.html', path.join('..', 'widget', 'index.html')].map((one) => path.join(src, 'renderer', one))) {
+  for (const file of ['index.html', path.join('..', 'widget', 'index.html'), path.join('..', 'phone', 'index.html')].map((one) => path.join(src, 'renderer', one))) {
     for (const [, text] of fs.readFileSync(file, 'utf8').matchAll(/(?:title="|aria-label="|<(?:button|title|h1)[^>]*>)([^<"×{}]{3,})["<]/g)) found.add(text.trim());
   }
   const lines = [...found].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase(), 'en') || (a < b ? -1 : 1));

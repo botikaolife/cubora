@@ -90,6 +90,7 @@ jobs:
   build:
     needs: check
     uses: ./.github/workflows/launcher.yml
+    secrets: inherit
     with:
       ref: ${{ inputs.tag }}
       version: ${{ needs.check.outputs.version }}
@@ -130,7 +131,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: files
-          pattern: '{launcher-*,cubora-plugin}'
+          pattern: '{launcher-*,cubora-plugin,phone-app}'
           merge-multiple: true
 
       - name: Write the checksums
@@ -143,6 +144,8 @@ jobs:
           ls latest.yml latest-linux.yml Cubora-Launcher-Windows.exe.blockmap
           sha256sum cubora.jar > cubora.jar.sha256
           sha256sum Cubora-Launcher-* > launcher-checksums.txt
+          # Only one signed with the project's key can be updated later.
+          if [ -e Cubora-Phone.apk ]; then sha256sum Cubora-Phone.apk > Cubora-Phone.apk.sha256; fi
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2

@@ -69,7 +69,7 @@ class Launcher extends EventEmitter {
     server.on('record', (id) => server === this.opened && this.emit('record', id));
     server.on('progress', (progress) => server === (this.installing || this.opened) && this.emit('progress', progress));
     server.on('notice', ({ kind, text }) => {
-      this.emit('notice', { kind, text: server === this.opened || server === this.installing ? text : `${server.store.data.name}: ${text}` });
+      this.emit('notice', { server: server.id, kind, text: server === this.opened || server === this.installing ? text : `${server.store.data.name}: ${text}` });
     });
     return server;
   }
@@ -107,7 +107,8 @@ class Launcher extends EventEmitter {
     this.emit('state', this.snapshot());
   }
 
-  snapshot() {
+  /** What a page draws: the launcher's own window its open server, a phone the one it looks at. */
+  snapshot(server = this.opened) {
     return {
       version: this.version,
       canUpdate: this.canUpdate,
@@ -125,9 +126,9 @@ class Launcher extends EventEmitter {
       installing: Boolean(this.installing),
       receiving: Boolean(this.receiving),
       google: { offered: this.google.offered, account: this.google.account, name: this.google.name, waiting: Boolean(this.google.waiting) },
-      open: this.opened?.id || null,
-      ...this.opened?.snapshot(),
-      friends: this.opened && this.friends.snapshot(this.opened),
+      open: server?.id || null,
+      ...server?.snapshot(),
+      friends: server && this.friends.snapshot(server),
     };
   }
 

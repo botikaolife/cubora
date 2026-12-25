@@ -1,7 +1,7 @@
 {
   "name": "cubora-launcher",
   "productName": "Cubora Launcher",
-  "version": "1.0.0-beta.4",
+  "version": "1.0.0-beta.5",
   "private": true,
   "description": "Run your own Minecraft server with friends in a few clicks.",
   "license": "AGPL-3.0-or-later",
@@ -152,6 +152,8 @@
   "dependencies": {
     "electron-updater": "6.8.11",
     "koffi": "^3.5.1",
+    "qrcode-generator": "2.0.4",
+    "tweetnacl": "1.0.3",
     "wasm-media-encoders": "0.7.0",
     "yauzl": "3.4.0",
     "yazl": "3.3.1"
