@@ -179,7 +179,13 @@ jobs:
             # One secret: the password, a colon, and the key file as base64.
             PHONE_KEYSTORE_PASSWORD="${PHONE_KEYSTORE%%:*}"
             echo "::add-mask::$PHONE_KEYSTORE_PASSWORD"
-            printf '%s' "${PHONE_KEYSTORE#*:}" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/key.jks"
+            key=$(printf '%s' "${PHONE_KEYSTORE#*:}" | tr -cd 'A-Za-z0-9+/=')
+            # Says what is wrong with a badly pasted secret without showing any of it.
+            if ! printf '%s' "$key" | base64 -d > "$RUNNER_TEMP/key.jks" || ! keytool -list -keystore "$RUNNER_TEMP/key.jks" -storepass "$PHONE_KEYSTORE_PASSWORD" -alias cubora > /dev/null; then
+              case "$PHONE_KEYSTORE" in *:*) colon=yes ;; *) colon=no ;; esac
+              echo "::error::PHONE_KEYSTORE is not usable: ${#PHONE_KEYSTORE} characters, colon: $colon, before it ${#PHONE_KEYSTORE_PASSWORD}, usable after it ${#key}."
+              exit 1
+            fi
           else
             PHONE_KEYSTORE_PASSWORD=only-for-trying
             keytool -genkeypair -keystore "$RUNNER_TEMP/key.jks" -storepass "$PHONE_KEYSTORE_PASSWORD" -alias cubora -keyalg RSA -keysize 3072 -validity 10000 -dname CN=Cubora
