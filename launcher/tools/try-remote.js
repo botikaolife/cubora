@@ -57,7 +57,7 @@ async function tryApp(apk, link) {
     await onScreen('Actions');
     const [mx, my] = await onScreen('More');
     adb('shell', 'input', 'tap', String(mx), String(my));
-    await onScreen('My computers');
+    await onScreen('Vibrate');
     shot('3-opened-again');
     console.log('The Android app connected, and was still connected after it was opened again');
   } catch (error) {
