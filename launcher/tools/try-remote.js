@@ -43,6 +43,7 @@ async function onScreen(text, seconds = 90) {
 }
 
 async function tryApp(apk, link) {
+  adb('logcat', '-c');
   adb('install', '-r', apk);
   try {
     adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', `cubora://pair/${link.split('#pair=')[1]}`, 'io.github.botikaolife.cubora');
@@ -62,7 +63,9 @@ async function tryApp(apk, link) {
     console.log('The Android app connected, and was still connected after it was opened again');
   } catch (error) {
     shot('failed');
-    console.log(adb('logcat', '-d', '-t', '4000').toString().split('\n').filter((line) => /AndroidRuntime|DEBUG|cubora|chromium|cr_|lowmemory|ActivityManager: (Kill|Process)/i.test(line)).slice(-120).join('\n'));
+    const lines = (...from) => adb('logcat', '-d', ...from).toString().split('\n');
+    console.log(lines('-b', 'crash').slice(-60).join('\n'));
+    console.log(lines().filter((line) => /botikaolife|chromium|cr_|WebView/.test(line)).slice(-80).join('\n'));
     throw error;
   }
 }
