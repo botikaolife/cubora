@@ -19,6 +19,14 @@ permissions:
   contents: read
 
 jobs:
+  checksums:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for f in windows-amd64.exe linux-amd64 linux-arm64 darwin-amd64.tgz darwin-arm64.tgz; do
+            curl -sSfL -o /tmp/c "https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-$f"; echo "SUM $f $(sha256sum /tmp/c | cut -d' ' -f1)"
+          done
+          curl -sSf https://api.github.com/repos/cloudflare/cloudflared/releases/tags/2026.12.2 | jq -r .body
   plugin:
     runs-on: ubuntu-latest
     steps:
@@ -99,14 +107,6 @@ jobs:
       - run: npm test
       - name: Try the playit program and its website
         run: node tools/try-playit.js
-      - name: Checksums
-        if: runner.os == 'Linux'
-        run: |
-          for f in windows-amd64.exe linux-amd64 linux-arm64 darwin-amd64.tgz darwin-arm64.tgz; do
-            curl -sSfL -o /tmp/c "https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-$f"; echo "$f $(sha256sum /tmp/c | cut -d' ' -f1)"
-          done
-          curl -sSf https://api.github.com/repos/cloudflare/cloudflared/releases/tags/2026.12.2 | jq -r .body
-          exit 1
       - name: Try phone control from outside
         run: node tools/try-remote.js
       - run: npm run dist
