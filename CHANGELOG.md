@@ -4,7 +4,11 @@
 
 ### Added
 - New server: choose the main world (Survival, One Block, Manhunt, a Challenge and more), name it, turn everything on with one button, and choose the language players read.
-- New challenges: Drops x100, Super luck, Start gift, Random item, Item hunt, Faster and Levels are hearts.
+- New challenges: Drops x100, Super luck, Start gift, Random item, Item hunt, Faster, Levels are hearts, One breaks them all, The world copies you, Bigger every minute, Crafted things explode, Random block gone and Mobs double.
+- Keep inventory is asked in the setup, stands on top of the Features and Worlds pages, and has `/keepinventory`. New worlds take it over, also Skyblock and One Block.
+- The Nether and the End can be closed, for the server or one world (`/nether`, `/end`).
+- Gear that unlocks by day (`/unlocks`), off at first.
+- `/settingvote` on Discord: members vote on keep inventory, the Nether, the End, PvP or gear by day.
 - Skins on servers without a Microsoft account: players get the skin of the account with their name.
 - Old combat without the attack cooldown, for the whole server or per world.
 - One Block asks whether everyone shares one island or each player gets their own.
@@ -29,6 +33,7 @@
 
 ### Fixed
 - Sharing a server on Google Drive could stop part way and never go on.
+- Falling off a Skyblock or One Block island brings you back before the void hurts.
 - AutoMod did nothing out of the box. It now starts with a word list. Staff are told why their message stayed, and can be checked too.
 - When Discord asks the launcher to wait, it counts down and tries again by itself.
 
