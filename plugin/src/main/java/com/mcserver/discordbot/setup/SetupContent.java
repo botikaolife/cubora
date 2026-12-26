@@ -176,8 +176,7 @@ final class SetupContent {
     }
 
     static String howToJoin(Map<String, String> ids, String address, String bedrock, String version) {
-        String ask = ids.containsKey(Blueprint.CHAT) ? " Ask for it in <#" + ids.get(Blueprint.CHAT) + ">." : "";
-        String where = address.isBlank() ? "The IP is not written here yet." + ask + "\n"
+        String where = address.isBlank() ? "The IP is not written here yet. It shows up here as soon as the server has one.\n"
                 : "**IP** (Java Edition" + (version == null || version.isBlank() ? "" : " " + version) + ")\n```\n" + address.replace("`", "") + "\n```\n";
         return where + (bedrock.isBlank() ? "" : "**Bedrock** (phone, console, Windows): " + ServerAddress.bedrockWords(bedrock) + "\n")
                 + "\nIn Minecraft: **Multiplayer**, **Add Server**, paste the IP.\n"

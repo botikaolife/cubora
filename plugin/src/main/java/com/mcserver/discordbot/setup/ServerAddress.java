@@ -35,12 +35,14 @@ final class ServerAddress {
 
     /** Tells everyone. @param ids what /setup made there. @param first there was none before */
     static void announce(Guild guild, SetupService service, Map<String, String> ids, String address, boolean first) {
+        // The first address just fills in the message about joining, where there is one.
+        if (first && !service.setting(guild.getId(), SetupContent.JOIN_MESSAGE).isEmpty()) return;
         String chat = service.chatChannel(guild);
         TextChannel channel = text(guild, chat != null ? chat : ids.get(Blueprint.CHAT));
         if (channel == null) channel = text(guild, ids.get("announcements"));
         if (channel == null) return;
-        channel.sendMessageEmbeds(EmbedUtil.base().setTimestamp(null).setTitle(first ? "📍 Server address" : "📍 The server address has changed")
-                .setDescription("```\n" + address + "\n```" + (first ? "In Minecraft: **Multiplayer**, **Add Server**, then paste it into **Server Address**."
+        channel.sendMessageEmbeds(EmbedUtil.base().setTimestamp(null).setTitle(first ? "📍 You can join now" : "📍 The server address has changed")
+                .setDescription("```\n" + address + "\n```" + (service.bedrock(guild.getId()).isEmpty() ? "" : "**Bedrock:** " + bedrockWords(service.bedrock(guild.getId())) + "\n") + (first ? "In Minecraft: **Multiplayer**, **Add Server**, then paste it into **Server Address**."
                         : "The old one does not work any more. In Minecraft choose the server, press **Edit** and paste this one.")).build()).queue(ok -> { }, err -> { });
     }
 
