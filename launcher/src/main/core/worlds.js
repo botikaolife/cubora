@@ -28,22 +28,29 @@ const KINDS = [
   { id: 'survival', name: 'Another survival world', text: 'One more normal world with its own items, for another group.', many: true },
 ];
 
-/** The funny twists a world can have, several at once. The same list is in the plugin (Twists.java). */
+/** The challenges a world can have, several at once. The same list is in the plugin (Twists.java). */
 const TWISTS = [
   { id: 'tiny', name: 'Tiny players', text: 'Ten times smaller, but you move and jump as usual.' },
   { id: 'tiny-real', name: 'Tiny with tiny legs', text: 'Slow, and a single block is a wall.', of: 'tiny' },
   { id: 'giant', name: 'Giant players', text: 'Ten times bigger.' },
-  { id: 'random-drops', name: 'Random drops', text: 'Every block drops something else.' },
+  { id: 'random-drops', name: 'Random drops', text: 'Every kind of block drops a surprise.' },
   { id: 'stack-drops', name: 'Full stacks', text: 'Every block drops a whole stack.' },
+  { id: 'many-drops', name: 'Drops x100', text: 'Blocks and creatures drop 100 times as much.' },
+  { id: 'super-luck', name: 'Super luck', text: 'Any block can hide treasure, and ores give far more.' },
+  { id: 'start-gift', name: 'Start gift', text: 'Tools, food, a bed and one big surprise for everyone.' },
+  { id: 'random-item', name: 'Random item', text: 'Everyone gets a random item every 30 seconds.' },
+  { id: 'item-hunt', name: 'Item hunt', text: 'Who has the wanted item first gets a point. Five win.' },
   { id: 'lava-floor', name: 'The floor is lava', text: 'Do not stand still on the ground.' },
-  { id: 'rising-lava', name: 'The lava rises', text: 'Heat climbs from below. Keep building up.' },
-  { id: 'one-block', name: 'One safe block', text: 'Only one kind of block is safe to stand on.' },
+  { id: 'rising-lava', name: 'The lava rises', text: 'Heat climbs from below. The last one standing wins.' },
+  { id: 'one-block', name: 'One safe block', text: 'Only one kind of block is safe, and you get some of it.' },
   { id: 'letters', name: 'Only one letter', text: 'Every minute only the blocks with the drawn letter stay.' },
   { id: 'say-it', name: 'Say it, it vanishes', text: 'Write a block in the chat and it vanishes.' },
   { id: 'random-effect', name: 'Effect of the minute', text: 'Another potion effect every minute.' },
   { id: 'shared-health', name: 'One health bar', text: 'Everyone shares the same hearts.' },
   { id: 'swap', name: 'Death swap', text: 'Set a trap, swap places, and score if it works.' },
   { id: 'grow', name: 'Grow as you mine', text: 'The more you dig, the bigger you get.' },
+  { id: 'faster', name: 'Faster every minute', text: 'Run faster and jump higher the longer you live.' },
+  { id: 'level-hearts', name: 'Levels are hearts', text: 'Start with three hearts; every XP level is one more.' },
   { id: 'our-sounds', name: 'Custom sounds', text: 'The sounds you recorded, and each friend’s own ouch.', apart: true },
 ];
 

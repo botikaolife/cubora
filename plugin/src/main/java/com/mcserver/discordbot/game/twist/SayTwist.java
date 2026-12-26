@@ -12,7 +12,8 @@ import java.util.Locale;
 /** Type the name of a block in the chat, and that block is gone around everybody for a few seconds. */
 final class SayTwist extends VanishingTwist {
 
-    static final Info INFO = Info.of("say-it", "Say it, it vanishes", "Write a block in the chat, such as stone, and it vanishes around everyone.", "WRITABLE_BOOK", SayTwist::new);
+    static final Info INFO = Info.of("say-it", "Say it, it vanishes", "Write a block in the chat, such as stone, and it vanishes around everyone.", "WRITABLE_BOOK", SayTwist::new)
+            .how("Type the name of any block, for example stone or oak log. It is gone for 8 seconds.", "Then nobody can do it again for 20 seconds. Watch out for what is under your own feet!");
 
     private static final int GONE_TICKS = 8 * 20;
     private static final int REST = 20;
@@ -51,7 +52,7 @@ final class SayTwist extends VanishingTwist {
         vanisher.vanish(stage.players(), type -> type == m);
         if (!vanisher.active()) return;
         wait = REST;
-        stage.tell("§f" + p.getName() + "§7 said §f" + OneBlockTwist.name(m) + "§7, and it is gone!");
+        stage.tell("§f" + p.getName() + "§7 said §f" + Stage.name(m) + "§7, and it is gone!");
         stage.later(GONE_TICKS, this::back);
     }
 }

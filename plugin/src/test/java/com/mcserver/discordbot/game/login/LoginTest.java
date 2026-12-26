@@ -52,6 +52,9 @@ class LoginTest {
         assertTrue(LoginRules.isLoginCommand("/cubora:login x"));
         assertTrue(LoginRules.isLoginCommand("/REGISTER x"));
         assertFalse(LoginRules.isLoginCommand("/home"));
+        assertTrue(LoginRules.isRegister("/register x"));
+        assertTrue(LoginRules.isRegister("register x"), "typed in the chat without the slash");
+        assertFalse(LoginRules.isRegister("/login x"));
     }
 
     @Test
@@ -100,6 +103,10 @@ class LoginTest {
             store.save(new LoginStore.Entry("Bro", REAL, "one"), 1);
             store.save(new LoginStore.Entry("Bro", REAL, "two"), 2);
             assertEquals(new LoginStore.Entry("Bro", REAL, "two"), store.find("bro"));
+            assertEquals(LoginStore.ALL, store.rights("bro"));
+            store.rights("bro", LoginStore.OPERATOR);
+            store.save(new LoginStore.Entry("Bro", REAL, "three"), 3);
+            assertEquals(LoginStore.OPERATOR, store.rights("bro"), "another password proves nothing");
             db.update("INSERT INTO players(uuid, name, updated_at) VALUES (?,?,?)", REAL.toString(), "Bro", 5);
             assertEquals(List.of(new Known(REAL, "Bro")), store.seen("BRO"));
             assertFalse(store.hasGroup(REAL));

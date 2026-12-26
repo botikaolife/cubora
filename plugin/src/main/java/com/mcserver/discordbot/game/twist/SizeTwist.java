@@ -10,11 +10,11 @@ import org.bukkit.event.entity.EntityDamageEvent;
 final class SizeTwist extends Twist {
 
     static final Info TINY = Info.of("tiny", "Tiny players", "Everyone is ten times smaller, but moves and jumps as usual.", "WHEAT_SEEDS",
-            () -> new SizeTwist(false, false)).needs("1.20.5", SizeTwist::exists);
+            () -> new SizeTwist(false, false)).how("Everything around you is huge, and monsters are giants. You still walk up single blocks.").needs("1.20.5", SizeTwist::exists);
     static final Info TINY_REAL = Info.of("tiny-real", "Tiny with tiny legs", "Ten times smaller, and slow with small jumps. A single block is a wall.", "BEETROOT_SEEDS",
-            () -> new SizeTwist(false, true)).needs("1.20.5", SizeTwist::exists);
+            () -> new SizeTwist(false, true)).how("You can not jump onto a block. Use stairs, slabs or dig your way.").needs("1.20.5", SizeTwist::exists);
     static final Info GIANT = Info.of("giant", "Giant players", "Everyone is ten times bigger. Caves are off limits.", "IRON_BLOCK",
-            () -> new SizeTwist(true, false)).needs("1.20.5", SizeTwist::exists);
+            () -> new SizeTwist(true, false)).how("You reach, step and jump much further. Stay outside: you do not fit under a roof.").needs("1.20.5", SizeTwist::exists);
 
     private static final double MOST_STEP = 5;
     private static final double GIANT_SPEED = 1.5;

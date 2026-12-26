@@ -16,6 +16,7 @@ import java.util.UUID;
 final class GrowTwist extends Twist {
 
     static final Info INFO = Info.of("grow", "Grow as you mine", "Every 20 blocks you break, you get bigger. Dying makes you small again.", "BONE_MEAL", GrowTwist::new)
+            .how("You can get four times as big, and reach further then.", "Whoever is big does not fit into small caves, so dig wide.")
             .needs("1.20.5", () -> ServerCompat.attribute("scale") != null);
 
     private static final int BLOCKS = 20;

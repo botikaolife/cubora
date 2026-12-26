@@ -31,14 +31,16 @@ public final class Stage {
     private final List<String> worlds;
     private final Predicate<Player> settled;
     private final BooleanSupplier on;
+    private final java.util.function.Consumer<String> over;
 
     /** @param settled the player has their items of this world @param on the twist still runs */
-    Stage(Plugin plugin, SettingsService settings, List<String> worlds, Predicate<Player> settled, BooleanSupplier on) {
+    Stage(Plugin plugin, SettingsService settings, List<String> worlds, Predicate<Player> settled, BooleanSupplier on, java.util.function.Consumer<String> over) {
         this.plugin = plugin;
         this.settings = settings;
         this.worlds = worlds;
         this.settled = settled;
         this.on = on;
+        this.over = over;
     }
 
     public Plugin plugin() {
@@ -48,6 +50,11 @@ public final class Stage {
     /** A number from the settings of the module {@code twists}. */
     public int number(String key) {
         return (int) settings.getInt("twists." + key);
+    }
+
+    /** The name of the overworld, which stands for this world as a whole. */
+    String home() {
+        return worlds.get(0);
     }
 
     public boolean has(String world) {
@@ -101,6 +108,30 @@ public final class Stage {
 
     private static Component line(Player p, String text) {
         return LegacyComponentSerializer.legacySection().deserialize(Msg.tr(p, text));
+    }
+
+    /** The challenge is won, lost or can't go on: everything is as usual again until somebody starts it anew. */
+    public void finish(String why) {
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (on.getAsBoolean()) over.accept(why);
+        });
+    }
+
+    /** Hands something over; what does not fit falls to the ground. */
+    public static void give(Player p, org.bukkit.inventory.ItemStack item) {
+        for (org.bukkit.inventory.ItemStack rest : p.getInventory().addItem(item).values()) p.getWorld().dropItem(p.getLocation(), rest);
+    }
+
+    /** "diamond pickaxe". */
+    static String name(org.bukkit.Material m) {
+        return m.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ');
+    }
+
+    /** With so many things on the ground of one chunk nothing is added: more would make the server slow. */
+    static boolean crowded(Location at) {
+        int lying = 0;
+        for (org.bukkit.entity.Entity one : at.getChunk().getEntities()) if (one instanceof org.bukkit.entity.Item) lying++;
+        return lying > 300;
     }
 
     public int chance(int below) {

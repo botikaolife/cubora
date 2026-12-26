@@ -85,6 +85,12 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
     private static final String PREFIX = WorldBook.PREFIX;
     private static final String MAP_USED = "map-used";
     private static final int DAY = 6000;
+    private static final int MORNING = 1000;
+    private static final int EVENING = 11500;
+    /** Kept with a world: {@code new} until somebody comes in for the first time, {@code met} until somebody dies there. */
+    private static final String FIRST_DAY = "first-day";
+    /** Kept with a One Block world once somebody was asked whether everyone shares the block. */
+    private static final String ASKED = "asked";
     private static final int SPAWN_SEARCH = 64;
     private static final int[][] WAYS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
     private static final List<String> STAFF = List.of("create", "set", "rename", "remove", "restore", "renew", "plain", "build", "json");
@@ -126,6 +132,8 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
     private Runnable closing = () -> { };
     private java.util.function.BiFunction<World, Player, Location> oneBlockSpawn = (w, p) -> w.getSpawnLocation().add(0.5, 0, 0.5);
     private boolean running;
+    /** Some players may be missing in the player list of others. */
+    private boolean listing;
 
     public WorldsModule(Plugin plugin, Database db, SettingsService settings, ModuleManager modules, WorldStore store, WorldKeeper keeper, PlotsModule plots, IslandsModule islands,
                         TeleportService teleports, AuditLog audit) {
@@ -166,6 +174,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
             WorldBook.Entry main = new WorldBook.Entry(WorldBook.MAIN, "Survival", WorldKind.SURVIVAL, Bukkit.getWorlds().get(0).getName(), false);
             store.save(main, 0);
             book.put(main);
+            if (Bukkit.getOfflinePlayers().length == 0) remember(main, FIRST_DAY, "new");
         } else if (book.main().made() ? !ModeWorlds.folderExists(book.main().world()) : !book.main().world().equals(Bukkit.getWorlds().get(0).getName())) { // the owner gave the server another world
             WorldBook.Entry e = book.main();
             book.put(new WorldBook.Entry(e.id(), e.name(), e.kind(), Bukkit.getWorlds().get(0).getName(), e.removed()));
@@ -179,6 +188,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
         sweeper = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             for (Player p : Bukkit.getOnlinePlayers()) keeper.check(p);
             tags.show(settings.getBoolean("worlds.show-mode") && several() ? this::nameFor : p -> null);
+            list(settings.getBoolean("worlds.tab-own-world"));
         }, 20, 20);
     }
 
@@ -191,7 +201,57 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
         waiting.clear();
         builds.stop();
         tags.show(p -> null);
+        list(false);
         if (!Bukkit.isStopping()) for (Player p : Bukkit.getOnlinePlayers()) keeper.check(p); // everyone gets their own items back
+    }
+
+    /** Who stands in the player list: everyone, or only who is in the same world. Who is hidden stays hidden. */
+    private void list(boolean own) {
+        if (!own && !listing) return;
+        listing = own;
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            for (Player other : Bukkit.getOnlinePlayers()) {
+                if (p == other || !p.canSee(other)) continue;
+                boolean shown = !own || at(p).equals(at(other));
+                if (shown == p.isListed(other)) continue;
+                if (shown) p.listPlayer(other);
+                else p.unlistPlayer(other);
+            }
+        }
+    }
+
+    /** Keeps something about a world that is no rule. */
+    private void remember(WorldBook.Entry e, String key, String value) {
+        book.rule(e.id(), key, value);
+        db.async(() -> store.rule(e.id(), key, value));
+    }
+
+    /**
+     * Time goes on in a world while nobody is there. Whoever comes in first still begins in the morning, and nobody
+     * comes back from their first death into the dark.
+     */
+    private void firstDay(Player p, boolean died) {
+        WorldBook.Entry e = book.of(p.getWorld().getName());
+        String day = e == null ? null : book.rule(e.id(), FIRST_DAY);
+        if (day == null || day.equals("done") || !died && !day.equals("new")) return;
+        remember(e, FIRST_DAY, died ? "done" : "met");
+        World w = Bukkit.getWorld(e.world());
+        if (w == null || !is(w, GameRule.DO_DAYLIGHT_CYCLE)) return;
+        if (!died || w.getTime() > EVENING) w.setTime(MORNING);
+        if (!died) w.setStorm(false);
+    }
+
+    /** Staff who come into a new One Block world choose how it is played. It can be changed later. */
+    private void askOneBlock(Player p) {
+        WorldBook.Entry e = book.of(p.getWorld().getName());
+        if (e == null || e.kind() != WorldKind.ONEBLOCK || !p.hasPermission(ADMIN) || !"no".equals(book.rule(e.id(), ASKED))) return;
+        String set = "/worlds set " + e.id() + " " + WorldRule.ONEBLOCK.id() + " ";
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!p.isOnline() || !"no".equals(book.rule(e.id(), ASKED))) return;
+            Msg.info(p, "How do you want to play " + e.name() + "? Now: " + (settings.getBoolean("oneblock.together") ? "one island for all" : "an island for each player") + ".");
+            com.mcserver.discordbot.game.group.Clickable.button(p, "Everyone builds on the same island.", "[One island together]", set + "together");
+            com.mcserver.discordbot.game.group.Clickable.button(p, "Every player gets a block and an island of their own.", "[An island each]", set + "own");
+        }, 40);
     }
 
     // ---- what others ask
@@ -360,6 +420,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
             if (!r.fits(e.kind())) continue;
             Map<String, String> labels = new LinkedHashMap<>();
             if (r == WorldRule.ISLANDS) labels.putAll(Map.of("together", "One island together", "own", "Everyone their own"));
+            if (r == WorldRule.ONEBLOCK) labels.putAll(Map.of("together", "One island together", "own", "An island for each player"));
             if (r == WorldRule.SPAWN_PROTECTION) for (String one : options(e, r)) labels.put(one, one.equals("off") ? "Off" : one + " blocks");
             if (r == WorldRule.TWIST) for (String one : options(r)) labels.put(one, Twists.label(one));
             String value = value(e, r);
@@ -643,7 +704,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
                     w.setGameRule(GameRule.DO_WEATHER_CYCLE, !on);
                     if (on) w.setStorm(false);
                 }
-                case MONSTERS, EXPLOSIONS, TWIST, ISLANDS, SPAWN_PROTECTION -> { } // onSpawn, BlastGuard and the modules twists, islands and protection
+                case MONSTERS, EXPLOSIONS, TWIST, ISLANDS, ONEBLOCK, SPAWN_PROTECTION -> { } // onSpawn, BlastGuard and the modules twists, islands, oneblock and protection
             }
         }
     }
@@ -652,6 +713,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
     private String value(WorldBook.Entry e, WorldRule rule) {
         String stored = book.rule(e.id(), rule.id());
         if (rule == WorldRule.TWIST) return stored != null ? stored : Twists.OFF;
+        if (rule == WorldRule.ONEBLOCK) return settings.getBoolean("oneblock.together") ? "together" : "own";
         if (rule == WorldRule.ISLANDS) return settings.getBoolean("islands.together") ? "together" : "own";
         if (rule == WorldRule.SPAWN_PROTECTION) {
             if (works(e, "protection")) return stored != null && !stored.equals("off") ? stored : usualProtection.getAsInt() == 0 ? "off" : String.valueOf(usualProtection.getAsInt());
@@ -751,6 +813,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
         WorldBook.Entry at = book.of(e.getPlayer().getWorld().getName());
         World to = e.getRespawnLocation().getWorld();
         if (inMatch.test(e.getPlayer())) return;
+        if (e.getPlayer().isDead()) firstDay(e.getPlayer(), true);
         if (shut(to)) {
             e.setRespawnLocation(outside(null));
             return;
@@ -780,6 +843,9 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
+        Bukkit.getScheduler().runTaskLater(plugin, () -> { // whoever is brought to the lobby has not been here yet
+            if (p.isOnline() && running && !inMatch.test(p)) firstDay(p, false);
+        }, 40);
         if (!left(p.getWorld()) && !shut(p.getWorld())) return;
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!p.isOnline() || !running || inMatch.test(p) || !left(p.getWorld()) && !shut(p.getWorld())) return;
@@ -792,6 +858,10 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
     @EventHandler(priority = EventPriority.MONITOR)
     public void onWorld(PlayerChangedWorldEvent e) {
         Player p = e.getPlayer();
+        if (!inMatch.test(p)) {
+            firstDay(p, false);
+            askOneBlock(p);
+        }
         WorldBook.Entry now = book.of(p.getWorld().getName());
         if (now == null || now == book.of(e.getFrom().getName()) || !several() || inMatch.test(p) || !settings.getBoolean("worlds.show-mode")) return;
         if (!value(now, WorldRule.TWIST).equals(Twists.OFF) && works(now, "twists")) return;
@@ -882,6 +952,14 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
     private void rule(WorldBook.Entry e, WorldRule r, String value) {
         if (r == WorldRule.ISLANDS) {
             settings.set("islands.together", String.valueOf(value.equals("together")), "worlds");
+            return;
+        }
+        if (r == WorldRule.ONEBLOCK) {
+            settings.set("oneblock.together", String.valueOf(value.equals("together")), "worlds");
+            remember(e, ASKED, "yes");
+            // Who is there already gets to the block that is theirs now.
+            World w = Bukkit.getWorld(e.world());
+            if (w != null) for (Player p : w.getPlayers()) if (!inMatch.test(p)) p.teleport(oneBlockSpawn.apply(w, p));
             return;
         }
         book.rule(e.id(), r.id(), value);
@@ -1069,6 +1147,8 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
         Map<String, String> rules = new HashMap<>(Map.of(WorldRule.DIFFICULTY.id(), main.getDifficulty().name().toLowerCase(Locale.ROOT)));
         rules.putAll(kind.rules);
         rules.forEach((rule, value) -> rule(e, WorldRule.find(rule), value));
+        remember(e, FIRST_DAY, "new");
+        if (kind == WorldKind.ONEBLOCK) remember(e, ASKED, "no");
         audit.record(by.getName(), "worlds.create", id, kind.id());
         if (settings.getBoolean("worlds.lobby")) {
             Answer lobby = lobby(by);
@@ -1124,7 +1204,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
     private Answer renew(WorldBook.Entry e, boolean same, CommandSender by) {
         if (e.removed()) return Answer.failed("That world is removed. /worlds restore " + e.id() + " opens it again.");
         if (e.kind() == WorldKind.MANHUNT) return Answer.failed("Every round of Manhunt gets a new map by itself.");
-        if (e.kind() == WorldKind.PLOTS) return Answer.failed("Plots can't be started over all at once. /plot reset clears a single one.");
+        if (e.kind() == WorldKind.PLOTS && !plots.unclaimed()) return Answer.failed("Somebody has a plot there, so the plots can't be started over. /plot delete gives a single one back.");
         if (by instanceof Player p && !confirm.check(p.getUniqueId(), "renew " + e.id())) {
             return Answer.failed("Everyone starts over in " + e.name() + (same ? " on the same map" : " on a new map") + ", without their items. The old map stays on the disk. Type it again within 30 seconds to confirm.");
         }
@@ -1140,13 +1220,16 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
             if (old == null) return Answer.failed("That world is not open right now.");
             int n = 2;
             while (ModeWorlds.folderExists(PREFIX + e.id() + "_" + n)) n++;
-            WorldBook.Entry now = new WorldBook.Entry(e.id(), e.name(), e.kind(), PREFIX + e.id() + "_" + n, false);
+            WorldBook.Entry now = new WorldBook.Entry(e.id(), e.name(), e.kind(), e.kind() == WorldKind.PLOTS ? ModeWorlds.nextPlots() : PREFIX + e.id() + "_" + n, false);
             if (by instanceof Player) Msg.info(by, "Making the world. The server pauses for 5 to 20 seconds.");
             closing.run();
-            if (!load(now, same ? old.getSeed() : null)) return Answer.failed("The world could not be created (see the server log).");
+            String problem = e.kind() == WorldKind.PLOTS ? plots.remake(by.getName()) : load(now, same ? old.getSeed() : null) ? null : "";
+            if (problem != null) return Answer.failed("The world could not be created (see the server log).");
             for (int i = 0; i < e.worlds().size(); i++) copyRules(Bukkit.getWorld(e.worlds().get(i)), Bukkit.getWorld(now.worlds().get(i)));
             save(now);
             round(now, round);
+            remember(now, FIRST_DAY, "new");
+            if (e.kind() == WorldKind.ONEBLOCK) remember(now, ASKED, "no");
             applyRules(now);
             Location spawn = spawn(now);
             for (String name : e.worlds()) {
@@ -1445,7 +1528,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
             rules.add(f);
         }
         o.put("rules", rules);
-        o.put("renew", e.kind() != WorldKind.PLOTS && e.kind() != WorldKind.MANHUNT);
+        o.put("renew", (e.kind() != WorldKind.PLOTS || plots.unclaimed()) && e.kind() != WorldKind.MANHUNT);
         o.put("plain", e.kind().needs == null && !e.kind().creative);
         o.put("build", e.kind().many() && e.kind() != WorldKind.MANHUNT);
         return o;

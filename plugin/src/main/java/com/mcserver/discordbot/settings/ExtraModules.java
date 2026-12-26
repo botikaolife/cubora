@@ -2,11 +2,11 @@ package com.mcserver.discordbot.settings;
 
 import java.util.List;
 
-/** Permission groups, chest shops, worlds, the hub, twists, Manhunt, hide among the sheep, trolls, own sounds and password login: modules on top of the others. All ship switched off. */
+/** Permission groups, chest shops, worlds, the hub, twists, Manhunt, hide among the sheep, trolls, own sounds, password login, skins and old combat: modules on top of the others. All but skins ship switched off. */
 public final class ExtraModules {
 
     /** Ids in registration order. */
-    public static final List<String> IDS = List.of("groups", "chestshops", "worlds", "hub", "twists", "manhunt", "oneblock", "sheep", "troll", "sounds", "login");
+    public static final List<String> IDS = List.of("groups", "chestshops", "worlds", "hub", "twists", "manhunt", "oneblock", "sheep", "troll", "sounds", "login", "skins", "oldcombat");
 
     private ExtraModules() { }
 
@@ -29,11 +29,14 @@ public final class ExtraModules {
         bool(r, "worlds.separate-items", true, "Every world has its own items, ender chest, XP and health. Creative worlds always do.");
         bool(r, "worlds.show-mode", true, "The player list shows who is in which world, and a title says where you arrive.");
 
+        bool(r, "worlds.tab-own-world", false, "The player list shows only who is in the same world. Off: everyone on the server.");
+
         module(r, "hub", "Hub", "A lobby world with figures for the game modes and an endless parkour: /hub.");
         bool(r, "hub.on-join", true, "Players arrive at the hub when they join. The hub remembers where they were.");
         bool(r, "hub.auto-npcs", true, "Game modes that are switched on get a figure in the ready-made hub by themselves.");
+        bool(r, "hub.always-day", true, "The sun stays up in the hub.");
         bool(r, "hub.protect", true, "Nobody can change the ready-made hub, except staff in creative mode or with /hub edit.");
-        bool(r, "hub.compass", true, "Players in the hub have a compass that opens the list of game modes.");
+        bool(r, "hub.compass", true, "Players in the hub have a compass that opens the list of game modes, and a feather that starts the parkour.");
         bool(r, "hub.double-jump", true, "In the hub, pressing jump twice throws you forward.");
         integer(r, "hub.speed", 2, 0, 3, "How fast players run in the hub (0 = as usual). It ends when they leave.");
         bool(r, "hub.launch-pads", true, "An iron plate on an emerald block throws players far through the air. The ready-made hub has four.");
@@ -42,15 +45,16 @@ public final class ExtraModules {
         r.define(SettingDefinition.string("hub.welcome", "hub", "&b&lWelcome!", 100, null, "The floating text in front of arriving players, with & colours."));
         r.suggests("worlds", "hub");
 
-        module(r, "twists", "Chaos Modes", "Something is different in a world: tiny players, random drops, a floor of lava and more: /twist.");
-        bool(r, "twists.pick-on-join", true, "Whoever comes into an empty Chaos Modes world is asked what to play.");
-        integer(r, "twists.random-minutes", 20, 0, 1440, "With random twists, minutes until the next one is drawn (0 = only with /twist roll).");
+        module(r, "twists", "Challenges", "Something is different in a world: drops x100, tiny players, a floor of lava and more: /challenge.");
+        bool(r, "twists.pick-on-join", true, "Whoever comes into an empty Challenges world is asked what to play.");
+        integer(r, "twists.random-minutes", 20, 0, 1440, "With random challenges, minutes until the next one is drawn (0 = only with /challenge roll).");
         integer(r, "twists.tiny-times", 10, 2, 16, "How many times smaller tiny players are.");
         integer(r, "twists.giant-times", 10, 2, 16, "How many times bigger giant players are.");
         integer(r, "twists.swap-minutes", 5, 1, 60, "Minutes until players swap places in Death Swap.");
-        integer(r, "twists.swap-countdown", 10, 3, 60, "Seconds Death Swap counts down after somebody started it.");
-        bool(r, "twists.swap-anyone", true, "Every player may start and stop Death Swap. Off: only staff.");
+        integer(r, "twists.swap-countdown", 10, 3, 60, "Seconds a challenge counts down after somebody started it.");
+        bool(r, "twists.swap-anyone", true, "Every player may choose, start and stop challenges. Off: only staff.");
         integer(r, "twists.lava-seconds", 6, 1, 60, "Seconds the rising lava takes for each block.");
+        integer(r, "twists.drops-times", 100, 2, 1000, "How many times as much blocks and creatures drop with Drops x100.");
         r.requires("twists", "worlds");
 
         module(r, "manhunt", "Manhunt", "Runners try to kill the dragon while hunters chase them with a compass: /manhunt.");
@@ -62,8 +66,8 @@ public final class ExtraModules {
         bool(r, "manhunt.keep-maps", false, "Keeps the map of a round on the disk when the next one gets a new map. Otherwise it is deleted.");
         r.requires("manhunt", "worlds");
 
-        module(r, "oneblock", "One Block", "A world with a single block in the sky that comes back each time you break it.");
-        bool(r, "oneblock.together", true, "Everyone plays on the same block. Off: every player gets a block of their own, far from the others.");
+        module(r, "oneblock", "One Block", "A single block in the sky that comes back when you break it: one for all, or one for each player.");
+        bool(r, "oneblock.together", true, "One island together: everyone plays on the same block. Off: every player gets a block and an island of their own.");
         bool(r, "oneblock.void-rescue", true, "Who falls into the void is put back on the block with everything they carry, instead of dying.");
         bool(r, "oneblock.chests", true, "Now and then the block is a chest with useful things.");
         bool(r, "oneblock.creatures", true, "Now and then an animal or a monster appears on the block.");
@@ -94,11 +98,17 @@ public final class ExtraModules {
         bool(r, "sounds.required", false, "Players who do not want the sounds can not play here.");
         r.define(SettingDefinition.string("sounds.address", "sounds", "", 300, null, "Web address of the sound pack. Only needed behind a proxy such as Velocity."));
 
-        module(r, "login", "Password login", "Players type their own password when they join. For servers with online mode off: /password.");
+        module(r, "login", "Password login", "With online mode off: /register <password> the first time, then /login <password>.");
         integer(r, "login.seconds", 120, 20, 900, "Seconds to log in after joining.");
         integer(r, "login.min-length", 6, 4, 32, "Shortest password.");
         integer(r, "login.tries", 5, 2, 20, "Wrong passwords before the name has to wait, each time longer.");
-        bool(r, "login.code-for-known", false, "Who played here before needs a code for a first password. Operators always do.");
+        bool(r, "login.code-for-known", false, "Who played here before needs a code from the owner for a first password.");
+
+        r.register(new ModuleDefinition("skins", "Skins", "With online mode off, players get the skin of the Minecraft account with their name.", ModuleSide.MINECRAFT, true, "gameplay.skins.enabled"));
+
+        module(r, "oldcombat", "Old combat", "Fighting as in Minecraft 1.8: weapons are ready at once, so fast clicking counts.");
+        bool(r, "oldcombat.sweeping", false, "Swords also hurt everyone beside the target, as in newer versions.");
+        bool(r, "oldcombat.damage", true, "Swords and axes hit as hard as in 1.8. Off: today's damage, which makes axes very strong.");
     }
 
     private static void module(ModuleRegistry r, String id, String name, String description) {

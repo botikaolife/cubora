@@ -14,12 +14,17 @@ import org.bukkit.Registry;
 /** A new potion effect for everyone, every minute. */
 final class EffectTwist extends Twist {
 
-    static final Info INFO = Info.of("random-effect", "Effect of the minute", "Every minute each player gets another random effect, good or bad.", "POTION", EffectTwist::new);
+    static final Info INFO = Info.of("random-effect", "Effect of the minute", "Every minute each player gets another random effect, good or bad.", "POTION", EffectTwist::new)
+            .how("Good effects last the whole minute, bad ones 20 seconds. Milk takes them away.");
 
     private static final int SECONDS = 60;
     private static final int TICKS = 20;
     /** They would kill by themselves, or do nothing one can notice. */
-    private static final Set<String> NOT = Set.of("instant_damage", "instant_health", "wither", "bad_omen", "raid_omen", "trial_omen", "hero_of_the_village", "unluck", "luck", "conduit_power");
+    private static final Set<String> NOT = Set.of("instant_damage", "instant_health", "wither", "bad_omen", "raid_omen", "trial_omen", "hero_of_the_village", "unluck", "luck", "conduit_power",
+            // A minute of it ends with a deadly fall, or it only matters for whoever fights you.
+            "levitation", "infested", "oozing", "weaving", "wind_charged");
+    private static final Set<String> BAD = Set.of("blindness", "darkness", "hunger", "mining_fatigue", "slow_digging", "nausea", "confusion", "poison", "slowness", "slow", "weakness");
+    private static final int BAD_SECONDS = 20;
     private static final int STRONGEST = 3;
 
     private int clock = SECONDS - 5;
@@ -39,8 +44,10 @@ final class EffectTwist extends Twist {
         for (Player p : stage.players()) {
             PotionEffectType type = stage.any(all);
             int level = stage.chance(STRONGEST);
-            p.addPotionEffect(new PotionEffect(type, SECONDS * TICKS, level));
-            stage.hint(p, "§dYou have " + type.getKey().getKey().toLowerCase(Locale.ROOT).replace('_', ' ') + " " + (level + 1) + " for a minute!");
+            String name = type.getKey().getKey().toLowerCase(Locale.ROOT);
+            int lasts = BAD.contains(name) ? BAD_SECONDS : SECONDS;
+            p.addPotionEffect(new PotionEffect(type, lasts * TICKS, level));
+            stage.hint(p, "§dYou have " + name.replace('_', ' ') + " " + (level + 1) + " for " + lasts + " seconds!");
         }
     }
 }
