@@ -9,6 +9,26 @@ const onTheirPage = (text, kind = 'blue') => h(`span.theirs.${kind}`, text);
 const guidePart = (title, ...children) => h('li', h('strong', title), ...children);
 const guideText = (...children) => h('p.help', ...children);
 
+/** A call that Discord may ask to wait for: counts down, then does it again by itself. */
+async function patiently(action, ...args) {
+  for (let tries = 0; ; tries++) {
+    try {
+      return await call(action, ...args);
+    } catch (error) {
+      const seconds = Number(/Discord is busy\. Wait (\d+) s\./.exec(error.message)?.[1]);
+      if (!seconds || seconds > 600 || tries >= 3) throw error;
+      const text = h('span');
+      const box = h('div.notice.warn', text);
+      $('notices').append(box);
+      for (let left = seconds; left > 0; left--) {
+        text.textContent = `Discord is busy. Trying again in ${left} s.`;
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+      box.remove();
+    }
+  }
+}
+
 function botSteps(value, oninput) {
   return h('ol.guide', { type: 'A' },
     guidePart('New Application',
