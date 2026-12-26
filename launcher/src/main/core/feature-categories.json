@@ -71,7 +71,7 @@
     {"id":"gameevents","name":"Events","text":"Tournaments, treasure hunts and bosses: /gameevent."},
     {"id":"troll","name":"Troll commands","text":"Harmless pranks for operators: scary sounds, fake lag, chicken rain: /troll."}
   ]},
-  {"id":"chaos","name":"Chaos Modes","text":"The wild modes from videos: hide among the sheep, and sounds you recorded yourself.", "features": [
+  {"id":"chaos","name":"Challenges","text":"The wild modes from videos: hide among the sheep, and sounds you recorded yourself.", "features": [
     {"id":"sheep","name":"Hide among the sheep","text":"Look like a sheep and don't get found: /sheep."},
     {"id":"sounds","name":"Own sounds","text":"Players hear sounds you recorded, such as your own oink. Record them from the Worlds page."}
   ]},

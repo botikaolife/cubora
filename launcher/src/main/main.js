@@ -32,6 +32,10 @@ const LINKS = {
   project: 'https://github.com/botikaolife/cubora',
   translating: 'https://github.com/botikaolife/cubora/blob/main/docs/TRANSLATING.md',
   community: 'https://discord.gg/YEbB3juR5r',
+  translationFile: 'https://github.com/botikaolife/cubora/blob/main/translations/en/all.yml',
+  youtube: 'https://www.youtube.com/@getcubora',
+  tiktok: 'https://www.tiktok.com/@getcubora',
+  instagram: 'https://www.instagram.com/getcubora/',
   source: 'https://github.com/botikaolife/cubora',
   licence: 'https://github.com/botikaolife/cubora/blob/main/NOTICE.md',
   problems: 'https://github.com/botikaolife/cubora/issues',
@@ -460,6 +464,7 @@ function applyTheme(id) {
 function connect() {
   launcher.on('state', (state) => {
     send('state', state);
+    desktopWidget?.appear(); // the first server has come
     if (tray) tray.setToolTip(trayText());
     const on = launcher.running().length > 0;
     // Friends would be thrown out when the computer falls asleep. The screen may still turn off.
