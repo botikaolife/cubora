@@ -162,7 +162,7 @@ On Windows and Linux, **Update the launcher** (on the Launcher page, under Serve
 
 ## Desktop widget
 
-On the **Home** page, switch on **Desktop widget**. A small window shows the server's name, whether it is on, who plays, the memory it uses, the IP (the one for friends, or the one on your Wi-Fi until there is one) and the Bedrock address. Drag it where you like; it stays there. It is off until you switch it on, and it closes with the launcher.
+On the **Home** page, switch on **Desktop widget**. A small window shows the server's name, whether it is on, who plays, the memory it uses, the IP (the one for friends, or the one on your Wi-Fi until there is one) and the Bedrock address. Drag it where you like; it stays there. On Windows it is on until you switch it off; elsewhere you switch it on yourself. It closes with the launcher.
 
 On Windows it belongs to the desktop: it is above your wallpaper, also a moving one from [Wallpaper Engine](https://www.wallpaperengine.io) or [Lively](https://github.com/rocksdanister/lively), and it stays when you show the desktop (Win+D). Your other windows cover it, unless you switch on **Keep it above other windows**.
 

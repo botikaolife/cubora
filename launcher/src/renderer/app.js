@@ -78,7 +78,7 @@ function drawNav() {
   const here = PAGES[app.page].under || app.page;
   const count = () => server.players.length > 0 && h('span.count', String(server.players.length));
   const stop = tourStop();
-  const item = ([id, page]) => h(id === stop ? 'button.tour-here' : 'button', {
+  const item = ([id, page], kind = '') => h(`button${kind}${id === stop ? '.tour-here' : ''}`, {
     id: `nav-${id}`, 'aria-current': id === here ? 'page' : undefined, onclick: () => go(id),
   }, page.name, id === 'players' && count());
   const listed = Object.entries(PAGES).filter(([, page]) => page.name && !page.under);
@@ -88,16 +88,16 @@ function drawNav() {
     const holds = PAGES[here].group === group;
     return [h(holds ? 'button.group.holds' : 'button.group', { id: `nav-group-${group}`, 'aria-expanded': String(open), 'aria-controls': `nav-items-${group}`, onclick: () => foldMenu(group) },
       h('span', title), group === 'friends' && count()),
-    h('div.fold-items', { id: `nav-items-${group}`, inert: !open }, h('div', listed.filter(([, page]) => page.group === group).map(item)))];
+    h('div.fold-items', { id: `nav-items-${group}`, inert: !open }, h('div', listed.filter(([, page]) => page.group === group).map((entry) => item(entry))))];
   };
   const focused = nav.contains(document.activeElement) ? document.activeElement.id : null;
   nav.replaceChildren(...[
     h('div.brand', h('img', { src: 'logo.svg', alt: '' }), h('span', 'Cubora')),
     h('button.switcher', { id: 'nav-servers', title: 'Choose or add a server', onclick: () => openServer(null) },
       h('span', h('strong', raw(name)), h('span.help', others ? `All servers · ${others} more on` : 'All servers'))),
-    item(['home', PAGES.home]),
+    item(['home', PAGES.home], '.top'),
     Object.entries(MENU_PARTS).map(part),
-    item(['launcher', PAGES.launcher]),
+    item(['launcher', PAGES.launcher], '.top'),
     h('p.state', { className: `state ${stateClass(server)}` }, h('i.dot'), stateName(server)),
   ].flat(3).filter(Boolean));
   if (focused) $(focused)?.focus({ preventScroll: true });

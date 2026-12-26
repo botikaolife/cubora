@@ -6,20 +6,12 @@
  */
 
 const TOUR = [
-  ['home', 'Start and stop the server here, and see how to join it.'],
-  ['discord', 'Connect a bot, then let it build your Discord server with its channels and roles.'],
-  ['worlds', 'Make worlds and choose what counts in each of them.'],
-  ['features', 'Everything the server can do. Switch on what you want.'],
-  ['plugins', 'Add plugins made by others, from a file or from Modrinth.'],
-  ['players', 'Type your friends’ names to let them in, and choose who is an operator.'],
-  ['join', 'Get the address your friends type in Minecraft.'],
-  ['share', 'Let friends run this server in turns, so it does not depend on your computer.'],
-  ['console', 'What the server says. You can type commands here.'],
-  ['backups', 'Copies of your server to go back to when something goes wrong.'],
-  ['settings', 'Difficulty, players, memory and updates. Press Save after a change.'],
-  ['phone', 'Look after the server from your phone.'],
-  ['developer', 'Folders, versions and a problem report, for when you need help.'],
-  ['launcher', 'Language, theme and updates of this app. You can start the tour again here.'],
+  ['home', 'Your server is here: start and stop it, and copy the address your friends type to join.'],
+  ['join', 'Play together: get an address that works from anywhere. Who may join is on the Players page.'],
+  ['worlds', 'Something new to play: One Block, Manhunt, Challenges and more, each in a world of its own.'],
+  ['features', 'Switch on homes, money, minigames and more. What is off is simply not there.'],
+  ['discord', 'Optional: your own bot joins the game chat with Discord and can build your Discord server.'],
+  ['phone', 'Scan a code with your phone, then look after the server from the sofa. That is all!'],
 ];
 
 /** { status: 'offered' | 'on' | 'over', at, opened: the part of the menu the tour has unfolded } */
@@ -76,7 +68,7 @@ function tourBar() {
   const bar = (title, text, ...buttons) => h('div.panel.line.tour', h('div', h('strong', title), h('p.help', text)), h('div.row', buttons));
   const skip = () => h('button', { id: 'tour-skip', onclick: endTour }, 'Skip tour');
   if (status === 'offered' && app.page === 'home') {
-    return bar('Shall we show you around?', 'A short tour of the menu, about two minutes.',
+    return bar('Shall we show you around?', 'Six short stops: play, invite friends, and the fun parts.',
       h('button', { id: 'tour-skip', onclick: endTour }, 'No thanks'), h('button.primary', { id: 'tour-start', onclick: startTour }, 'Show me around'));
   }
   if (status !== 'on' || !TOUR[at]) return null;

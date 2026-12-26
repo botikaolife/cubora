@@ -207,7 +207,7 @@ function twistPanel(world, set) {
       (legs || picked.includes(one.id)) && h('div.variant', tickLine(`twist-${variant.id}`, variant.name, variant.text, legs, (e) => tick(e.target.checked ? variant.id : one.id, true))),
     ];
   };
-  return h('div.panel.lines', h('h2', `Chaos Modes in ${world.name}`),
+  return h('div.panel.lines', h('h2', `Challenges in ${world.name}`),
     h('p.help', 'Something is different in this world. Tick as many as you like.'),
     tickLine('twist-random', 'Surprise us', 'A new mode by chance every 20 minutes.', rule.value === 'random', (e) => set('twist', e.target.checked ? 'random' : 'off')),
     offered.filter((one) => !one.of && !one.apart).map(mode),

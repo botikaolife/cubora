@@ -214,6 +214,9 @@ function survivalTypes(name, value, onchange) {
     h('span.help', 'You can change this later.'));
 }
 
+/* The same words in the setup and under Server settings. */
+const MICROSOFT_HELP = 'Switch this off to let people without a Microsoft account join too. The risk: Minecraft then no longer checks who is who, so anyone can join under your name or a friend’s.';
+
 const allOnOff = (name, set) => h('div.row.end', h('button.small', { type: 'button', id: `${name}-all-on`, onclick: () => set(true) }, 'All on'),
   h('button.small', { type: 'button', id: `${name}-all-off`, onclick: () => set(false) }, 'All off'));
 

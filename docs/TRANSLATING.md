@@ -25,9 +25,11 @@ Rules:
 The file is long. Do 300 lines at a time, give them to me as one code block, and wait until I say "next".
 ```
 
+**Want a shorter job first?** Do the same with [`translations/en/launcher.yml`](../translations/en/launcher.yml) alone (the app on your computer, about 2,000 lines) and name it `launcher.yml`.
+
 **The file is long (about 7,000 lines), so it takes several parts.** Say "next" until it is done and paste each block under the one before in a plain text editor such as Notepad (not Word). You don't have to finish: the launcher's texts come first, then the game's, then Discord's, and whatever is missing or `""` stays English.
 
-**3. Check it.** Read through it, or ask a friend who speaks the language. Check that the first line has your language's name, that nothing on the left changed, and that `{1}` and commands are still there. Save it as `all.yml`, as UTF-8.
+**3. Check it.** Read through it, or ask a friend who speaks the language. Check that the first line has your language's name, that nothing on the left changed, and that `{1}` and commands are still there. Save it as `all.yml` (or `launcher.yml`), as UTF-8.
 
 **4. Upload it:**
 

@@ -26,6 +26,8 @@ const DEFAULTS = {
   pendingGames: false, // the lobby still gets its minigame arenas
   pendingImports: [], // { id, from } worlds the user brought, waiting for their place
   owner: null, // the Minecraft name of who set the server up
+  pendingNoLobby: false, // one world that is not survival: players join straight into it
+  pendingMainName: null, // the survival world gets this name once there are worlds
   pendingCloseMain: false, // set up without Survival: the first world is closed once the others are made
   pendingProfile: null,
   online: false, // friends can reach it over the internet, through playit

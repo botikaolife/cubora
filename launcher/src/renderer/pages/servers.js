@@ -47,7 +47,7 @@ async function removeServer({ id, name }, event) {
     go(startPage());
     notice('ok', text);
   };
-  const yes = h('button.danger', { id: 'delete-yes', disabled: true, onclick: () => done('deleteServer', 'The server was deleted.', $('delete-word').value) }, 'Yes, delete');
+  const yes = h('button.danger', { id: 'delete-yes', disabled: true, onclick: () => done('deleteServer', 'The server was deleted.', $('delete-word').value) }, 'Delete for good');
   dialog.onclose = null;
   dialog.replaceChildren(
     h('h2', h('span', 'Remove '), raw(name), '?'),
@@ -58,7 +58,10 @@ async function removeServer({ id, name }, event) {
       found.refused ? h('p.problem', found.refused) : [
         h('p', `Deletes the worlds, the settings and ${found.backups === 1 ? '1 backup' : `${found.backups} backups`} of this server for good. This frees ${size(found.bytes)}. Your other servers are not touched.`),
         h('p.path', raw(found.root)),
-        field('Are you sure? Type delete to confirm', h('input', { id: 'delete-word', type: 'text', autocomplete: 'off', spellcheck: false, oninput: (e) => { yes.disabled = e.target.value.trim().toLowerCase() !== 'delete'; } }))]),
+        h('div.type-word',
+          h('label', { htmlFor: 'delete-word' }, 'To delete, type the word ', h('b', raw('delete')), ' in this box:'),
+          h('input', { id: 'delete-word', type: 'text', autocomplete: 'off', spellcheck: false, placeholder: 'Type delete here', oninput: (e) => { yes.disabled = e.target.value.trim().toLowerCase() !== 'delete'; } }),
+          h('span.help', 'The delete button stays grey until you have typed it.'))]),
     h('div.row.end', h('button', { id: 'delete-no', autofocus: true, onclick: () => dialog.close() }, 'Cancel'), !found.refused && yes));
   dialog.showModal();
 }
