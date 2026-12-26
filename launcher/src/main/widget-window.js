@@ -1,6 +1,6 @@
 'use strict';
 
-/* The widget: a small window of its own that lives on the desktop. Off until the user wants it. */
+/* The widget: a small window of its own that lives on the desktop. On where it can stay on the desktop (Windows), until the user switches it off. */
 
 const { BrowserWindow, clipboard, ipcMain, screen } = require('electron');
 const path = require('node:path');
@@ -22,6 +22,7 @@ class Widget {
     this.timer = null;
     this.icons = 0; // the desktop's own window, which the widget belongs to on Windows
     this.closing = false;
+    this.appeared = false; // the default opens it once, not again after it was closed
 
     const own = (handler) => async (event) => (event.senderFrame?.url === PAGE_URL ? handler() : null);
     ipcMain.handle('widget:status', own(() => widget.status(this.launcher)));
@@ -32,7 +33,7 @@ class Widget {
   }
 
   get settings() {
-    return { on: false, onTop: false, x: null, y: null, ...this.launcher.store.data.widget };
+    return { on: process.platform === 'win32', onTop: false, x: null, y: null, ...this.launcher.store.data.widget };
   }
 
   save(values) {
@@ -61,9 +62,17 @@ class Widget {
   apply() {
     this.dropWallpapers();
     const { on, onTop } = this.settings;
-    if (on && !this.window) this.open();
+    // One that nobody switched on waits for the first server, or it would show nothing.
+    const chosen = this.launcher.store.data.widget?.on !== undefined;
+    if (on && !this.window && (chosen || this.launcher.installed().length)) this.open();
     if (!on && this.window) this.window.close();
     if (this.window) this.window.setAlwaysOnTop(onTop);
+  }
+
+  /** For the default: opens once there is a server. */
+  appear() {
+    if (this.appeared || this.closing || this.window || !this.settings.on || !this.launcher.installed().length) return;
+    this.apply();
   }
 
   /** The widget is above every wallpaper now, so the wallpapers of 1.0.0-beta.2 are not needed any more. */
@@ -97,6 +106,7 @@ class Widget {
       webPreferences: { preload: path.join(__dirname, '..', 'widget', 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
     });
     this.window = window;
+    this.appeared = true;
     this.icons = desktop.attach(window);
     // Live wallpaper programs move the desktop's icons to another window when they start, and Explorer makes a new one when it restarts.
     this.timer = setInterval(() => { this.icons = desktop.attach(window, this.icons); }, EVERY);
