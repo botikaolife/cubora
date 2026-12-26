@@ -45,6 +45,12 @@ public final class Clickable {
                 .hoverEvent(HoverEvent.showText(Component.text(Msg.tr(to, "Click, then finish the line: " + command)))));
     }
 
+    /** A sentence with a button that runs a command after it. */
+    public static void button(Player to, String text, String label, String command) {
+        if (mustType(to)) Msg.info(to, text + " " + command);
+        else to.sendMessage(button(Msg.tr(to, label), NamedTextColor.GREEN, command).append(Component.text(" " + Msg.tr(to, text), NamedTextColor.GRAY).decoration(TextDecoration.BOLD, false)));
+    }
+
     private static Component button(String label, NamedTextColor colour, String command) {
         return Component.text(label, colour, TextDecoration.BOLD).clickEvent(ClickEvent.runCommand(command))
                 .hoverEvent(HoverEvent.showText(Component.text(command)));

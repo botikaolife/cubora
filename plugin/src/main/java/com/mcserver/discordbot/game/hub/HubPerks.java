@@ -38,7 +38,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /**
- * What players have only in the ready-made hub: a compass that opens the list of game modes, a double jump and speed.
+ * What players have only in the ready-made hub: a compass that opens the list of game modes, a feather that starts the parkour, a double jump and speed.
  * All of it is taken back the moment they leave, and once more a little later in case something was missed. The double
  * jump borrows Minecraft's own flying, so a mark on the player says that it is lent. Main thread.
  */
@@ -46,7 +46,11 @@ public final class HubPerks implements Listener {
 
     private static final NamespacedKey JUMP = new NamespacedKey("cubora", "lobby_jump");
     private static final NamespacedKey COMPASS = new NamespacedKey("cubora", "lobby_compass");
-    private static final int COMPASS_SLOT = 4;
+    private static final NamespacedKey FEATHER = new NamespacedKey("cubora", "lobby_parkour");
+    /** The middle of the hotbar; with the feather both stand around it. */
+    private static final int MIDDLE = 4;
+    private static final int LEFT = 3;
+    private static final int RIGHT = 5;
     /** Ticks. Short, so that nothing is left over when the server crashes. */
     private static final int SPEED_LASTS = 60;
 
@@ -55,19 +59,24 @@ public final class HubPerks implements Listener {
     private final Predicate<Player> jumping;
     private final Predicate<Player> ownItems;
     private final Consumer<Player> menu;
+    private final Predicate<Player> parkour;
+    private final Consumer<Player> jump;
     private int ticks;
 
     /**
      * @param here     in the hub and not in a match
      * @param jumping  on the parkour, where nothing may help
      * @param ownItems the player has the items that belong here, so one may be added
+     * @param parkour  the parkour can be played
      */
-    HubPerks(SettingsService settings, Predicate<Player> here, Predicate<Player> jumping, Predicate<Player> ownItems, Consumer<Player> menu) {
+    HubPerks(SettingsService settings, Predicate<Player> here, Predicate<Player> jumping, Predicate<Player> ownItems, Consumer<Player> menu, Predicate<Player> parkour, Consumer<Player> jump) {
         this.settings = settings;
         this.here = here;
         this.jumping = jumping;
         this.ownItems = ownItems;
         this.menu = menu;
+        this.parkour = parkour;
+        this.jump = jump;
     }
 
     /** True when the player can only fly because the hub lent it to them. */
@@ -175,21 +184,43 @@ public final class HubPerks implements Listener {
     // ---- compass
 
     private static boolean is(ItemStack item) {
-        if (item == null || item.getType() != Material.COMPASS || !item.hasItemMeta()) return false;
-        return item.getItemMeta().getPersistentDataContainer().has(COMPASS, PersistentDataType.BYTE);
+        return is(item, COMPASS) || is(item, FEATHER);
     }
 
-    private static void give(Player p) {
-        PlayerInventory inv = p.getInventory();
+    private static boolean is(ItemStack item, NamespacedKey mark) {
+        return item != null && item.hasItemMeta() && item.getItemMeta().getPersistentDataContainer().has(mark, PersistentDataType.BYTE);
+    }
+
+    private void give(Player p) {
         if (is(p.getItemOnCursor())) return;
-        for (ItemStack i : inv.getContents()) if (is(i)) return;
-        int slot = inv.getItem(COMPASS_SLOT) == null ? COMPASS_SLOT : inv.firstEmpty();
+        PlayerInventory inv = p.getInventory();
+        boolean both = parkour.test(p);
+        boolean fresh = !has(inv, COMPASS);
+        if (!both) for (int i = 0; i < inv.getSize(); i++) if (is(inv.getItem(i), FEATHER)) inv.setItem(i, null);
+        put(p, COMPASS, both ? LEFT : MIDDLE, Material.COMPASS, "§b§l", "Game modes", "Right-click to choose where to go");
+        if (both) put(p, FEATHER, RIGHT, Material.FEATHER, "§a§l", "Endless parkour", "Right-click to start jumping");
+        if (fresh && is(inv.getItem(both ? LEFT : MIDDLE), COMPASS)) inv.setHeldItemSlot(both ? LEFT : MIDDLE);
+    }
+
+    private static boolean has(PlayerInventory inv, NamespacedKey mark) {
+        for (ItemStack i : inv.getContents()) if (is(i, mark)) return true;
+        return false;
+    }
+
+    private static void put(Player p, NamespacedKey mark, int wanted, Material what, String colour, String name, String about) {
+        PlayerInventory inv = p.getInventory();
+        if (is(inv.getItem(wanted), mark)) return;
+        // It moves when the place in the middle is free again, and never pushes away what somebody has there.
+        boolean free = inv.getItem(wanted) == null;
+        if (!free && has(inv, mark)) return;
+        int slot = free ? wanted : inv.firstEmpty();
         if (slot < 0) return; // a full inventory; /hub menu does the same
-        ItemStack compass = Items.make(Material.COMPASS, 1, "§b§l" + Msg.tr(p, "Game modes"), List.of("§7" + Msg.tr(p, "Right-click to choose where to go")));
-        ItemMeta meta = compass.getItemMeta();
-        meta.getPersistentDataContainer().set(COMPASS, PersistentDataType.BYTE, (byte) 1);
-        compass.setItemMeta(meta);
-        inv.setItem(slot, compass);
+        for (int i = 0; i < inv.getSize(); i++) if (is(inv.getItem(i), mark)) inv.setItem(i, null);
+        ItemStack item = Items.make(what, 1, colour + Msg.tr(p, name), List.of("§7" + Msg.tr(p, about)));
+        ItemMeta meta = item.getItemMeta();
+        meta.getPersistentDataContainer().set(mark, PersistentDataType.BYTE, (byte) 1);
+        item.setItemMeta(meta);
+        inv.setItem(slot, item);
     }
 
     private static void take(Player p) {
@@ -202,7 +233,9 @@ public final class HubPerks implements Listener {
     public void onUse(PlayerInteractEvent e) {
         if (e.getAction() == Action.PHYSICAL || !is(e.getItem())) return;
         e.setCancelled(true);
-        if (e.getHand() == EquipmentSlot.HAND && here.test(e.getPlayer())) menu.accept(e.getPlayer());
+        if (e.getHand() != EquipmentSlot.HAND || !here.test(e.getPlayer())) return;
+        if (is(e.getItem(), COMPASS)) menu.accept(e.getPlayer());
+        else if (!jumping.test(e.getPlayer())) jump.accept(e.getPlayer());
     }
 
     @EventHandler(priority = EventPriority.LOWEST)

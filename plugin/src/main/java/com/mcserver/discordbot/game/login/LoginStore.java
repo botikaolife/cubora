@@ -12,6 +12,10 @@ final class LoginStore {
     /** @param uuid the account that belongs to the name, also when it once was a real Minecraft account */
     record Entry(String name, UUID uuid, String hash) { }
 
+    static final int ALL = 0;
+    static final int GROUP = 1;
+    static final int OPERATOR = 2;
+
     private final Database db;
 
     LoginStore(Database db) {
@@ -27,6 +31,19 @@ final class LoginStore {
         db.update("INSERT INTO mc_passwords(key, name, uuid, hash, set_at) VALUES (?,?,?,?,?)"
                 + " ON CONFLICT(key) DO UPDATE SET name = excluded.name, uuid = excluded.uuid, hash = excluded.hash, set_at = excluded.set_at",
                 LoginRules.key(e.name()), e.name(), e.uuid().toString(), e.hash(), now);
+    }
+
+    /**
+     * What a name may do: {@link #ALL} it is allowed, or it registered while it had rights nobody could check, as an
+     * {@link #OPERATOR} or through a {@link #GROUP}, and these wait for the owner's word.
+     */
+    int rights(String key) {
+        Integer rights = db.queryOne("SELECT rights FROM mc_passwords WHERE key = ?", r -> r.getInt(1), key);
+        return rights == null ? ALL : rights;
+    }
+
+    void rights(String key, int rights) {
+        db.update("UPDATE mc_passwords SET rights = ? WHERE key = ?", rights, key);
     }
 
     /** Everyone who was here with this name, the last one first. */

@@ -530,6 +530,13 @@ public final class GameplayModule {
         });
         bind("twist", "twists", twists);
 
+        plots.daylight(worlds::keepsItems);
+        com.mcserver.discordbot.game.combat.OldCombatModule oldCombat = new com.mcserver.discordbot.game.combat.OldCombatModule(plugin, settings,
+                world -> worlds.off(world, "oldcombat") || config.moduleOffInWorld(world, "oldcombat"));
+        modules.bind("oldcombat", listenerModule("oldcombat", oldCombat, oldCombat::start, oldCombat::stop));
+        com.mcserver.discordbot.game.skin.SkinsModule skins = new com.mcserver.discordbot.game.skin.SkinsModule(plugin);
+        modules.bind("skins", listenerModule("skins", skins, skins::start, skins::stop));
+
         com.mcserver.discordbot.game.oneblock.OneBlockModule oneBlock = new com.mcserver.discordbot.game.oneblock.OneBlockModule(plugin, settings, worlds);
         worlds.oneBlockSpawn(oneBlock::spawn);
         modules.bind("oneblock", listenerModule("oneblock", oneBlock, oneBlock::start, oneBlock::stop));
@@ -612,6 +619,7 @@ public final class GameplayModule {
         modules.bind("manhunt", listenerModule("manhunt", manhunt, manhunt::start, manhunt::stop));
         bind("manhunt", "manhunt", manhunt);
         hunts = manhunt::hunting;
+        twists.manhunt(manhunt::running);
         hearts.exempt(matchKeeper::busy);
         combatlog.exempt(matchKeeper::busy);
         arenas.parties(u -> running("parties") ? parties.of(u) : null);

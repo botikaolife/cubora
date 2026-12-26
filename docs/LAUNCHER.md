@@ -88,8 +88,9 @@ Minecraft on phones, tablets, Windows ("Bedrock edition") and consoles is anothe
 
 Under **Server settings**, **Accounts and passwords**, you can switch online mode off. Minecraft then no longer checks who somebody is, so anyone can join under anyone's name. The launcher says so and offers **password login**:
 
-- At the first join a player types a new password in the chat, twice. At each later join they type it again, in the lobby or, on a server with one world, right there. Until then they can't move, use anything or type other commands. Nobody else sees what they type.
-- **Operators need a code** for their first password, or a stranger could take their name first. On the **Players** page press **Password code** while the server is on, and type the code in the chat. The same code helps who forgot their password. It works once, for an hour. In the console it is `/password code <player>`.
+- At the first join a player types `/register <password>`, and `/login <password>` at each later join, in the lobby or, on a server with one world, right there. Until then they can't move, use anything or type other commands. Nobody else sees what they type.
+- **Operators register like everyone, but their rights wait**, or a stranger could take their name first and run the server. Make them an operator again on the **Players** page (or `op <player>` in the console) once you know it is them.
+- **Forgotten?** On the **Players** page press **Password code** while the server is on. The player types `/login <code>` and then `/register <new password>`. A code works once, for an hour. In the console it is `/password code <player>`.
 - Everyone else can choose a password for a name that has none yet, also for the name of a friend who played before. If you don't want that, switch on `login.code-for-known` under Features, Password login.
 - With `/password` players change their password. They can also choose one before you switch online mode off.
 - Who played here while accounts were checked keeps their things, rights and place on the list, as long as password login is on. If you later switch online mode on again, those who first joined without it start from the beginning.

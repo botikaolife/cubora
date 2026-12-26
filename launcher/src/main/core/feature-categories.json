@@ -45,6 +45,7 @@
     {"id":"seasons","name":"Seasons","text":"A reward track that starts again each season: /season.","needs":["economy"]}
   ]},
   {"id":"protect","name":"Protection","text":"Keep builds and items safe.", "features": [
+    {"id":"oldcombat","name":"Old combat (1.8)","text":"Fight like in Minecraft 1.8: no waiting between hits, fast clicking counts."},
     {"id":"combatlog","name":"Combat log protection","text":"Leaving in the middle of a fight counts as dying."},
     {"id":"claims","name":"Land claims","text":"Claim land so others can not build there: /claim.","clashes":["factions"]},
     {"id":"blocklog","name":"Block history","text":"See who broke what, and undo it."},
@@ -52,15 +53,16 @@
     {"id":"worldrules","name":"World rules","text":"Fighting, hunger, explosions and lost items, set for each world."},
     {"id":"chatfilter","name":"Chat filter","text":"Stops bad words, spam and links."},
     {"id":"joinguard","name":"Join protection","text":"Notices when many strangers join at once."},
-    {"id":"login","name":"Password login","text":"Everyone types their own password when they join. For servers with online mode off: /password."}
+    {"id":"login","name":"Password login","text":"Everyone types their own password when they join. The first time /register, then /login. For servers with online mode off."},
+    {"id":"skins","name":"Skins","text":"With online mode off, everyone gets the skin of the Minecraft account with their name."}
   ]},
   {"id":"modes","name":"Harder survival","text":"Lifesteal or hardcore lives in your survival world.", "features": [
     {"id":"hearts","name":"Lifesteal","text":"Every kill takes a heart. Lose the last one and you are out.","clashes":["hardcore"]},
     {"id":"hardcore","name":"Hardcore lives","text":"Three lives, then you can only watch.","clashes":["hearts"]},
     {"id":"factions","name":"Factions","text":"Groups fight over land and power: /faction.","clashes":["claims"]},
     {"id":"plots","name":"Creative plots","text":"A world where everyone builds on their own plot: /plot.","later":true},
-    {"id":"twists","name":"Funny twists","text":"Something is different in a world: tiny players, random drops and more: /twist.","needs":["worlds"],"later":true},
-    {"id":"oneblock","name":"One Block","text":"Start on a single block in the sky that comes back each time you break it.","needs":["worlds"],"later":true},
+    {"id":"twists","name":"Challenges","text":"Something is different in a world: drops x100, super luck, tiny players and more: /challenge.","needs":["worlds"],"later":true},
+    {"id":"oneblock","name":"One Block","text":"A single block in the sky that comes back each time you break it: one island for all, or one for each player.","needs":["worlds"],"later":true},
     {"id":"manhunt","name":"Manhunt","text":"One runs, the others hunt: /manhunt.","needs":["worlds"],"later":true},
     {"id":"islands","name":"Skyblock","text":"A world where every team grows its own island: /island.","later":true},
     {"id":"mines","name":"Prison mines","text":"Mines that refill, and ranks to climb: /mine.","later":true},
@@ -71,7 +73,7 @@
     {"id":"gameevents","name":"Events","text":"Tournaments, treasure hunts and bosses: /gameevent."},
     {"id":"troll","name":"Troll commands","text":"Harmless pranks for operators: scary sounds, fake lag, chicken rain: /troll."}
   ]},
-  {"id":"chaos","name":"Chaos Modes","text":"The wild modes from videos: hide among the sheep, and sounds you recorded yourself.", "features": [
+  {"id":"chaos","name":"Challenges","text":"The wild ideas from videos: hide among the sheep, and sounds you recorded yourself.", "features": [
     {"id":"sheep","name":"Hide among the sheep","text":"Look like a sheep and don't get found: /sheep."},
     {"id":"sounds","name":"Own sounds","text":"Players hear sounds you recorded, such as your own oink. Record them from the Worlds page."}
   ]},

@@ -61,6 +61,7 @@ public final class PlotsModule extends LandGuard implements CommandExecutor, Tab
     private final Map<Grid.Cell, PlotStore.Plot> plots = new HashMap<>();
     private final Set<Grid.Cell> busy = new HashSet<>();
     private CreativeKeeper keeper;
+    private java.util.function.Predicate<World> timed;
     private ModeWorlds.Layout layout;
     private boolean loaded;
 
@@ -91,6 +92,7 @@ public final class PlotsModule extends LandGuard implements CommandExecutor, Tab
         loaded = false;
         layout = worlds.layout(ModeWorlds.Kind.PLOTS);
         if (layout != null && worlds.load(ModeWorlds.Kind.PLOTS, layout) == null) throw new IllegalStateException("the plot world could not be loaded");
+        daylight();
         Tasks.db(plugin, db, store::all, all -> {
             if (all == null) {
                 plugin.getLogger().warning("Plots could not be loaded; the plot world stays locked until the module is restarted.");
@@ -123,7 +125,39 @@ public final class PlotsModule extends LandGuard implements CommandExecutor, Tab
         if (problem != null) return problem;
         layout = worlds.layout(ModeWorlds.Kind.PLOTS);
         audit.record(actor, "plot-world", layout.world(), size + " + " + road);
+        daylight();
         return null;
+    }
+
+    /** Whether nobody has a plot, so the plot world can be made anew. */
+    public boolean unclaimed() {
+        return loaded && plots.isEmpty() && busy.isEmpty();
+    }
+
+    /** Makes another plot world with the size and roads that are set now. Null when it stands, or the reason it does not. */
+    public String remake(String actor) {
+        if (layout == null || !unclaimed()) return "Somebody has a plot there.";
+        int size = (int) settings.getInt("plots.size");
+        int road = (int) settings.getInt("plots.road");
+        String problem = worlds.remakePlots(size, road, Instant.now().getEpochSecond());
+        if (problem != null) return problem;
+        layout = worlds.layout(ModeWorlds.Kind.PLOTS);
+        audit.record(actor, "plot-world", layout.world(), size + " + " + road);
+        return null;
+    }
+
+    /** Daylight for building. With the worlds module it is a rule of that world instead. */
+    private void daylight() {
+        World world = world();
+        if (world == null || timed != null && timed.test(world)) return;
+        boolean day = settings.getBoolean("plots.always-day");
+        world.setGameRule(org.bukkit.GameRule.DO_DAYLIGHT_CYCLE, !day);
+        if (day) world.setTime(6000);
+    }
+
+    /** @param own whether somebody else decides about the time of a world */
+    public void daylight(java.util.function.Predicate<World> own) {
+        timed = own;
     }
 
     // ---- protection
@@ -400,7 +434,7 @@ public final class PlotsModule extends LandGuard implements CommandExecutor, Tab
             int road = (int) settings.getInt("plots.road");
             if (!confirm.check(sender.getName(), "createworld")) {
                 Msg.info(sender, "This makes a new world with plots of " + size + " blocks and roads of " + road
-                        + ". The size cannot be changed later, and the server pauses for a few seconds. Type it again within 30 seconds to confirm.");
+                        + ". The size is /settings set plots.size, and it can only be changed while nobody has a plot. The server pauses for a few seconds. Type it again within 30 seconds to confirm.");
                 return;
             }
             String problem = layout != null ? "That world already exists." : makeWorld(sender.getName());

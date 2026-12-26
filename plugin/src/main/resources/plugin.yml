@@ -589,9 +589,9 @@ commands:
     aliases: [world]
     permission: cubora.worlds
   twist:
-    description: "The funny twist of a world, such as tiny players or random drops; staff choose it here"
-    usage: "/twist [list | start | stop | set <twist|random|off> [world] | roll [world]]"
-    aliases: [twists]
+    description: "Start and choose the challenge of a world, such as tiny players or drops x100"
+    usage: "/challenge [start | stop | pick | list | set <challenge|random|off> [world] | roll [world]]"
+    aliases: [challenge, challenges, twists]
     permission: cubora.twist
   manhunt:
     description: "Manhunt: runners try to kill the dragon while hunters chase them"
@@ -611,7 +611,7 @@ commands:
     permission: cubora.sounds
   login:
     description: "Log in with your password on a server that does not check Minecraft accounts"
-    usage: "/login <password>"
+    usage: "/login <password>, the first time /register <password>"
     aliases: [register]
   password:
     description: "Choose or change your password; staff make a code for who forgot theirs"
@@ -1438,10 +1438,10 @@ permissions:
     description: "Make, change and remove worlds"
     default: op
   cubora.twist:
-    description: "See which funny twist a world has"
+    description: "See, choose and start the challenge of a world"
     default: true
   cubora.twist.admin:
-    description: "Choose and draw the funny twist of a world"
+    description: "Change, start and stop the challenge of any world"
     default: op
   cubora.manhunt:
     description: "Play Manhunt"

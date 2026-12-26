@@ -3,11 +3,12 @@ package com.mcserver.discordbot.game.twist;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 
+import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
- * One funny twist: something that is different in a world. To add one, write a class like its neighbours in this folder
+ * One challenge: something that is different in a world. To add one, write a class like its neighbours in this folder
  * and name it in {@link Twists#ALL}; docs/TWISTS.md explains how.
  *
  * <p>A new object is made each time the twist begins in a world, so fields are the memory of that world. Every
@@ -22,17 +23,27 @@ public abstract class Twist implements Listener {
      * @param id    what is typed and stored: never change it
      * @param icon  the item in the menu, a name that Minecraft 1.20.1 knows
      * @param since the first version of Minecraft it works on, or null for all
-     * @param works whether it works on this server
+     * @param check   whether it works on this server
+     * @param players how many it takes at least
+     * @param how     what everyone reads when it begins: what to do, and what to watch out for
      */
-    public record Info(String id, String name, String about, String icon, String since, BooleanSupplier check, Supplier<Twist> maker) {
+    public record Info(String id, String name, String about, String icon, String since, BooleanSupplier check, Supplier<Twist> maker, int players, List<String> how) {
 
         static Info of(String id, String name, String about, String icon, Supplier<Twist> maker) {
-            return new Info(id, name, about, icon, null, () -> true, maker);
+            return new Info(id, name, about, icon, null, () -> true, maker, 1, List.of());
         }
 
         /** For what this version of Minecraft may not have yet. */
         Info needs(String version, BooleanSupplier has) {
-            return new Info(id, name, about, icon, version, has, maker);
+            return new Info(id, name, about, icon, version, has, maker, players, how);
+        }
+
+        Info atLeast(int players) {
+            return new Info(id, name, about, icon, since, check, maker, players, how);
+        }
+
+        Info how(String... lines) {
+            return new Info(id, name, about, icon, since, check, maker, players, List.of(lines));
         }
 
         public boolean works() {
@@ -40,20 +51,10 @@ public abstract class Twist implements Listener {
         }
     }
 
-    /** A twist that is a game with rounds: it waits until somebody types {@code /twist start}. */
-    interface Round {
-
-        /** Begins a round. Null when it does, or the reason why not. */
-        String begin(String by);
-
-        /** Ends the round. Null when it did, or the reason why not. */
-        String end(String by);
-    }
-
     /** The world and who is in it. Set before anything else is called. */
     protected Stage stage;
 
-    /** The twist begins. */
+    /** The twist begins, because somebody started it. It runs until somebody stops it or it calls {@link Stage#finish}. */
     protected void start() { }
 
     /** Every second. */

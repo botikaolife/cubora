@@ -429,7 +429,7 @@ gameplay:
   hub:
     enabled: false             # /hub: a lobby world with figures for the game modes and an endless parkour. /hub build makes it
   twists:
-    enabled: false             # /twist: something is different in a world, such as tiny players. Needs worlds; /worlds create fun switches it on
+    enabled: false             # /challenge: something is different in a world, such as tiny players. Needs worlds; /worlds create fun switches it on
   manhunt:
     enabled: false             # /manhunt: runners against hunters. Needs worlds; /worlds create manhunt switches it on
   oneblock:
@@ -442,6 +442,10 @@ gameplay:
     enabled: false             # Players hear sounds you recorded in the launcher; it switches this on by itself
   login:
     enabled: false             # Players log in with a password; for servers with online-mode=false in server.properties
+  skins:
+    enabled: true              # With online-mode=false: players get the skin of the Minecraft account with their name
+  oldcombat:
+    enabled: false             # Fighting as in Minecraft 1.8; also on or off for single worlds: /worlds set <world> oldcombat on
   arenas:
     enabled: false             # /arena and /duel: minigames with queues, spectators and results
     # What the winner of a match gets: "<game or any> <reward>". Rewards: MONEY <amount>, ITEM <MATERIAL> <count>,

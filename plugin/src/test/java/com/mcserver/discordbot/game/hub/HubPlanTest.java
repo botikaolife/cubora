@@ -55,7 +55,8 @@ class HubPlanTest {
         for (HubPlan.Pad p : HubPlan.pads()) {
             int x = (int) Math.floor(p.x());
             int z = (int) Math.floor(p.z());
-            assertEquals("spruce_slab", PLAN.at(x, HubPlan.PARKOUR_Y, z));
+            assertEquals(p.colour() + "_concrete", PLAN.at(x, HubPlan.PARKOUR_Y, z), "stands on a block");
+            assertTrue(HubPlan.pads().stream().anyMatch(o -> o.z() == p.z() && o.x() - 0.5 == 0.5 - p.x()), p + " has no twin on the other side");
             for (int y = HubPlan.PARKOUR_Y + 1; y <= HubPlan.PARKOUR_Y + 5; y++) assertNull(PLAN.at(x, y, z), p.toString());
             // Players can stand in front of it.
             int fx = x - (int) Math.round(Math.sin(Math.toRadians(p.yaw())) * 3);
@@ -72,7 +73,7 @@ class HubPlanTest {
             assertTrue(next > 2.2 && next < 4.5, a + " " + next);
         }
         HubPlan.Pad figure = HubPlan.PARKOUR_FIGURE;
-        for (int y = 0; y <= 2; y++) assertTrue(open(PLAN.at((int) Math.floor(figure.x()), HubPlan.PARKOUR_Y + y, (int) Math.floor(figure.z()))));
+        for (int y = 1; y <= 3; y++) assertTrue(open(PLAN.at((int) Math.floor(figure.x()), HubPlan.PARKOUR_Y + y, (int) Math.floor(figure.z()))));
     }
 
     /** Follows the floor from the arrival past the plate, over the bridge, around the oak and through the tower to the clearing. */

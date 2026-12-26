@@ -253,7 +253,8 @@ public final class GroupsModule implements CommandExecutor, TabCompleter, Listen
         GroupBook.Member m = top.isEmpty() ? null : book.member(u, top);
         looks.put(u, new Look(book.text(u, now, g -> g.prefix), book.text(u, now, g -> g.suffix), top, m == null ? 0 : m.expires()));
 
-        Map<String, Boolean> want = resolve(u, p.getWorld().getName());
+        // Whoever registered a name with rights gets them once the owner has said that it is them.
+        Map<String, Boolean> want = com.mcserver.discordbot.game.login.LoginModule.unproven(u) ? Map.of() : resolve(u, p.getWorld().getName());
         Grant g = grants.get(u);
         if (g != null && g.player != p) {
             drop(u);

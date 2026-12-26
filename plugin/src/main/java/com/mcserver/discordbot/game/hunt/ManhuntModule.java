@@ -132,6 +132,11 @@ public final class ManhuntModule implements Listener, CommandExecutor, TabComple
     }
 
     /** True for everyone in a running round, also between two worlds: nothing else may move them. */
+    /** A round has begun and the world is played in. */
+    public boolean running() {
+        return hunt != null && phase != Phase.ARRIVING;
+    }
+
     public boolean hunting(Player p) {
         return hunt != null && hunt.plays(p.getUniqueId());
     }
