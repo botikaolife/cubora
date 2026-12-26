@@ -66,7 +66,7 @@ const PICTURE_TYPES = [['png', '89504e47'], ['jpeg', 'ffd8ff'], ['gif', '4749463
 const TEST_MESSAGE = 'Test from the Cubora launcher. If you can read this, go back to the launcher and press "Yes, it arrived".';
 
 /** One call as the bot. A refusal becomes a sentence the user can act on. */
-async function api(token, path, { method = 'GET', body } = {}) {
+async function api(token, path, { method = 'GET', body } = {}, tries = 0) {
   const response = await request(`${sources.discord}${path}`, {
     method,
     headers: { Authorization: `Bot ${token}`, ...(body && { 'Content-Type': 'application/json' }) },
@@ -78,8 +78,13 @@ async function api(token, path, { method = 'GET', body } = {}) {
   if (response.status === 401) throw new UserError('Discord does not accept the saved token any more. Disconnect the bot and connect it with a new token.');
   if (response.status === 403 || response.status === 404) throw new UserError('The bot is not allowed to do this there. Invite it again, or give its role Administrator.');
   if (response.status === 429) {
-    const minutes = Math.max(1, Math.ceil((Number(answer.retry_after) || 60) / 60));
-    throw new UserError(`Discord says this was done too often. Try again in ${minutes} min.`);
+    const seconds = Math.max(0, Number(answer.retry_after ?? 60) || 0);
+    // A short wait is not worth a word. A long one goes to the page, which counts down and tries again.
+    if (seconds <= 5 && tries < 3) {
+      await new Promise((resolve) => setTimeout(resolve, seconds * 1000 + 250));
+      return api(token, path, { method, body }, tries + 1);
+    }
+    throw new UserError(`Discord is busy. Wait ${Math.ceil(seconds)} s.`);
   }
   // Discord explains a refused name or picture somewhere inside "errors".
   const reason = /"message":"([^"]+)"/.exec(JSON.stringify(answer.errors || {}))?.[1] || answer.message;

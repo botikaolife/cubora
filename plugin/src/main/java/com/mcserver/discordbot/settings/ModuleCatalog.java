@@ -181,8 +181,9 @@ public final class ModuleCatalog {
         for (BridgeEvent e : BridgeEvent.values()) {
             r.define(SettingDefinition.bool(e.key(), BridgeEvent.MODULE, true, e.legacyPath(), e.description()));
         }
-        r.define(SettingDefinition.bool("bridge.server-silent", BridgeEvent.MODULE, true, null, "Server online and offline messages make no sound."));
-        r.define(SettingDefinition.bool("bridge.join-quit-silent", BridgeEvent.MODULE, true, null, "Join and leave messages make no sound."));
+        r.define(SettingDefinition.bool("bridge.server-silent", BridgeEvent.MODULE, false, null, "Server online and offline messages make no sound."));
+        r.define(SettingDefinition.bool("bridge.join-quit-silent", BridgeEvent.MODULE, false, null, "Join and leave messages make no sound."));
+        r.define(SettingDefinition.bool("bridge.world-tag", BridgeEvent.MODULE, true, null, "Say under a chat line which world it came from."));
         r.define(SettingDefinition.string(com.mcserver.discordbot.bridge.ConsoleChannel.SETTING, BridgeEvent.MODULE, "off", 8, null,
                 com.mcserver.discordbot.bridge.ConsoleChannel.ABOUT));
         // Discord community modules. On by default: each does nothing in a server until staff set it up there,
@@ -192,7 +193,8 @@ public final class ModuleCatalog {
         }
         r.suggests("profiles", "leveling");
         r.suggests("applications", "tickets");
-        r.define(SettingDefinition.string("statusboard.activity", "statusboard", "Cubora Launcher", 100, null,
+        r.define(SettingDefinition.bool("statusboard.presence", "statusboard", true, null, "The bot shows what it is \"playing\" under its name."));
+        r.define(SettingDefinition.string("statusboard.activity", "statusboard", "Minecraft with Cubora ({players} online)", 100, null,
                 "What the bot is \"playing\" on Discord. {players} and {max} are filled in."));
         r.suggests("cases", "logs");
         // one identity on both sides. See CrossModules for the switches of each.

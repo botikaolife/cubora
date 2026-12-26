@@ -29,6 +29,7 @@ public record AutoModConfig(
         int repeatCount,
         int waveMembers, int waveSeconds,
         int timeoutMinutes,
+        boolean checkStaff,
         Pattern wordPattern) {
 
     public record RuleSetting(boolean enabled, Set<Action> actions) { }
@@ -81,6 +82,10 @@ public record AutoModConfig(
 
     public static final String K_ENABLED = "automod.enabled";
     public static final String K_WORDS = "automod.words";
+    public static final String K_CHECK_STAFF = "automod.check-staff";
+    /** The banned words until an admin changes the list. Without them the words rule would catch nothing. */
+    public static final java.util.List<String> DEFAULT_WORDS = java.util.List.of("fuck", "fucking", "fucker", "motherfucker", "shit",
+            "bullshit", "bitch", "asshole", "bastard", "cunt", "dickhead", "whore", "slut", "nigger", "nigga", "faggot", "retard");
     public static final String K_EXEMPT_ROLES = "automod.exempt-roles";
     public static final String K_EXEMPT_CHANNELS = "automod.exempt-channels";
     public static final String K_LOG_CHANNEL = "automod.log-channel-id";
@@ -98,19 +103,21 @@ public record AutoModConfig(
             RuleSetting def = defaultSetting(rule);
             String enabled = get.apply(ruleEnabledKey(rule));
             Set<Action> actions = def.actions();
-            String stored = get.apply(ruleActionsKey(rule));
-            if (stored != null) {
-                Set<Action> parsed = Action.parseList(stored);
+            String chosen = get.apply(ruleActionsKey(rule));
+            if (chosen != null) {
+                Set<Action> parsed = Action.parseList(chosen);
                 if (parsed != null) actions = parsed;
             }
             rules.put(rule, new RuleSetting(enabled == null ? def.enabled() : enabled.equalsIgnoreCase("true"), actions));
         }
         Set<String> words = new LinkedHashSet<>();
-        for (String word : split(get.apply(K_WORDS))) words.add(word.toLowerCase(Locale.ROOT));
+        String stored = get.apply(K_WORDS);
+        for (String word : stored == null ? DEFAULT_WORDS : split(stored)) words.add(word.toLowerCase(Locale.ROOT));
 
         int repeat = number(get, Threshold.REPEAT_COUNT);
         return new AutoModConfig(
-                "true".equalsIgnoreCase(get.apply(K_ENABLED)),
+                // On until somebody switches it off: the module switch already says whether AutoMod is wanted at all.
+                !"false".equalsIgnoreCase(get.apply(K_ENABLED)),
                 Map.copyOf(rules),
                 Set.copyOf(words),
                 Set.copyOf(new LinkedHashSet<>(split(get.apply(K_EXEMPT_ROLES)))),
@@ -123,10 +130,11 @@ public record AutoModConfig(
                 repeat,
                 number(get, Threshold.WAVE_MEMBERS), number(get, Threshold.WAVE_SECONDS),
                 number(get, Threshold.TIMEOUT_MINUTES),
+                "true".equalsIgnoreCase(get.apply(K_CHECK_STAFF)),
                 compileWords(words));
     }
 
-    /** All defaults, automod off. */
+    /** All defaults. */
     public static AutoModConfig defaults() {
         return from(key -> null);
     }

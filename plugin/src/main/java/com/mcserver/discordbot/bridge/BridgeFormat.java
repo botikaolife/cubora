@@ -24,6 +24,13 @@ public final class BridgeFormat {
         return text.startsWith(">") || text.startsWith("-") ? "\\" + text : text;
     }
 
+    /** A world's folder name as people would say it: the two other dimensions of a world are named after it. */
+    public static String worldName(String folder) {
+        if (folder.endsWith("_nether")) return folder.substring(0, folder.length() - 7) + " (Nether)";
+        if (folder.endsWith("_the_end")) return folder.substring(0, folder.length() - 8) + " (End)";
+        return folder;
+    }
+
     public static String joined(String playerName) {
         return "**" + escapeMarkdown(playerName) + "** joined the game";
     }

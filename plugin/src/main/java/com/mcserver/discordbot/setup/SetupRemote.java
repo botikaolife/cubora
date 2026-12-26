@@ -132,9 +132,10 @@ public final class SetupRemote {
                 : new ModuleManager.Result(true, text.isBlank() ? "The address is gone from Discord." : "Server address: " + text.strip() + ".");
     }
 
-    public void addressFromLauncher(List<Guild> guilds, String address) {
+    public void addressFromLauncher(List<Guild> guilds, String address, String bedrock) {
         if (address.isEmpty() || ServerAddress.problem(address) != null) return;
-        runner.rememberLauncherAddress(address);
-        for (Guild guild : guilds) runner.addressFromLauncher(guild, address);
+        String phones = ServerAddress.problem(bedrock) == null ? bedrock : "";
+        runner.rememberLauncherAddress(address, phones);
+        for (Guild guild : guilds) runner.addressFromLauncher(guild, address, phones);
     }
 }

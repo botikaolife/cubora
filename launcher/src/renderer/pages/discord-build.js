@@ -2,7 +2,7 @@
 
 /* Building the Discord server from the launcher: the questions, the preview and the old channels of /setup. */
 
-const PART_NAMES = { welcome: 'Welcome', rules: 'Rules', 'how-to-join': 'How to join', tutorial: 'Tutorial', help: 'Support', tickets: 'Ticket buttons', 'staff-chat': 'Staff chat' };
+const PART_NAMES = { welcome: 'Welcome', rules: 'Rules', 'how-to-join': 'Server address', tutorial: 'Tutorial', help: 'Support', tickets: 'Ticket buttons', 'staff-chat': 'Staff chat' };
 
 const plan = () => (app.values.plan ||= {});
 
@@ -13,7 +13,8 @@ async function readPlan(changes = null) {
   const server = app.state.open;
   const turn = mine.turn = (mine.turn || 0) + 1; // of several quick clicks only the last one counts
   await act(null, async () => {
-    mine.guilds = (await call('botServers')).map((one) => ({ id: one.id, name: one.name }));
+    // While a build runs the list is not asked again every few seconds: Discord allows only so much.
+    if (!mine.guilds?.length || !mine.building) mine.guilds = (await patiently('botServers')).map((one) => ({ id: one.id, name: one.name }));
     if (!mine.guilds.some((one) => one.id === mine.guild)) mine.guild = mine.guilds[0]?.id;
     if (!mine.guild) return;
     const given = changes && mine.setup ? { ...mine.setup.choices, ...changes } : mine.setup?.id === mine.guild ? mine.setup.choices : undefined;
@@ -24,9 +25,12 @@ async function readPlan(changes = null) {
     mine.setup = setup;
     mine.away = new Set([...(mine.away || [])].filter((id) => setup.old.some((one) => one.id === id)));
   });
-  if (app.page === 'discord') render();
-  if (mine.building && !mine.setup?.working) readDiscord(); // the channels have new names
+  if (mine.building && !mine.setup?.working) {
+    mine.ask = true; // the build is done: what is left over gets a question
+    readDiscord(); // the channels have new names
+  }
   mine.building = Boolean(mine.setup?.working);
+  if (app.page === 'discord') render();
   if (mine.setup?.working && mine === plan()) {
     clearTimeout(mine.timer);
     mine.timer = setTimeout(() => app.page === 'discord' && readPlan(), 2000);
@@ -44,8 +48,31 @@ function buildTab() {
     guilds.length > 1 && field('Discord server', select({ id: 'plan-guild', value: guild, options: guilds.map((one) => [one.id, one.name]), onchange: (e) => { Object.assign(plan(), { guild: e.target.value, setup: null, away: new Set() }); render(); readPlan(); } })),
     !setup ? h('div.panel', h('p', 'The bot did not answer yet. After the start it needs a moment.'), h('div.row', again()))
       : setup.working ? h('div.panel', h('h2', 'Building your Discord server'), h('p', setup.working), h('progress'), h('p.help', 'This takes a minute or two. Discord limits how fast channels can be made.'))
-        : [setup.last && lastBuild(setup.last), !setup.address && noAddress(), questions(setup), preview(setup), oldOnes(setup), h('div.row', buildButton(setup), again()), messages(setup)],
+        : [setup.last && lastBuild(setup.last), leftovers(setup), !setup.address && noAddress(), questions(setup), preview(setup), oldOnes(setup), h('div.row', buildButton(setup), again()), messages(setup)],
   ];
+}
+
+/** Asked once after a build: what was there before and is no part of the new server. Roles are only in the list below. */
+function leftovers(setup) {
+  const left = setup.old.filter((one) => one.kind !== 'role');
+  if (!plan().ask || !left.length) return null;
+  const names = left.map((one) => one.name).join(', ');
+  return h('div.panel', h('h2', 'Some old channels are left'), h('p', `These are not part of the new server: ${names}.`),
+    h('p.help', 'Delete them, or keep them as they are?'),
+    h('div.row',
+      h('button.danger', {
+        id: 'left-delete',
+        onclick: async (event) => {
+          const button = event.currentTarget;
+          if (!(await confirmFirst({ title: `Delete ${left.length} old?`, danger: true, yes: 'Delete', text: `This deletes for good, with all messages: ${names}.` }))) return;
+          act({ currentTarget: button }, async () => {
+            await call('buildDiscord', setup.id, setup.choices, left.map((one) => one.id));
+            Object.assign(plan(), { ask: false, away: new Set() });
+            await readPlan();
+          });
+        },
+      }, 'Delete them'),
+      h('button', { id: 'left-keep', onclick: () => { plan().ask = false; render(); } }, 'Keep them')));
 }
 
 const noAddress = () => h('div.panel', h('h2', 'No server address yet'),
@@ -116,7 +143,7 @@ function buildButton(setup) {
         }))) return;
         act({ currentTarget: button }, async () => {
           await call('buildDiscord', setup.id, setup.choices, going.map((one) => one.id));
-          plan().away = new Set();
+          Object.assign(plan(), { away: new Set(), building: true, ask: false });
           await readPlan();
         });
       },

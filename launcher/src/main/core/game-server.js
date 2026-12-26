@@ -428,9 +428,12 @@ class GameServer extends EventEmitter {
   /** Discord shows the address for friends. Said again after every start, because friends may have a new one by then. */
   async tellAddress() {
     const address = this.store.data.tunnel?.address;
-    if (!address || !this.botOnline || this.server.state !== 'running' || this.toldAddress === address || !/^[\w.:-]+$/.test(address)) return;
-    this.toldAddress = address;
-    await this.askDiscord(`settings discord address ${address}`).catch(() => {}); // an older Cubora does not know it
+    if (!address || !this.botOnline || this.server.state !== 'running' || !/^[\w.:-]+$/.test(address)) return;
+    const phones = (this.bedrock().online && this.store.data.bedrockTunnel?.address) || '';
+    const both = /^[\w.:-]+$/.test(phones) ? `${address} ${phones}` : address;
+    if (this.toldAddress === both) return;
+    this.toldAddress = both;
+    await this.askDiscord(`settings discord address ${both}`).catch(() => {}); // an older Cubora does not know it
   }
 
   /** Changes one setting of a Discord server. Resolves with Cubora's answer, or throws it when it was refused. */

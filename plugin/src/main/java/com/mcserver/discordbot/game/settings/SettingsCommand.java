@@ -130,9 +130,9 @@ public final class SettingsCommand implements CommandExecutor, TabCompleter {
         } else if (sub.equals("post") && args.length == 5) {
             java.util.UUID who = sender instanceof Player p ? p.getUniqueId() : null;
             work(sender, now, () -> now.post(args[2], args[3], args[4], who));
-        } else if (sub.equals("address") && args.length == 3 && sender instanceof ConsoleCommandSender) {
+        } else if (sub.equals("address") && (args.length == 3 || args.length == 4) && sender instanceof ConsoleCommandSender) {
             work(sender, now, () -> {
-                now.address(args[2]);
+                now.address(args[2], args.length == 4 ? args[3] : "");
                 return new ModuleManager.Result(true, "Address passed on.");
             });
         } else usage(sender);

@@ -122,6 +122,10 @@ public final class ServerBuilder {
                     boolean done = settle(item, label, run, () -> found.getManager().setName(def.name()).setColor(def.color())
                             .timeout(RENAME_WAIT_SECONDS, TimeUnit.SECONDS).complete());
                     if (done) made.put(def.key(), new MadeItems.Made(role.getId(), def.name()));
+                    // The Owner role is red, also one that keeps its name.
+                    if (!done && def.key().equals("owner") && found.getColorRaw() != def.color()) {
+                        run.call(item.type(), () -> found.getManager().setColor(def.color()).complete());
+                    }
                 }
                 if (role == null) continue;
                 ids.put(def.key(), role.getId());

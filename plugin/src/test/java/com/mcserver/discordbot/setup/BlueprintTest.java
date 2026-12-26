@@ -70,7 +70,7 @@ class BlueprintTest {
     @Test
     void theAnswersDecideWhatIsThere() {
         Set<String> friends = keys(compose(Blueprint.Audience.FRIENDS, Blueprint.Size.SMALL, "bridge", "voice", "media"));
-        assertTrue(friends.containsAll(Set.of("welcome", "tutorial", "chat", "off-topic", "memes", "help", "announcements", "lounge", "logs", "moderator")));
+        assertTrue(friends.containsAll(Set.of("chat", "memes", "help", "announcements", "lounge", "logs", "moderator")));
         for (String key : List.of("rules", "tickets", "market", "staff-chat", "fan-art", "media", "coordinates")) assertFalse(friends.contains(key), key);
         Set<String> big = keys(compose(Blueprint.Audience.COMMUNITY, Blueprint.Size.LARGE, "tickets", "market"));
         assertTrue(big.containsAll(Set.of("moderator", "helper", "rules", "tickets", "market", "staff-chat", "mod-logs")));

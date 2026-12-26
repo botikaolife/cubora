@@ -102,11 +102,11 @@ async function readDiscord() {
   if (!app.state.bot) return;
   const server = app.state.open;
   await act(null, async () => {
-    const { missing } = await call('checkBot');
-    const guilds = await call('botServers');
+    const { missing } = await patiently('checkBot');
+    const guilds = await patiently('botServers');
     const before = app.values.discord || {};
     const guild = guilds.find((one) => one.id === before.guild)?.id || guilds[0]?.id;
-    const channels = guild ? await call('botChannels', guild) : [];
+    const channels = guild ? await patiently('botChannels', guild) : [];
     if (server !== app.state.open) return; // another server was opened meanwhile
     app.values.missing = missing;
     app.values.discord = { ...before, checked: true, guilds, guild, channels, channel: channels.find((one) => one.id === before.channel)?.id || channels[0]?.id };
@@ -125,7 +125,7 @@ function testMessage(info) {
       select({ id: 'bot-channel', value: info.channel, options: info.channels.map((one) => [one.id, `# ${one.name}`]), onchange: (e) => { info.channel = e.target.value; info.sent = null; render(); } }),
       h('button', {
         onclick: (event) => act(event, async () => {
-          await call('sendBotTest', info.channel);
+          await patiently('sendBotTest', info.channel);
           info.sent = 'asked';
           render();
         }),
@@ -150,7 +150,7 @@ function writeTab() {
     h('div.row', h('button.primary', {
       id: 'write-send',
       onclick: (event) => act(event, async () => {
-        await call('writeAsBot', info.channel, app.values.writing || '');
+        await patiently('writeAsBot', info.channel, app.values.writing || '');
         app.values.writing = '';
         notice('ok', 'Sent.');
         render();
@@ -161,7 +161,7 @@ function writeTab() {
 /** The name and pictures Discord has now. */
 async function readLooks() {
   const server = app.state.open;
-  const now = await act(null, () => call('botProfile'));
+  const now = await act(null, () => patiently('botProfile'));
   if (!now || server !== app.state.open) return;
   app.values.looksNow = now;
   if (app.page === 'discord') render();
@@ -198,7 +198,7 @@ function botLooks(bot) {
           const answer = await call('setFeature', 'statusboard.activity', looks.playing.trim());
           if (!answer.ok) throw new Error(answer.text);
         }
-        if (Object.values(changes).some(Boolean)) await call('saveBotProfile', changes);
+        if (Object.values(changes).some(Boolean)) await patiently('saveBotProfile', changes);
         app.values.looksNow = { ...now, ...(looks.avatar && { avatar: looks.avatar }), ...(looks.banner && { banner: looks.banner }), ...(changes.name && { name: changes.name }) };
         app.values.looks = {};
         notice('ok', 'Saved. Discord shows it within a few minutes.');

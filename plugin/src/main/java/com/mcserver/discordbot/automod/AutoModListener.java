@@ -77,7 +77,11 @@ public class AutoModListener {
         boolean staff = member.hasPermission(Permission.ADMINISTRATOR) || member.hasPermission(Permission.MANAGE_SERVER)
                 || member.hasPermission(Permission.MESSAGE_MANAGE);
         Set<String> roleIds = member.getRoles().stream().map(Role::getId).collect(Collectors.toSet());
-        if (AutoModEngine.isExempt(config, message.getChannel().getId(), roleIds, staff)) return false;
+        if (AutoModEngine.isExempt(config, message.getChannel().getId(), roleIds, staff)) {
+            // Staff who try it out would think AutoMod is broken, so they are told why nothing happened.
+            if (staff && !AutoModEngine.isExempt(config, message.getChannel().getId(), roleIds, false)) tellStaff(config, message, member);
+            return false;
+        }
 
         int mentions = message.getMentions().getUsers().size() + message.getMentions().getRoles().size();
         AutoModEngine.Msg msg = new AutoModEngine.Msg(guild.getId(), member.getId(), message.getChannel().getId(),
@@ -94,7 +98,8 @@ public class AutoModListener {
         String rules = violations.stream().map(v -> v.rule().key()).collect(Collectors.joining(", "));
 
         boolean delete = actions.contains(Action.DELETE);
-        if (delete) message.delete().queue(ok -> { }, err -> { });
+        if (delete) message.delete().queue(ok -> { }, err -> warn.accept("AutoMod could not delete a message in #"
+                + message.getChannel().getName() + " (it needs Manage Messages there): " + err.getMessage()));
 
         String who = guild.getId() + ":" + member.getId();
         long now = System.currentTimeMillis();
@@ -107,6 +112,17 @@ public class AutoModListener {
         }
         if (warned || timedOut) engine.reset(guild.getId(), member.getId());
         return delete;
+    }
+
+    private void tellStaff(AutoModConfig config, Message message, Member member) {
+        AutoModEngine.Msg msg = new AutoModEngine.Msg(message.getGuild().getId(), member.getId(), message.getChannel().getId(),
+                message.getContentRaw(), message.getMentions().getUsers().size() + message.getMentions().getRoles().size());
+        if (engine.checkEdit(config, msg).isEmpty() || !cooldown.ready(msg.guildId() + ":" + member.getId() + ":staff", System.currentTimeMillis())) return;
+        message.reply("AutoMod left this message alone because you are staff (server owner, Administrator, Manage Server or Manage Messages). "
+                        + "To check staff too: `/automod action:staff name:on`")
+                .setAllowedMentions(EnumSet.noneOf(Message.MentionType.class))
+                .mentionRepliedUser(false)
+                .queue(sent -> sent.delete().queueAfter(20, TimeUnit.SECONDS, ok -> { }, err -> { }), err -> { });
     }
 
     private void warnMember(Message message, Member member, String reason, boolean deleted) {
