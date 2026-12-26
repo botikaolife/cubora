@@ -123,7 +123,7 @@ Minigames, events and harmless pranks.
 | Events | Tournaments, treasure hunts and bosses: /gameevent. | `gameevents` |
 | Troll commands | Harmless pranks for operators: scary sounds, fake lag, chicken rain: /troll. | `troll` |
 
-## Chaos Modes
+## Challenges
 
 The wild modes from videos: hide among the sheep, and sounds you recorded yourself.
 

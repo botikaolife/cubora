@@ -2,6 +2,36 @@
 
 ## Unreleased
 
+### Added
+- New server: choose the main world (Survival, One Block, Manhunt, a Challenge and more), name it, turn everything on with one button, and choose the language players read.
+- New challenges: Drops x100, Super luck, Start gift, Random item, Item hunt, Faster and Levels are hearts.
+- Skins on servers without a Microsoft account: players get the skin of the account with their name.
+- Old combat without the attack cooldown, for the whole server or per world.
+- One Block asks whether everyone shares one island or each player gets their own.
+- The tab list can show only the players of your own world.
+- "Get an address" and "Get a Bedrock address" buttons with the exact steps at playit.gg.
+- "Control from your phone" on the Home page shows the QR code in one click.
+- After building the Discord server, the launcher asks whether to delete or keep leftover channels, and the bot posts that the server is ready, with a feedback link.
+- The bot shows "Playing Minecraft with Cubora" and the player count.
+- "Support Cubora" on the Launcher page, and "Things you can try" pointing to the fun features.
+
+### Changed
+- "Chaos Modes" are now called "Challenges". They wait until someone starts them, explain themselves and begin in the morning. Several were reworked to be fairer.
+- Password login uses `/register <password>` once and `/login <password>` after that.
+- A newly made server starts by itself. The desktop widget is on by default on Windows.
+- Home shows the IP and the Bedrock address with its port at the top, and the last five lines of the console. The widget shows the addresses too.
+- Home and Share show that the world of a shared server is uploaded when you stop. The Share page and the invitation say step by step what your friend does.
+- Discord: fewer channels, with greetings, joins and the server IP in general. Joins, deaths and advancements are coloured cards, chat lines say which world they came from, and notices are no longer silent. The Owner role is red.
+- `/giveaway` is simpler, with `/giveaway help`.
+- New plot worlds have bigger, adjustable plots, a narrower road, low walls and lamps. The lobby and the plots stay in daylight. The lobby is tidier.
+- Downloads show how much has arrived and the time left. The tour is shorter, and deleting a server is clearer.
+- The phone app uses the launcher's theme.
+
+### Fixed
+- Sharing a server on Google Drive could stop part way and never go on.
+- AutoMod did nothing out of the box. It now starts with a word list. Staff are told why their message stayed, and can be checked too.
+- When Discord asks the launcher to wait, it counts down and tries again by itself.
+
 ## [1.0.0-beta.7] - 2026-12-25
 
 Take turns running the same server with friends, now with a Google sign-in. Still a **beta**: keep backups.

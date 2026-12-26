@@ -71,7 +71,7 @@ The computer has to be on, with the launcher open.
 - **One address for your friends,** without touching your router.
 - **Bedrock players** on phones and Windows can join too.
 - **Players without a Microsoft account** can join if you switch online mode off. Then anyone can use any name, so Cubora offers password login ([what to know](docs/LAUNCHER.md#online-mode-and-password-login)).
-- **Chaos Modes and Manhunt,** like in the viral shorts: tiny players, random drops, rising lava, one health bar for everyone.
+- **Challenges and Manhunt,** like in the viral shorts: tiny players, random drops, rising lava, one health bar for everyone.
 - **Several game modes on one server:** Survival, Lifesteal, Skyblock, One Block, creative plots and minigames, each in its own world, with a lobby.
 - **A Discord bot that lives inside the server.** One shared chat, and it builds your Discord server for you.
 - **Take turns.** Friends can run the same world on their own computers, one after another.
@@ -119,7 +119,7 @@ The page **How friends join** in the launcher shows how others reach your server
 
 Everything below is in the download, free, and has its own switch. [The full list](docs/FEATURE_CATALOG.md) says what each feature does and which command it has.
 
-### Chaos Modes, like in the viral shorts
+### Challenges, like in the viral shorts
 
 | | |
 |---|---|
