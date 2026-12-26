@@ -52,7 +52,7 @@ Building the server, as `/setup` does. Only the console may use the lines with i
 - `settings discord setup <server id> [answers]` answers with one line, `Cubora discord setup: {…}`: the `choices`, what can be chosen (`audiences`, `sizes`, `uses`, `looks` with a `sample`), the `plan` (`does` is `new`, `rename` or `keep`), the `old` things that are no part of it, `problems`, `working` (a line while a build runs, or null) and `last` (the summary of the last build).
 - `settings discord build <server id> <answers> [delete=id,id]` starts it. Ask `setup` for `working` until it is null. Only ids that are still in `old` are deleted, and none if something could not be made.
 - `settings discord post <server id> <welcome|rules|how-to-join|tutorial|help|tickets|staff-chat> <channel id>` posts that message again.
-- `settings discord address <address>` is what the launcher says after a start. A Discord server with an address set by hand keeps that.
+- `settings discord address <address> [bedrock host:port]` is what the launcher says after a start. A Discord server with an address set by hand keeps that.
 
 Answers look like `audience=friends;size=small;uses=voice,tickets;look=classic;names=new`, or `same`. What is left out stays as it was.
 
