@@ -10,7 +10,7 @@ const widget = require('./core/widget');
 
 const PAGE = path.join(__dirname, '..', 'widget', 'index.html');
 const PAGE_URL = pathToFileURL(PAGE).href;
-const SIZE = { width: 260, height: 210 };
+const SIZE = { width: 300, height: 262 };
 const EVERY = 5000;
 
 class Widget {
