@@ -22,7 +22,7 @@ async function request(url, options = {}) {
   try {
     response = await fetchImpl(url, { ...options, headers: { 'User-Agent': USER_AGENT, ...options.headers } });
   } catch (error) {
-    if (options.signal?.aborted) throw new UserError('Cancelled.');
+    if (options.signal?.aborted && options.signal.reason?.name !== 'TimeoutError') throw new UserError('Cancelled.');
     throw new UserError(`Could not reach ${new URL(url).host}. Check your internet connection and try again.`, { cause: error });
   }
   return response;

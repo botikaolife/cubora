@@ -10,6 +10,7 @@ const yazl = require('yazl');
 const archive = require('../src/main/core/archive');
 const setups = require('../src/main/core/setups');
 const network = require('../src/main/core/net');
+const { Drive } = require('../src/main/core/drive');
 const { run, TAR } = require('../src/main/core/run');
 const { inviteCode } = require('../src/main/core/turns');
 const { Launcher } = require('../src/main/core/launcher');
@@ -326,7 +327,7 @@ test('on Google Drive an email address is all it takes for a friend to go on wit
   // Larger than one piece of an upload, and nothing a zip could make small.
   fs.writeFileSync(path.join(anna.current.store.serverDir, 'world', 'big.gz'), crypto.randomBytes(17 * 1024 * 1024));
   await anna.shareWith(' bela@example.com ');
-  assert.equal(google.log.chunks, 2);
+  assert.ok(google.log.chunks > 2);
   assert.equal(anna.snapshot().google.account, 'anna@example.com');
   const { code, owner, me } = anna.snapshot().shared;
   assert.deepEqual([owner, me], [true, 'anna']);
@@ -516,4 +517,87 @@ test('a moment of trouble at Google is waited out', async () => {
   google.log.busy = 1;
   await anna.current.turns.look();
   assert.equal(anna.snapshot().shared.problem, null);
+});
+
+/** A connection to Google Drive that only lets some of it through. `behave(sent, log)` says what happens to each piece. */
+function slowDrive(behave) {
+  let have = Buffer.alloc(0);
+  let sessions = 0;
+  const log = { pieces: [], asked: 0, sessions: () => sessions };
+  const answer = (status, value = {}, headers = {}) => new Response(value && JSON.stringify(value), { status, headers });
+  network.useFetch(async (address, { method, headers = {}, body, signal }) => {
+    if (address.includes('uploadType=resumable')) { sessions++; have = Buffer.alloc(0); return answer(200, {}, { location: 'https://google.example/session' }); }
+    if (address !== 'https://google.example/session') return answer(200, { description: null, revisions: [] });
+    assert.equal(method, 'PUT');
+    const [, from, total] = /^bytes (?:\*|(\d+)-\d+)\/(\d+)$/.exec(headers['Content-Range']);
+    if (from !== undefined) {
+      assert.equal(Number(from), have.length, 'goes on where Google is');
+      assert.ok(body.length % (256 * 1024) === 0 || have.length + body.length === Number(total));
+      log.pieces.push(body.length);
+      const arrives = behave(body.length, log);
+      if (arrives instanceof Response) return arrives;
+      have = Buffer.concat([have, body.subarray(0, arrives)]);
+      if (arrives < body.length) await new Promise((_, reject) => { signal.addEventListener('abort', () => reject(signal.reason)); }); // hangs
+    } else log.asked++;
+    if (have.length < Number(total)) return answer(308, null, have.length ? { range: `bytes=0-${have.length - 1}` } : {});
+    return answer(200, { headRevisionId: 'rev', sha256Checksum: crypto.createHash('sha256').update(have).digest('hex') });
+  });
+  const drive = new Drive('file_id_0xxxx', { account: 'anna', call: (url, { json: _, raw: __, ...options } = {}) => network.request(url, options) });
+  Object.assign(drive, { pieceMs: 30, pauseMs: 1 });
+  return { drive, log };
+}
+
+/** Sends random bytes and resolves with [ref or error, what the progress said]. */
+async function sendSome(drive, megabytes, options = {}) {
+  const file = path.join(temporary(), 'world.zip');
+  const bytes = crypto.randomBytes(megabytes * 1024 * 1024);
+  fs.writeFileSync(file, bytes);
+  const seen = [];
+  const result = await drive.put(file, 1, { sha256: crypto.createHash('sha256').update(bytes).digest('hex'), onProgress: (done, total) => seen.push([done, total]), ...options }).catch((error) => error);
+  return [result, seen, bytes.length];
+}
+
+test('a world is sent in pieces that show how far it is, larger ones on a fast connection', async () => {
+  const { drive, log } = slowDrive((length) => length);
+  const [ref, seen, total] = await sendSome(drive, 20);
+  assert.equal(ref, 'rev');
+  assert.deepEqual(seen[0], [0, total], 'the bar begins at once');
+  assert.deepEqual(seen.at(-1), [total, total]);
+  assert.ok(seen.every(([done, of], i) => of === total && done <= total && (!i || done >= seen[i - 1][0])), 'never back, never more than there is');
+  assert.equal(log.pieces[0], 1024 * 1024);
+  assert.ok(log.pieces[1] > log.pieces[0]);
+});
+
+test('a connection that keeps hanging still gets the world through, a little at a time', async () => {
+  // Never more than 256 KB of a piece arrives before it hangs: large pieces alone would never end.
+  const { drive, log } = slowDrive((length) => Math.min(length, 256 * 1024));
+  const [ref] = await sendSome(drive, 3);
+  assert.equal(ref, 'rev');
+  assert.ok(log.asked > 0);
+  assert.ok(Math.min(...log.pieces) === 256 * 1024);
+});
+
+test('when nothing arrives any more, the upload ends with a reason and does not try for ever', async () => {
+  let sent = 0;
+  const { drive, log } = slowDrive((length) => (sent++ ? 0 : length));
+  const [error, seen] = await sendSome(drive, 3);
+  assert.match(error.message, /too slow or keeps breaking off/);
+  assert.equal(seen.at(-1)[0], 1024 * 1024);
+  assert.ok(log.pieces.length < 15);
+});
+
+test('an upload that is cancelled ends at once, and one that Google forgot or slows down goes on', async () => {
+  const stop = new AbortController();
+  const hanging = slowDrive(() => { setTimeout(() => stop.abort(), 5); return 0; });
+  hanging.drive.pieceMs = 60_000;
+  assert.equal((await sendSome(hanging.drive, 1, { signal: stop.signal }))[0].message, 'Cancelled.');
+
+  const no = (status, reason) => new Response(JSON.stringify({ error: { errors: [{ reason }] } }), { status });
+  const trouble = [no(403, 'userRateLimitExceeded'), no(429), no(503)];
+  const { drive, log } = slowDrive((length, { pieces }) => (pieces.length === 3 ? no(410) : pieces.length > 4 && trouble.length ? trouble.pop() : length));
+  assert.equal((await sendSome(drive, 12))[0], 'rev');
+  assert.deepEqual([log.sessions(), trouble.length], [2, 0]);
+
+  const full = slowDrive(() => no(403, 'storageQuotaExceeded'));
+  assert.match((await sendSome(full.drive, 1))[0].message, /is full/);
 });

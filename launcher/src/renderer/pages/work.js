@@ -2,10 +2,10 @@
 
 /* What is being done right now, in the middle of the window, and how long it will take. */
 
-const STEP_NAMES = { copy: 'Copying your server', java: 'Downloading Java', paper: 'Downloading Paper', addon: 'Downloading', plugin: 'Installing Cubora', backup: 'Making a backup', pack: 'Packing the server', unpack: 'Unpacking the server', send: 'Sharing the world', fetch: 'Fetching the newest world', launcher: 'Downloading the new launcher' };
+const STEP_NAMES = { copy: 'Copying your server', java: 'Downloading Java', paper: 'Downloading Paper', addon: 'Downloading', plugin: 'Installing Cubora', backup: 'Making a backup', pack: 'Packing the server', unpack: 'Unpacking the server', send: 'Uploading the world for your friends', fetch: 'Fetching the newest world', launcher: 'Downloading the new launcher' };
 const JOB_NAMES = { install: 'Installing', start: 'Starting', backup: 'Making a backup', restore: 'Restoring the backup', update: 'Updating', world: 'Making a world', plugin: 'Adding the plugin', bedrock: 'Getting phones and consoles ready', delete: 'Deleting the server', resourcepack: 'Checking the resource pack', receive: 'Unpacking the server', pack: 'Packing the server', share: 'Sharing the world', check: 'Looking for updates' };
 /* These come over the internet, so they share one speed. */
-const DOWNLOADS = ['java', 'paper', 'addon', 'fetch', 'launcher'];
+const DOWNLOADS = ['java', 'paper', 'addon', 'fetch', 'launcher', 'send'];
 /* These take minutes and the home page tells about them, so they stay out of the way. */
 const ASIDE = ['start', 'world'];
 
