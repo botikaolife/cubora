@@ -18,6 +18,11 @@ public final class BridgeSwitches {
         return moduleOn.getAsBoolean();
     }
 
+    /** Whether chat lines say which world they came from. */
+    public boolean worldTag() {
+        return setting.test("bridge.world-tag");
+    }
+
     public boolean relays(BridgeEvent event) {
         return moduleOn() && setting.test(event.key());
     }

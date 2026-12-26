@@ -36,8 +36,13 @@ public final class ServerQuestions extends ListenerAdapter {
     }
 
     static String answer(String address, String version) {
+        return answer(address, "", version);
+    }
+
+    static String answer(String address, String bedrock, String version) {
         String ip = address.isBlank() ? "📍 The server address is not set yet. Ask the owner of the server."
                 : "📍 IP: `" + address.replace("`", "") + "`";
+        if (!address.isBlank() && !bedrock.isBlank()) ip += "\n📱 Bedrock: " + ServerAddress.bedrockWords(bedrock);
         return version == null || version.isBlank() ? ip : ip + "\n🧩 Version: **" + version + "** (Java Edition)";
     }
 
@@ -52,7 +57,7 @@ public final class ServerQuestions extends ListenerAdapter {
         String channel = event.getChannel().getId();
         if (now - answered.getOrDefault(channel, 0L) < PAUSE_MILLIS) return;
         answered.put(channel, now);
-        event.getMessage().reply(answer(address, version)).mentionRepliedUser(false)
+        event.getMessage().reply(answer(address, service.bedrock(guild), version)).mentionRepliedUser(false)
                 .setAllowedMentions(EnumSet.noneOf(Message.MentionType.class)).queue(ok -> { }, err -> { });
     }
 }

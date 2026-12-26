@@ -66,7 +66,7 @@ class AutoModReviewTest {
         AutoModEngine engine = new AutoModEngine();
         assertEquals(Rule.WORDS, engine.checkEdit(on(), message("so bad")).get(0).rule());
         assertEquals(Rule.INVITES, engine.checkEdit(on(), message("discord.gg/abc")).get(0).rule());
-        assertTrue(engine.checkEdit(AutoModConfig.defaults(), message("discord.gg/abc")).isEmpty());
+        assertTrue(engine.checkEdit(AutoModConfig.from(java.util.Map.of(AutoModConfig.K_ENABLED, "false")::get), message("discord.gg/abc")).isEmpty());
     }
 
     @Test

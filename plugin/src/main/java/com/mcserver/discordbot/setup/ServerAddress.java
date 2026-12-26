@@ -26,13 +26,20 @@ final class ServerAddress {
         return text.isEmpty() || FORM.matcher(text).matches() ? null : "An address looks like play.example.com or 203.0.113.5:25565, without spaces.";
     }
 
+    /** {@code host:port} as the two things a Bedrock player types. */
+    static String bedrockWords(String address) {
+        String clean = address.replace("`", "");
+        int colon = clean.lastIndexOf(':');
+        return colon < 0 ? "address `" + clean + "`" : "address `" + clean.substring(0, colon) + "`, port `" + clean.substring(colon + 1) + "`";
+    }
+
     /** Tells everyone. @param ids what /setup made there. @param first there was none before */
     static void announce(Guild guild, SetupService service, Map<String, String> ids, String address, boolean first) {
         String chat = service.chatChannel(guild);
-        TextChannel channel = text(guild, ids.get("announcements"));
-        if (channel == null) channel = text(guild, chat != null ? chat : ids.get(Blueprint.CHAT));
+        TextChannel channel = text(guild, chat != null ? chat : ids.get(Blueprint.CHAT));
+        if (channel == null) channel = text(guild, ids.get("announcements"));
         if (channel == null) return;
-        channel.sendMessageEmbeds(EmbedUtil.base().setTimestamp(null).setTitle(first ? "📍 This is how you join" : "📍 The server address has changed")
+        channel.sendMessageEmbeds(EmbedUtil.base().setTimestamp(null).setTitle(first ? "📍 Server address" : "📍 The server address has changed")
                 .setDescription("```\n" + address + "\n```" + (first ? "In Minecraft: **Multiplayer**, **Add Server**, then paste it into **Server Address**."
                         : "The old one does not work any more. In Minecraft choose the server, press **Edit** and paste this one.")).build()).queue(ok -> { }, err -> { });
     }

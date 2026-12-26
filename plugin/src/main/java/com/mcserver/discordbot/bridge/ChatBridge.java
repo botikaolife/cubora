@@ -97,6 +97,10 @@ public class ChatBridge {
         return switches.silent(event);
     }
 
+    public boolean worldTag() {
+        return switches.worldTag();
+    }
+
     public boolean moduleOn() {
         return switches.moduleOn();
     }
@@ -174,12 +178,18 @@ public class ChatBridge {
 
     /** One line of Minecraft chat, under the player's own name and head when that is switched on and allowed. */
     public void sendChat(String playerName, UUID playerId, String message) {
+        sendChat(playerName, playerId, message, "");
+    }
+
+    /** @param world the world it was said in, shown small under the line; blank for none */
+    public void sendChat(String playerName, UUID playerId, String message, String world) {
+        String tag = world.isBlank() ? "" : "\n-# " + BridgeFormat.escapeMarkdown(world);
         long started = System.nanoTime();
         Runnable sent = () -> lastDelayMillis = (System.nanoTime() - started) / 1_000_000;
         for (TextChannel c : admit()) {
-            Runnable plain = () -> post(c, BridgeFormat.chat(playerName, message), sent);
+            Runnable plain = () -> post(c, BridgeFormat.chat(playerName, message) + tag, sent);
             if (playerHeads) {
-                webhook(c).send(c, playerName, SkinRender.avatar(playerId, playerName, 128), BridgeFormat.message(message), sent, plain, this::warnOnce);
+                webhook(c).send(c, playerName, SkinRender.avatar(playerId, playerName, 128), BridgeFormat.message(message) + tag, sent, plain, this::warnOnce);
             } else {
                 plain.run();
             }
@@ -211,25 +221,29 @@ public class ChatBridge {
         return lastDelayMillis;
     }
 
-    /** A small grey line for what happens in the game, so it does not get in the way of the talk. */
-    public void sendEvent(String line) {
-        sendEvent(line, false);
-    }
+    public static final Color JOINED = new Color(0x2e, 0xcc, 0x71);
+    public static final Color LEFT = new Color(0xf3, 0x9c, 0x12);
+    public static final Color DIED = new Color(0xe7, 0x4c, 0x3c);
+    public static final Color ADVANCED = new Color(0x9b, 0x59, 0xb6);
 
-    public void sendEvent(String line, boolean silent) {
-        for (TextChannel c : admit()) post(c, "-# " + line, silent, () -> { });
+    /** What happens in the game, as a small coloured card, so that it stands apart from the talk. */
+    public void sendEvent(String line, Color color, boolean silent) {
+        MessageEmbed card = new net.dv8tion.jda.api.EmbedBuilder().setColor(color).setDescription(line).build();
+        for (TextChannel c : admit()) {
+            try {
+                c.sendMessageEmbeds(card).setSuppressedNotifications(silent)
+                        .queue(s -> warned = false, e -> warnOnce("could not post to Discord: " + e.getMessage()));
+            } catch (RuntimeException e) {
+                warnOnce("could not post to Discord: " + e.getMessage());
+            }
+        }
     }
 
     /** Plain text message that can never ping anyone. */
     private void post(TextChannel c, String plainMessage, Runnable sent) {
-        post(c, plainMessage, false, sent);
-    }
-
-    private void post(TextChannel c, String plainMessage, boolean silent, Runnable sent) {
         try {
             c.sendMessage(plainMessage)
                     .setAllowedMentions(List.<Message.MentionType>of())
-                    .setSuppressedNotifications(silent)
                     .queue(s -> {
                         warned = false;
                         sent.run();

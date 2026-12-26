@@ -31,7 +31,7 @@ class AutoModEngineTest {
 
     @Test
     void masterSwitchOffMeansNothingIsChecked() {
-        assertTrue(new AutoModEngine().check(AutoModConfig.defaults(), msg("discord.gg/abc", 9), T).isEmpty());
+        assertTrue(new AutoModEngine().check(AutoModConfig.from(java.util.Map.of(AutoModConfig.K_ENABLED, "false")::get), msg("discord.gg/abc", 9), T).isEmpty());
     }
 
     @Test

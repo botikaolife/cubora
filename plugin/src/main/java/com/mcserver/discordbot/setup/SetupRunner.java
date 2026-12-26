@@ -67,6 +67,7 @@ public class SetupRunner {
     private final GuildBuildGuard guard = new GuildBuildGuard();
     /** The progress of a build that runs now, by Discord server. */
     private volatile String launcherAddress;
+    private volatile String launcherBedrock = "";
     private final Map<String, String> progress = new ConcurrentHashMap<>();
     /** The summary of the last build since the start, by Discord server. */
     private final Map<String, MessageEmbed> last = new ConcurrentHashMap<>();
@@ -121,13 +122,19 @@ public class SetupRunner {
     }
 
     /** For the Discord servers that are only built later. */
-    void rememberLauncherAddress(String address) {
+    void rememberLauncherAddress(String address, String bedrock) {
         launcherAddress = address;
+        launcherBedrock = bedrock;
     }
 
     /** The address the launcher opened. A Discord server where someone chose another one by hand keeps that. */
-    public void addressFromLauncher(Guild guild, String address) {
-        if (service.isConfigured(guild.getId()) && service.addressIsOurs(guild.getId())) changeAddress(guild, address, true, guild.getSelfMember().getId());
+    public void addressFromLauncher(Guild guild, String address, String bedrock) {
+        if (!service.isConfigured(guild.getId()) || !service.addressIsOurs(guild.getId())) return;
+        boolean phones = !service.bedrock(guild.getId()).equals(bedrock);
+        if (phones) service.storeBedrock(guild.getId(), bedrock);
+        String before = service.address(guild.getId());
+        changeAddress(guild, address, true, guild.getSelfMember().getId());
+        if (phones && before.equals(address)) showAddress(guild);
     }
 
     private void changeAddress(Guild guild, String address, boolean auto, String actorId) {
@@ -172,10 +179,11 @@ public class SetupRunner {
                 // The old address is only known from the channel name; what the launcher says now is newer.
                 String old = Adoption.address(guild, info.get(SetupService.ADDRESS_CHANNEL));
                 if (!old.isEmpty() && service.address(guildId).isEmpty()) service.storeAddress(guildId, old, true);
-                Adoption.findMessages(guild, service, found.result().ids().get("how-to-join"), () -> {
+                Adoption.findMessages(guild, service, found.result().ids().get("announcements"), () -> Adoption.findMessages(guild, service,
+                        found.result().ids().getOrDefault(SetupContent.JOIN, found.result().ids().get(Blueprint.CHAT)), () -> {
                     refresh(guild);
-                    if (launcherAddress != null) addressFromLauncher(guild, launcherAddress);
-                });
+                    if (launcherAddress != null) addressFromLauncher(guild, launcherAddress, launcherBedrock);
+                }));
             } catch (RuntimeException e) {
                 warn.accept("Could not take over " + guild.getName() + ": " + e);
             } finally {
@@ -260,7 +268,10 @@ public class SetupRunner {
                     });
                     built = result;
                     String opened = launcherAddress;
-                    if (opened != null && service.address(guildId).isEmpty() && service.addressIsOurs(guildId)) service.storeAddress(guildId, opened, true);
+                    if (opened != null && service.address(guildId).isEmpty() && service.addressIsOurs(guildId)) {
+                        service.storeAddress(guildId, opened, true);
+                        service.storeBedrock(guildId, launcherBedrock);
+                    }
                     service.remember(guildId, order.choices(), result);
                     // Only what is still no part of the plan; something may have changed since the admin agreed.
                     List<OldThings.Old> going = draft.old().stream().filter(one -> order.delete().contains(one.id())).toList();
@@ -277,6 +288,10 @@ public class SetupRunner {
                             + result.restyled().size() + " restyled, " + result.failed().size() + " failed"
                             + (cleaned.deleted().isEmpty() ? "" : ", deleted " + String.join(", ", cleaned.deleted())));
                     content.post(guild, result, look == null ? null : look.color());
+                    String chatId = service.chatChannel(guild) != null ? service.chatChannel(guild) : result.ids().get(Blueprint.CHAT);
+                    content.showJoin(guild, result.ids(), chatId, look == null ? null : look.color());
+                    TextChannel chat = chatId == null ? null : guild.getTextChannelById(chatId);
+                    if (chat != null && chat.canTalk()) content.ready(guild, chat, look == null ? null : look.color());
                     // Last, so that a refused channel costs nothing else. Version and player count follow within a minute.
                     try {
                         ServerAddress.show(guild, service, service.address(guildId));

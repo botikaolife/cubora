@@ -46,6 +46,12 @@ public class GiveawayStore {
                 GiveawayStore::map, guildId);
     }
 
+    /** The one that ended last, for a reroll without a number; null when none has ended. */
+    public Giveaway lastEnded(String guildId) {
+        return db.queryOne("SELECT " + COLUMNS + " FROM dc_giveaways WHERE guild_id = ? AND status = 'ENDED' ORDER BY ends_at DESC, id DESC LIMIT 1",
+                GiveawayStore::map, guildId);
+    }
+
     public List<Giveaway> due(long now) {
         return db.query("SELECT " + COLUMNS + " FROM dc_giveaways WHERE status = 'ACTIVE' AND ends_at <= ? ORDER BY ends_at LIMIT 20",
                 GiveawayStore::map, now);

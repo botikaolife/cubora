@@ -37,6 +37,11 @@ final class SetupContent {
     /** The parts that have a message. */
     static final List<String> PARTS = List.of("welcome", "rules", "how-to-join", "tutorial", "help", "tickets", "staff-chat");
 
+    /** The part with the server address. */
+    static final String JOIN = "how-to-join";
+    static final String JOIN_TITLE = "📍 Server address";
+    private static final String FEEDBACK_URL = "https://github.com/botikaolife/cubora/issues/new/choose";
+
     /** Where the how-to-join message is, as {@code channel/message}: it changes with the server address. */
     static final String JOIN_MESSAGE = "setup.join-message";
 
@@ -59,12 +64,37 @@ final class SetupContent {
     /** @param color the theme's colour, or null for the usual one */
     void post(Guild guild, ServerBuilder.Result built, Integer color) {
         for (String key : PARTS) {
+            if (key.equals(JOIN)) continue;
             String id = built.ids().get(key);
             TextChannel channel = id == null ? null : guild.getTextChannelById(id);
             if (channel == null || !channel.canTalk()) continue;
             if (built.fresh().contains(key)) send(guild, key, channel, built.ids(), color, error -> { });
             else if (key.equals("tickets")) sendButtonsIfMissing(guild, channel, built.ids(), color);
         }
+    }
+
+    /**
+     * Shows the address where people talk: one message in the chat, or in the how-to-join channel an older build made.
+     * It is edited when the address changes, and posted only when there is none yet.
+     */
+    void showJoin(Guild guild, Map<String, String> ids, String chatId, Integer color) {
+        String[] place = settings.get(guild.getId(), JOIN_MESSAGE, "").split("/");
+        if (place.length == 2 && guild.getTextChannelById(place[0]) != null) {
+            refreshJoin(guild, ids, color);
+            return;
+        }
+        String id = ids.getOrDefault(JOIN, chatId);
+        TextChannel channel = id == null ? null : guild.getTextChannelById(id);
+        if (channel != null && channel.canTalk()) send(guild, JOIN, channel, ids, color, error -> { });
+    }
+
+    /** Says that the build is done, and asks what people think of it. */
+    void ready(Guild guild, TextChannel channel, Integer color) {
+        EmbedBuilder embed = embed("✅ The server is ready", "Everything is set up. Have fun!\n\n"
+                + "**Tell us what you think of Cubora:** what do you like, what don't you like, and what would you add?");
+        if (color != null) embed.setColor(new Color(color));
+        channel.sendMessageEmbeds(embed.build()).setComponents(ActionRow.of(Button.link(FEEDBACK_URL, "Give feedback on GitHub")))
+                .queue(ok -> { }, err -> { });
     }
 
     /** A ticket channel that was there before may have no buttons of the bot, and then nobody can open a ticket. */
@@ -98,7 +128,8 @@ final class SetupContent {
         EmbedBuilder embed = switch (key) {
             case "welcome" -> embed("Welcome to " + guild.getName(), welcome(ids));
             case "rules" -> embed("Rules", rulesText(guild.getId()));
-            case "how-to-join" -> embed("How to join", howToJoin(ids, settings.get(guild.getId(), SetupService.ADDRESS_KEY, ""), facts.version()));
+            case JOIN -> embed(JOIN_TITLE, howToJoin(ids, settings.get(guild.getId(), SetupService.ADDRESS_KEY, ""),
+                    settings.get(guild.getId(), SetupService.BEDROCK_KEY, ""), facts.version()));
             case "tutorial" -> {
                 if (facts.website() != null) out.setComponents(ActionRow.of(Button.link(facts.website(), "Get Cubora")));
                 yield embed("How this place works", tutorial(ids, guild.getName()));
@@ -144,14 +175,12 @@ final class SetupContent {
         if (ids.containsKey(key)) out.append('\n').append(emoji).append(" <#").append(ids.get(key)).append("> ").append(text);
     }
 
-    static String howToJoin(Map<String, String> ids, String address, String version) {
+    static String howToJoin(Map<String, String> ids, String address, String bedrock, String version) {
         String ask = ids.containsKey(Blueprint.CHAT) ? " Ask for it in <#" + ids.get(Blueprint.CHAT) + ">." : "";
-        String where = address.isBlank() ? "**3.** Type in the server address. It is not written here yet." + ask + "\n"
-                : "**3.** This is the IP. Copy it into **Server Address**:\n```\n" + address.replace("`", "") + "\n```\n";
-        return "**1.** Start **Minecraft: Java Edition**" + (version == null || version.isBlank() ? "" : ", version **" + version + "**") + ".\n"
-                + "**2.** Choose **Multiplayer**, then **Add Server**.\n"
-                + where
-                + "**4.** Press **Done**, then click the server twice to join.\n\n"
+        String where = address.isBlank() ? "The IP is not written here yet." + ask + "\n"
+                : "**IP** (Java Edition" + (version == null || version.isBlank() ? "" : " " + version) + ")\n```\n" + address.replace("`", "") + "\n```\n";
+        return where + (bedrock.isBlank() ? "" : "**Bedrock** (phone, console, Windows): " + ServerAddress.bedrockWords(bedrock) + "\n")
+                + "\nIn Minecraft: **Multiplayer**, **Add Server**, paste the IP.\n"
                 + "Joined? Type `/link` here to connect your Minecraft and Discord accounts.";
     }
 

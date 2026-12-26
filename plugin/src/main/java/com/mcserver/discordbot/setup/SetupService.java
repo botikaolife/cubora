@@ -32,6 +32,8 @@ public class SetupService {
     public static final String MADE_KEY = "setup.made";
     /** What people type into Minecraft to join; shown in the how-to-join channel. */
     public static final String ADDRESS_KEY = "server.address";
+    /** Where phones and consoles join, as {@code host:port}. Only the launcher sets it. */
+    public static final String BEDROCK_KEY = "server.bedrock-address";
     /** The address the launcher put in. While it is still the present one, the launcher may change it. */
     static final String ADDRESS_AUTO = "server.address-auto";
     /** The locked voice channel whose name is the address. */
@@ -78,6 +80,15 @@ public class SetupService {
     /** The address people join with, or blank. */
     public String address(String guildId) {
         return settings.get(guildId, ADDRESS_KEY, "");
+    }
+
+    /** The Bedrock address, or blank. */
+    String bedrock(String guildId) {
+        return settings.get(guildId, BEDROCK_KEY, "");
+    }
+
+    void storeBedrock(String guildId, String address) {
+        settings.set(guildId, BEDROCK_KEY, address);
     }
 
     /** True when nobody chose another address by hand. */

@@ -182,9 +182,9 @@ public final class DiscordSettings {
     }
 
     /** The launcher has an address for friends; every Discord server that has no other one shows it. */
-    public void address(String address) {
+    public void address(String address, String bedrock) {
         JDA jda = ctx.connected();
-        setup.addressFromLauncher(jda == null ? List.of() : jda.getGuilds(), address);
+        setup.addressFromLauncher(jda == null ? List.of() : jda.getGuilds(), address, bedrock);
     }
 
     private static boolean isPlace(GuildOptions.Option o) {

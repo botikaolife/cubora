@@ -95,9 +95,9 @@ class SetupScreensTest {
             assertEquals(null, ServerAddress.problem(good), good);
         }
         for (String bad : List.of("two words", "a`b", "@everyone", "https://x.y", "x:port", "-a.com")) assertTrue(ServerAddress.problem(bad) != null, bad);
-        String how = SetupContent.howToJoin(java.util.Map.of("chat", "5"), "play.example.com", "1.21.11");
+        String how = SetupContent.howToJoin(java.util.Map.of("chat", "5"), "play.example.com", "", "1.21.11");
         assertTrue(how.contains("\nplay.example.com\n") && how.contains("1.21.11") && how.contains("Add Server"));
-        assertTrue(SetupContent.howToJoin(java.util.Map.of("chat", "5"), "", "1.21.11").contains("<#5>"));
+        assertTrue(SetupContent.howToJoin(java.util.Map.of("chat", "5"), "", "", "1.21.11").contains("<#5>"));
     }
 
     @Test
