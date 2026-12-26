@@ -326,6 +326,8 @@ dialog p { max-height: 45vh; overflow-y: auto; overflow-wrap: anywhere; }
 #last-log > div { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
 #how-to-join > .help { padding-top: 9px; margin: 0; }
 .way-in > .row { justify-content: flex-end; }
+.way-in.ip strong { font-size: 17px; }
+.way-in.ip code { font-size: 17px; }
 .join-status { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; margin: 0 0 12px; background: var(--ground); border-radius: 8px; }
 .join-status + .line { border-top: 1px solid var(--edge); }
 

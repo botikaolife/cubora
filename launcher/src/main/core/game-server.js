@@ -1651,7 +1651,7 @@ class GameServer extends EventEmitter {
     if (!this.store.data.shared?.nonce) return;
     while (this.busy) await new Promise((resolve) => { setTimeout(resolve, 200); });
     if (this.server.state !== 'stopped') return; // started again meanwhile
-    await this.job('share', (options) => this.turns.finish(options));
+    if (await this.job('share', (options) => this.turns.finish(options))) this.notice('ok', 'Saved for your friends. The next one can start the server now.');
   }
 
   /** Shares the world as it is here now: between two stops, after a problem, or in place of a friend's. */

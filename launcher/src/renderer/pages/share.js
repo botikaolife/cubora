@@ -33,8 +33,11 @@ async function readPeople() {
 /** For the home page: is it our turn? */
 function sharedHint() {
   const { shared, server, busy } = app.state;
-  if (!shared || server.state !== 'stopped' || busy) return null;
+  if (!shared) return null;
   const more = h('button.link', { onclick: () => go('share') }, 'Share');
+  if (busy === 'share') return h('div.hint', { id: 'sending' }, h('p', h('strong', 'The world is being saved for your friends.'), ' Keep the launcher open until it is done. ', more), workLine());
+  if (server.state === 'running' && shared.holding) return h('p.hint', 'When you stop the server, the world is uploaded for your friends by itself. ', more);
+  if (server.state !== 'stopped' || busy) return null;
   if (shared.holding) return h('p.hint.warn', 'Your world is not saved for your friends yet. ', more);
   if (shared.problem) return h('p.hint.warn', `${shared.problem} `, more);
   if (shared.holder) return h('div.hint', h('p', `${shared.holder.name} is running this server now. You can start it after that. `, more), shared.holder.address && h('div.row', 'Join it at', copyable(shared.holder.address)));
@@ -77,7 +80,7 @@ function howItWorks() {
   return h('ol.steps',
     h('li', h('strong', 'Press Start.'), ' The newest world comes to your computer by itself, whoever played last.'),
     h('li', h('strong', 'Play.'), ' Meanwhile your friends join you. They can not start it a second time.'),
-    h('li', h('strong', 'Press Stop.'), ' The world is saved for everybody, and the next one can press Start.'));
+    h('li', h('strong', 'Press Stop.'), ' The world is uploaded for everybody by itself. When that is done, the next one can press Start.'));
 }
 
 function startTurnsPanel() {
@@ -167,7 +170,7 @@ function turnNow() {
   if (server.state === 'running' && !shared.holding) {
     return { tone: 'warn', title: 'Two computers went on with it', text: `${holder?.name || world?.by || 'A friend'} started it too, so what is built here is not saved for your friends. Stop it here. After that you choose which world to keep.`, action: stop('Stop') };
   }
-  if (server.state === 'running') return { tone: 'running', title: 'You are running it', text: 'Your friends can join you. When you stop, the world is saved for them.', action: stop('Stop and save') };
+  if (server.state === 'running') return { tone: 'running', title: 'You are running it', text: 'Your friends can join you. When you stop, the world is uploaded for them by itself.', action: stop('Stop and save') };
   if (server.state !== 'stopped') return { tone: 'starting', title: server.state === 'starting' ? 'Starting here' : 'Stopping', text: server.state === 'starting' ? 'Your friends see that you have it.' : 'After that the world is saved for your friends.' };
   if (busy) return { tone: 'starting', title: busy === 'share' ? 'Saving the world for your friends' : busy === 'start' ? 'Getting ready to start here' : 'One moment', text: workLine() };
   if (shared.kind === 'google' && !google.account) {
@@ -201,15 +204,35 @@ function turnPanel() {
     shared.problem && server.state === 'running' && shared.holding && h('p.help.bad.saved', shared.problem));
 }
 
+const LAUNCHER_PAGE = 'https://github.com/botikaolife/cubora/releases';
+
+/** What a friend has to do, to read here and to send them. */
+function friendSteps() {
+  const { shared, name } = app.state;
+  const google = shared.kind === 'google';
+  const steps = [
+    `Install the Cubora Launcher: ${LAUNCHER_PAGE}`,
+    google ? 'Open it and choose Something from a friend, then Join with Google.' : 'Open the shared folder on your computer, with the app of Google Drive, OneDrive, Dropbox or Syncthing. Then open the launcher and choose Something from a friend, and that folder.',
+    google && `Sign in with the email address that was invited, and choose ${name}.`,
+    'Press Start. The world comes to your computer by itself, and goes back when you stop.',
+  ].filter(Boolean);
+  const text = [`You can run our Minecraft server "${name}" on your computer:`, ...steps.map((one, i) => `${i + 1}. ${one}`), ...(google ? [`If ${name} is not shown there, use this code: ${shared.code}`] : [])].join('\n');
+  return h('div.steps-box', { id: 'friend-steps' }, h('h3', 'What your friend does now'),
+    google && h('p.help', 'Google sent them an email with these steps. It can land in the spam folder, so you can also send them yourself.'),
+    h('ol.steps', steps.map((one) => h('li', one))),
+    h('div.row', h('button', { id: 'copy-steps', onclick: (event) => act(event, async () => { await call('copy', text); notice('ok', 'Copied. Send it to your friend, for example on Discord.'); }) }, 'Copy these steps')));
+}
+
 /** On Google Drive, the launcher itself lets people in and out. */
 function runnersPanel() {
   const { shared, google } = app.state;
-  if (shared.folder) return h('div.panel', h('h2', 'Friends'), h('p', 'Everyone who can edit this folder can run the server:'), h('p.path', raw(shared.folder)), h('p.help', 'A friend opens the launcher, chooses Something from a friend, then the same folder.'));
+  if (shared.folder) return h('div.panel', h('h2', 'Friends'), h('p', 'Everyone who can edit this folder can run the server:'), h('p.path', raw(shared.folder)), h('p.help', 'The app that syncs the folder uploads the world after the launcher has put it there. Your friends can start when it has finished on both computers.'), friendSteps());
   if (!shared.owner || !google.account) return null;
   const friends = (app.values.sharedPeople || []).filter((one) => !one.owner);
   return h('div.panel.form', h('h2', 'Friends who can run it'),
     friends.length > 0 && h('ul.people', friends.map((one) => h('li', h('span', raw(one.email)),
       h('button.small', { onclick: (event) => act(event, async () => { await call('uninvite', one.id); await readPeople(); }) }, 'Remove')))),
+    friends.length > 0 && friendSteps(),
     inviteField(),
     fold('code', 'A friend does not see the server', h('p.help', 'They have to sign in with the address you invited. If it is still missing, they can enter this code:'), copyable(shared.code)));
 }

@@ -362,7 +362,7 @@ const actions = {
     const problem = await shell.openPath(folders[which]);
     if (problem) throw new UserError(problem);
   },
-  copy: (text) => clipboard.writeText(String(text).slice(0, 500)),
+  copy: (text) => clipboard.writeText(String(text).slice(0, 2000)),
   copyReport: () => clipboard.writeText(launcher.current.report()),
   inviteSetupBot: (smaller) => shell.openExternal(launcher.setupInvite(smaller === true)),
   openLink(name) {

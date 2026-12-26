@@ -18,6 +18,31 @@ async function readTunnels() {
 
 const WHAT_IS_PLAYIT = 'playit.gg is a free service that carries your friends to this computer, so you need no router settings and your home address stays hidden. It gives out addresses: one for Java players and, if you want, one for phones and consoles.';
 
+/** What to press at playit.gg, for someone who has never been there. */
+function playitSteps() {
+  const theirs = (text) => h('span.theirs.menu', text);
+  return h('ol.steps', { id: 'playit-steps' },
+    h('li', 'Your browser opens a page of playit.gg. Press ', theirs('Create account'), ', or ', theirs('Sign in'), ' if you have one.'),
+    h('li', 'Enter any email address of yours and make up a password with at least 8 characters. It is free, and it does not have to be the address you use for Minecraft, Discord or Google.'),
+    h('li', 'Press ', theirs('Continue'), ', then ', theirs('Add Agent'), '. The agent is this computer.'),
+    h('li', 'Come back here. Whatever playit.gg shows after that, you do not need it: the launcher makes the address.'));
+}
+
+/** Phones and consoles in one click: switches them on and gets the address too, as far as that is still to do. */
+function getBedrockButton() {
+  const { bedrock, friends } = app.state;
+  return h('button.primary.small', {
+    id: 'get-bedrock', disabled: bedrock.coming, onclick: async (event) => {
+      const wanted = bedrock.on || bedrock.waiting === true;
+      if (friends.phase === 'off' && !(await act(event, async () => { await call('getAddress'); return true; }))) return;
+      go('join');
+      // The steps in the browser are at the top of that page; without them, the part about phones is what counts.
+      if (friends.phase !== 'off') $('bedrock')?.scrollIntoView({ block: 'center' });
+      if (!wanted) act(null, () => call('setBedrock', true)); // downloads for a while; the page shows how far it is
+    },
+  }, 'Get a Bedrock address');
+}
+
 /** What there is to do or to wait for until friends have an address. */
 function friendsStatus() {
   const { friends } = app.state;
@@ -25,13 +50,14 @@ function friendsStatus() {
   const get = (text) => h('button.primary', { id: 'get-address', onclick: (event) => act(event, () => call('getAddress')) }, text);
   const parts = {
     off: () => [
-      h('p', 'Get an address that works from anywhere.'),
+      h('p', address ? 'It is closed. Your address stays the same.' : 'Get a free address that friends can use from anywhere.'),
       problem && h('p.problem', { role: 'alert' }, problem.text),
       h('div.row', get(address ? 'Open it to friends again' : 'Get an address')),
-      !friends.known && h('p.help', 'Your browser opens ', link('playit', 'playit.gg'), '. Sign in there and approve this computer, only this once. The address then appears here.'),
+      !friends.known && fold('playit', 'What happens then? Four short steps, only once', playitSteps()),
     ],
     browser: () => [
-      h('p', 'Your browser shows a page of playit.gg. Sign in there and approve this computer. The address then appears here.'),
+      h('p', h('strong', 'Go on in your browser. The address then appears here by itself.')),
+      playitSteps(),
       h('div.row', link('playitClaim', 'Open the page again'), h('button.small', { onclick: (event) => act(event, () => call('cancelPlayit')) }, 'Cancel')),
     ],
     connecting: () => [
@@ -120,7 +146,8 @@ function bedrockPanel() {
 function bedrockFromAnywhere(port) {
   const { bedrock, friends, server } = app.state;
   const address = friends.bedrock.address;
-  if (friends.phase === 'off') return h('p.help', 'For players outside your home, first press Get an address above.');
+  if (friends.phase === 'off') return h('div.row', h('span', 'For players outside your home:'), getBedrockButton());
+  if (friends.phase === 'browser') return h('p.help', 'First finish the steps at playit.gg above. The address for phones is made after that.');
   if (bedrock.online && address && !app.values.bedrockAgain) {
     return [h('p', 'They choose Play, Servers, Add Server, and enter:'),
       h('div.row', 'Address ', copyable(address), ' Port ', copyable(port)),

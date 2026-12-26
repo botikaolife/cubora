@@ -61,7 +61,13 @@ On the same computer you join with the address `localhost`.
 
 ## Let friends join
 
-Press **Get an address** on the Home page. Your browser opens [playit.gg](https://playit.gg), a free service that carries the connection: sign in there and approve this computer. Then the address is on the Home page. Press it to copy it, and send it to your friends. They choose Multiplayer, Add Server in Minecraft and paste it.
+Press **Get an address** on the Home page. It comes from [playit.gg](https://playit.gg), a free service that carries the connection. The first time, your browser opens a page there:
+
+1. Press **Create account**, or **Sign in** if you have one. Any email address of yours works, and a new password with at least 8 characters. It does not have to be the address you use for Minecraft, Discord or Google.
+2. Press **Continue**, then **Add Agent**. The agent is this computer.
+3. Go back to the launcher. Whatever playit.gg shows after that, you do not need it.
+
+Then the address is on the Home page after **IP:**. Press it to copy it, and send it to your friends. They choose Multiplayer, Add Server in Minecraft and paste it.
 
 - You sign in only once. The address stays the same, and another server gets its own with one click.
 - It works while the server is on. You need no router settings, and your friends do not see your home address.
@@ -71,7 +77,7 @@ Press **Get an address** on the Home page. Your browser opens [playit.gg](https:
 
 ## Phones and consoles (Bedrock)
 
-Minecraft on phones, tablets, Windows ("Bedrock edition") and consoles is another program than Java edition. Under **How friends join**, switch **Phones and consoles** on while the server is off. The launcher installs [Geyser and Floodgate](https://geysermc.org), which let those players in without a Java account.
+Minecraft on phones, tablets, Windows ("Bedrock edition") and consoles is another program than Java edition. Press **Get a Bedrock address** on the Home page, or switch **Phones and consoles** on under **How friends join**. The launcher installs [Geyser and Floodgate](https://geysermc.org), which let those players in without a Java account.
 
 - **Same Wi-Fi:** they add a server with this computer's address and port `19132`.
 - **From elsewhere:** first get an address as above. Then, once: on playit.gg open the address of type **Minecraft Bedrock (NetherNet)**, press **Configuration help**, choose **Geyser**, **Copy**, and paste it into the launcher. They then use that address with port `19132`.
@@ -116,10 +122,10 @@ This page gives the open server to others, in three ways.
 **Let a friend run it too.** You and your friends run the same server and world, whoever is at the computer.
 
 1. Enter the email address of your friend's Google account and press **Invite**. The first time, your browser asks you to sign in with Google. The server may stay on meanwhile.
-2. Google sends your friend an email. They install the launcher, choose **Something from a friend**, **Join with Google**, sign in with that address and choose the server on the page of Google.
+2. Google sends your friend an email. They install the launcher, choose **Something from a friend**, **Join with Google**, sign in with that address and choose the server on the page of Google. The Share page shows these steps too, with a button to copy them for your friend.
 3. From then on both of you just press **Start**. The newest world comes and goes by itself.
 
-- Only one computer runs the server at a time. The launcher fetches the newest world before a start and gives yours back after a stop, also when you close the launcher.
+- Only one computer runs the server at a time. The launcher fetches the newest world before a start and uploads yours after a stop, by itself, also when you close the launcher. The Home and Share pages show how far it is. Leave the computer on until it is done; with a slow connection a large world takes a while.
 - While a friend runs it, you see who, and the address to join at if they have one from **Get an address**. The address belongs to a computer, so it changes with whoever runs the server.
 - If a computer goes off without giving the world back, the others can go on after 15 minutes, with the last world that was shared. The world is also saved for the others every 30 minutes while someone plays.
 - If two computers did run it at once, the launcher notices. Nobody's world is overwritten: you choose which one stays, and the other is kept.
@@ -131,6 +137,10 @@ This page gives the open server to others, in three ways.
 **Give someone the same setup.** A code or a small file for someone who wants a server like yours, new and empty. It holds the features, the kinds and names of the worlds, their rules, and the settings you changed. It never holds the bot token, players, addresses or anything you built. Your friend chooses **Add a server**, **Something from a friend**. Other plugins are only named, because each has its own terms.
 
 **Move this server.** One zip with the worlds, plugins, players and settings, for another computer or a hosting provider; the page shows the steps. The bot token and passwords for remote control are not in it.
+
+## How much room a server takes
+
+A new, empty server is about 260 MB: Paper and the Minecraft server it is built from take about 220 MB (they are needed to start), Cubora 35 MB and the world less than 10 MB. Geyser and Floodgate for phones, more worlds and backups come on top, and worlds grow as players explore. Java, about 190 MB, is there once for all servers, and so is a copy of Paper that makes the next server quicker to set up. What is uploaded for friends leaves out Paper, Java, backups and logs.
 
 ## Several servers
 
@@ -152,7 +162,7 @@ On Windows and Linux, **Update the launcher** (on the Launcher page, under Serve
 
 ## Desktop widget
 
-On the **Home** page, switch on **Desktop widget**. A small window shows the server's name, whether it is on, who plays, the memory it uses and the address for your local network. Drag it where you like; it stays there. It is off until you switch it on, and it closes with the launcher.
+On the **Home** page, switch on **Desktop widget**. A small window shows the server's name, whether it is on, who plays, the memory it uses, the IP (the one for friends, or the one on your Wi-Fi until there is one) and the Bedrock address. Drag it where you like; it stays there. It is off until you switch it on, and it closes with the launcher.
 
 On Windows it belongs to the desktop: it is above your wallpaper, also a moving one from [Wallpaper Engine](https://www.wallpaperengine.io) or [Lively](https://github.com/rocksdanister/lively), and it stays when you show the desktop (Win+D). Your other windows cover it, unless you switch on **Keep it above other windows**.
 
@@ -162,9 +172,9 @@ Version 1.0.0-beta.2 had widget wallpapers instead, which took the place of your
 
 Your phone as a remote for your servers. The server still runs on the computer, which has to be on, with the launcher open.
 
-1. In the menu choose **Server**, **Phone control**, and switch it on. If Windows asks whether the launcher may use the network, allow it for private networks.
+1. On the Home page press **Show the QR code** under **Control from your phone**. It is also in the menu under **Server**, **Phone control**. If Windows asks whether the launcher may use the network, allow it for private networks.
 2. To use it outside your home too, switch on **From anywhere** and wait for **Ready**.
-3. Press **Pair a phone** and scan the code with the camera of the phone. Without From anywhere the phone has to be on the same Wi-Fi.
+3. Scan the code (**Show the QR code** makes a new one) with the camera of the phone. Without From anywhere the phone has to be on the same Wi-Fi.
 4. In the menu of the browser choose **Add to Home Screen** (on an iPhone it is under Share). It then opens like an app. For Android there is also a real app: [download `Cubora-Phone.apk`](https://github.com/botikaolife/cubora/releases/latest/download/Cubora-Phone.apk), open the file and allow your browser to install apps when Android asks (the page you reach with the code has the same button, **Get the Android app**). Then scan the code and tap **I have the app: open in it**. The app needs From anywhere. It does not update by itself: tap **Look for an update** on its first page. iPhones only allow apps from Apple's store, so there it is the home screen.
 
 What is on the phone:
