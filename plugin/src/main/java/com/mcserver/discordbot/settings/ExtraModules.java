@@ -6,7 +6,7 @@ import java.util.List;
 public final class ExtraModules {
 
     /** Ids in registration order. */
-    public static final List<String> IDS = List.of("groups", "chestshops", "worlds", "hub", "twists", "manhunt", "oneblock", "sheep", "troll", "sounds", "login", "skins", "oldcombat");
+    public static final List<String> IDS = List.of("groups", "chestshops", "worlds", "hub", "twists", "manhunt", "oneblock", "sheep", "troll", "sounds", "login", "skins", "oldcombat", "mainrules", "unlocks");
 
     private ExtraModules() { }
 
@@ -109,6 +109,18 @@ public final class ExtraModules {
         module(r, "oldcombat", "Old combat", "Fighting as in Minecraft 1.8: weapons are ready at once, so fast clicking counts.");
         bool(r, "oldcombat.sweeping", false, "Swords also hurt everyone beside the target, as in newer versions.");
         bool(r, "oldcombat.damage", true, "Swords and axes hit as hard as in 1.8. Off: today's damage, which makes axes very strong.");
+
+        r.register(new ModuleDefinition("mainrules", "Keep inventory, Nether and End", "What you keep when you die, and whether the Nether and the End are open.", ModuleSide.MINECRAFT, true,
+                "gameplay.mainrules.enabled"));
+        bool(r, "mainrules.keep-inventory", false, "Keep inventory: players keep their items and XP when they die. Counts for every world but Manhunt; also /keepinventory.");
+        bool(r, "mainrules.nether", true, "The Nether is open. Off: nobody gets in, and who is there is brought out; also /nether.");
+        bool(r, "mainrules.end", true, "The End is open. Off: nobody gets in, and who is there is brought out; also /end.");
+
+        module(r, "unlocks", "Gear unlocks by day", "Better gear unlocks day by day, so nobody races ahead: /unlocks.");
+        for (com.mcserver.discordbot.game.unlock.Unlocks.Stage s : com.mcserver.discordbot.game.unlock.Unlocks.Stage.values()) {
+            integer(r, s.key(), s.usual, 0, 365, s.label + ": the day it unlocks (1 = from the start, 0 = never).");
+        }
+        bool(r, "unlocks.minecraft-days", false, "Count days of Minecraft (20 minutes each, only while the server runs) instead of real days.");
     }
 
     private static void module(ModuleRegistry r, String id, String name, String description) {

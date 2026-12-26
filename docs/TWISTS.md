@@ -21,6 +21,12 @@ At first the choice is `random`: a new one is drawn every 20 minutes of play (`t
 | `tiny` | Everyone is 10 times smaller but moves and jumps as usual, and walks up a single block (`twists.tiny-times`, up to 16). Minecraft 1.20.5 or newer |
 | `tiny-real` | As small, with tiny legs: slow, and a single block is too high to jump. Minecraft 1.20.5 or newer |
 | `giant` | Everyone is 10 times bigger (`twists.giant-times`, up to 16). Minecraft 1.20.5 or newer |
+| `break-all` | Break a block, and every block of its kind within 12 blocks breaks too, 3000 at most. You get up to 256 of each drop |
+| `copy-world` | Every block you place or break is placed or broken at the same place of the 48 chunks around too, where they are loaded. Copied chests are empty, copied breaking drops nothing |
+| `grow-minutes` | Every minute you grow, up to ten times. Dying makes you small again. Minecraft 1.20.5 or newer |
+| `craft-bomb` | Everything you craft explodes after 10 seconds, in your pocket, on the ground or where you placed it. In a chest it stays quiet |
+| `block-gone` | Every 15 seconds one random kind of block near a player is announced, and is gone around everyone for 8 seconds |
+| `mob-double` | A creature you kill comes back twice, then four times, then eight times. Each kind counts by itself, and there are never more than 40 around |
 | `random-drops` | Every kind of block drops one random item, the same until the challenge ends |
 | `stack-drops` | Every block drops a whole stack. With 300 things on the ground of a chunk, blocks drop as usual |
 | `many-drops` | Every block and creature drops 100 times as much (`twists.drops-times`); things that don't stack ten times at most |
@@ -45,7 +51,7 @@ Minecraft itself allows 16 times bigger or smaller at most.
 
 Things from a fun world never leave it, and shops can't be switched on there, because some twists give things for free. If you give an ordinary world such a twist, its players keep what they get.
 
-`letters` and `say-it` take real blocks away for a few seconds and put them back as they were. Chests, signs and other blocks that hold something stay. If the server crashes in those seconds, the blocks can stay gone.
+`letters`, `say-it` and `block-gone` take real blocks away for a few seconds and put them back as they were. Chests, signs and other blocks that hold something stay. If the server crashes in those seconds, the blocks can stay gone. `break-all` and `copy-world` change the world for good, but not where land claims or spawn protection forbid it.
 
 ## One Block
 

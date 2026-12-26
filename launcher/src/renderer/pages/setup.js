@@ -3,7 +3,7 @@
 /* Setting up a server on this computer: a new one, a copy of one the user already has, or something from a friend. */
 
 const newDraft = () => ({
-  step: 0, survivalType: 'normal', main: 'survival', mainName: '', wantBot: null, language: 'en', world: null, onlineMode: true, passwords: true, bedrock: false, java: null, javaFor: null, found: null, setup: null, shared: null, me: '', name: 'My server', several: false, survival: false, kinds: {}, games: false, moderation: null, features: new Set(), openCategory: null, root: null, rootFor: null, version: null,
+  step: 0, survivalType: 'normal', main: 'survival', mainName: '', wantBot: null, language: 'en', world: null, onlineMode: true, passwords: true, bedrock: false, java: null, javaFor: null, found: null, setup: null, shared: null, me: '', name: 'My server', several: false, survival: false, kinds: {}, games: false, moderation: null, keepInventory: null, nether: true, end: true, unlocks: false, features: new Set(), openCategory: null, root: null, rootFor: null, version: null,
   maxPlayers: 10, difficulty: 'normal', whitelist: true, owner: '', memoryMb: null, token: '', bot: null, eula: false, versions: null, versionsError: null,
 });
 let draft = newDraft();
@@ -18,7 +18,7 @@ const STEPS = {
   turns: { title: 'Run this server in turns', body: turnsStep, ready: () => Boolean(draft.me.trim()) },
   worlds: { title: 'Which other worlds?', body: worldsStep, ready: () => hasMore() },
   features: { title: 'Add what you like', body: featuresStep, next: () => (draft.features.size ? 'Next' : 'Keep it plain') },
-  players: { title: 'Server basics', body: playersStep, ready: () => !nameIsBad(draft.owner) && !playersIsBad(draft.maxPlayers) && (Boolean(draft.setup) || draft.moderation !== null) },
+  players: { title: 'Server basics', body: playersStep, ready: () => !nameIsBad(draft.owner) && !playersIsBad(draft.maxPlayers) && (Boolean(draft.setup) || (draft.moderation !== null && draft.keepInventory !== null)) },
   bot: { title: 'Do you want a Discord bot?', body: botStep, ready: () => Boolean(draft.bot) || draft.wantBot !== true || Boolean(draft.token), next: () => (draft.bot ? 'Next' : draft.wantBot ? 'Check the token' : 'Skip for now') },
   finish: { title: 'Ready to install', body: finishStep, ready: () => draft.eula && Boolean(draft.version), next: () => 'Install' },
 };
@@ -387,6 +387,7 @@ function playersStep() {
     tooMany,
     memory,
     field('Difficulty', select({ id: 'difficulty', value: draft.difficulty, options: ['peaceful', 'easy', 'normal', 'hard'], onchange: (e) => change({ difficulty: e.target.value }) })),
+    !draft.setup && mainRulesQuestion(),
     !draft.setup && moderationQuestion());
 }
 
@@ -400,6 +401,25 @@ function memoryBlock() {
     call('javaFor', mine.version).then((java) => { mine.java = java; if (app.page === 'setup') render(); }).catch(() => {});
   }
   return memoryField(draft.memoryMb, (value) => { draft.memoryMb = value; draft.memoryChosen = true; }, draft.maxPlayers, { version: draft.version, java: draft.java });
+}
+
+/** The choices every group argues about. They count for all worlds of the server but Manhunt. */
+function mainRulesQuestion() {
+  const choice = (keep, title, text) => h('button.choice', {
+    type: 'button', id: keep ? 'keep-yes' : 'keep-no', role: 'radio', 'aria-checked': String(draft.keepInventory === keep),
+    onclick: () => { draft.keepInventory = keep; render(); },
+  }, h('strong', title), h('span', text));
+  const line = (id, title, text, key) => h('label.line', h('span', h('strong', title), h('span.help.block', text)),
+    toggle({ id, checked: draft[key], label: title, onchange: (e) => change({ [key]: e.target.checked }) }));
+  return h('div', h('strong', 'Keep inventory: what happens when you die?'),
+    h('div.choices', { role: 'radiogroup', 'aria-label': 'Keep inventory: what happens when you die?' },
+      choice(true, 'Keep inventory', 'Everyone keeps their items and XP. Also in Skyblock and One Block.'),
+      choice(false, 'Drop items', 'Normal Minecraft: your items fall where you died.')),
+    h('div.panel.lines',
+      line('nether-open', 'The Nether is open', 'Off: nobody can go there until you open it.', 'nether'),
+      line('end-open', 'The End is open', 'Off: nobody can go there until you open it.', 'end'),
+      line('unlocks', 'Gear unlocks by day', 'Iron at once, diamond on day 3, netherite on day 7, the elytra on day 10. So nobody is far ahead of the others.', 'unlocks')),
+    h('p.small', 'All of this can be changed later on the Features page, for one world on the Worlds page, or in the game with /keepinventory.'));
 }
 
 function moderationQuestion() {
@@ -465,7 +485,7 @@ function summary() {
     : draft.several && hasMore() ? [main?.name, hasSurvival() && 'Survival', ...pickedKinds().map((kind) => kind.name), draft.games && 'Minigames', 'a lobby'].filter(Boolean).join(', ')
       : draft.survivalType === 'normal' ? 'one survival world' : `one ${plain} world`;
   const { size: count } = draft.features;
-  const more = [draft.world && `your world ${draft.world.name}`, !draft.onlineMode && (draft.passwords ? 'password login' : 'open to any name'), draft.bedrock && 'phones and consoles'].filter(Boolean);
+  const more = [draft.keepInventory && 'keep inventory', !draft.nether && 'no Nether', !draft.end && 'no End', draft.unlocks && 'gear by day', draft.world && `your world ${draft.world.name}`, !draft.onlineMode && (draft.passwords ? 'password login' : 'open to any name'), draft.bedrock && 'phones and consoles'].filter(Boolean);
   return `${draft.name}, Minecraft ${draft.version}: ${[worlds, count ? `${count} ${count === 1 ? 'extra' : 'extras'}` : 'no extras', ...more].join(', ')}.`;
 }
 
@@ -489,7 +509,7 @@ async function next(event) {
 
 async function install(event) {
   const { root, version, memoryMb, name, maxPlayers, difficulty, whitelist, owner, eula, found, features, several, setup, shared, me } = draft;
-  const { survivalType, world, onlineMode, passwords, bedrock, language, mainName, wantBot } = draft;
+  const { survivalType, world, onlineMode, passwords, bedrock, language, mainName, wantBot, keepInventory, nether, end, unlocks } = draft;
   const type = !several && { lifesteal: 'hearts', hardcore: 'hardcore' }[survivalType];
   const options = {
     onlineMode, passwordLogin: passwords, bedrock, world: world?.folder,
@@ -497,6 +517,7 @@ async function install(event) {
     moderation: found || setup || shared ? undefined : draft.moderation, closeMain: !hasSurvival(),
     noLobby: alone(), mainName: draft.main === 'survival' && several ? mainName.trim() : '',
     language: found || setup || shared ? undefined : language,
+    rules: found || setup || shared ? undefined : { keepInventory, nether, end, unlocks },
     // The kind of survival is chosen first, so that it wins over a feature that does not go with it.
     worlds: chosenWorlds(), features: [type, ...features].filter(Boolean),
     setup: setup || undefined, shared: shared ? { place: shared.place, me } : undefined,

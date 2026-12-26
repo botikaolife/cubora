@@ -110,11 +110,13 @@ public final class ModeWorlds {
         World loaded = Bukkit.getWorld(layout.world());
         if (loaded != null) return loaded;
         ChunkGenerator generator = kind == Kind.PLOTS ? new PlotGenerator(layout.size(), layout.gap(), layout.style()) : new VoidGenerator();
+        boolean fresh = !folderExists(layout.world());
         World world = new WorldCreator(layout.world()).generator(generator).generateStructures(false).createWorld();
         if (world == null) {
             plugin.getLogger().warning("The world " + layout.world() + " could not be loaded.");
             return null;
         }
+        if (fresh && Boolean.TRUE.equals(Bukkit.getWorlds().get(0).getGameRuleValue(GameRule.KEEP_INVENTORY))) world.setGameRule(GameRule.KEEP_INVENTORY, true);
         if (kind == Kind.PLOTS) {
             world.setGameRule(GameRule.DO_MOB_SPAWNING, false);
             world.setGameRule(GameRule.DO_FIRE_TICK, false);

@@ -9,7 +9,10 @@ import java.util.Locale;
 enum WorldRule {
     PVP("Players can fight", "Players can hurt each other."),
     DIFFICULTY("Difficulty", "How strong monsters are and whether hunger hurts.", "peaceful", "easy", "normal", "hard"),
-    KEEP_INVENTORY("Keep items on death", "Players keep their items and XP when they die."),
+    KEEP_INVENTORY("Keep inventory", "Players keep their items and XP when they die."),
+    /** The module {@code mainrules} acts on these two. */
+    NETHER("Nether open", "Players can go to the Nether. Off: portals and commands don't lead there, and who is inside is brought out."),
+    END("End open", "Players can go to the End. Off: portals and commands don't lead there, and who is inside is brought out."),
     ALWAYS_DAY("Always day", "The sun stays up."),
     CLEAR_WEATHER("Always good weather", "It never rains."),
     MONSTERS("Monsters", "Monsters appear on their own."),
@@ -44,6 +47,7 @@ enum WorldRule {
     /** Does this rule mean anything in such a world? */
     boolean fits(WorldKind kind) {
         return switch (this) {
+            case NETHER, END -> kind.dimensions && kind != WorldKind.MANHUNT;
             case ISLANDS -> kind == WorldKind.SKYBLOCK;
             case ONEBLOCK -> kind == WorldKind.ONEBLOCK;
             case SPAWN_PROTECTION -> kind != WorldKind.SKYBLOCK && kind != WorldKind.PLOTS && kind != WorldKind.MANHUNT && kind != WorldKind.ONEBLOCK;

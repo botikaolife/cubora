@@ -14,6 +14,12 @@ public final class Twists {
             SizeTwist.TINY,
             SizeTwist.TINY_REAL,
             SizeTwist.GIANT,
+            BreakAllTwist.INFO,
+            CopyWorldTwist.INFO,
+            GrowTimeTwist.INFO,
+            CraftBombTwist.INFO,
+            BlockGoneTwist.INFO,
+            MobDoubleTwist.INFO,
             RandomDropsTwist.INFO,
             StackDropsTwist.INFO,
             ManyDropsTwist.INFO,
@@ -35,7 +41,7 @@ public final class Twists {
             VoicesTwist.INFO);
 
     /** Twists that change the same thing, so a world can only have one of each set. */
-    private static final List<Set<String>> EITHER = List.of(Set.of("tiny", "tiny-real", "giant", "grow"), Set.of("random-drops", "stack-drops", "many-drops"), Set.of("lava-floor", "one-block"));
+    private static final List<Set<String>> EITHER = List.of(Set.of("tiny", "tiny-real", "giant", "grow", "grow-minutes"), Set.of("random-drops", "stack-drops", "many-drops"), Set.of("lava-floor", "one-block"), Set.of("break-all", "copy-world"), Set.of("letters", "say-it", "block-gone"));
 
     /** Twists that are gone. A world that was given one keeps its other twists. */
     private static final Set<String> RETIRED = Set.of("gravity", "exploding-mobs", "surprise-mobs", "mixed-mobs");

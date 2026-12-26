@@ -704,7 +704,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
                     w.setGameRule(GameRule.DO_WEATHER_CYCLE, !on);
                     if (on) w.setStorm(false);
                 }
-                case MONSTERS, EXPLOSIONS, TWIST, ISLANDS, ONEBLOCK, SPAWN_PROTECTION -> { } // onSpawn, BlastGuard and the modules twists, islands, oneblock and protection
+                case NETHER, END, MONSTERS, EXPLOSIONS, TWIST, ISLANDS, ONEBLOCK, SPAWN_PROTECTION -> { } // onSpawn, BlastGuard and the modules mainrules, twists, islands, oneblock and protection
             }
         }
     }
@@ -719,6 +719,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
             if (works(e, "protection")) return stored != null && !stored.equals("off") ? stored : usualProtection.getAsInt() == 0 ? "off" : String.valueOf(usualProtection.getAsInt());
             return e.made() || Bukkit.getSpawnRadius() <= 0 ? "off" : String.valueOf(Bukkit.getSpawnRadius()); // Minecraft's own, from server.properties
         }
+        if (rule == WorldRule.NETHER || rule == WorldRule.END) return !mainRules() || settings.getBoolean("mainrules." + rule.id()) && !"off".equals(stored) ? "on" : "off";
         if (rule == WorldRule.EXPLOSIONS) return stored != null ? stored : e.kind().creative ? "off" : "on";
         World w = Bukkit.getWorld(e.world());
         if (w == null || rule == WorldRule.MONSTERS) return stored != null ? stored : rule == WorldRule.DIFFICULTY ? "normal" : "on";
@@ -732,6 +733,24 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
             default -> !is(w, GameRule.DO_WEATHER_CYCLE);
         };
         return on ? "on" : "off";
+    }
+
+    private boolean mainRules() {
+        return modules.state("mainrules") == ModuleManager.State.RUNNING;
+    }
+
+    /** Whether the Nether or the End of the game world that {@code any} belongs to is open, going by the settings and the rules of that world. */
+    public boolean sideOpen(World any, World.Environment side) {
+        WorldRule rule = side == World.Environment.NETHER ? WorldRule.NETHER : WorldRule.END;
+        WorldBook.Entry e = running ? book.of(any.getName()) : null;
+        if (e == null) return !mainRules() || settings.getBoolean("mainrules." + rule.id());
+        return !rule.fits(e.kind()) || value(e, rule).equals("on");
+    }
+
+    /** Whether this is the world for Manhunt, which has rules of its own. */
+    public boolean isManhunt(String id) {
+        WorldBook.Entry e = book.get(id);
+        return e != null && e.kind() == WorldKind.MANHUNT;
     }
 
     /** @param spawn makes sure that the first block of a One Block world is there, and answers where to stand on it */
@@ -1047,6 +1066,17 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
                     if (!sounds.ok()) return Answer.failed(sounds.message());
                 }
             }
+            if (rule == WorldRule.NETHER || rule == WorldRule.END) {
+                if (!mainRules()) {
+                    ModuleManager.Result needed = modules.setEnabled("mainrules", true, actor);
+                    if (!needed.ok()) return Answer.failed(needed.message());
+                }
+                String key = "mainrules." + rule.id();
+                if (value.equals("on") && !settings.getBoolean(key)) { // it was closed everywhere, and stays so in the others
+                    for (WorldBook.Entry other : book.all()) if (other != e && rule.fits(other.kind())) rule(other, rule, "off");
+                    settings.set(key, "true", actor);
+                }
+            }
             if (rule == WorldRule.SPAWN_PROTECTION) {
                 if (!e.made()) Bukkit.setSpawnRadius(0); // Minecraft's own would come on top
                 Answer needed = value.equals("off") ? set(e, "protection", "off", actor) : switchOn(e, "protection", actor);
@@ -1145,6 +1175,7 @@ public final class WorldsModule implements Listener, CommandExecutor, TabComplet
         }
         World main = Bukkit.getWorlds().get(0);
         Map<String, String> rules = new HashMap<>(Map.of(WorldRule.DIFFICULTY.id(), main.getDifficulty().name().toLowerCase(Locale.ROOT)));
+        if (is(main, GameRule.KEEP_INVENTORY) || mainRules() && settings.getBoolean("mainrules.keep-inventory")) rules.put(WorldRule.KEEP_INVENTORY.id(), "on"); // chosen for the server
         rules.putAll(kind.rules);
         rules.forEach((rule, value) -> rule(e, WorldRule.find(rule), value));
         remember(e, FIRST_DAY, "new");

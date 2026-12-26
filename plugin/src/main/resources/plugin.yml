@@ -496,6 +496,23 @@ commands:
     description: "Show which special rules each world has"
     usage: "/worldrules"
     permission: cubora.worldrules
+  keepinventory:
+    description: "Whether players keep their items when they die"
+    usage: "/keepinventory [on | off] [world | all]"
+    aliases: [keepinv]
+    permission: cubora.mainrules
+  nether:
+    description: "Whether the Nether is open"
+    usage: "/nether [on | off] [world | all]"
+    permission: cubora.mainrules
+  end:
+    description: "Whether the End is open"
+    usage: "/end [on | off] [world | all]"
+    permission: cubora.mainrules
+  unlocks:
+    description: "On which day which gear unlocks"
+    usage: "/unlocks [restart]"
+    permission: cubora.unlocks
   hearts:
     description: "Your hearts, the top list, withdrawing and reviving"
     usage: "/hearts [player | top | withdraw [n] | revive <player>]"
@@ -838,6 +855,10 @@ permissions:
       cubora.combatlog.bypass: true
       cubora.profiles: true
       cubora.worldrules: true
+      cubora.mainrules: true
+      cubora.mainrules.change: true
+      cubora.unlocks: true
+      cubora.unlocks.restart: true
       cubora.hearts: true
       cubora.hearts.withdraw: true
       cubora.hearts.revive: true
@@ -1329,6 +1350,24 @@ permissions:
   cubora.profiles:
     description: "Look at, edit, apply and undo server profiles"
     default: op
+  cubora.mainrules:
+    description: "See whether items are kept and the Nether and the End are open"
+    default: true
+  cubora.mainrules.change:
+    description: "Change keep inventory, and open or close the Nether and the End"
+    default: op
+  cubora.mainrules.bypass:
+    description: "Go to the Nether and the End while they are closed"
+    default: false
+  cubora.unlocks:
+    description: "See when gear unlocks"
+    default: true
+  cubora.unlocks.restart:
+    description: "Start the days of a world again"
+    default: op
+  cubora.unlocks.bypass:
+    description: "Use gear before its day"
+    default: false
   cubora.worldrules:
     description: "See the rules of each world"
     default: op

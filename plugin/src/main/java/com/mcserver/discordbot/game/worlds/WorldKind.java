@@ -29,6 +29,8 @@ public enum WorldKind {
     /** Modules that make a mode of their own: in a new world only the one its kind needs is on. */
     static final Set<String> MODES = Set.of("hearts", "hardcore", "factions", "roleplay", "twists", "oneblock");
     /** Where items are free these would turn them into money, or carry them into another world. */
+    /** Gear that comes by day makes no sense where it is free or a round is short. */
+    private static final String UNLOCKS = "unlocks";
     static final Set<String> NOT_WITH_FREE_ITEMS = Set.of("shop", "chestshops", "auction", "banknotes", "backpacks", "crates", "hearts", "hardcore");
 
     final String label;
@@ -76,7 +78,7 @@ public enum WorldKind {
     }
 
     boolean locked(String module) {
-        return ownItems() && NOT_WITH_FREE_ITEMS.contains(module);
+        return ownItems() && (NOT_WITH_FREE_ITEMS.contains(module) || module.equals(UNLOCKS));
     }
 
     static WorldKind find(String id) {

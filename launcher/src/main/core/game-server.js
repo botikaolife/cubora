@@ -748,7 +748,7 @@ class GameServer extends EventEmitter {
   // ---- setup ---------------------------------------------------------------------------------------
 
   /** Checks what the setup asked for, before anything is written. */
-  plan({ root, version, name, worlds: wanted, features: chosen, games, memoryMb, maxPlayers, difficulty, whitelist, owner, eula, from, setup, moderation, closeMain, noLobby, mainName, language, onlineMode, passwordLogin, bedrock: phones, world }) {
+  plan({ root, version, name, worlds: wanted, features: chosen, games, memoryMb, maxPlayers, difficulty, whitelist, owner, eula, from, setup, moderation, closeMain, noLobby, mainName, language, onlineMode, passwordLogin, bedrock: phones, world, rules }) {
     if (eula !== true) throw new UserError('Minecraft servers can only run once you agree to the Minecraft EULA.');
     if (typeof root !== 'string' || !path.isAbsolute(root)) throw new UserError('Choose a folder for the server.');
     const player = String(owner || '').trim();
@@ -771,6 +771,15 @@ class GameServer extends EventEmitter {
     }
     // Password login only makes sense where Minecraft does not check accounts itself.
     if (settings['online-mode'] === 'false' && passwordLogin === true) pending.pendingSettings['login.enabled'] = 'on';
+    // First the switch, then what it does.
+    if (!from && !theirs && rules) {
+      const { keepInventory, nether, end, unlocks } = rules;
+      Object.assign(pending.pendingSettings, { 'mainrules.enabled': 'on' });
+      if (typeof keepInventory === 'boolean') pending.pendingSettings['mainrules.keep-inventory'] = keepInventory ? 'on' : 'off';
+      if (nether === false) pending.pendingSettings['mainrules.nether'] = 'off';
+      if (end === false) pending.pendingSettings['mainrules.end'] = 'off';
+      if (unlocks === true) pending.pendingSettings['unlocks.enabled'] = 'on';
+    }
     // Whoever makes the server is shown as its owner where ranks are on.
     if (player) pending.pendingSettings['groups.owner'] = player;
     // Without Survival the first world is closed, once there is another world to arrive in.

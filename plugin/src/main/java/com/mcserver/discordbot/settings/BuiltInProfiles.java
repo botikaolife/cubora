@@ -17,7 +17,7 @@ public final class BuiltInProfiles {
 
     /** Modules every ready-made server style starts with. */
     private static final Set<String> BASE = Set.of("spawn", "stats", "moderation", "activity", "announcements", "protection", "adminutils",
-            "social", "mail", "staff", "reports", "appeals");
+            "social", "mail", "staff", "reports", "appeals", "mainrules");
 
     /** Every Minecraft module off; the launcher applies it at the first start of a server. */
     static final String VANILLA = "vanilla";
@@ -26,8 +26,8 @@ public final class BuiltInProfiles {
 
     private static final List<Preset> PRESETS = List.of(
             new Preset("friends", "Friends SMP", "A small private server: homes, teleports, light trading and kits, and nobody loses items on death. Pair it with the whitelist; /wlrequests shows who asked to join.",
-                    List.of("homes", "warps", "tpa", "rtp", "economy", "trade", "kits", "worldrules", "backpacks", "workstations", "panel", "friends", "parties"),
-                    Map.of("worldrules.keep-inventory-worlds", "*")),
+                    List.of("homes", "warps", "tpa", "rtp", "economy", "trade", "kits", "backpacks", "workstations", "panel", "friends", "parties"),
+                    Map.of("mainrules.keep-inventory", "true")),
             new Preset("creator", "YouTuber / Creator SMP", "For a creator and their community: claims, block history, the chat filter and staff tools, with social spy off. Private access runs through the whitelist and /maintenance.",
                     List.of("homes", "warps", "tpa", "economy", "trade", "chat", "chatfilter", "visuals", "claims", "blocklog", "achievements", "friends", "parties", "clans"),
                     Map.of("social.socialspy", "false", "blocklog.containers", "true")),

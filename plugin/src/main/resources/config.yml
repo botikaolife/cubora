@@ -446,6 +446,10 @@ gameplay:
     enabled: true              # With online-mode=false: players get the skin of the Minecraft account with their name
   oldcombat:
     enabled: false             # Fighting as in Minecraft 1.8; also on or off for single worlds: /worlds set <world> oldcombat on
+  mainrules:
+    enabled: true              # /keepinventory, /nether and /end: whether players keep items, and whether those two are open
+  unlocks:
+    enabled: false             # /unlocks: diamond, netherite and the elytra unlock on later days; the days are in /settings
   arenas:
     enabled: false             # /arena and /duel: minigames with queues, spectators and results
     # What the winner of a match gets: "<game or any> <reward>". Rewards: MONEY <amount>, ITEM <MATERIAL> <count>,

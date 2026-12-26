@@ -180,6 +180,7 @@ public final class PersonalData {
             ghost("dc_tickets", "Tickets").dc("owner_id").clear("answers", "transcript", "topic").only("status <> 'OPEN'").hide("claimed_by", "assigned_to", "closed_by"),
             ghost("dc_suggestions", "Suggestions").dc("author_id").hide("decided_by"),
             ghost("dc_giveaways", "Giveaways you started").dc("host_id").hide("winner_ids"),
+            delete("dc_setting_vote_answers", "Votes on server settings").dc("discord_id"),
             delete("dc_giveaway_entries", "Giveaway entries").dc("user_id"),
             ghost("dc_events", "Discord events you started").dc("host_id"),
             delete("dc_event_rsvps", "Answers to Discord events").dc("user_id"),
@@ -216,7 +217,7 @@ public final class PersonalData {
     static final Set<String> NOTHING = Set.of("settings", "warps", "server_locations", "module_settings", "setup_state", "mc_audit", "dc_starboard", "dc_role_menus", "dc_rank_links",
             "dc_role_permissions", "mc_cursors", "dc_feeds", "mc_profiles", "mc_profile_revisions", "mc_profile_applies", "mc_profile_changes", "mc_mode_worlds", "mc_worlds", "mc_world_options", "mc_island_challenges",
             "mc_mines", "mc_factions", "mc_faction_land", "mc_faction_relations", "mc_clan_homes", "mc_clan_log", "dc_clan_links", "mc_arenas", "mc_game_events", "dc_event_posts",
-            "mc_auto_rules", "mc_auto_runs", "mc_groups", "mc_group_rules", "mc_hub", "mc_hub_npcs", "mc_hub_blocks", "mc_health", "mc_health_days", "mc_ops_values", "mc_signals", "mc_action_reviews");
+            "mc_auto_rules", "mc_auto_runs", "mc_groups", "mc_group_rules", "mc_hub", "mc_hub_npcs", "mc_hub_blocks", "mc_health", "mc_health_days", "dc_setting_votes", "mc_ops_values", "mc_signals", "mc_action_reviews");
 
     private PersonalData() { }
 

@@ -59,6 +59,19 @@ class TwistsTest {
     }
 
     @Test
+    void theNumbersOfTheNewestOnes() {
+        assertEquals(48, CopyWorldTwist.steps().size());
+        assertEquals(256, BreakAllTwist.drops(4, 3000));
+        assertEquals(12, BreakAllTwist.drops(4, 3));
+        assertEquals(2, MobDoubleTwist.back(1));
+        assertEquals(4, MobDoubleTwist.back(2));
+        assertEquals(8, MobDoubleTwist.back(50));
+        assertEquals(0, GrowTimeTwist.extra(59));
+        assertEquals(0.5, GrowTimeTwist.extra(60));
+        assertEquals(9, GrowTimeTwist.extra(100_000));
+    }
+
+    @Test
     void neverDrawsTheSameTwice() {
         Random chance = new Random(1);
         Twist.Info last = null;

@@ -267,12 +267,28 @@ public final class IslandsModule extends LandGuard implements CommandExecutor, T
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onVoid(EntityDamageEvent e) {
         if (e.getCause() != EntityDamageEvent.DamageCause.VOID || !(e.getEntity() instanceof Player p) || !covers(p.getWorld())) return;
-        Island i = byMember.get(p.getUniqueId());
-        if (!settings.getBoolean("islands.void-rescue") || p.getGameMode() == org.bukkit.GameMode.SPECTATOR) return;
+        if (!rescues(p)) return;
         e.setCancelled(true);
+        rescue(p);
+    }
+
+    private boolean rescues(Player p) {
+        return settings.getBoolean("islands.void-rescue") && !p.isDead() && p.getGameMode() != org.bukkit.GameMode.SPECTATOR;
+    }
+
+    /** Below the lowest block nothing can catch a player any more, so there is no need to wait until the void hurts. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onFall(org.bukkit.event.player.PlayerMoveEvent e) {
+        if (e.getTo().getY() < e.getTo().getWorld().getMinHeight() && covers(e.getTo().getWorld()) && rescues(e.getPlayer())) rescue(e.getPlayer());
+    }
+
+    private void rescue(Player p) {
+        Island i = byMember.get(p.getUniqueId());
+        p.leaveVehicle();
         p.setFallDistance(0);
         p.setVelocity(new org.bukkit.util.Vector());
         p.teleport(i == null ? Bukkit.getWorlds().get(0).getSpawnLocation() : home(i));
+        Msg.info(p, "You fell. Back on the island.");
     }
 
     @EventHandler(priority = EventPriority.HIGH)

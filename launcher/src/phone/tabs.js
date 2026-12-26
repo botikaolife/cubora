@@ -3,7 +3,7 @@
 /* The other tabs: the world, the players, and the way to everything else. */
 
 const RULES = {
-  alwaysDay: 'Always day', sameWeather: 'Always clear weather', keepInventory: 'Keep items on death', pvp: 'Players can hurt each other',
+  alwaysDay: 'Always day', sameWeather: 'Always clear weather', keepInventory: 'Keep inventory', pvp: 'Players can hurt each other',
   noGriefing: 'Mobs do not damage blocks', mobSpawning: 'Animals and monsters appear', fallDamage: 'Falling hurts', healing: 'Health comes back by itself',
   quickRespawn: 'Respawn at once', phantoms: 'Phantoms', advancements: 'Tell everyone about advancements',
 };
