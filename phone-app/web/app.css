@@ -1,4 +1,13 @@
-:root { color-scheme: dark; font: 16px/1.5 system-ui, -apple-system, sans-serif; background: #14181a; color: #edf2ee; }
+:root { color-scheme: dark; font: 16px/1.5 system-ui, -apple-system, sans-serif;
+  --ground: #14181a; --panel: #1d2325; --raised: #283033; --hover: #323c3f; --edge: #353f42; --text: #edf2ee; --muted: #a3afaa;
+  --grass: #7ccb57; --primary-text: #10200a; --amber: #f0b64a; --red: #f07f6e; --log: #0c0f10;
+  background: var(--ground); color: var(--text); }
+/* The launcher's themes, in its colours (launcher/src/renderer/themes/). */
+:root[data-theme="black"] { --ground: #000000; --panel: #0a0b0b; --raised: #151818; --hover: #1e2222; --edge: #2a2f30; --log: #000000; }
+:root[data-theme="ocean"] { --ground: #0e1720; --panel: #16222e; --raised: #1f2f3e; --hover: #293c4e; --edge: #2d4153; --text: #eaf3f9; --muted: #9db3c4; --grass: #5cc3f0; --primary-text: #06202e; --log: #081016; }
+:root[data-theme="nether"] { --ground: #1a1112; --panel: #261819; --raised: #342123; --hover: #412a2c; --edge: #4a2f30; --text: #f7ecea; --muted: #c4a8a4; --grass: #ff9a52; --primary-text: #2b1204; --log: #100a0a; }
+:root[data-theme="end"] { --ground: #14111d; --panel: #1e1a2c; --raised: #29243b; --hover: #342e4a; --edge: #3a3352; --text: #f0ecfa; --muted: #b0a8c8; --grass: #c59bff; --primary-text: #1c0d38; --log: #0c0a13; }
+:root[data-theme="light"] { color-scheme: light; --ground: #f3f5f2; --panel: #ffffff; --raised: #e7ebe6; --hover: #dbe1d9; --edge: #c6cec4; --text: #17201a; --muted: #53605a; --grass: #37761f; --primary-text: #ffffff; --amber: #8a5a00; --red: #b3261e; --log: #ffffff; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
@@ -8,27 +17,27 @@ header { display: flex; flex-direction: column; gap: 14px; }
 h1, h2, p { margin: 0; }
 h1 { font-size: 24px; line-height: 1.25; overflow-wrap: anywhere; }
 h2 { font-size: 16px; }
-p { color: #a3afaa; }
+p { color: var(--muted); }
 section, form, label { display: flex; flex-direction: column; gap: 10px; }
-button, input, .button { width: 100%; min-height: 48px; padding: 8px 14px; border: 1px solid #353f42; border-radius: 10px; font: inherit; color: inherit; background: #283033; }
+button, input, .button { width: 100%; min-height: 48px; padding: 8px 14px; border: 1px solid var(--edge); border-radius: 10px; font: inherit; color: inherit; background: var(--raised); }
 .button { display: grid; place-items: center; flex-shrink: 0; text-decoration: none; }
-input { background: #0c0f10; }
-button:active, .button:active { background: #323c3f; }
+input { background: var(--log); }
+button:active, .button:active { background: var(--hover); }
 button:disabled { opacity: .6; }
-.primary { background: #7ccb57; border-color: #7ccb57; color: #10200a; font-weight: 600; }
-.danger { color: #f07f6e; }
-.quiet { background: none; border: 0; color: #a3afaa; }
+.primary { background: var(--grass); border-color: var(--grass); color: var(--primary-text); font-weight: 600; }
+.danger { color: var(--red); }
+.quiet { background: none; border: 0; color: var(--muted); }
 .row { display: flex; gap: 10px; }
-.list { border-radius: 12px; overflow: hidden; background: #1d2325; }
+.list { border-radius: 12px; overflow: hidden; background: var(--panel); }
 .computer { display: flex; }
-.computer + .computer { border-top: 1px solid #353f42; }
+.computer + .computer { border-top: 1px solid var(--edge); }
 .computer button { border: 0; border-radius: 0; background: none; min-height: 60px; }
 .computer .open { flex: 1; text-align: left; overflow-wrap: anywhere; }
-.computer .forget { width: auto; color: #a3afaa; }
-.problem { color: #f0b64a; }
+.computer .forget { width: auto; color: var(--muted); }
+.problem { color: var(--amber); }
 .small { font-size: 14px; }
-a.primary { color: #10200a; }
-dialog { width: min(340px, calc(100% - 36px)); margin: auto; padding: 20px; border: 1px solid #353f42; border-radius: 14px; background: #1d2325; color: inherit; text-align: center; }
+a.primary { color: var(--primary-text); }
+dialog { width: min(340px, calc(100% - 36px)); margin: auto; padding: 20px; border: 1px solid var(--edge); border-radius: 14px; background: var(--panel); color: inherit; text-align: center; }
 dialog[open] { display: flex; flex-direction: column; gap: 14px; }
 dialog::backdrop { background: rgb(0 0 0 / 60%); }
 .running { overflow: hidden; }

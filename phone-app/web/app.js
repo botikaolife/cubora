@@ -25,6 +25,20 @@ function h(tag, props = {}, ...children) {
   return element;
 }
 
+/* ---- the look ---- */
+
+// The same ids as the launcher's themes. The launcher's page says which one is chosen; the app's own screens follow it.
+const THEMES = ['dark', 'black', 'ocean', 'nether', 'end', 'light'];
+
+function wear(theme) {
+  if (!THEMES.includes(theme)) return;
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--ground').trim();
+  try { localStorage.setItem('theme', theme); } catch { /* private window */ }
+}
+
+try { wear(localStorage.getItem('theme')); } catch { /* as above */ }
+
 /* ---- what is kept ---- */
 
 let computers = [];
@@ -227,7 +241,9 @@ async function run(one) {
   const answer = async (data) => {
     const reply = (what) => frame.contentWindow?.postMessage({ id: data.id, ...what }, '*');
     try {
-      reply({ answer: await link.send(String(data.action), data.server, data.args) });
+      const answered = await link.send(String(data.action), data.server, data.args);
+      if (data.action === 'look') wear(answered.value?.state?.app?.theme);
+      reply({ answer: answered });
     } catch (error) {
       reply({ error: { message: error.message, kind: error.kind } });
     }
