@@ -32,7 +32,7 @@ public final class ModeWorlds {
         }
     }
 
-    /** @param style how the roads between plots look: 0 plain, as in worlds from before, 1 paved paths */
+    /** @param style how the roads between plots look: 0 plain, as in worlds from before, 1 paved paths, 2 narrow paths between low walls */
     public record Layout(String world, int size, int gap, int style) { }
 
     // Not constants: a server from before Cubora's new name has these worlds under other names, see keepNames.
@@ -47,6 +47,9 @@ public final class ModeWorlds {
     /** Y of the ground in the plot world. */
     public static final int GROUND = 64;
     private static final int BEDROCK = 40;
+    private static final int STYLE = 2;
+    /** Blocks above the ground that a road can have. */
+    private static final int ROAD_HIGH = 4;
 
     private final Plugin plugin;
     private final Database db;
@@ -107,11 +110,13 @@ public final class ModeWorlds {
         World loaded = Bukkit.getWorld(layout.world());
         if (loaded != null) return loaded;
         ChunkGenerator generator = kind == Kind.PLOTS ? new PlotGenerator(layout.size(), layout.gap(), layout.style()) : new VoidGenerator();
+        boolean fresh = !folderExists(layout.world());
         World world = new WorldCreator(layout.world()).generator(generator).generateStructures(false).createWorld();
         if (world == null) {
             plugin.getLogger().warning("The world " + layout.world() + " could not be loaded.");
             return null;
         }
+        if (fresh && Boolean.TRUE.equals(Bukkit.getWorlds().get(0).getGameRuleValue(GameRule.KEEP_INVENTORY))) world.setGameRule(GameRule.KEEP_INVENTORY, true);
         if (kind == Kind.PLOTS) {
             world.setGameRule(GameRule.DO_MOB_SPAWNING, false);
             world.setGameRule(GameRule.DO_FIRE_TICK, false);
@@ -130,9 +135,25 @@ public final class ModeWorlds {
         if (folderExists(kind.world())) {
             return "There is already a folder called " + kind.world() + " on the server that Cubora did not make. Move it away first.";
         }
-        Layout layout = new Layout(kind.world(), size, gap, 1);
+        Layout layout = new Layout(kind.world(), size, gap, STYLE);
         if (load(kind, layout) == null) return "The world could not be created (see the server log).";
         db.update("INSERT INTO mc_mode_worlds(kind, world, size, gap, style, created_at) VALUES (?,?,?,?,?,?)", kind.name(), layout.world(), size, gap, layout.style(), now);
+        return null;
+    }
+
+    /** What the plot world is called when it is made anew. */
+    public static String nextPlots() {
+        int n = 2;
+        while (folderExists("cubora_plots_" + n)) n++;
+        return "cubora_plots_" + n;
+    }
+
+    /** Makes another plot world, for example with plots of another size. The old one stays on the disk. Null when it worked. */
+    public String remakePlots(int size, int gap, long now) {
+        Layout layout = new Layout(nextPlots(), size, gap, STYLE);
+        if (load(Kind.PLOTS, layout) == null) return "The world could not be created (see the server log).";
+        db.update("UPDATE mc_mode_worlds SET world = ?, size = ?, gap = ?, style = ?, created_at = ? WHERE kind = ?", layout.world(), size, gap, layout.style(), now, Kind.PLOTS.name());
+        plots = layout.world();
         return null;
     }
 
@@ -167,8 +188,10 @@ public final class ModeWorlds {
     }
 
     public static Material original(int x, int y, int z, int size, int road, int style) {
-        if (y < BEDROCK || y > GROUND) return Material.AIR;
+        if (y < BEDROCK || y > GROUND + ROAD_HIGH) return Material.AIR;
         if (y == BEDROCK) return Material.BEDROCK;
+        if (style == 2 && y >= GROUND - 1 && Grid.plotAt(x, z, size, road) == null) return lane(x, y - GROUND, z, size, road);
+        if (y > GROUND) return Material.AIR;
         if (Grid.plotAt(x, z, size, road) == null) return style == 0 || y < GROUND ? Material.SMOOTH_STONE : path(x, z, size, road);
         return y == GROUND ? Material.GRASS_BLOCK : Material.DIRT;
     }
@@ -185,6 +208,38 @@ public final class ModeWorlds {
         if (across == 0 || across == road - 1) return Material.STONE_BRICKS;
         if (across == middle) return Math.floorMod(along, 8) == 4 ? Material.SEA_LANTERN : Material.SMOOTH_QUARTZ;
         return Material.SMOOTH_STONE;
+    }
+
+    /**
+     * A road of the newest style: a pale path between low walls, a gate to every plot in the middle
+     * of its side, and a lamp post at every corner.
+     *
+     * @param up measured from the ground, where people walk
+     */
+    private static Material lane(int x, int up, int z, int size, int road) {
+        int pitch = size + road;
+        int lx = Math.floorMod(x, pitch) - size;
+        int lz = Math.floorMod(z, pitch) - size;
+        boolean crossing = lx >= 0 && lz >= 0;
+        int across = lx >= 0 ? lx : lz;
+        int along = lx >= 0 ? lz + size : lx + size;
+        int middle = road / 2;
+        if (up < 0) return Material.STONE;
+        if (crossing) {
+            boolean corner = (lx == 0 || lx == road - 1) && (lz == 0 || lz == road - 1);
+            if (corner) return up <= 1 ? Material.STONE_BRICKS : up <= 3 ? Material.STONE_BRICK_WALL : up == 4 ? Material.LANTERN : Material.AIR;
+            if (up > 0) return Material.AIR;
+            return lx == middle && lz == middle ? Material.CHISELED_STONE_BRICKS : Math.abs(lx - middle) + Math.abs(lz - middle) == 1 ? Material.POLISHED_ANDESITE : Material.SMOOTH_STONE;
+        }
+        if (across == 0 || across == road - 1) {
+            boolean gate = Math.abs(along - size / 2) <= 2;
+            boolean post = Math.abs(along - size / 2) == 3;
+            if (up == 0) return gate ? Material.POLISHED_ANDESITE : Material.STONE_BRICKS;
+            if (up == 1) return gate ? Material.AIR : post ? Material.STONE_BRICKS : Material.STONE_BRICK_SLAB;
+            return up == 2 && post ? Material.LANTERN : Material.AIR;
+        }
+        if (up > 0) return Material.AIR;
+        return across == middle && Math.floorMod(along, 4) == 2 ? Material.POLISHED_ANDESITE : Material.SMOOTH_STONE;
     }
 
     private static class VoidGenerator extends ChunkGenerator {
@@ -218,7 +273,7 @@ public final class ModeWorlds {
         public void generateSurface(WorldInfo info, Random random, int chunkX, int chunkZ, ChunkData data) {
             for (int x = 0; x < 16; x++) {
                 for (int z = 0; z < 16; z++) {
-                    for (int y = BEDROCK; y <= GROUND; y++) data.setBlock(x, y, z, original(chunkX * 16 + x, y, chunkZ * 16 + z, size, road, style));
+                    for (int y = BEDROCK; y <= GROUND + ROAD_HIGH; y++) data.setBlock(x, y, z, original(chunkX * 16 + x, y, chunkZ * 16 + z, size, road, style));
                 }
             }
         }

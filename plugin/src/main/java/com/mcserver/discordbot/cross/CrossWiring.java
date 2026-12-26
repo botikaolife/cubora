@@ -136,6 +136,10 @@ public final class CrossWiring {
         interactions.register(SettingsOnDiscord.KEY, CrossModules.SETTINGS, settings);
         bind(CrossModules.SETTINGS, null, settings);
 
+        SettingVoteCommand votes = new SettingVoteCommand(ctx, new SettingVoteStore(ctx.db));
+        interactions.register(SettingVoteCommand.KEY, CrossModules.SETTINGVOTES, votes);
+        bind(CrossModules.SETTINGVOTES, ctx.tasks.repeating("Votes on server settings", 15, votes::tick), votes);
+
         ClanSyncStore clanLinks = new ClanSyncStore(ctx.db);
         ClanStore clans = new ClanStore(ctx.db, new EconomyStore(ctx.db)); // only read from: Minecraft decides about clans
         ClanSync clanSync = new ClanSync(ctx, clanLinks, clans);

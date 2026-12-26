@@ -15,6 +15,7 @@ function server(name, state, root, players = []) {
     stats: async () => ({ memory: 2 * 1024 ** 3, tps: 19.8 }),
     server: { state, pid: null, players: new Map(players.map((player) => [player, { name: player }])) },
     port: () => 25570,
+    bedrock: () => ({ on: false, online: false, port: 19132 }),
     file: (file) => path.join(root, file),
   };
 }
@@ -32,7 +33,11 @@ test('the widget shows the server that is on, and nothing secret', async () => {
   assert.equal(status.max, 8);
   assert.match(status.address, /:25570$/);
   assert.deepEqual([status.memory, status.allowed, status.tps], [2 * 1024 ** 3, 4 * 1024 ** 3, 19.8]);
-  assert.deepEqual(Object.keys(status).sort(), ['address', 'allowed', 'max', 'memory', 'name', 'players', 'state', 'tps']);
+  assert.deepEqual(Object.keys(status).sort(), ['address', 'allowed', 'bedrock', 'max', 'memory', 'name', 'players', 'state', 'tps']);
+  Object.assign(on.store.data, { online: true, tunnel: { address: 'fun.example.net' }, bedrockTunnel: { address: 'phone.example.net' } });
+  on.bedrock = () => ({ on: true, online: true, port: 19132 });
+  const reachable = await widget.status(launcher(on, [on]));
+  assert.deepEqual([reachable.address, reachable.bedrock], ['fun.example.net', { address: 'phone.example.net', port: 19132 }], 'the address for friends comes first');
   assert.equal((await widget.status(launcher(null, []))).name, null);
 });
 

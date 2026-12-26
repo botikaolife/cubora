@@ -1169,7 +1169,29 @@ final class Migrations {
                             + " set_at INTEGER NOT NULL)"
             ),
             // v25: how the roads of a plot world look. Worlds made before keep their plain ones.
-            List.of("ALTER TABLE mc_mode_worlds ADD COLUMN style INTEGER NOT NULL DEFAULT 0")
+            List.of("ALTER TABLE mc_mode_worlds ADD COLUMN style INTEGER NOT NULL DEFAULT 0"),
+            // v26: a name with special rights that registered before the owner confirmed it, see LoginStore.
+            List.of("ALTER TABLE mc_passwords ADD COLUMN rights INTEGER NOT NULL DEFAULT 0"),
+            // v27: votes of Discord members on settings of the Minecraft server
+            List.of(
+                    "CREATE TABLE dc_setting_votes ("
+                            + " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                            + " guild_id TEXT NOT NULL,"
+                            + " channel_id TEXT NOT NULL,"
+                            + " message_id TEXT NOT NULL,"
+                            + " topic TEXT NOT NULL,"
+                            + " world TEXT NOT NULL,"
+                            + " wanted INTEGER NOT NULL,"
+                            + " auto INTEGER NOT NULL,"
+                            + " ends_at INTEGER NOT NULL,"
+                            + " status TEXT NOT NULL,"
+                            + " started_by TEXT NOT NULL)",
+                    "CREATE TABLE dc_setting_vote_answers ("
+                            + " vote_id INTEGER NOT NULL,"
+                            + " discord_id TEXT NOT NULL,"
+                            + " yes INTEGER NOT NULL,"
+                            + " PRIMARY KEY (vote_id, discord_id))"
+            )
     );
 
     private static String newName(String table, String column) {

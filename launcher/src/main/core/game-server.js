@@ -267,6 +267,7 @@ class GameServer extends EventEmitter {
       waiting: Object.keys(data.pendingSettings).length + data.pendingCommands.length + data.pendingWorlds.length + data.pendingInWorlds.length + (data.pendingProfile ? 1 : 0),
       waitingSettings: data.pendingSettings,
       waitingWorlds: data.pendingWorlds,
+      waitingNoLobby: data.pendingNoLobby,
       worlds: data.worlds,
       kit: this.kit || null,
       sounds: { list: sounds.list, voiced: sounds.VOICED, takes: sounds.takes(this.store.serverDir), waiting: this.soundsWait() },
@@ -427,9 +428,12 @@ class GameServer extends EventEmitter {
   /** Discord shows the address for friends. Said again after every start, because friends may have a new one by then. */
   async tellAddress() {
     const address = this.store.data.tunnel?.address;
-    if (!address || !this.botOnline || this.server.state !== 'running' || this.toldAddress === address || !/^[\w.:-]+$/.test(address)) return;
-    this.toldAddress = address;
-    await this.askDiscord(`settings discord address ${address}`).catch(() => {}); // an older Cubora does not know it
+    if (!address || !this.botOnline || this.server.state !== 'running' || !/^[\w.:-]+$/.test(address)) return;
+    const phones = (this.bedrock().online && this.store.data.bedrockTunnel?.address) || '';
+    const both = /^[\w.:-]+$/.test(phones) ? `${address} ${phones}` : address;
+    if (this.toldAddress === both) return;
+    this.toldAddress = both;
+    await this.askDiscord(`settings discord address ${both}`).catch(() => {}); // an older Cubora does not know it
   }
 
   /** Changes one setting of a Discord server. Resolves with Cubora's answer, or throws it when it was refused. */
@@ -744,7 +748,7 @@ class GameServer extends EventEmitter {
   // ---- setup ---------------------------------------------------------------------------------------
 
   /** Checks what the setup asked for, before anything is written. */
-  plan({ root, version, name, worlds: wanted, features: chosen, games, memoryMb, maxPlayers, difficulty, whitelist, owner, eula, from, setup, moderation, closeMain, onlineMode, passwordLogin, bedrock: phones, world }) {
+  plan({ root, version, name, worlds: wanted, features: chosen, games, memoryMb, maxPlayers, difficulty, whitelist, owner, eula, from, setup, moderation, closeMain, noLobby, mainName, language, onlineMode, passwordLogin, bedrock: phones, world, rules }) {
     if (eula !== true) throw new UserError('Minecraft servers can only run once you agree to the Minecraft EULA.');
     if (typeof root !== 'string' || !path.isAbsolute(root)) throw new UserError('Choose a folder for the server.');
     const player = String(owner || '').trim();
@@ -762,12 +766,26 @@ class GameServer extends EventEmitter {
     // What the bot does is on from the start, so "no moderation" has to switch its part off.
     if (moderation === false) for (const id of BOT_MODERATION) pendingSettings[`${id}.enabled`] = 'off';
     const pending = theirs ? setups.toPending(theirs) : { pendingWorlds, pendingSettings, pendingInWorlds: [], pendingGames: Boolean(games) };
+    if (!theirs && !from && /^[a-z]{2,3}(_[a-z]{2,4})?$/.test(language || '') && language !== 'en') {
+      Object.assign(pending.pendingSettings, { 'language.enabled': 'on', 'language.default': language });
+    }
     // Password login only makes sense where Minecraft does not check accounts itself.
     if (settings['online-mode'] === 'false' && passwordLogin === true) pending.pendingSettings['login.enabled'] = 'on';
+    // First the switch, then what it does.
+    if (!from && !theirs && rules) {
+      const { keepInventory, nether, end, unlocks } = rules;
+      Object.assign(pending.pendingSettings, { 'mainrules.enabled': 'on' });
+      if (typeof keepInventory === 'boolean') pending.pendingSettings['mainrules.keep-inventory'] = keepInventory ? 'on' : 'off';
+      if (nether === false) pending.pendingSettings['mainrules.nether'] = 'off';
+      if (end === false) pending.pendingSettings['mainrules.end'] = 'off';
+      if (unlocks === true) pending.pendingSettings['unlocks.enabled'] = 'on';
+    }
     // Whoever makes the server is shown as its owner where ranks are on.
     if (player) pending.pendingSettings['groups.owner'] = player;
     // Without Survival the first world is closed, once there is another world to arrive in.
     pending.pendingCloseMain = !theirs && !from && closeMain === true && pendingWorlds.length > 0;
+    pending.pendingNoLobby = pending.pendingCloseMain && noLobby === true && pendingWorlds.length === 1 && !pending.pendingGames;
+    pending.pendingMainName = !theirs && !from && !pending.pendingCloseMain && pendingWorlds.length && String(mainName || '').trim() ? worlds.cleanName(mainName) : null;
     if (from && version && !/^\d+(\.\d+)+$/.test(version)) throw new UserError('Choose a Minecraft version.');
     return {
       root, version, from: from || null, name: label, settings, memoryMb: this.checkMemory(memoryMb), ...pending,
@@ -812,7 +830,7 @@ class GameServer extends EventEmitter {
         installed: true, paper: installed, plugin, javaPath, memoryMb: plan.memoryMb, owner: plan.owner,
         // Cubora's own choices stay when the server already had it.
         pendingProfile: found?.hasCubora ? null : VANILLA,
-        pendingSettings: plan.pendingSettings, pendingWorlds: plan.pendingWorlds, pendingInWorlds: plan.pendingInWorlds, pendingCommands: plan.pendingCommands, pendingGames: plan.pendingGames, pendingCloseMain: plan.pendingCloseMain,
+        pendingSettings: plan.pendingSettings, pendingWorlds: plan.pendingWorlds, pendingInWorlds: plan.pendingInWorlds, pendingCommands: plan.pendingCommands, pendingGames: plan.pendingGames, pendingCloseMain: plan.pendingCloseMain, pendingNoLobby: plan.pendingNoLobby, pendingMainName: plan.pendingMainName,
       });
       if (plan.bedrock) {
         // The server is installed either way; phones can be switched on later on the Home page.
@@ -1010,6 +1028,8 @@ class GameServer extends EventEmitter {
     if (!pendingWorlds.length && !pendingGames && !pendingCloseMain) return;
     await this.job('world', async () => {
       await this.switchWorldsOn();
+      // Without the lobby the first extra world builds none, so players join straight into it.
+      if (this.store.data.pendingNoLobby) await this.server.ask(['settings set worlds.lobby off'], () => false, { firstMs: 1500 });
       while (this.store.data.pendingWorlds.length) {
         const [wanted] = this.store.data.pendingWorlds;
         this.emit('progress', { step: 'world', name: wanted.name, done: 0, total: 0 });
@@ -1026,6 +1046,18 @@ class GameServer extends EventEmitter {
       }
       if (this.store.data.pendingGames && !(await this.addGames())) return;
       if (this.store.data.pendingCloseMain && !(await this.closeMainWorld())) return;
+      if (this.store.data.pendingMainName) {
+        await this.askWorlds(`worlds rename ${worlds.RESERVED[0]} ${this.store.data.pendingMainName}`).catch((error) => this.notice('warn', error.message));
+        if (this.server.state !== 'running') return;
+        this.store.set({ pendingMainName: null });
+      }
+      if (this.store.data.pendingNoLobby) {
+        // Worlds that are added later get a lobby again.
+        await this.server.ask(['settings set worlds.lobby on'], () => false, { firstMs: 1500 });
+        this.store.set({ pendingNoLobby: false });
+        this.notice('ok', 'Your world is ready. Players join straight into it.');
+        return;
+      }
       this.notice('ok', 'Your worlds are ready. Players arrive in the lobby and choose where to go.');
     });
   }
@@ -1651,7 +1683,7 @@ class GameServer extends EventEmitter {
     if (!this.store.data.shared?.nonce) return;
     while (this.busy) await new Promise((resolve) => { setTimeout(resolve, 200); });
     if (this.server.state !== 'stopped') return; // started again meanwhile
-    await this.job('share', (options) => this.turns.finish(options));
+    if (await this.job('share', (options) => this.turns.finish(options))) this.notice('ok', 'Saved for your friends. The next one can start the server now.');
   }
 
   /** Shares the world as it is here now: between two stops, after a problem, or in place of a friend's. */

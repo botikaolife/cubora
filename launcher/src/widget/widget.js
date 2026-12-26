@@ -25,6 +25,8 @@ function draw(value) {
   at('speed').textContent = !known ? '' : t(tps >= 19 ? 'No lag' : tps >= 15 ? `A bit slow (${tps.toFixed(1)} TPS)` : `Lagging (${tps.toFixed(1)} TPS)`);
   at('address-line').hidden = !value.address;
   at('address').textContent = value.address || '';
+  at('bedrock').hidden = !value.bedrock;
+  at('bedrock').textContent = value.bedrock ? t(`Bedrock: ${value.bedrock.address}, port ${value.bedrock.port}`) : '';
 }
 
 /* The fixed words of the page, taken once, and again after another language was chosen. */

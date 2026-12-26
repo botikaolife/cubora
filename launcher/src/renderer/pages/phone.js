@@ -9,6 +9,27 @@ async function readPhone() {
   } catch { /* the switch then waits */ }
 }
 
+/** Switches phone control on where that is needed, and has a code ready to scan. */
+async function showPhoneCode(event) {
+  const button = { currentTarget: event?.currentTarget };
+  const info = await act(button, async () => {
+    let now = await call('phone');
+    if (!now.on) now = await call('setPhone', true);
+    if (!now.problem && !now.pairing && (now.address || now.far.state === 'on')) now = await call('pairPhone');
+    return now;
+  });
+  if (info) app.values.phone = info;
+  return Boolean(info);
+}
+
+/** For the home page, because the page itself is easy to miss in the menu. */
+function phoneCard() {
+  return h('div.panel.line', { id: 'phone-card' },
+    h('div', h('strong', 'Control from your phone'), h('p.help', 'Start, stop, players, worlds and more on your phone. Scan a QR code and it is ready, on Android and iPhone.')),
+    h('div.row', h('button.link', { id: 'phone-settings', onclick: () => go('phone') }, 'Phone control'),
+      h('button.primary', { id: 'phone-code', onclick: async (event) => { if (await showPhoneCode(event)) go('phone'); } }, 'Show the QR code')));
+}
+
 function phonePage() {
   const info = app.values.phone;
   if (!info) return h('section', head('Phone control'), h('p.help', 'One moment…'));
@@ -20,7 +41,9 @@ function phonePage() {
   return h('section', head('Phone control'),
     h('div.panel', h('label.line', h('span', h('strong', 'Control your servers from your phone'),
       h('span.help.block', 'Start and stop, players, worlds, performance and all the settings. The server still runs on this computer; the launcher has to be open. It works on Android and iPhone.')),
-    toggle({ id: 'phone-on', checked: info.on, label: 'Phone control', onchange: (e) => change(null, 'setPhone', e.target.checked) })),
+    toggle({ id: 'phone-on', checked: info.on, label: 'Phone control', onchange: async (e) => {
+      if (e.target.checked && !info.phones.length) { await showPhoneCode(); render(); } else change(null, 'setPhone', e.target.checked);
+    } })),
     info.problem && h('p.problem', { role: 'alert' }, info.problem)),
     info.on && !info.problem && [farPanel(info, change),
       info.address || info.far.state === 'on' ? pairPanel(info, change) : h('p.hint.warn', 'This computer is not on a network. Connect it to your Wi-Fi or router first.'),
@@ -87,7 +110,7 @@ function pairPanel(info, change) {
     return h('div.panel', h('h2', 'Pair your phone'),
       h('p', far ? 'Show the code and scan it with the camera of your phone. It then works at home and everywhere else.' : 'Connect the phone to the same Wi-Fi or router as this computer. Then show the code and scan it with the camera of the phone.'),
       !far && info.addresses.length > 1 && field('Network', select({ id: 'phone-address', value: info.address, options: info.addresses.map((one) => [one, one]), onchange: (e) => change(null, 'usePhoneAddress', e.target.value) }), 'This computer is in several networks. If the phone can not open the page, try another one.'),
-      h('div.row', h('button.primary.big', { id: 'pair-phone', onclick: (event) => change(event, 'pairPhone') }, 'Pair a phone')));
+      h('div.row', h('button.primary.big', { id: 'pair-phone', onclick: (event) => change(event, 'pairPhone') }, 'Show the QR code')));
   }
   clearTimeout(app.values.pairTimer);
   app.values.pairTimer = setTimeout(readPhone, Math.max(1000, info.pairing.until - Date.now() + 500));

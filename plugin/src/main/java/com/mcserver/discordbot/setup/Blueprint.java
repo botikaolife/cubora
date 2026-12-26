@@ -113,9 +113,12 @@ public final class Blueprint {
     private static final When FROM_MEDIUM = new When(ALL, Size.MEDIUM);
     private static final When FROM_LARGE = new When(ALL, Size.LARGE);
 
+    /** The owner is red in every look. */
+    static final String OWNER_COLOR = "#e74c3c";
+
     private static final List<RolePart> ROLES = List.of(
-            new RolePart("owner", "Owner", "👑", "#f1c40f", true, true, List.of(), ALWAYS),
-            new RolePart("admin", "Admin", "🛡️", "#e74c3c", true, true,
+            new RolePart("owner", "Owner", "👑", OWNER_COLOR, true, true, List.of(), ALWAYS),
+            new RolePart("admin", "Admin", "🛡️", "#e67e22", true, true,
                     List.of("MESSAGE_MANAGE", "KICK_MEMBERS", "BAN_MEMBERS", "MODERATE_MEMBERS", "VIEW_AUDIT_LOGS", "NICKNAME_MANAGE"), ALWAYS),
             new RolePart("moderator", "Moderator", "🔨", "#3498db", true, true,
                     List.of("MESSAGE_MANAGE", "KICK_MEMBERS", "MODERATE_MEMBERS"), ALWAYS),
@@ -127,10 +130,7 @@ public final class Blueprint {
 
     private static final List<CategoryPart> CATEGORIES = List.of(
             new CategoryPart("info", "Start here", "📌", Theme.Access.PUBLIC, List.of(
-                    read("welcome", "welcome", "👋", "", "Say hi to everyone who joins.", ALWAYS),
                     read("rules", "rules", "📜", "", "Short and fair. Read them once.", OPEN_ALWAYS, FROM_MEDIUM),
-                    read("how-to-join", "how-to-join", "🧭", "", "How to get into the Minecraft server and link your account.", ALWAYS),
-                    read("tutorial", "tutorial", "🎓", "", "What this place is and how everything works.", ALWAYS),
                     read("events", "events", "🎉", "events", "What is coming up.", ALWAYS),
                     read("giveaways", "giveaways", "🎁", "events", "Win something.", new When(OPEN, Size.MEDIUM)))),
             new CategoryPart("videos", "Channel", "🎬", Theme.Access.PUBLIC, List.of(
@@ -139,8 +139,7 @@ public final class Blueprint {
                     text("fan-art", "fan-art", "🎨", "", "Show what you made.", new When(FANS_ONLY, Size.SMALL)))),
             new CategoryPart(TALK, "Social", "💬", Theme.Access.PUBLIC, List.of(
                     news("announcements", "announcements", "📣", "News about the server. Only admins write here.", ALWAYS),
-                    text(CHAT, "general", "💬", "", "The main chat. With Minecraft chat on, players in the game read and write here too.", ALWAYS),
-                    text("off-topic", "chat", "🗨️", "", "Anything that is not Minecraft.", ALWAYS),
+                    text(CHAT, "general", "💬", "", "The main chat, and where new people are greeted. With Minecraft chat on, players in the game read and write here too.", ALWAYS),
                     text("memes", "memes", "😂", "", "Only the good ones.", ALWAYS),
                     text("commands", "commands", "🤖", "", "Bot commands go here, so the chat stays clean.", OPEN_ALWAYS, FROM_MEDIUM))),
             new CategoryPart("game", "Minecraft", "⛏️", Theme.Access.PUBLIC, List.of(
@@ -225,7 +224,7 @@ public final class Blueprint {
         for (RolePart part : ROLES) {
             if (!fits(choices, part.when())) continue;
             roles.add(new Theme.RoleDef(part.key(), look.role(part.key(), part.emoji(), part.name()),
-                    look.roleColor(part.key(), part.color()), part.hoist(), part.staff(), part.permissions()));
+                    part.key().equals("owner") ? ThemeLoader.color(OWNER_COLOR) : look.roleColor(part.key(), part.color()), part.hoist(), part.staff(), part.permissions()));
         }
         List<Theme.CategoryDef> categories = new ArrayList<>();
         Set<String> kept = new LinkedHashSet<>();
@@ -244,8 +243,8 @@ public final class Blueprint {
         roles.forEach(r -> kept.add(r.key()));
 
         Map<String, String> bindings = new LinkedHashMap<>();
-        bind(bindings, kept, "welcome-channel", "welcome");
-        bind(bindings, kept, "goodbye-channel", "welcome");
+        bind(bindings, kept, "welcome-channel", CHAT);
+        bind(bindings, kept, "goodbye-channel", CHAT);
         bind(bindings, kept, "rules-channel", "rules");
         if (choices.uses().contains("bridge")) bind(bindings, kept, "bridge-channel", CHAT);
         bind(bindings, kept, "log-channel", "mod-logs", "logs");

@@ -16,11 +16,12 @@ function homePage() {
       h('div.row', powerButtons()),
       startingPanel()),
     sharedHint(),
-    waitingWorlds.length > 0 && server.state === 'stopped' && h('p.hint', `${waitingWorlds.length === 1 ? 'One world is' : `${waitingWorlds.length} worlds are`} made at the next start, and a lobby where players choose between them. This can take some minutes.`),
+    waitingWorlds.length > 0 && server.state === 'stopped' && h('p.hint', `${waitingWorlds.length === 1 ? 'One world is' : `${waitingWorlds.length} worlds are`} made at the next start${app.state.waitingNoLobby ? '' : ', and a lobby where players choose between them'}. This can take some minutes.`),
     waiting > waitingWorlds.length && features && server.state === 'stopped' && h('p.hint', `${waiting - waitingWorlds.length} ${waiting - waitingWorlds.length === 1 ? 'change is' : 'changes are'} waiting for the next start.`),
-    lastLinesPanel(),
-    statsPanel(),
     howToJoinPanel(),
+    lastLinesPanel(),
+    phoneCard(),
+    statsPanel(),
     todo.length > 0 && h('div.panel.lines.todo', { id: 'todo' }, h('h2', 'Worth doing now'), todo.map(([text, label, run]) => h('div.line', h('span', text), h('button.small', { onclick: run }, label)))),
     h('div.columns',
       h('div.panel', h('h2', 'Who is playing'),
@@ -62,11 +63,11 @@ setInterval(() => {
   $('coming').querySelector('progress').value = startedSoFar();
 }, 1000);
 
-const LAST_LINES = 10;
+const LAST_LINES = 5;
 
 /** The end of the console, for a quick look. Remembered on this computer whether it is unfolded. */
 function lastLinesPanel() {
-  const open = localStorage.getItem('last-lines') === 'open';
+  const open = localStorage.getItem('last-lines') !== 'closed';
   return h('div.panel.last-lines',
     h('div.line', h('button.expand', { id: 'last-lines', 'aria-expanded': String(open), onclick: () => { localStorage.setItem('last-lines', open ? 'closed' : 'open'); render(); } }, h('strong', 'Console'),
       !open && h('span.help', { id: 'last-line' }, raw(app.lines.at(-1) || ''))),
@@ -108,24 +109,25 @@ function backupPanel(backups, busy, server) {
     } }, 'Back up now'), h('button.link', { onclick: () => go('backups') }, 'All backups')));
 }
 
-/** Everything somebody needs to join, each with a button to copy it. */
+/** The IP first, then everything else somebody needs to join, each with a button to copy it. */
 function howToJoinPanel() {
   const { addresses, servers, friends, bedrock, paper, settings, server } = app.state;
   const port = addresses.port === 25565 ? '' : `:${addresses.port}`;
   const lan = addresses.lan[0];
   const row = (name, note, ...values) => h('div.line.way-in', h('div', h('strong', name), note && h('p.help', note)), h('div.row', values));
-  const settled = ['on', 'waiting'].includes(friends.phase);
-  const phones = bedrock.on && bedrock.online && friends.bedrock.address;
+  const settled = ['on', 'waiting'].includes(friends.phase) && friends.address;
+  const phones = bedrock.on && bedrock.online && friends.phase !== 'off' && friends.bedrock.address;
   return h('div.panel.lines', { id: 'how-to-join' },
     h('header.line', h('h2', 'How to join'), h('button.link', { onclick: () => go('join') }, 'More about joining')),
-    row('Friends on a computer', 'Java Edition: Multiplayer, Add Server', settled && friends.address ? copyable(friends.address) : h('span.help', friends.phase === 'off' ? 'No address yet' : 'See below')),
+    h('div.line.way-in.ip', { id: 'home-ip' }, h('div', h('strong', 'IP:'), h('p.help', settled ? 'For friends anywhere. Java Edition: Multiplayer, Add Server' : 'Works only on your Wi-Fi so far')),
+      h('div.row', settled ? copyable(friends.address) : lan ? copyable(`${lan}${port}`) : copyable(`localhost${port}`))),
     !settled && h('div.join-status', friendsStatus()),
+    h('div.line.way-in.ip', { id: 'home-bedrock' }, h('div', h('strong', 'Bedrock:'), h('p.help', phones ? 'For phones, consoles and Windows, from anywhere' : bedrock.on ? 'For phones, consoles and Windows. Works only on your Wi-Fi so far' : 'For phones, consoles and Windows. Switched off so far')),
+      h('div.row', bedrock.on && (phones || lan) && [copyable(phones || lan), h('span', 'Port'), copyable(String(bedrock.port))],
+        !phones && getBedrockButton())),
     row('Minecraft version', 'Everyone needs this version', copyable(paper.version)),
-    row('Phones, consoles and Windows', phones || bedrock.on ? `Bedrock Edition: Play, Servers, Add Server${phones ? '' : '. Only on your Wi-Fi so far'}` : 'Bedrock Edition. Switched off so far',
-      phones || (bedrock.on && lan) ? [copyable(phones || lan), h('span', 'Port'), copyable(String(bedrock.port))] : null,
-      !phones && h('button.small', { id: 'to-bedrock', onclick: () => { go('join'); $('bedrock')?.scrollIntoView({ block: 'center' }); } }, bedrock.on ? 'Also from elsewhere' : 'Let them join')),
     row('You, on this computer', 'Java Edition, also without internet', copyable(`localhost${port}`)),
-    lan && row('Others on your Wi-Fi', 'A little faster than the address for friends', copyable(`${lan}${port}`)),
+    settled && lan && row('Others on your Wi-Fi', 'A little faster than the address for friends', copyable(`${lan}${port}`)),
     settled && settings['white-list'] !== 'true' && h('p.help', 'Anyone who knows the address can join. ', h('button.link', { onclick: () => go('players') }, 'Let in only people you allow')),
     settings['white-list'] === 'true' && h('p.help', 'Only people you allow can join. ', h('button.link', { onclick: () => go('players') }, 'Allow your friends')),
     server.state === 'stopped' && h('p.help', 'All of them work once the server is on.'),
@@ -217,7 +219,7 @@ function widgetPanel() {
     return true;
   });
   return h('div.panel', { id: 'widget' },
-    h('label.line', h('span', h('strong', 'Desktop widget'), h('span.help.block', 'A small window with the server, players, lag, memory and address. It stays on your desktop, also above Wallpaper Engine, Lively and other live wallpapers. Drag it where you like.')),
+    h('label.line', h('span', h('strong', 'Desktop widget'), h('span.help.block', 'A small window with the server, players, lag, memory and IP. It stays on your desktop. Drag it where you like.')),
       toggle({ id: 'widget-on', checked: info.on, label: 'Desktop widget', onchange: (e) => change({ on: e.target.checked }) })),
     info.on && h('label.line', h('span', 'Keep it above other windows'),
       toggle({ id: 'widget-top', checked: info.onTop, label: 'Keep the widget above other windows', onchange: (e) => change({ onTop: e.target.checked }) })));

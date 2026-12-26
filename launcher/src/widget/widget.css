@@ -3,6 +3,7 @@
 [hidden] { display: none !important; }
 body { height: 100vh; overflow: hidden; background: #14181a; color: #edf2ee; user-select: none; }
 /* The window has no frame, so the card itself is where it is dragged. */
+#card > * { flex: none; }
 #card { height: 100%; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; border: 1px solid #353f42; -webkit-app-region: drag; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 h1 { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -17,6 +18,8 @@ button { -webkit-app-region: no-drag; font: inherit; color: inherit; background:
 #speed.good { color: #7ccb57; }
 #speed.slow { color: #f0b64a; }
 #speed.bad { color: #f07f6e; }
+#address-line code { overflow-wrap: anywhere; font-weight: 600; }
+#address-line button { margin-left: auto; }
 #address-line { display: flex; align-items: center; gap: 8px; }
 code { font-family: "Cascadia Mono", Consolas, Menlo, "Ubuntu Mono", monospace; user-select: text; }
 #show { margin-top: auto; align-self: start; }

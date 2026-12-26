@@ -65,9 +65,9 @@ public class GiveawayCommand implements BotCommand, SlashCapable, Interactions.H
     }
 
     @Override public String getName() { return "giveaway"; }
-    @Override public String getDescription() { return "Run giveaways: start, end early, reroll, cancel and list"; }
-    @Override public String getUsage() { return "/giveaway <start|end|reroll|cancel|list>"; }
-    @Override public String getExample() { return "/giveaway start prize:Diamond kit duration:1d winners:2"; }
+    @Override public String getDescription() { return "Give something away: members press Enter, the bot draws the winner"; }
+    @Override public String getUsage() { return "/giveaway <start|help|list|end|reroll|cancel>"; }
+    @Override public String getExample() { return "/giveaway start prize:Diamond kit time:1 day"; }
     @Override public String getCategory() { return "Community"; }
 
     @Override
@@ -77,22 +77,47 @@ public class GiveawayCommand implements BotCommand, SlashCapable, Interactions.H
 
     @Override
     public CommandData getSlashData() {
-        OptionData id = new OptionData(OptionType.INTEGER, "id", "Giveaway number from /giveaway list", true).setMinValue(1);
-        return Commands.slash("giveaway", "Run giveaways: start, end early, reroll, cancel and list").addSubcommands(
-                new SubcommandData("start", "Start a giveaway").addOptions(
-                        new OptionData(OptionType.STRING, "prize", "What is given away", true).setMaxLength(200),
-                        new OptionData(OptionType.STRING, "duration", "How long, like 30m, 2h, 1d or 1d12h", true),
-                        new OptionData(OptionType.INTEGER, "winners", "Number of winners", false).setRequiredRange(1, GiveawayRules.MAX_WINNERS),
-                        new OptionData(OptionType.CHANNEL, "channel", "Where to post it (default: here)", false),
-                        new OptionData(OptionType.ROLE, "role", "Only members with this role may enter", false),
-                        new OptionData(OptionType.BOOLEAN, "linked_only", "Only members with a linked Minecraft account", false)),
-                new SubcommandData("end", "End a giveaway now and pick winners").addOptions(id),
-                new SubcommandData("reroll", "Pick new winners for an ended giveaway").addOptions(id,
-                        new OptionData(OptionType.INTEGER, "winners", "How many new winners (default: all)", false)
+        OptionData id = new OptionData(OptionType.INTEGER, "id", "Only needed when there are several: the number from /giveaway list", false).setMinValue(1);
+        OptionData time = new OptionData(OptionType.STRING, "time", "How long people can enter", true);
+        TIMES.forEach((label, value) -> time.addChoice(label, value));
+        return Commands.slash("giveaway", "Give something away: members press Enter, the bot draws the winner").addSubcommands(
+                new SubcommandData("start", "Start a giveaway, for example: prize Diamond kit, time 1 day").addOptions(
+                        new OptionData(OptionType.STRING, "prize", "What you give away", true).setMaxLength(200),
+                        time,
+                        new OptionData(OptionType.INTEGER, "winners", "How many people win (1 if left out)", false).setRequiredRange(1, GiveawayRules.MAX_WINNERS),
+                        new OptionData(OptionType.CHANNEL, "channel", "Where to post it (this channel if left out)", false),
+                        new OptionData(OptionType.ROLE, "only_role", "Only people with this role can enter", false),
+                        new OptionData(OptionType.BOOLEAN, "linked_only", "Only people who connected their Minecraft account", false)),
+                new SubcommandData("help", "How giveaways work, with an example"),
+                new SubcommandData("list", "The giveaways that are running"),
+                new SubcommandData("end", "Draw the winner now instead of waiting").addOptions(id),
+                new SubcommandData("reroll", "The winner did not answer: draw another one").addOptions(id,
+                        new OptionData(OptionType.INTEGER, "winners", "How many new winners (as many as before if left out)", false)
                                 .setRequiredRange(1, GiveawayRules.MAX_WINNERS)),
-                new SubcommandData("cancel", "Cancel a running giveaway without winners").addOptions(id),
-                new SubcommandData("list", "Show running giveaways"));
+                new SubcommandData("cancel", "Stop a giveaway without a winner").addOptions(id));
     }
+
+    private static final java.util.Map<String, String> TIMES = times();
+
+    private static java.util.Map<String, String> times() {
+        java.util.Map<String, String> out = new java.util.LinkedHashMap<>();
+        out.put("10 minutes", "10m");
+        out.put("1 hour", "1h");
+        out.put("6 hours", "6h");
+        out.put("1 day", "1d");
+        out.put("3 days", "3d");
+        out.put("1 week", "7d");
+        out.put("2 weeks", "14d");
+        return out;
+    }
+
+    static final String HELP = """
+            **A giveaway in three steps**
+            1. `/giveaway start prize:Diamond kit time:1 day`
+            2. Members press **Enter** under the message.
+            3. When the time is up the bot draws the winner and tags them. You hand over the prize.
+
+            `/giveaway list` shows what runs. `/giveaway end` draws now, `/giveaway reroll` draws someone else, `/giveaway cancel` stops it.""";
 
     @Override
     public void executeSlash(SlashCommandInteractionEvent event) {
@@ -107,18 +132,35 @@ public class GiveawayCommand implements BotCommand, SlashCapable, Interactions.H
             start(event, guild, member);
             return;
         }
+        if (sub.equals("help")) {
+            Interactions.reply(event, HELP);
+            return;
+        }
         if (sub.equals("list")) {
             StringBuilder sb = new StringBuilder();
             for (GiveawayStore.Giveaway g : store.active(guild.getId())) {
                 sb.append("#").append(g.id()).append(" **").append(g.prize()).append("** in <#").append(g.channelId())
                         .append(">, ends <t:").append(g.endsAt()).append(":R>, ").append(store.entryCount(g.id())).append(" entries\n");
             }
-            Interactions.reply(event, sb.isEmpty() ? "No giveaways are running." : sb.toString());
+            Interactions.reply(event, sb.isEmpty() ? "No giveaways are running. Start one with `/giveaway start`." : sb.toString());
             return;
         }
-        GiveawayStore.Giveaway g = store.find(guild.getId(), event.getOption("id", 0L, OptionMapping::getAsLong));
+        long number = event.getOption("id", 0L, OptionMapping::getAsLong);
+        GiveawayStore.Giveaway g;
+        if (number > 0) {
+            g = store.find(guild.getId(), number);
+        } else if (sub.equals("reroll")) {
+            g = store.lastEnded(guild.getId());
+        } else {
+            List<GiveawayStore.Giveaway> running = store.active(guild.getId());
+            if (running.size() > 1) {
+                Interactions.reply(event, "Several giveaways are running. Add `id:` with the number from `/giveaway list`.");
+                return;
+            }
+            g = running.isEmpty() ? null : running.get(0);
+        }
         if (g == null) {
-            Interactions.reply(event, "There is no giveaway with that number here.");
+            Interactions.reply(event, number > 0 ? "There is no giveaway with that number here." : "There is no giveaway to do that with.");
             return;
         }
         switch (sub) {
@@ -162,7 +204,7 @@ public class GiveawayCommand implements BotCommand, SlashCapable, Interactions.H
     }
 
     private void start(SlashCommandInteractionEvent event, Guild guild, Member member) {
-        long seconds = GiveawayRules.parseDuration(event.getOption("duration", OptionMapping::getAsString));
+        long seconds = GiveawayRules.parseDuration(event.getOption("time", OptionMapping::getAsString));
         String problem = GiveawayRules.durationProblem(seconds);
         if (problem != null) {
             Interactions.reply(event, problem);
@@ -176,7 +218,7 @@ public class GiveawayCommand implements BotCommand, SlashCapable, Interactions.H
         }
         String prize = event.getOption("prize", OptionMapping::getAsString);
         int winners = event.getOption("winners", 1, OptionMapping::getAsInt);
-        Role role = event.getOption("role", OptionMapping::getAsRole);
+        Role role = event.getOption("only_role", OptionMapping::getAsRole);
         boolean linked = Boolean.TRUE.equals(event.getOption("linked_only", OptionMapping::getAsBoolean));
         long endsAt = System.currentTimeMillis() / 1000 + seconds;
         long id = store.create(guild.getId(), channel.getId(), member.getId(), prize, winners, role == null ? null : role.getId(), linked, endsAt);

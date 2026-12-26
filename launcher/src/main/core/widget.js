@@ -20,10 +20,14 @@ function choose(launcher) {
 /** What the widget shows. Nothing secret is in here. */
 async function status(launcher) {
   const server = choose(launcher);
-  if (!server) return { name: null, state: 'stopped', players: [], max: null, memory: null, allowed: null, tps: null, address: null };
+  if (!server) return { name: null, state: 'stopped', players: [], max: null, memory: null, allowed: null, tps: null, address: null, bedrock: null };
   const { state } = server.server;
   const port = server.port();
   const host = lanAddresses()[0] || 'localhost';
+  const { online, tunnel, bedrockTunnel } = server.store.data;
+  const phones = server.bedrock();
+  // The address that works from anywhere, and until there is one, the one for the same Wi-Fi.
+  const forPhones = (online && phones.online && bedrockTunnel?.address) || host;
   // A server that is just stopping answers no more; the widget then shows less.
   const now = state === 'running' ? await server.stats().catch(() => null) : null;
   return {
@@ -34,7 +38,8 @@ async function status(launcher) {
     memory: now?.memory ?? null,
     allowed: server.store.data.memoryMb * 1024 * 1024 || null,
     tps: now?.tps ?? null,
-    address: port === 25565 ? host : `${host}:${port}`,
+    address: (online && tunnel?.address) || (port === 25565 ? host : `${host}:${port}`),
+    bedrock: phones.on ? { address: forPhones, port: phones.port } : null,
   };
 }
 

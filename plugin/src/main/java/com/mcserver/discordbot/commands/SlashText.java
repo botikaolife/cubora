@@ -36,7 +36,7 @@ public final class SlashText {
             // automations and custom commands
             "automation",
             // operations
-            "ops", "mydata", "settings");
+            "ops", "mydata", "settings", "settingvote");
 
     private SlashText() { }
 

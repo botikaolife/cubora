@@ -133,11 +133,11 @@ span.head-icon { display: grid; place-items: center; background: var(--raised); 
 .hero .badge:last-child { color: var(--text); }
 .hero .badge.state { margin: 0; }
 .running .badge.state { background: var(--grass-deep); }
-nav button.group { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-top: 8px; }
-nav button.group span:first-child::after { content: ""; display: inline-block; margin-left: 8px; border: 4px solid transparent; border-left-color: var(--muted); transform-origin: 25% 50%; }
-nav button.group[aria-expanded=true] span:first-child::after { rotate: 90deg; }
-nav button.group span:first-child::after { transition: rotate .2s; }
+/* Home, the folding groups and Launcher look like one set of headings. */
+nav button.group, nav button.top { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; margin-top: 6px; }
+nav button.group[aria-expanded=true] { color: var(--text); }
 nav button.group.holds[aria-expanded=false] { color: var(--text); background: var(--raised); }
+.fold-items > div { margin-left: 12px; padding-left: 4px; border-left: 2px solid var(--edge); }
 nav button.group[aria-expanded=true] .count { display: none; }
 /* A part of the menu slides open and shut; what is shut can not be reached with the keyboard either. */
 nav > * { flex: none; }
@@ -326,6 +326,8 @@ dialog p { max-height: 45vh; overflow-y: auto; overflow-wrap: anywhere; }
 #last-log > div { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
 #how-to-join > .help { padding-top: 9px; margin: 0; }
 .way-in > .row { justify-content: flex-end; }
+.way-in.ip strong { font-size: 17px; }
+.way-in.ip code { font-size: 17px; }
 .join-status { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; margin: 0 0 12px; background: var(--ground); border-radius: 8px; }
 .join-status + .line { border-top: 1px solid var(--edge); }
 
@@ -346,6 +348,8 @@ dialog p { max-height: 45vh; overflow-y: auto; overflow-wrap: anywhere; }
 .way p { margin: 6px 0 12px; }
 .way.danger { border-color: #8a4034; }
 .way p.path { font-size: 13px; }
+.type-word { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 2px solid var(--red); border-radius: 8px; }
+.type-word b { font-family: "Cascadia Mono", Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", monospace; font-size: 18px; color: var(--red); }
 
 /* The survival choice, the Discord guide and its warning, the invite. */
 .types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }

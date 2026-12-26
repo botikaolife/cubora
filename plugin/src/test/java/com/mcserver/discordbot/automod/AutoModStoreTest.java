@@ -14,7 +14,8 @@ class AutoModStoreTest {
     void changesAreSavedAndPickedUpDespiteTheCache() {
         try (Database db = Database.openInMemory()) {
             AutoModStore store = new AutoModStore(new SettingsStore(db));
-            assertFalse(store.get("g1").enabled());
+            assertTrue(store.get("g1").enabled(), "on until switched off");
+            assertTrue(store.get("g1").bannedWords().contains("fuck"), "a list to start with");
 
             store.put("g1", AutoModConfig.K_ENABLED, "true");
             store.put("g1", AutoModConfig.K_WORDS, "foo,bar");
@@ -22,10 +23,12 @@ class AutoModStoreTest {
             assertTrue(cfg.enabled());
             assertEquals(2, cfg.bannedWords().size());
 
-            assertFalse(store.get("g2").enabled(), "another server is unaffected");
+            assertTrue(store.get("g2").bannedWords().contains("fuck"), "another server is unaffected");
 
             store.remove("g1", AutoModConfig.K_WORDS);
-            assertTrue(store.get("g1").bannedWords().isEmpty());
+            assertEquals(AutoModConfig.DEFAULT_WORDS.size(), store.get("g1").bannedWords().size(), "removing the key goes back to the default list");
+            store.put("g1", AutoModConfig.K_WORDS, "");
+            assertTrue(store.get("g1").bannedWords().isEmpty(), "a list emptied on purpose stays empty");
         }
     }
 }

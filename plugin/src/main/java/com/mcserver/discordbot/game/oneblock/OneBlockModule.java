@@ -156,6 +156,15 @@ public final class OneBlockModule implements Listener {
         p.sendActionBar(LegacyComponentSerializer.legacySection().deserialize(Msg.tr(p, "§7You fell. Back on the block.")));
     }
 
+    /** Below the lowest block nothing can catch a player any more, so there is no need to wait until the void hurts. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onFall(org.bukkit.event.player.PlayerMoveEvent e) {
+        Player p = e.getPlayer();
+        if (e.getTo().getY() >= e.getTo().getWorld().getMinHeight() || p.getWorld() != e.getTo().getWorld() || !rescues(p)) return;
+        String world = p.getWorld().getName();
+        if (worlds.oneBlock().stream().anyMatch(g -> g.worlds().get(0).equals(world))) rescue(p);
+    }
+
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onVoid(EntityDamageEvent e) {
         if (e.getCause() != EntityDamageEvent.DamageCause.VOID || !(e.getEntity() instanceof Player p)) return;

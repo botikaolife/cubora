@@ -66,7 +66,7 @@ class CrossWiringSourceTest {
 
     @Test
     void staffCommandsCheckTheTierAndAuditAndButtonsCheckAgain() throws IOException {
-        for (String f : List.of("PlayerCommand", "RankSyncCommand", "ModSyncCommand", "McAppealCommand", "MoneyCommand", "RemoteCommand", "FeedsCommand", "ClanCommand", "GameEventCommand", "AutomationOnDiscord", "OpsCommand", "SettingsOnDiscord")) {
+        for (String f : List.of("PlayerCommand", "RankSyncCommand", "ModSyncCommand", "McAppealCommand", "MoneyCommand", "RemoteCommand", "FeedsCommand", "ClanCommand", "GameEventCommand", "AutomationOnDiscord", "OpsCommand", "SettingsOnDiscord", "SettingVoteCommand")) {
             String s = source("cross/" + f + ".java");
             assertTrue(s.contains(".atLeast("), f + " checks the staff tier");
             assertTrue(s.contains("ctx.audit("), f + " audits");

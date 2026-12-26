@@ -7,11 +7,17 @@
  */
 
 const fs = require('node:fs');
+const { setTimeout: wait } = require('node:timers/promises');
 const sources = require('./sources');
 const { UserError, download } = require('./net');
 
-const CHUNK = 16 * 1024 * 1024; // Google wants multiples of 256 KB
-const TRIES = 5;
+const SMALLEST_PIECE = 256 * 1024; // Google wants multiples of this
+const FIRST_PIECE = 4 * SMALLEST_PIECE;
+const LARGEST_PIECE = 64 * SMALLEST_PIECE;
+const QUICK_MS = 2000; // a piece that took less may be larger the next time
+const SLOW_MS = 6000;
+const PIECE_MS = 60_000;
+const TRIES = 8;
 const EMAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/;
 
 const ID = /^[\w-]{10,}$/;
@@ -23,7 +29,7 @@ class Drive {
   /** @param file the id of the file on Google Drive */
   constructor(file, google) {
     if (typeof file !== 'string' || !ID.test(file)) throw new UserError('Unknown shared place.');
-    Object.assign(this, { file, google, settleMs: 4000 });
+    Object.assign(this, { file, google, settleMs: 4000, pieceMs: PIECE_MS, pauseMs: 1000 });
   }
 
   async read() {
@@ -41,32 +47,58 @@ class Drive {
     await this.google.call(`${sources.drive}/files/${this.file}`, { method: 'PATCH', json: { description: JSON.stringify(state) } });
   }
 
-  async put(file, _, { sha256 = null, onProgress = () => {}, signal } = {}) {
-    let ref;
-    const { size } = await fs.promises.stat(file);
+  /** Where the pieces of one file go. */
+  async openUpload(size) {
     const start = await this.google.call(`${sources.driveUpload}/files/${this.file}?uploadType=resumable&fields=headRevisionId,sha256Checksum`, {
       method: 'PATCH', json: {}, headers: { 'X-Upload-Content-Type': TYPE, 'X-Upload-Content-Length': String(size) },
     });
     const session = start.headers.get('location');
+    if (!session) throw new UserError('Google Drive did not take the world (no upload address). Try again in a few minutes.');
+    return session;
+  }
+
+  /**
+   * Sends the file in pieces. A piece grows and shrinks with the connection, so that each takes a few seconds: progress
+   * is only known after a piece, and a piece that hangs is given up soon. It ends with an error when nothing at all
+   * arrived for many tries in a row; as long as some of it arrives, it goes on.
+   */
+  async put(file, _, { sha256 = null, onProgress = () => {}, signal } = {}) {
+    const { size } = await fs.promises.stat(file);
+    onProgress(0, size); // or the progress of the packing stays there until the first piece has arrived
+    let session = await this.openUpload(size);
     const handle = await fs.promises.open(file, 'r');
+    let ref;
     try {
       let at = 0;
-      let failed = 0;
+      let piece = FIRST_PIECE;
+      let failed = 0; // tries in a row that brought nothing
+      let ask = false; // after a problem, an empty request asks how much has arrived
+      const again = async (error) => {
+        if (++failed > TRIES) throw error;
+        await wait(Math.min(this.pauseMs * 2 ** failed, 30 * this.pauseMs), null, { signal }).catch(() => {});
+      };
       for (;;) {
         if (signal?.aborted) throw new UserError('Cancelled.');
-        const buffer = Buffer.alloc(Math.min(CHUNK, size - at));
-        await handle.read(buffer, 0, buffer.length, at);
+        const buffer = Buffer.alloc(ask ? 0 : Math.min(piece, size - at));
+        if (!ask) await handle.read(buffer, 0, buffer.length, at);
+        const from = Date.now();
         let response;
+        const stall = new AbortController();
+        const timer = setTimeout(() => stall.abort(new DOMException('Too slow', 'TimeoutError')), this.pieceMs);
         try {
-          // After a problem, an empty request asks how much has arrived.
           response = await this.google.call(session, {
-            method: 'PUT', raw: true, signal: AbortSignal.any([AbortSignal.timeout(10 * 60_000), ...(signal ? [signal] : [])]),
-            ...(failed ? { headers: { 'Content-Range': `bytes */${size}` } } : { body: buffer, headers: { 'Content-Range': `bytes ${at}-${at + buffer.length - 1}/${size}` } }),
+            method: 'PUT', raw: true, signal: signal ? AbortSignal.any([stall.signal, signal]) : stall.signal,
+            ...(ask ? { headers: { 'Content-Range': `bytes */${size}` } } : { body: buffer, headers: { 'Content-Range': `bytes ${at}-${at + buffer.length - 1}/${size}` } }),
           });
         } catch (error) {
-          if (signal?.aborted || ++failed > TRIES) throw error;
-          await new Promise((resolve) => { setTimeout(resolve, 1000 * 2 ** failed); });
+          if (signal?.aborted) throw new UserError('Cancelled.');
+          if (!this.google.account) throw error; // signed out meanwhile
+          piece = Math.max(SMALLEST_PIECE, piece / 4);
+          ask = true;
+          await again(new UserError('The connection to Google Drive is too slow or keeps breaking off, so the world could not be sent.', { cause: error }));
           continue;
+        } finally {
+          clearTimeout(timer);
         }
         if (response.ok) {
           const arrived = await response.json();
@@ -76,13 +108,29 @@ class Drive {
           break;
         }
         if (response.status === 308) {
-          at = Number(/-(\d+)$/.exec(response.headers.get('range') || '')?.[1] ?? -1) + 1;
-          failed = 0;
+          const arrived = Number(/-(\d+)$/.exec(response.headers.get('range') || '')?.[1] ?? -1) + 1;
+          const took = Date.now() - from;
+          if (arrived > at) failed = 0;
+          else if (!ask) await again(new UserError('Google Drive did not take the world. Try again in a few minutes.'));
+          if (!ask && took < QUICK_MS) piece = Math.min(LARGEST_PIECE, piece * 2);
+          else if (!ask && took > SLOW_MS) piece = Math.max(SMALLEST_PIECE, piece / 2);
+          at = arrived;
+          ask = false;
           onProgress(at, size);
-        } else if (response.status < 500 || ++failed > TRIES) {
-          const reason = (await response.json().catch(() => ({}))).error?.errors?.[0]?.reason;
-          throw new UserError(reason === 'storageQuotaExceeded' ? 'The Google Drive of whoever shared this server is full.' : `Google Drive did not take the world (${reason || response.status}).`);
-        } else await new Promise((resolve) => { setTimeout(resolve, 1000 * 2 ** failed); });
+          continue;
+        }
+        const reason = (await response.json().catch(() => ({}))).error?.errors?.[0]?.reason;
+        if (reason === 'storageQuotaExceeded') throw new UserError('The Google Drive of whoever shared this server is full.');
+        const error = new UserError(`Google Drive did not take the world (${reason || response.status}).`);
+        if ([404, 410].includes(response.status)) { // Google forgot this upload, so it begins again
+          await again(error);
+          session = await this.openUpload(size);
+          at = 0;
+          ask = false;
+        } else if (response.status >= 500 || [408, 429].includes(response.status) || /rateLimitExceeded/i.test(reason || '')) {
+          ask = true;
+          await again(error);
+        } else throw error;
       }
       onProgress(size, size);
     } finally {
@@ -140,9 +188,18 @@ function cleanEmail(email) {
 
 /** Lets a friend read and change the file. Google writes them an email that says what to do. */
 async function invite(google, { file }, email, { name, code }) {
-  const message = `Run our Minecraft server "${name}" on your computer too. 1. Get the Cubora Launcher: ${DOWNLOAD} 2. In it choose "Something from a friend", then "Join with Google", and pick "${name}". (If it is not shown there, use this code: ${code})`;
+  const friend = cleanEmail(email);
+  const message = [
+    `You can now run our Minecraft server "${name}" on your own computer.`,
+    `1. Install the Cubora Launcher: ${DOWNLOAD}`,
+    '2. Open it and choose "Something from a friend", then "Join with Google".',
+    `3. Sign in with this email address (${friend}) and choose "${name}".`,
+    '4. Press Start. The world comes to your computer by itself, and goes back to all of us when you stop.',
+    'You do not need the button in this email: the file only opens in the launcher.',
+    `If the server is not shown there, use this code: ${code}`,
+  ].join('\n');
   await google.call(`${sources.drive}/files/${file}/permissions?sendNotificationEmail=true&emailMessage=${encodeURIComponent(message)}`, {
-    method: 'POST', json: { type: 'user', role: 'writer', emailAddress: cleanEmail(email) },
+    method: 'POST', json: { type: 'user', role: 'writer', emailAddress: friend },
   });
 }
 

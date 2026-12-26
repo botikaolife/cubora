@@ -29,7 +29,7 @@ public class AutoModCommand implements BotCommand {
 
     @Override public String getName() { return "automod"; }
     @Override public String getDescription() { return "Configure automatic moderation (spam, invites, mentions, caps, banned words...)"; }
-    @Override public String getUsage() { return "!automod <status|on|off|rule|actions|set|word-add|word-remove|words|exempt-role|exempt-channel|log>"; }
+    @Override public String getUsage() { return "!automod <status|on|off|staff|rule|actions|set|word-add|word-remove|words|exempt-role|exempt-channel|log>"; }
     @Override public String getExample() { return "!automod rule invites on"; }
     @Override public String getCategory() { return "Moderation"; }
 
@@ -44,11 +44,21 @@ public class AutoModCommand implements BotCommand {
             case "status", "rules" -> event.replyPrivate(status(store.get(id)));
             case "on" -> {
                 store.put(id, AutoModConfig.K_ENABLED, "true");
-                event.replyPrivate("AutoMod is **on**. Staff (Administrator, Manage Server, Manage Messages) are never checked.");
+                event.replyPrivate("AutoMod is **on**. " + (store.get(id).checkStaff() ? "Staff are checked too."
+                        : "Staff (server owner, Administrator, Manage Server, Manage Messages) are not checked. `automod staff on` checks them too."));
             }
             case "off" -> {
                 store.put(id, AutoModConfig.K_ENABLED, "false");
                 event.replyPrivate("AutoMod is **off**. Your rule settings are kept.");
+            }
+            case "staff" -> {
+                if (args.length < 2 || !(args[1].equalsIgnoreCase("on") || args[1].equalsIgnoreCase("off"))) {
+                    event.replyPrivate("Usage: `automod staff <on|off>`");
+                    return;
+                }
+                boolean check = args[1].equalsIgnoreCase("on");
+                store.put(id, AutoModConfig.K_CHECK_STAFF, String.valueOf(check));
+                event.replyPrivate(check ? "Staff messages are **checked** too, yours included." : "Staff messages are **not checked**.");
             }
             case "rule" -> toggleRule(event, id, args);
             case "actions" -> setActions(event, id, args);
@@ -217,6 +227,7 @@ public class AutoModCommand implements BotCommand {
                 .append(" | Repeat: ").append(cfg.repeatCount())
                 .append(" | Wave: ").append(cfg.waveMembers()).append(" members in ").append(cfg.waveSeconds()).append("s")
                 .append(" | Timeout: ").append(cfg.timeoutMinutes()).append("m\n");
+        out.append(cfg.checkStaff() ? "Staff are checked too.\n" : "Staff are NOT checked (`automod staff on` changes that).\n");
         out.append("Banned words: ").append(cfg.bannedWords().size())
                 .append(" | Exempt roles: ").append(cfg.exemptRoleIds().size())
                 .append(" | Exempt channels: ").append(cfg.exemptChannelIds().size())

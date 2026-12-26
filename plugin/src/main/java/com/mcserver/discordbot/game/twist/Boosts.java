@@ -21,7 +21,7 @@ final class Boosts {
     private static final UUID ID = UUID.nameUUIDFromBytes("cubora:twist".getBytes(StandardCharsets.UTF_8));
     /** Every attribute a twist may change; {@link #clear} looks at these. */
     private static final List<String> USED = List.of("scale", "block_interaction_range", "entity_interaction_range", "safe_fall_distance", "movement_speed", "jump_strength", "step_height",
-            "gravity");
+            "gravity", "max_health");
     private static final double SAME = 1.0e-6;
 
     private Boosts() { }

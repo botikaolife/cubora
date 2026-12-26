@@ -109,7 +109,7 @@ public final class SlashSpecs {
                 role("role", "Role (for member / bot)", false), user("user", "Member (for exclude / include)", false));
         put("linkedrole", choice("action", "What to do", true, "status", "set", "off", "create", "sync"),
                 role("role", "Role (for set)", false));
-        put("automod", choice("action", "What to do", true, "status", "on", "off", "rule", "actions", "set", "word-add", "word-remove",
+        put("automod", choice("action", "What to do", true, "status", "on", "off", "staff", "rule", "actions", "set", "word-add", "word-remove",
                         "words", "exempt-role", "exempt-channel", "log"),
                 text("name", "Rule or setting name, or the word", false),
                 text("value", "on/off, a number, or actions (delete, warn, timeout, log)", false),

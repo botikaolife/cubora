@@ -22,7 +22,7 @@ final class Vanisher {
 
     private static final int DOWN = 10;
     private static final int UP = 8;
-    private static final Set<Material> STAY = Set.of(Material.BEDROCK, Material.BARRIER, Material.END_PORTAL, Material.END_PORTAL_FRAME,
+    static final Set<Material> STAY = Set.of(Material.BEDROCK, Material.BARRIER, Material.END_PORTAL, Material.END_PORTAL_FRAME,
             Material.END_GATEWAY, Material.NETHER_PORTAL, Material.MOVING_PISTON, Material.PISTON_HEAD);
 
     private final Map<Block, BlockData> gone = new LinkedHashMap<>();

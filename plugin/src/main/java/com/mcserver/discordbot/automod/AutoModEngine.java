@@ -46,7 +46,7 @@ public final class AutoModEngine {
 
     /** Cheap exemption test, so exempt people never even get tracked. */
     public static boolean isExempt(AutoModConfig config, String channelId, Set<String> memberRoleIds, boolean hasStaffPermission) {
-        if (hasStaffPermission) return true;
+        if (hasStaffPermission && !config.checkStaff()) return true;
         if (config.exemptChannelIds().contains(channelId)) return true;
         for (String role : memberRoleIds) {
             if (config.exemptRoleIds().contains(role)) return true;

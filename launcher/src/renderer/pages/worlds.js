@@ -61,17 +61,38 @@ function worldType(world) {
   }));
 }
 
+/** The rules people look for first, above everything else. */
+const mainRules = (...lines) => h('div.panel.lines', { id: 'main-rules' }, h('h2', 'Main rules'), lines);
+
+/** The Nether and the End of a server with one world, which are settings of the whole server. */
+function sideLines() {
+  const module = app.state.features?.find((one) => one.id === 'mainrules');
+  if (!module) return null;
+  const waiting = app.state.waitingSettings;
+  return [['nether', 'The Nether is open'], ['end', 'The End is open']].map(([id, title]) => {
+    const setting = module.settings.find((one) => one.key === `mainrules.${id}`);
+    if (!setting) return null;
+    const open = !isOn(module) || (waiting[setting.key] ?? setting.value) === 'on';
+    return h('div.line', h('div', h('strong', title), h('p.help', 'Off: nobody gets in, and who is inside is brought out. Nothing there is deleted.')),
+      toggle({ id: `side-${id}`, checked: open, label: title, onchange: async (e) => {
+        const on = e.target.checked;
+        if (!isOn(module)) await act(null, () => call('setFeature', 'mainrules.enabled', true));
+        changeFeature(setting.key, on);
+      } }));
+  });
+}
+
 /** A server with one plain world: the buttons and switches Minecraft has itself. */
 function plainWorldPanels() {
   const { rules, settings } = app.state;
   const rule = (id, title, text) => h('div.line', h('div', h('strong', title), h('p.help', text)),
     toggle({ id: `rule-${id}`, checked: rules[id], disabled: !(id in rules), label: title, onchange: (event) => act(null, () => call('setRule', id, event.target.checked)) }));
   return [
+    mainRules(rule('keepInventory', 'Keep inventory', 'Players keep their items and XP when they die.'), sideLines()),
     skyPanel(),
     h('div.panel.lines',
       rule('alwaysDay', 'Always day', 'The sun stays up.'),
       rule('sameWeather', 'Always clear weather', 'No rain or storms.'),
-      rule('keepInventory', 'Keep items on death', 'Players keep what they carry when they die.'),
       rule('noGriefing', 'Mobs do not damage blocks', 'Creepers leave your house alone. Villagers then stop farming too.'),
       // Only newer Minecraft has this as a rule; older versions have it under Server settings.
       !('pvp' in settings) && rule('pvp', 'Players can hurt each other', 'Also called PvP.'),
@@ -102,6 +123,8 @@ function worldPanels(world) {
     .sort((a, b) => b.on - a.on);
   const othersOpen = app.state.worlds.list.some((one) => !one.removed && one.id !== world.id);
   const twist = world.rules.some((one) => one.id === 'twist');
+  const first = ['keep-inventory', 'nether', 'end'].map((id) => world.rules.find((one) => one.id === id)).filter(Boolean);
+  const ruleLine = (rule) => h('div.line', h('div', h('strong', rule.name), h('p.help', rule.about)), control(rule));
   const parts = [['features', 'Features'], ['rules', 'Rules'], ...(twist ? [['twists', 'Funny twists']] : []), ['sky', 'Time and weather'], ['map', 'Map and name']];
   const part = parts.some(([id]) => id === app.values.worldPart) ? app.values.worldPart : 'features';
   const content = {
@@ -110,7 +133,7 @@ function worldPanels(world) {
       h('input', { id: 'world-search', type: 'search', placeholder: 'Search features', value: app.values.worldSearch || '', oninput: (e) => { app.values.worldSearch = e.target.value; render(); } }),
       features.map((one) => h('div.line', h('div', h('strong', one.name), h('p.help', one.locked ? 'Does not fit this kind of world.' : one.text)),
         toggle({ id: `in-world-${one.id}`, checked: one.on, disabled: one.locked, label: `${one.name} in ${world.name}`, onchange: (e) => set(one.id, e.target.checked) }))))],
-    rules: () => h('div.panel.lines', h('h2', `Rules in ${world.name}`), world.rules.filter((rule) => rule.id !== 'twist').map((rule) => h('div.line', h('div', h('strong', rule.name), h('p.help', rule.about)), control(rule)))),
+    rules: () => h('div.panel.lines', h('h2', `Rules in ${world.name}`), world.rules.filter((rule) => rule.id !== 'twist' && !first.includes(rule)).map(ruleLine)),
     twists: () => twistPanel(world, set),
     sky: () => skyPanel(world.id),
     map: () => [
@@ -134,6 +157,7 @@ function worldPanels(world) {
     ],
   };
   return [
+    first.length > 0 && mainRules(first.map(ruleLine)),
     h('div.row.tabs.parts', { role: 'tablist', 'aria-label': `Settings of ${world.name}` }, parts.map(([id, name]) => h('button', {
       id: `part-${id}`, role: 'tab', 'aria-selected': String(id === part), onclick: () => { app.values.worldPart = id; render(); },
     }, name, id === 'features' && h('span.count', `${features.filter((one) => one.on).length} on`)))),
@@ -207,7 +231,7 @@ function twistPanel(world, set) {
       (legs || picked.includes(one.id)) && h('div.variant', tickLine(`twist-${variant.id}`, variant.name, variant.text, legs, (e) => tick(e.target.checked ? variant.id : one.id, true))),
     ];
   };
-  return h('div.panel.lines', h('h2', `Chaos Modes in ${world.name}`),
+  return h('div.panel.lines', h('h2', `Challenges in ${world.name}`),
     h('p.help', 'Something is different in this world. Tick as many as you like.'),
     tickLine('twist-random', 'Surprise us', 'A new mode by chance every 20 minutes.', rule.value === 'random', (e) => set('twist', e.target.checked ? 'random' : 'off')),
     offered.filter((one) => !one.of && !one.apart).map(mode),

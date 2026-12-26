@@ -496,6 +496,23 @@ commands:
     description: "Show which special rules each world has"
     usage: "/worldrules"
     permission: cubora.worldrules
+  keepinventory:
+    description: "Whether players keep their items when they die"
+    usage: "/keepinventory [on | off] [world | all]"
+    aliases: [keepinv]
+    permission: cubora.mainrules
+  nether:
+    description: "Whether the Nether is open"
+    usage: "/nether [on | off] [world | all]"
+    permission: cubora.mainrules
+  end:
+    description: "Whether the End is open"
+    usage: "/end [on | off] [world | all]"
+    permission: cubora.mainrules
+  unlocks:
+    description: "On which day which gear unlocks"
+    usage: "/unlocks [restart]"
+    permission: cubora.unlocks
   hearts:
     description: "Your hearts, the top list, withdrawing and reviving"
     usage: "/hearts [player | top | withdraw [n] | revive <player>]"
@@ -589,9 +606,9 @@ commands:
     aliases: [world]
     permission: cubora.worlds
   twist:
-    description: "The funny twist of a world, such as tiny players or random drops; staff choose it here"
-    usage: "/twist [list | start | stop | set <twist|random|off> [world] | roll [world]]"
-    aliases: [twists]
+    description: "Start and choose the challenge of a world, such as tiny players or drops x100"
+    usage: "/challenge [start | stop | pick | list | set <challenge|random|off> [world] | roll [world]]"
+    aliases: [challenge, challenges, twists]
     permission: cubora.twist
   manhunt:
     description: "Manhunt: runners try to kill the dragon while hunters chase them"
@@ -611,7 +628,7 @@ commands:
     permission: cubora.sounds
   login:
     description: "Log in with your password on a server that does not check Minecraft accounts"
-    usage: "/login <password>"
+    usage: "/login <password>, the first time /register <password>"
     aliases: [register]
   password:
     description: "Choose or change your password; staff make a code for who forgot theirs"
@@ -838,6 +855,10 @@ permissions:
       cubora.combatlog.bypass: true
       cubora.profiles: true
       cubora.worldrules: true
+      cubora.mainrules: true
+      cubora.mainrules.change: true
+      cubora.unlocks: true
+      cubora.unlocks.restart: true
       cubora.hearts: true
       cubora.hearts.withdraw: true
       cubora.hearts.revive: true
@@ -1329,6 +1350,24 @@ permissions:
   cubora.profiles:
     description: "Look at, edit, apply and undo server profiles"
     default: op
+  cubora.mainrules:
+    description: "See whether items are kept and the Nether and the End are open"
+    default: true
+  cubora.mainrules.change:
+    description: "Change keep inventory, and open or close the Nether and the End"
+    default: op
+  cubora.mainrules.bypass:
+    description: "Go to the Nether and the End while they are closed"
+    default: false
+  cubora.unlocks:
+    description: "See when gear unlocks"
+    default: true
+  cubora.unlocks.restart:
+    description: "Start the days of a world again"
+    default: op
+  cubora.unlocks.bypass:
+    description: "Use gear before its day"
+    default: false
   cubora.worldrules:
     description: "See the rules of each world"
     default: op
@@ -1438,10 +1477,10 @@ permissions:
     description: "Make, change and remove worlds"
     default: op
   cubora.twist:
-    description: "See which funny twist a world has"
+    description: "See, choose and start the challenge of a world"
     default: true
   cubora.twist.admin:
-    description: "Choose and draw the funny twist of a world"
+    description: "Change, start and stop the challenge of any world"
     default: op
   cubora.manhunt:
     description: "Play Manhunt"

@@ -35,6 +35,7 @@ public final class CrossModules {
     public static final String OPSCAST = "opscast";
     public static final String MYDATA = "mydata";
     public static final String SETTINGS = "discordsettings";
+    public static final String SETTINGVOTES = "settingvotes";
 
     /** The modules with Discord commands; servers may switch each one off with {@code /modules}. */
     public static final List<CommunityModules.Def> ALL = List.of(
@@ -55,7 +56,8 @@ public final class CrossModules {
             def(AUTOCAST, "Automation on Discord", "Posts and alerts from automations, controls for staff, and custom answers.", "automation"),
             def(OPSCAST, "Server operations on Discord", "Health, backups and warnings for staff: alerts in a staff channel and /ops.", "ops"),
             def(MYDATA, "Personal data on Discord", "Members see, copy or ask to delete what is stored about them.", "mydata"),
-            def(SETTINGS, "Settings on Discord", "Admins switch features of the Minecraft server and its worlds on Discord.", "settings"));
+            def(SETTINGS, "Settings on Discord", "Admins switch features of the Minecraft server and its worlds on Discord.", "settings"),
+            def(SETTINGVOTES, "Votes on server settings", "Members vote on settings such as keep inventory; the result is carried out.", "settingvote"));
 
     private CrossModules() { }
 
@@ -109,6 +111,9 @@ public final class CrossModules {
         bool(r, "eventsync.answers", EVENTSYNC, true, "Players may answer an event with /events going, maybe or no.");
 
         integer(r, "clansync.max-clans", CLANSYNC, 40, 1, 200, "Most teams that get a role in one server (a category holds 50 channels).");
+
+        integer(r, "settingvotes.min-votes", SETTINGVOTES, 1, 1, 1000, "Votes it takes at least before a yes counts.");
+        bool(r, "settingvotes.linked-only", SETTINGVOTES, false, "Only members with a linked Minecraft account may vote.");
 
         bool(r, "autocast.answers", AUTOCAST, true, "Custom commands with a Discord answer work there, like !website.");
 

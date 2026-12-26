@@ -35,7 +35,7 @@ class TwistsTest {
         assertEquals(Twists.ALL.size() + 2, Twists.choices().length);
         assertSame(SizeTwist.TINY, Twists.find("TINY"));
         assertNull(Twists.find("random"));
-        assertEquals("No twist", Twists.label("off"));
+        assertEquals("No challenge", Twists.label("off"));
         assertEquals("Random", Twists.label("random"));
     }
 
@@ -59,16 +59,30 @@ class TwistsTest {
     }
 
     @Test
+    void theNumbersOfTheNewestOnes() {
+        assertEquals(48, CopyWorldTwist.steps().size());
+        assertEquals(256, BreakAllTwist.drops(4, 3000));
+        assertEquals(12, BreakAllTwist.drops(4, 3));
+        assertEquals(2, MobDoubleTwist.back(1));
+        assertEquals(4, MobDoubleTwist.back(2));
+        assertEquals(8, MobDoubleTwist.back(50));
+        assertEquals(0, GrowTimeTwist.extra(59));
+        assertEquals(0.5, GrowTimeTwist.extra(60));
+        assertEquals(9, GrowTimeTwist.extra(100_000));
+    }
+
+    @Test
     void neverDrawsTheSameTwice() {
         Random chance = new Random(1);
         Twist.Info last = null;
         for (int i = 0; i < 200; i++) {
-            Twist.Info next = Twists.draw(Twists.ALL, last, chance);
+            Twist.Info next = Twists.draw(Twists.ALL, last, 1, chance);
             assertNotSame(VoicesTwist.INFO, next);
             assertNotSame(last, next);
+            assertTrue(next.players() == 1, "drawn for one player");
             last = next;
         }
-        assertSame(last, Twists.draw(List.of(last), last, chance));
+        assertSame(last, Twists.draw(List.of(last), last, 1, chance));
     }
 
     @Test
@@ -101,8 +115,32 @@ class TwistsTest {
     }
 
     @Test
+    void theSafeBlockCanBeStoodOnAnywhere() {
+        for (Material no : List.of(Material.SAND, Material.GRAVEL, Material.OAK_LEAVES, Material.CHEST, Material.BEDROCK)) assertFalse(OneBlockTwist.fits(no), no.name());
+        for (Material yes : List.of(Material.GRASS_BLOCK, Material.OAK_PLANKS, Material.STONE)) assertTrue(OneBlockTwist.fits(yes), yes.name());
+        assertEquals("one-block", Twists.read("lava-floor,one-block"), "both at once can't be survived");
+    }
+
+    @Test
+    void manyDropsAreCountedInStacks() {
+        assertEquals(List.of(64, 36), ManyDropsTwist.stacks(1, 100, 64));
+        assertEquals(10, ManyDropsTwist.stacks(1, 100, 1).size());
+        assertEquals(200, ManyDropsTwist.stacks(2, 100, 16).stream().mapToInt(Integer::intValue).sum());
+    }
+
+    @Test
+    void levelsAndMinutesHaveALimit() {
+        assertEquals(3, LevelHeartsTwist.hearts(0));
+        assertEquals(40, LevelHeartsTwist.hearts(1000));
+        assertEquals(0, FasterTwist.steps(59));
+        assertEquals(15, FasterTwist.steps(100_000));
+        assertNotNull(LuckTwist.treasure(0));
+    }
+
+    @Test
     void effectsNeverKillAtOnce() {
         assertFalse(EffectTwist.fits("instant_damage"));
-        assertTrue(EffectTwist.fits("levitation"));
+        assertFalse(EffectTwist.fits("levitation"), "a minute of it ends with a deadly fall");
+        assertTrue(EffectTwist.fits("speed"));
     }
 }

@@ -170,7 +170,8 @@ public final class GameplayModule {
                            com.mcserver.discordbot.game.ops.OpsWiring ops,
                            com.mcserver.discordbot.game.api.ApiModule api,
                            com.mcserver.discordbot.game.doctor.Doctor doctor,
-                           SettingsAdmin settingsAdmin, WorldsModule worlds) { }
+                           SettingsAdmin settingsAdmin, WorldsModule worlds,
+                           com.mcserver.discordbot.game.mainrules.MainRulesModule mainRules) { }
 
     private final boolean recordNames;
     private final SettingsService settings;
@@ -530,6 +531,29 @@ public final class GameplayModule {
         });
         bind("twist", "twists", twists);
 
+        plots.daylight(worlds::keepsItems);
+        com.mcserver.discordbot.game.combat.OldCombatModule oldCombat = new com.mcserver.discordbot.game.combat.OldCombatModule(plugin, settings,
+                world -> worlds.off(world, "oldcombat") || config.moduleOffInWorld(world, "oldcombat"));
+        modules.bind("oldcombat", listenerModule("oldcombat", oldCombat, oldCombat::start, oldCombat::stop));
+        java.util.function.Function<Player, org.bukkit.Location> worldExit = p -> {
+            org.bukkit.Location own = worlds.spawnFor(p);
+            if (own != null) return own;
+            org.bukkit.Location first = plugin.getServer().getWorlds().get(0).getSpawnLocation().add(0.5, 0, 0.5);
+            org.bukkit.Location safe = com.mcserver.discordbot.game.teleport.SafeLocation.adjust(first);
+            return safe != null ? safe : first.getWorld().getHighestBlockAt(first).getLocation().add(0.5, 1, 0.5);
+        };
+        com.mcserver.discordbot.game.mainrules.MainRulesModule mainRules = new com.mcserver.discordbot.game.mainrules.MainRulesModule(plugin, settings, modules, worlds, audit,
+                matchKeeper::busy, worldExit);
+        modules.bind("mainrules", listenerModule("mainrules", mainRules.listeners(), mainRules::start, mainRules::stop));
+        for (String name : List.of("keepinventory", "nether", "end")) bind(name, "mainrules", mainRules);
+        com.mcserver.discordbot.game.unlock.UnlocksModule unlocks = new com.mcserver.discordbot.game.unlock.UnlocksModule(plugin, settings, audit,
+                world -> worlds.off(world, "unlocks") || config.moduleOffInWorld(world, "unlocks"), matchKeeper::busy, worldExit);
+        modules.bind("unlocks", listenerModule("unlocks", unlocks.listeners(), unlocks::start, unlocks::stop));
+        bind("unlocks", "unlocks", unlocks);
+
+        com.mcserver.discordbot.game.skin.SkinsModule skins = new com.mcserver.discordbot.game.skin.SkinsModule(plugin);
+        modules.bind("skins", listenerModule("skins", skins, skins::start, skins::stop));
+
         com.mcserver.discordbot.game.oneblock.OneBlockModule oneBlock = new com.mcserver.discordbot.game.oneblock.OneBlockModule(plugin, settings, worlds);
         worlds.oneBlockSpawn(oneBlock::spawn);
         modules.bind("oneblock", listenerModule("oneblock", oneBlock, oneBlock::start, oneBlock::stop));
@@ -612,6 +636,7 @@ public final class GameplayModule {
         modules.bind("manhunt", listenerModule("manhunt", manhunt, manhunt::start, manhunt::stop));
         bind("manhunt", "manhunt", manhunt);
         hunts = manhunt::hunting;
+        twists.manhunt(manhunt::running);
         hearts.exempt(matchKeeper::busy);
         combatlog.exempt(matchKeeper::busy);
         arenas.parties(u -> running("parties") ? parties.of(u) : null);
@@ -762,7 +787,7 @@ public final class GameplayModule {
         ProfileService profiles = new ProfileService(settingsAdmin, settings, new ProfileStore(db), () -> java.time.Instant.now().getEpochSecond());
         bind("profiles", null, new ProfileCommand(profiles, audit, plugin.getDataFolder(), plugin.getLogger()));
         services = new Services(config, settings, economy, ranks, modService, sanctionStore, appealDesk, audit,
-                directory, statsStore, staff, whitelistStore, clans, gameEvents, custom, ops, api, doctor, settingsAdmin, worlds);
+                directory, statsStore, staff, whitelistStore, clans, gameEvents, custom, ops, api, doctor, settingsAdmin, worlds, mainRules);
         plugin.getLogger().info("Gameplay systems ready (" + settings.registry().modules().stream()
                 .filter(m -> m.side() == com.mcserver.discordbot.settings.ModuleSide.MINECRAFT).count() + " Minecraft modules).");
     }

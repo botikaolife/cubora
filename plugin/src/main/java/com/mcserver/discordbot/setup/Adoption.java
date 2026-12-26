@@ -140,7 +140,8 @@ final class Adoption {
                 if (!message.getAuthor().getId().equals(self) || message.getEmbeds().isEmpty()) continue;
                 MessageEmbed embed = message.getEmbeds().get(0);
                 boolean status = embed.getFooter() != null && ServerCounter.MARK.equals(embed.getFooter().getText());
-                service.setSetting(guild.getId(), status ? ServerCounter.STATUS_PLACE : SetupContent.JOIN_MESSAGE, channel.getId() + "/" + message.getId());
+                boolean join = SetupContent.JOIN_TITLE.equals(embed.getTitle()) || "How to join".equals(embed.getTitle());
+                if (status || join) service.setSetting(guild.getId(), status ? ServerCounter.STATUS_PLACE : SetupContent.JOIN_MESSAGE, channel.getId() + "/" + message.getId());
             }
             then.run();
         }, error -> then.run());

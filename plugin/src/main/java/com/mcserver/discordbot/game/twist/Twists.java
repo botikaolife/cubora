@@ -6,7 +6,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.random.RandomGenerator;
 
-/** Every twist there is. Pure. */
+/** Every challenge there is. Players read "challenge"; commands, settings and stored choices say "twist". Pure. */
 public final class Twists {
 
     /** <b>Add a new twist here.</b> The order is the one of the menu. */
@@ -14,8 +14,19 @@ public final class Twists {
             SizeTwist.TINY,
             SizeTwist.TINY_REAL,
             SizeTwist.GIANT,
+            BreakAllTwist.INFO,
+            CopyWorldTwist.INFO,
+            GrowTimeTwist.INFO,
+            CraftBombTwist.INFO,
+            BlockGoneTwist.INFO,
+            MobDoubleTwist.INFO,
             RandomDropsTwist.INFO,
             StackDropsTwist.INFO,
+            ManyDropsTwist.INFO,
+            LuckTwist.INFO,
+            GiftTwist.INFO,
+            ItemRainTwist.INFO,
+            ItemHuntTwist.INFO,
             LavaFloorTwist.INFO,
             RisingTwist.INFO,
             OneBlockTwist.INFO,
@@ -25,10 +36,12 @@ public final class Twists {
             SharedHealthTwist.INFO,
             SwapTwist.INFO,
             GrowTwist.INFO,
+            FasterTwist.INFO,
+            LevelHeartsTwist.INFO,
             VoicesTwist.INFO);
 
     /** Twists that change the same thing, so a world can only have one of each set. */
-    private static final List<Set<String>> EITHER = List.of(Set.of("tiny", "tiny-real", "giant", "grow"), Set.of("random-drops", "stack-drops"));
+    private static final List<Set<String>> EITHER = List.of(Set.of("tiny", "tiny-real", "giant", "grow", "grow-minutes"), Set.of("random-drops", "stack-drops", "many-drops"), Set.of("lava-floor", "one-block"), Set.of("break-all", "copy-world"), Set.of("letters", "say-it", "block-gone"));
 
     /** Twists that are gone. A world that was given one keeps its other twists. */
     private static final Set<String> RETIRED = Set.of("gravity", "exploding-mobs", "surprise-mobs", "mixed-mobs");
@@ -108,12 +121,12 @@ public final class Twists {
         if (choice.equals(RANDOM)) return "Random";
         List<String> names = new ArrayList<>();
         for (String id : picked(choice)) if (find(id) != null) names.add(find(id).name());
-        return names.isEmpty() ? "No twist" : String.join(", ", names);
+        return names.isEmpty() ? "No challenge" : String.join(", ", names);
     }
 
-    /** Draws a twist, never the same one twice in a row. */
-    static Twist.Info draw(List<Twist.Info> from, Twist.Info last, RandomGenerator chance) {
-        List<Twist.Info> rest = from.stream().filter(t -> t != last && t != VoicesTwist.INFO).toList(); // recorded voices are no surprise
+    /** Draws a twist that enough players are there for, never the same one twice in a row. */
+    static Twist.Info draw(List<Twist.Info> from, Twist.Info last, int players, RandomGenerator chance) {
+        List<Twist.Info> rest = from.stream().filter(t -> t != last && t.players() <= players && t != VoicesTwist.INFO && t != GiftTwist.INFO).toList(); // these two change nothing about the game
         return rest.isEmpty() ? last : rest.get(chance.nextInt(rest.size()));
     }
 }

@@ -53,10 +53,11 @@ public final class ModeModules {
         r.apartByWorlds("hearts", "hardcore");
 
         module(r, "plots", "Creative plots", "A plot world where players claim, share and reset building plots: /plot.");
-        integer(r, "plots.size", 32, 16, 128, "Plot side in blocks. Fixed once the plot world is created.");
-        integer(r, "plots.road", 11, 3, 15, "Road width in blocks. Fixed once the plot world is created.");
+        integer(r, "plots.size", 64, 16, 200, "How long a side of a plot is, in blocks. For a plot world that is there already it counts after starting that world over, which works while nobody has a plot.");
+        integer(r, "plots.road", 5, 3, 15, "How wide the roads between plots are, in blocks. Like the size, it counts for a new plot world.");
         integer(r, "plots.max", 2, 1, 100, "Plots one player may own.");
         bool(r, "plots.creative", true, "Creative mode in the plot world; survival items are kept aside and returned.");
+        bool(r, "plots.always-day", true, "The sun stays up in the plot world. With the worlds feature it is a rule of that world instead.");
         bool(r, "plots.explosions", false, "TNT and other explosions work in the plot world in creative mode. With the worlds feature it is a rule of that world instead.");
         bool(r, "plots.visitors-use", false, "Visitors may use doors, buttons and containers on plots.");
 

@@ -2,10 +2,10 @@
 
 /* What is being done right now, in the middle of the window, and how long it will take. */
 
-const STEP_NAMES = { copy: 'Copying your server', java: 'Downloading Java', paper: 'Downloading Paper', addon: 'Downloading', plugin: 'Installing Cubora', backup: 'Making a backup', pack: 'Packing the server', unpack: 'Unpacking the server', send: 'Sharing the world', fetch: 'Fetching the newest world', launcher: 'Downloading the new launcher' };
+const STEP_NAMES = { copy: 'Copying your server', java: 'Downloading Java', paper: 'Downloading Paper', addon: 'Downloading', plugin: 'Installing Cubora', backup: 'Making a backup', pack: 'Packing the server', unpack: 'Unpacking the server', send: 'Uploading the world for your friends', fetch: 'Fetching the newest world', launcher: 'Downloading the new launcher' };
 const JOB_NAMES = { install: 'Installing', start: 'Starting', backup: 'Making a backup', restore: 'Restoring the backup', update: 'Updating', world: 'Making a world', plugin: 'Adding the plugin', bedrock: 'Getting phones and consoles ready', delete: 'Deleting the server', resourcepack: 'Checking the resource pack', receive: 'Unpacking the server', pack: 'Packing the server', share: 'Sharing the world', check: 'Looking for updates' };
 /* These come over the internet, so they share one speed. */
-const DOWNLOADS = ['java', 'paper', 'addon', 'fetch', 'launcher'];
+const DOWNLOADS = ['java', 'paper', 'addon', 'fetch', 'launcher', 'send'];
 /* These take minutes and the home page tells about them, so they stay out of the way. */
 const ASIDE = ['start', 'world'];
 
@@ -13,23 +13,46 @@ const remembered = (key) => Number(localStorage.getItem(key)) || 0;
 
 /** "about 2 minutes": rounded, because it is a guess. */
 function roughly(ms) {
-  if (ms < 10_000) return 'a few seconds';
+  if (ms < 10_000) return 'less than 10 seconds';
   if (ms < 55_000) return `about ${Math.ceil(ms / 10_000) * 10} seconds`;
   const minutes = Math.round(ms / 60_000);
   return minutes <= 1 ? 'about a minute' : `about ${minutes} minutes`;
 }
 
-/** Follows one step to know its speed. The speed of the last time is the first guess. */
+/**
+ * Follows one step to know its speed. A download is measured over the last seconds only, because the internet changes;
+ * other work takes the speed of the last time as the first guess.
+ */
 function followStep(progress) {
   const { step, done = 0, total = 0 } = progress || {};
-  const key = `speed-${DOWNLOADS.includes(step) ? 'internet' : step}`;
-  const now = Date.now();
-  if (!progress) app.pace = null;
-  else if (app.pace?.step !== step || app.pace.total !== total) app.pace = { step, total, from: now, done, speed: remembered(key) };
-  else if (now - app.pace.from > 1500 && done > app.pace.done) {
-    app.pace.speed = (done - app.pace.done) / (now - app.pace.from);
-    if (done >= total * 0.9) localStorage.setItem(key, String(app.pace.speed));
+  if (!progress) {
+    app.pace = null;
+    return;
   }
+  const now = Date.now();
+  const download = DOWNLOADS.includes(step);
+  const key = `speed-${step}`;
+  if (app.pace?.step !== step || app.pace.total !== total || done < app.pace.done) {
+    app.pace = { step, total, done, moved: now, seen: [[now, done]], speed: download ? 0 : remembered(key) };
+  }
+  const pace = app.pace;
+  if (done > pace.done) Object.assign(pace, { done, moved: now });
+  if (now - pace.seen.at(-1)[0] >= 500) pace.seen.push([now, done]);
+  while (pace.seen.length > 1 && now - pace.seen[1][0] >= 8000) pace.seen.shift();
+  const [from, had] = pace.seen[0];
+  if (now - from >= 3000 && done > had) {
+    pace.speed = (done - had) / (now - from);
+    if (!download && done >= total * 0.9) localStorage.setItem(key, String(pace.speed));
+  }
+}
+
+/** How much of it is there, and how long the rest takes, as far as that can be told. */
+function amountNote(done, total) {
+  const amount = `${size(done)} of ${size(total)} (${Math.min(100, Math.floor((done / total) * 100))}%)`;
+  if (done >= total) return amount;
+  const { pace } = app;
+  if (pace && DOWNLOADS.includes(pace.step) && Date.now() - pace.moved > 5000) return `${amount}, waiting for the internet`;
+  return `${amount}, ${pace?.speed ? `${roughly((total - done) / pace.speed)} left` : 'working out the time…'}`;
 }
 
 const workNow = () => (app.updatingLauncher ? 'update' : app.state.installing ? 'install' : app.state.receiving ? 'receive' : app.state.busy || (app.checking ? 'check' : null));
@@ -42,8 +65,9 @@ function workText() {
   const title = name ? `Making the world ${name}` : (busy === 'bedrock' && step === 'addon' ? 'Downloading Geyser and Floodgate' : STEP_NAMES[step]) || JOB_NAMES[busy] || 'Working';
   const usual = remembered(`took-${busy}`);
   const passed = Date.now() - (app.workSince || Date.now());
-  const left = total && app.pace?.speed ? (total - done) / app.pace.speed : !total && busy !== 'install' && usual > passed ? usual - passed : null;
-  const note = [total ? `${size(done)} of ${size(total)}` : null, left !== null && (total ? done < total : true) ? `${roughly(left)} left` : null].filter(Boolean).join(', ');
+  const note = total ? amountNote(done, total)
+    : done && DOWNLOADS.includes(step) ? `${size(done)} so far`
+      : busy !== 'install' && usual > passed ? `${roughly(usual - passed)} left` : '';
   return { busy, title, note, done, total };
 }
 

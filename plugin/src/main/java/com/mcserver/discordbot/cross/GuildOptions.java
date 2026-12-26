@@ -76,13 +76,14 @@ public final class GuildOptions {
     private static final List<Group> SETTINGS = List.of(
             group("bridge", "Shared chat", "The Discord channel that is one conversation with Minecraft.",
                     channel(ChatBridge.SETTING_KEY, "Channel for Minecraft chat", "", Use.POST),
-                    on("bridge.server-silent", "Server online and offline without a sound", "For every Discord server.", true),
-                    on("bridge.join-quit-silent", "Joins and leaves without a sound", "For every Discord server.", true),
+                    on("bridge.server-silent", "Server online and offline without a sound", "For every Discord server.", false),
+                    on("bridge.join-quit-silent", "Joins and leaves without a sound", "For every Discord server.", false),
+                    on("bridge.world-tag", "Say which world a chat line came from", "A small line under it. For every Discord server.", true),
                     choice(ConsoleChannel.SETTING, "Console channel", ConsoleChannel.ABOUT, "off", List.of("off", "staff", "everyone"))),
-            group(null, "Joining Minecraft", "Shown in the how-to-join channel and at the top of the channel list. Everyone gets a message when it changes.",
+            group(null, "Joining Minecraft", "Shown in the chat and at the top of the channel list. Everyone gets a message when it changes.",
                     text(SetupService.ADDRESS_KEY, "Server address", "What people type into Minecraft.", "", 100),
                     on(SetupService.ANSWERS_KEY, "Answer questions about the address", "When someone writes \"ip?\" or \"version?\", the bot replies.", true)),
-            group(null, "Live status", "One message in the how-to-join channel that is edited while the server runs.",
+            group(null, "Live status", "One message in the announcements channel that is edited while the server runs.",
                     on(ServerCounter.STATUS_KEY, "Keep the status message", "Needs a channel built by the setup.", true)),
             group(null, "Welcome and goodbye", "What the bot says when someone comes or goes. {name}, {mention}, {server} and {count} are filled in; \\n starts a new line.",
                     on("welcome.enabled", "Welcome new members", "", false),
@@ -305,9 +306,10 @@ public final class GuildOptions {
     }
 
     private static Option[] autoMod() {
-        List<Option> out = new ArrayList<>(List.of(on(AutoModConfig.K_ENABLED, "Check messages", "", false)));
+        List<Option> out = new ArrayList<>(List.of(on(AutoModConfig.K_ENABLED, "Check messages", "", true),
+                on(AutoModConfig.K_CHECK_STAFF, "Check staff messages too", "Off: the owner and staff can write anything.", false)));
         for (Rule r : Rule.values()) out.add(on(AutoModConfig.ruleEnabledKey(r), r.description(), "", AutoModConfig.defaultSetting(r).enabled()));
-        out.add(text(AutoModConfig.K_WORDS, "Banned words", "With commas between them.", "", MAX_WORDS));
+        out.add(text(AutoModConfig.K_WORDS, "Banned words", "With commas between them.", String.join(",", AutoModConfig.DEFAULT_WORDS), MAX_WORDS));
         out.add(channel(AutoModConfig.K_LOG_CHANNEL, "Channel for what AutoMod did", "", Use.POST));
         out.add(new Option(AutoModConfig.K_EXEMPT_ROLES, "Roles that are not checked", "", Type.ROLES, "", 0, 50, List.of(), Use.ANY));
         out.add(new Option(AutoModConfig.K_EXEMPT_CHANNELS, "Channels that are not checked", "", Type.CHANNELS, "", 0, 50, List.of(), Use.ANY));

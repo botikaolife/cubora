@@ -310,7 +310,7 @@ public class DiscordBotPlugin extends JavaPlugin {
                         Bukkit.getOnlinePlayers().size(), Bukkit.getMaxPlayers(), ServerNotice.shortVersion(Bukkit.getBukkitVersion()))),
                 msg -> getLogger().warning(msg), this::syncSlashCommands);
         communityWiring.plugin(this);
-        communityWiring.activity(() -> sharedSettings.get("statusboard.activity"));
+        communityWiring.activity(() -> sharedSettings.getBoolean("statusboard.presence") ? sharedSettings.get("statusboard.activity") : "");
         communityWiring.playing(() -> serverBridge.callSyncBlocking(() -> Bukkit.getOnlinePlayers().stream()
                 // Vanished staff stay hidden.
                 .filter(p -> gameplay == null || gameplay.services() == null || !gameplay.services().staff().isVanished(p.getUniqueId()))

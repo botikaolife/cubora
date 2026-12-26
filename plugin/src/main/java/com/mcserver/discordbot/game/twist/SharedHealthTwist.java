@@ -11,7 +11,8 @@ import org.bukkit.event.entity.EntityRegainHealthEvent;
 /** One health bar for everyone: what hurts one hurts all, and when one dies all do. */
 final class SharedHealthTwist extends Twist {
 
-    static final Info INFO = Info.of("shared-health", "One health bar", "Everyone shares the same hearts. When one player dies, all do.", "GOLDEN_APPLE", SharedHealthTwist::new);
+    static final Info INFO = Info.of("shared-health", "One health bar", "Everyone shares the same hearts. When one player dies, all do.", "GOLDEN_APPLE", SharedHealthTwist::new)
+            .how("If one of you falls, everyone gets hurt. If one of you eats, everyone heals.", "Works best with two or more players.").atLeast(2);
 
     /** While this class itself changes health, or everybody's death would call for everybody's death. */
     private boolean busy;

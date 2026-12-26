@@ -190,7 +190,7 @@ public final class MinecraftSetup {
 
     private static boolean presetTarget(SetupPresets.Preset preset, String moduleId, boolean current, List<String> needs) {
         if (preset == null || preset.keepsCurrent()) return current;
-        if (moduleId.equals("login")) return current; // who may come in is no question of a preset
+        if (moduleId.equals("login") || moduleId.equals("skins")) return current; // who may come in and how they look is no question of a preset
         if (ConnectModules.IDS.contains(moduleId)) return current && preset.modules().containsAll(needs);
         return preset.modules().contains(moduleId);
     }

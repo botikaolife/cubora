@@ -53,6 +53,7 @@ class Folder {
     const target = path.join(this.folder, ref);
     const { size } = await fs.promises.stat(file);
     let done = 0;
+    onProgress(0, size);
     const count = new Transform({
       transform(chunk, _, next) {
         done += chunk.length;

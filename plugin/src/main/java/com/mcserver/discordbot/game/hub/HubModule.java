@@ -136,7 +136,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
         this.spawn = spawn;
         this.blocks = new BlockJobs(plugin);
         this.parkour = new EndlessParkour(plugin, db, store, settings, () -> plate == null ? null : plate.toLocation());
-        this.perks = new HubPerks(settings, this::safe, p -> parkour.running(p.getUniqueId()), p -> worlds.itemsReady(p), this::menu);
+        this.perks = new HubPerks(settings, this::safe, p -> parkour.running(p.getUniqueId()), p -> worlds.itemsReady(p), this::menu, p -> plate != null && settings.getBoolean("hub.parkour"), this::startParkour);
     }
 
     private static List<Mode> modes() {
@@ -863,7 +863,9 @@ public final class HubModule implements CommandExecutor, TabCompleter {
         World world = ModeWorlds.hubWorld();
         if (world == null) return null;
         world.setGameRule(GameRule.DO_MOB_SPAWNING, false);
-        world.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
+        boolean day = settings.getBoolean("hub.always-day");
+        world.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, !day);
+        if (day) world.setTime(6000);
         world.setGameRule(GameRule.DO_WEATHER_CYCLE, false);
         world.setGameRule(GameRule.DO_FIRE_TICK, false);
         world.setGameRule(GameRule.MOB_GRIEFING, false);
@@ -968,7 +970,7 @@ public final class HubModule implements CommandExecutor, TabCompleter {
         if (first || plate == null || stands(plate, 0, -68) || stands(plate, 0, -84)) plate = villagePlate();
         for (HubNpc n : List.copyOf(npcs.values())) if (n.id().startsWith("game_") && n.pad() >= 0) forget(n.id());
         HubNpc jumper = npcs.get(PARKOUR);
-        if (jumper != null && (stands(jumper.place(), 5.5, -15.5) || stands(jumper.place(), 4.5, -17.5))) {
+        if (jumper != null && (stands(jumper.place(), 5.5, -15.5) || stands(jumper.place(), 4.5, -17.5) || stands(jumper.place(), -1.5, 56.5))) {
             keep(new HubNpc(PARKOUR, jumper.look(), jumper.action(), jumper.name(), jumper.about(), parkourFigure(), -1, jumper.hidden()));
         }
         arrange();

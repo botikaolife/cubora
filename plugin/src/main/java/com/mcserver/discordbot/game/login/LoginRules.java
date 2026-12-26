@@ -61,9 +61,17 @@ final class LoginRules {
     }
 
     static boolean isLoginCommand(String line) {
+        return isLogin(command(line));
+    }
+
+    static boolean isRegister(String line) {
+        return command(line).equals("register");
+    }
+
+    private static String command(String line) {
         String name = line.strip().split("\\s+", 2)[0].toLowerCase(Locale.ROOT);
         name = name.substring(name.lastIndexOf(':') + 1);
-        return name.startsWith("/") ? isLogin(name.substring(1)) : isLogin(name);
+        return name.startsWith("/") ? name.substring(1) : name;
     }
 
     private static boolean isLogin(String command) {
