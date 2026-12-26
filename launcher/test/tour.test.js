@@ -31,23 +31,25 @@ function tour() {
   return { ...context.exported, app, unfolded, pages: context.PAGES };
 }
 
-test('the tour goes through every page of the menu, once', () => {
+test('the tour is short and stops only at pages of the menu, once each', () => {
   const { TOUR, pages } = tour();
   const menu = Object.entries(pages).filter(([, page]) => page.name && !page.under).map(([id]) => id);
-  assert.deepEqual(Array.from(TOUR, ([page]) => page).sort(), menu.sort());
-  assert.ok(TOUR.findIndex(([page]) => page === 'discord') < 3, 'the Discord server is one of the first stops');
+  const stops = Array.from(TOUR, ([page]) => page);
+  assert.ok(stops.length <= 6 && new Set(stops).size === stops.length);
+  assert.deepEqual(stops.filter((page) => !menu.includes(page)), []);
+  assert.equal(stops[0], 'home');
 });
 
 test('the tour unfolds the part it is in, closes it again, and keeps its place', () => {
   const { TOUR, showStop, endTour, tourState, tourStop, unfolded, app } = tour();
-  showStop(1);
+  showStop(TOUR.findIndex(([page]) => page === 'discord'));
   assert.equal(app.page, 'discord');
   assert.deepEqual([...unfolded], ['game']);
-  showStop(TOUR.findIndex(([page]) => page === 'players'));
+  showStop(TOUR.findIndex(([page]) => page === 'join'));
   assert.deepEqual([...unfolded], ['friends']);
-  assert.equal(tourStop(), 'players');
+  assert.equal(tourStop(), 'join');
   app.page = 'home'; // somewhere else, or another server
-  assert.equal(tourState().at, TOUR.findIndex(([page]) => page === 'players'));
+  assert.equal(tourState().at, TOUR.findIndex(([page]) => page === 'join'));
   endTour();
   assert.deepEqual([...unfolded], []);
   assert.equal(tourStop(), null);

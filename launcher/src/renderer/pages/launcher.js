@@ -19,6 +19,15 @@ function trayPanel(tray, set) {
       toggle({ id: 'autostart-on', checked: autostart.on, label: 'Open with Windows', onchange: (e) => act(null, async () => { app.values.autostart = await call('setAutostart', e.target.checked); render(); }) })));
 }
 
+/** Ways to help that cost nothing, and where to find us. */
+function supportPanel() {
+  return h('div.panel', { id: 'support' }, h('h2', 'Support Cubora'),
+    h('p', 'Cubora is free. These help others find it:'),
+    h('div.row', h('button.primary', { type: 'button', id: 'star', onclick: (event) => act(event, () => call('openLink', 'project')) }, 'Star it on GitHub'),
+      h('button', { type: 'button', id: 'tell-a-friend', onclick: (event) => act(event, async () => { await call('copy', 'https://github.com/botikaolife/cubora'); notice('ok', 'The address is copied. Send it to a friend.'); }) }, 'Tell a friend')),
+    h('div.row', link('community', 'Discord'), link('youtube', 'YouTube'), link('tiktok', 'TikTok'), link('instagram', 'Instagram')));
+}
+
 function launcherPage() {
   const { app: preferences, themes, version, canUpdate } = app.state;
   const set = (changes) => act(null, () => call('setPreferences', changes));
@@ -29,10 +38,11 @@ function launcherPage() {
         id: `theme-${one.id}`, type: 'button', role: 'radio', 'aria-checked': String(one.id === preferences.theme), onclick: () => set({ theme: one.id }),
       }, h('strong', one.name), h('span', one.about))))),
     trayPanel(preferences.tray, set),
-    app.state.open && h('div.panel.line', h('div', h('strong', 'Tour'), h('p.help', 'A short walk through the menu, page by page.')),
+    app.state.open && h('div.panel.line', h('div', h('strong', 'Tour'), h('p.help', 'Six short stops through the most useful pages.')),
       h('button', { id: 'tour-again', onclick: () => startTour() }, 'Show the tour again')),
     canUpdate && h('div.panel.line', h('div', h('strong', 'Update the launcher'), h('p.help', 'Gets only what changed, then closes and opens again. Your servers stay as they are.')),
       updateLauncherButton('Look for an update')),
+    supportPanel(),
     h('div.panel', h('h2', 'Licence'),
       h('p', 'Cubora by botikaolife and contributors.'),
       h('p.help', 'Free software under the AGPL, version 3 or later, without any warranty. You may share and change it if you keep the source code open and this credit.'),
